@@ -680,7 +680,7 @@ int mixer_voice_volume(unsigned char vol)
         return 3000;
     if (dsp_h < 4) {
         outp(SB + 4, 4);
-        v = inp(SB + 5);
+        v = inp((unsigned short)SB + 5);
         vol &= 0xee;
         v &= 0x11;
         v |= vol;
@@ -700,7 +700,7 @@ int mixer_master_volume(unsigned char vol)
         return 3000;
     if (dsp_h < 4) {
         outp(SB + 4, 0x22);
-        v = inp(SB + 5);
+        v = inp((unsigned short)SB + 5);
         vol &= 0xee;
         v &= 0x11;
         v |= vol;
@@ -720,7 +720,7 @@ int mixer_midi_volume(unsigned char vol)
         return 3000;
     if (dsp_h < 4) {
         outp(SB + 4, 0x26);
-        v = inp(SB + 5);
+        v = inp((unsigned short)SB + 5);
         vol &= 0xee;
         v &= 0x11;
         v |= vol;
@@ -740,7 +740,7 @@ int mixer_line_volume(unsigned char vol)
         return 3000;
     if (dsp_h < 4) {
         outp(SB + 4, 0x2e);
-        v = inp(SB + 5);
+        v = inp((unsigned short)SB + 5);
         vol &= 0xee;
         v &= 0x11;
         v |= vol;
@@ -760,7 +760,7 @@ int mixer_cd_volume(unsigned char vol)
         return 3000;
     if (dsp_h < 4) {
         outp(SB + 4, 0x28);
-        v = inp(SB + 5);
+        v = inp((unsigned short)SB + 5);
         vol &= 0xee;
         v &= 0x11;
         v |= vol;
