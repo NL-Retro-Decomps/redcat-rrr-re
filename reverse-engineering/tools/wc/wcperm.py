@@ -111,6 +111,33 @@ def externs(idents, texts=None):
     return out
 
 
+C_WORDS = {'if', 'while', 'for', 'switch', 'return', 'sizeof', 'do', 'else', 'case', 'goto', 'int', 'char', 'short',
+           'long', 'unsigned', 'signed', 'void', 'struct', 'union', 'const', 'volatile', 'float', 'double'}
+
+
+def prototypes(body, func, texts=None):
+    """a declaration for each function the body calls, so the permuter can type a call (2026-12-12: without them
+    every rewrite that touched a call died in ast_types.expr_type with KeyError: 'abs', 'fixmul', ...: 41 of the
+    first 1241 tries of the bull_crash_tick VPS grind). The declaration is rrr.h's (or the module's own, a
+    definition turned into one) when there is one, else `int NAME();`, which C accepts next to any real
+    prototype of a function with an int-compatible return; function-like macros get none (a declaration would
+    not survive their expansion when cc compiles base.c alone)."""
+    h = WATCOM_WORDS.sub('', re.sub(r'/\*.*?\*/|//[^\n]*', '', '\n'.join(texts or decl_texts()), flags=re.S))
+    macros = set(re.findall(r'^\s*#\s*define\s+(\w+)\(', h, re.M))
+    called = []
+    code = re.sub(r'/\*.*?\*/|//[^\n]*', ' ', WATCOM_WORDS.sub('', body), flags=re.S)   # "13 rows (decomp-..." is not a call
+    for m in re.finditer(r'(?<![.>\w])(\w+)\s*\(', code):
+        n = m.group(1)
+        if n not in C_WORDS and n != func and n not in macros and n not in called:
+            called.append(n)
+    out = []
+    for n in called:
+        m = re.search(r'^([A-Za-z_][^;{}()#=]*?[\s*])%s\s*\(([^;{}()]*)\)\s*[;{]' % re.escape(n), h, re.M)
+        out.append('%s%s(%s);' % (' '.join(m.group(1).split()) + ('' if m.group(1).rstrip().endswith('*') else ' '),
+                                  n, ' '.join(m.group(2).split())) if m else 'int %s();' % n)
+    return [re.sub(r'^static\s+', '', p) for p in out]
+
+
 STRUCT = re.compile(r'^struct\s+(\w+)\s*\{.*?^\};', re.M | re.S)
 
 
@@ -148,11 +175,12 @@ def setup(a):
         module = os.path.join(d, 'module', os.path.basename(a.src))
         shutil.copyfile(a.src, module)
     texts = decl_texts(src, a.func)
-    used = set(re.findall(r'\b\w+\b', body)) & typedef_names(texts)
+    protos = prototypes(body, a.func, texts)
+    used = set(re.findall(r'\b\w+\b', body + '\n'.join(protos))) & typedef_names(texts)
     stubs = ''.join('typedef int %s;\n' % t for t in sorted(used))
     ext = externs(set(re.findall(r'\b\w+\b', body)), texts)
-    stubs += ''.join(WATCOM_WORDS.sub('', st) + '\n' for st in structs(body + '\n'.join(ext), texts))
-    stubs += ''.join(e + '\n' for e in ext)
+    stubs += ''.join(WATCOM_WORDS.sub('', st) + '\n' for st in structs(body + '\n'.join(ext + protos), texts))
+    stubs += ''.join(e + '\n' for e in ext + protos)
     # pycparser does not know Watcom's keywords: base.c goes without them, and cc puts a candidate's body back
     # under the module's own signature
     open(os.path.join(d, 'base.c'), 'w').write(stubs + WATCOM_WORDS.sub('', body) + '\n')
