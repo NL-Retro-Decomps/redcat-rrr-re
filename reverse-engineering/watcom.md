@@ -117,6 +117,15 @@ into a `CONST` segment of the target, names a strength-reduced loop's base below
 `.work/scratch/NAME/`: context.h, NAME.c, target.asm and target.s. It prints the standalone score
 next to the in-module one, because decomp.me compiles the function on its own.
 
+### Self-hosted instance: decomp.retrodecomps.nl (2026-12-12)
+
+The user's own decomp.me instance. Unlike decomp.me it takes scripts: its API is decomp.me's
+(`/api/compiler`, `/api/platform`, POST `/api/scratch` with JSON name, compiler `wcc10.5`, platform
+`msdos`, compiler_flags `-bt=dos -3r -s -ox`, diff_label, target_asm, context, source_code). It has
+wcc9.5b/10.0a/10.0r/10.5/10.6 and the wpp twins. A POST returns the slug and a claim token (give the
+token to the user, do not commit it). First scratch: D860N, bull_crash_tick from
+`mkscratch.sh bull_crash_tick 0x19c8c`, compiles as C, score 430 of 49800 (our 3 rows). CONFIRMED
+
 ## The instruction scheduler (-or)
 
 `-ox` = `-oeilmr -s` here (CONFIRMED on init_objects: identical bytes); `-oeilm -s` leaves out `r`,
