@@ -103,7 +103,7 @@ def run_dir(name):
 
 
 def list_runs():
-    """every .work/perm/FUNC[.N] that wcperm.py setup made, newest log first (rescanned at most once a minute:
+    """every .work/perm/FUNC[.N] that the permuter ran in (it has FUNC[.N].log), newest log first (rescanned at most once a minute:
     .work/perm also holds tens of thousands of other entries)"""
     with lock:
         if time.time() - runs_cache[0] < 60:
@@ -115,8 +115,9 @@ def list_runs():
             if not m or not e.is_dir() or not os.path.isfile(os.path.join(e.path, 'settings.toml')):
                 continue
             log = e.path + '.log'
-            mtime = os.path.getmtime(log) if os.path.exists(log) else e.stat().st_mtime
-            out.append(dict(name=e.name, func=m.group(1), mtime=mtime, log=os.path.exists(log)))
+            if not os.path.exists(log):     # setup's own directory (vps.sh setup, verify): the permuter never ran in it
+                continue
+            out.append(dict(name=e.name, func=m.group(1), mtime=os.path.getmtime(log), log=True))
     out.sort(key=lambda r: -r['mtime'])
     with lock:
         runs_cache[:] = [time.time(), out]
