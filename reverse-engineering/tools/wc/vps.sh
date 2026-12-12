@@ -7,6 +7,7 @@
 #         reverse-engineering/tools/wc/vps.sh setup            # venv + deps + a permuter run dir
 #         reverse-engineering/tools/wc/vps.sh verify           # pipeline self-check: must print 3
 #         reverse-engineering/tools/wc/vps.sh grind [H] [J]    # H hours (default 24), J jobs (default nproc)
+#         reverse-engineering/tools/wc/vps.sh stop             # the grind: wcperm.py run and the permuter
 #         reverse-engineering/tools/wc/vps.sh status
 #         reverse-engineering/tools/wc/vps.sh ui [stop]  # read-only web page at https://$UI_HOST (grindui.py behind
 #                                  Traefik: Let's Encrypt, basic auth user 'grind', password asked once); the
@@ -55,10 +56,31 @@ grind)
     mkdir -p .work/pi
     nohup .work/venv/bin/python reverse-engineering/tools/wc/wcperm.py run \
         --hours "$h" --jobs "$j" src/crashbull.c:"$func" > .work/pi/grind.log 2>&1 &
+    echo $! > .work/pi/grind.pid
     sleep 5
     echo "grinding: ${h}h on ${j} jobs -> .work/pi/grind.log"
     echo "  watch:  tail -f .work/pi/grind.log ; tail -c 300 \$(ls -t .work/perm/*.log | head -1)"
-    echo "  stop:   pkill -f wcperm.py"
+    echo "  stop:   reverse-engineering/tools/wc/vps.sh stop"
+    ;;
+stop)
+    # wcperm.py run starts the permuter in its own session (its process group holds the workers), so killing
+    # wcperm.py alone leaves the permuter grinding (2026-12-13): stop both. Candidates already written stay;
+    # this skips run's closing rows.txt, which grindui.py's own counts stand in for.
+    cd "$root"
+    p=$(cat .work/pi/grind.pid 2>/dev/null || true)
+    if [ -n "$p" ] && kill -0 "$p" 2>/dev/null; then
+        groups=$(pgrep -P "$p" || true)          # the permuter: the leader of its process group
+        kill "$p"
+    else                                        # a grind started before grind.pid existed
+        pkill -f "^[^ ]*python[^ ]* [^ ]*wcperm.py run" || true
+        groups=$(pgrep -f "^[^ ]*python[^ ]* [^ ]*ext-permuter/permuter.py" | while read -r q; do ps -o pgid= -p "$q"; done | sort -u)
+    fi
+    for g in $groups; do kill -INT -"$g" 2>/dev/null || true; done
+    sleep 5
+    for g in $groups; do kill -KILL -"$g" 2>/dev/null || true; done
+    : > .work/pi/grind.pid
+    left=$(pgrep -fc "^[^ ]*python[^ ]* [^ ]*(ext-permuter/permuter.py|wcperm.py run)" || true)
+    echo "stopped; grind processes left: ${left:-0}"
     ;;
 ui)
     cd "$root"
