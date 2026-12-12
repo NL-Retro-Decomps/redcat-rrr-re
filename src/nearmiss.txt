@@ -359,6 +359,15 @@
    add a conflict (74) and they cost code (20-29 rows); removing the dead `t = n << 4;` costs 13.
    So no spelling found yet adds a temp without code. t70 (savings 0, raw place 2) is inert even
    at savings 40; t72 is the tail's movsx n (0x168b5).
+   Batch 2 (scratch map/b24.py, 33 single rewrites of every other statement and the local types:
+   call argument/result casts, sprite/period/anim/z/f1c constants, the condition, heading & 31
+   forms, tail casts, k int / x short / t short, declaration order): every 7-row one gives the
+   allocator a list IDENTICAL to base (same 73 conflicts, same savings sequence - checked for all
+   50 inert variants of b23/b24); every one that changes the list changes code (9-65 rows).
+   optsweep.sh: 34 option sets, none below 7. follower_tick is alone in shadeobj.c, so no
+   earlier function carries state. CONFIRMED for everything tried: inside this text the
+   register-sort input is fixed; the oracle's "two extra temps" is not reachable by in-function
+   rewrites found so far. PARKED.
    Head: `t = n << 4;` before the call (dead store, CSE keeps its shl); tail: permuter holders
    `a = &animset[objects[n].anim]; k = a->steps[...].frame; x = (bodies[n].x >> 16) - frames[k].f8;
    objects[n].x = x - 16;` (each alone worse). 25 single same-code rewrites (operand orders, 0x20,
