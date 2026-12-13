@@ -33,12 +33,11 @@ void __cdecl fg_getdacs(int colour, int n, void *rgb);  /* 0x368c2, Fastgraph 4.
 void __pascal RESET_VGA_PALETTE(short n, int v)
 {
     unsigned char pal[768];
-    int count = n;
-    int i = 0;
+    int i;
 
-    for (i = 0; i < count; )
+    for (i = 0; i < n; )
         pal[i++] = v;
-    fg_setdacs(0, count, pal);
+    fg_setdacs(0, n, pal);
 }
 
 void __pascal GET_VGA_PALETTE(unsigned char *rgb, short n)

@@ -153,12 +153,10 @@ void camera_ease_to(int x, int y, int vx, int vy)
 {
     short vw, vh;
     short tx, ty;
-    unsigned t;
 
     vw = view_tiles_w + 1;
-    t = (map_w - vw) << 5;      /* 15 -> 3 rows; the clamp below repeats it (dropping either costs 55+) */
     vh = view_tiles_h + 1;
-    tx = x - (vw << 4) + ((vx < 0 ? -1 : vx > 0) << 6);
+    tx = x - vw * 16 + (vx < 0 ? -1 : vx > 0) * 64;
     ty = y - vh * 20 + (vy < 0 ? -1 : vy > 0) * 80;
     scroll_step_x = (tx - scroll_x) >> 4;
     if (tx != scroll_x)
@@ -168,14 +166,12 @@ void camera_ease_to(int x, int y, int vx, int vy)
         scroll_y += scroll_step_y;
     if (scroll_x < 0)
         scroll_x = 0;
-    t = (map_w - vw) << 5;
-    if (scroll_x > t)
-        scroll_x = t;
+    if (scroll_x > (map_w - vw) * 32)
+        scroll_x = (map_w - vw) * 32;
     if (scroll_y < 0)
         scroll_y = 0;
-    t = (map_h - vh) * 40;
-    if (scroll_y > t)
-        scroll_y = t;
+    if (scroll_y > (map_h - vh) * 40)
+        scroll_y = (map_h - vh) * 40;
     tile_x = scroll_x / 32;
     tile_y = scroll_y / 40;
 }
