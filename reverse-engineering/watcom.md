@@ -100,8 +100,9 @@ More from the DKj58 session (chat 2026-11-26):
 - RETRACTED: "decomp.me has no Watcom 10.5 preset" - a search missed the `wcc10.5`/`wpp10.5` entries.
 - Permuters: decomp-permuter (simonlindholm, MIT; clone in `.work/ext-permuter`, 860b6d9) drives
   Watcom fine: CONFIRMED 2026-12-06. It has undocumented x86 support (ELF e_machine 3) and an
-  `objdump_command` override; `tools/wc/wcperm.py` gives it a stub ELF target, a compile.sh into
-  the emulated wcc386 and an objdump-style listing of both sides (MATCHING.md section 5). The Daggerfall decomp (brotchie) is a byte-identical Watcom 10.0a
+  `objdump_command` override; `grind` (../grind-machine/app, which replaced `tools/wc/wcperm.py`
+  2026-12-13) gives it a stub ELF target carrying the game's bytes, a compile.sh into the emulated
+  wcc386 and an objdump-style listing of both sides (MATCHING.md section 4). The Daggerfall decomp (brotchie) is a byte-identical Watcom 10.0a
   rebuild of unoptimised code (`-od -s -of+ -4r -d2`); its `w10_frame.py` predicts the frame layout
   from the declarations and could replace declaration-order sweeps (not tried). Its
   `docs/natural_c.md` was not read.

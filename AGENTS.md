@@ -86,6 +86,10 @@ and logs to DEBUG.TXT. See `reverse-engineering/runtime-dosbox.md`.
 ```sh
 7z x -o.work/iso "Redcat Razende Rekenrace.iso"
 python3 -m venv .work/venv && .work/venv/bin/pip install capstone unicorn pillow
+# decomp-permuter runs, here or on the grind machine (grind.toml, MATCHING.md section 4)
+git clone https://github.com/simonlindholm/decomp-permuter .work/ext-permuter
+git -C .work/ext-permuter checkout 860b6d95b5350c2677c89b0c195c7bf3bb6bad0b
+.work/venv/bin/python -m pip install -e ../grind-machine/app
 # sibling titles with Watcom debug info (research/discoveries.md "Sibling Davilex titles")
 7z x -o.work/extra/stedentocht "Redcat Spannende Stedentocht.iso"   # topo.exe
 7z x -o.work/extra/kleurboek "Redcat - Het Levende Kleurboek.iso"   # RKLEUR.EXE

@@ -177,11 +177,16 @@ commit as the code that adds a MATCH, and only after `src/check.sh` shows the co
    stack displacements (two `[esp+...]` numbers differ), stop permuting spellings and compare frames:
    `reverse-engineering/tools/wc/stackmap.py .work/src/<MODULE>.OBJ rrr NAME` prints the slots a
    compiled function touches and the holes it leaves (see the frame-layout lever below).
-   **Then let decomp-permuter search** (2026-12-06):
-   `reverse-engineering/tools/wc/wcperm.py run [--hours 1] src/FILE.c:FUNC ...` runs it on the
-   emulated wcc386 with the game's bytes as target, each candidate compiled in place in a snapshot
-   of its module (about 5k tries an hour on 12 jobs; `--alone` is 21k but scores the wrong
-   target, GOTCHAS), and re-counts every candidate with fndiff into `.work/perm/FUNC[.N]/rows.txt`. Its first
+   **Then let decomp-permuter search** (2026-12-06) with `grind` (../grind-machine; `grind.toml`
+   here; install it with `.work/venv/bin/python -m pip install -e ../grind-machine/app`):
+   `.work/venv/bin/grind run [--hours 1] src/FILE.c:FUNC ...` runs it on this machine,
+   `grind submit [--hours 24] [--cores N] src/FILE.c:FUNC ...` on the grind machine (8 cores,
+   a queue; `grind status`, `grind cancel ID`, `grind pull` copies the results back into the
+   run directories, and `grind run .work/perm/FUNC.N` grinds on in one here). Either way the
+   emulated wcc386 compiles each candidate in place in a snapshot of its module (about 5k tries an
+   hour on 12 jobs; `--alone` is 21k but scores the wrong target, GOTCHAS), with the game's bytes
+   as target, and every candidate is re-counted with fndiff's count into
+   `.work/perm/FUNC[.N]/rows.txt`, the best 20 kept. Its first
    twenty hours took camera_follow to MATCH (19 -> 0), bull_crash_tick 42 -> 3, muis_tick 24 -> 21
    and camera_ease_to 15 -> 3, with spellings no hand sweep had tried (GOTCHAS, Matching). Apply a
    candidate to the real module, score it there, and read it for meaning before keeping it.

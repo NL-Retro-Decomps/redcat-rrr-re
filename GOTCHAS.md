@@ -174,7 +174,7 @@ the game go in `research/discoveries.md`); delete an entry when it stops being t
   is `mov eax, 0x6fbe8`; it is a basic block of `player_crash_tick` 0x19497, and `entries.py` still
   calls it `loose ... own boundary`. Check the bytes around a "call" before splitting a function.
 
-- **decomp-permuter (`wcperm.py run`) finds what hand sweeps miss; check each find three ways.**
+- **decomp-permuter (`grind run`/`grind submit`, was `wcperm.py run`) finds what hand sweeps miss; check each find three ways.**
   Wins so far are spellings nobody writes on purpose: a store into a dead local inside an
   expression (`(h = waypoint2[i].x) >> 16`, bull_crash_tick 42 -> 13), one shift split in two
   (`(z >> 3) >> 13`, muis_tick 24 -> 21), a copy into a dead local before a compare (`y = ty; if (y
@@ -182,7 +182,7 @@ the game go in `research/discoveries.md`); delete an entry when it stops being t
   3), an empty `do { } while (0);` as a basic-block boundary (init_objects 2 -> 0 bytes). Check
   (1) rows in the real module, with the WHOLE candidate function: wcc386 -ox codes a function
   differently depending on the functions AFTER it in the file (camera_follow: 10 alone or with rrr.c up
-  to turn_tbl_init, 5 from merge_tbl_init on, 9 with one trivial function after it), so wcperm now
+  to turn_tbl_init, 5 from merge_tbl_init on, 9 with one trivial function after it), so grind
   compiles in place by default; and never judge a find by re-typing the parts that look relevant -
   camera_follow's MATCH sat in a candidate rejected twice that way (17 and 33 by hand, 0 whole); (2) meaning:
   it also emits dead code before a switch's first case label, `float` round trips and
