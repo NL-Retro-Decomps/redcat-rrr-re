@@ -10,23 +10,16 @@
 
 /* ---- 0x167aa -------------------------------------------------------------------------------- */
 
-/* differs: 7 rows (2026-12-10; was 9), and regswap.py says they are ONE register tie: exchanging
-   conflicts 41 and 53 of sort 1 (both savings 2) gives 0 rows, length and all. Left are the
-   `frame = 32` store's EAX/EDX mirror, the animset lookup's EAX/ESI mirror and the boundary push row.
-   The head is the game's now: `t = n << 4;` is a dead store (t is the call's result one line on),
-   but CSE (cse.c ProcessExpr, RESULT_DIES) has already moved its `shl` into a temp that the later
-   objects[n] index reuses, so n << 4 is computed before the call (`cwde; mov esi,eax; dec eax;
-   shl esi,4`). Without it the extended n lives across the call and no allocation order gives the
-   game's head (5330 moves, 1500 random orders). The `a`/`x` holders came from decomp-permuter and
-   only pay together (both 7; `a` alone 36, `x` alone 19, `t = n << 4` alone 17).
-   41 -> 13 rows came earlier from the damage/fuel test: the game's fall-through arm is the 32 store,
-   so it wrote the negated-and form `!(damage > 0 && fuel > 0)` (30 rows more as `<= 0 ||`). The
-   module split (its own epilogue, header above) took 4 more. The full record is in src/nearmiss.txt. */
+/* MATCH (2026-12-13). The head is `t = n << 4;` before the call: a dead store (t is the call's
+   result one line on), but CSE (cse.c ProcessExpr, RESULT_DIES) has already moved its `shl` into a
+   temp that the later objects[n] index reuses, so n << 4 is computed before the call (`cwde;
+   mov esi,eax; dec eax; shl esi,4`). With that head the plain spelling is the game's: the
+   `<= 0 ||` damage/fuel test and objects[n].x in one expression, no holder locals (the permuter's
+   `x` holder and the negated-and test were the 7-row register tie). Record in src/nearmiss.txt. */
 int follower_tick(short n)
 {
     short k;
     int t;
-    int x;
     struct animset *a;
 
     t = n << 4;
@@ -42,16 +35,13 @@ int follower_tick(short n)
     bodies[n].z = 0;
     bodies[n].f1c = -100000;
     objects[n].anim = 4;
-    if (!(stats[bodies[t].stats].damage > 0 && stats[bodies[t].stats].fuel > 0))
+    if (stats[bodies[t].stats].damage <= 0 || stats[bodies[t].stats].fuel <= 0)
         objects[n].frame = 32;
     else
         objects[n].frame = stats[bodies[t].stats].heading & 31;
     a = &animset[objects[n].anim];
     k = a->steps[objects[n].frame].frame;
-    x = (bodies[n].x >> 16) - frames[k].f8;
-    objects[n].x = x - 16;
+    objects[n].x = (bodies[n].x >> 16) - frames[k].f8 - 16;
     objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - frames[k].fa;
     return 0;
 }
-
-

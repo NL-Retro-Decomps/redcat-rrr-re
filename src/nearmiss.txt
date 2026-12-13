@@ -315,7 +315,8 @@
    halves are independent and each spelling reaches only one: the switch keeps the game's registers
    and pays Watcom's range tree, every if-chain lands the game's two tests and pays the mirrored
    period store - see the differs note in src/heap.c. SKIP: the game is an if/else-if chain keeping n*16 in EAX and objects in EDX per arm; our switch has the game's registers but Watcom's compare tree and a recomputed n<<4 in default (8 rows, 306 vs 301 B), every if-shape has the game's tree but mirrors the registers (11 rows, 299 B). 2026-11-26: ~150 more (types, alloc spelling, switch/if hybrids, n copies, .work/probe/sd1-sd4) - see the differs note in src/heap.c
-7 0x167aa follower_tick  2026-12-10: 9 -> 7, and the 7 are ONE savings-2 tie (regswap: sort 1 41<->53 -> 0 rows).
+0 0x167aa follower_tick  MATCH 2026-12-13: with the `t = n << 4;` head in place, the PLAIN spelling matches - no `x` holder, the `damage <= 0 || fuel <= 0` test (not the negated-and form), objects[n].x as one `(bodies[n].x >> 16) - frames[k].f8 - 16` expression, `a = &animset[...]` kept. The earlier "`<= 0 ||` costs 30" and the a/x-holder findings below were measured before the head was fixed and did not carry over: re-test spellings dropped before a later lever landed. History below.
+   2026-12-10: 9 -> 7, and the 7 are ONE savings-2 tie (regswap: sort 1 41<->53 -> 0 rows).
    2026-12-11 givereg.py (GiveBestReg oracle): CONFIRMED the C is complete - the 7 rows are exactly
    two register CHOICES: decision 40 (t56, savings 2, candidates eax:4 edx:0 ebx:0 esi:0 edi:0 ebp:0
    -> ours EAX) and decision 41 (t73, savings 2, eax:2 esi:0 edi:0 ebp:0 -> ours EAX). Forcing
