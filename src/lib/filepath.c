@@ -1,18 +1,11 @@
 /* filepath.c - Davilex WINLIB (C:\PROTMOD\WINLIB\mgl2\fg2\filepath.c): which drive the game's
    data files are on. All four functions the siblings' debug info (RKLEUR, topo, REKEN) names for
-   filepath.c, in address order: get_cd_drive 0x217b9, is_cdrom_drive 0x217bf (a 5-row near miss,
-   see its note), locate_cd_rom 0x21815 (RRR's own variant, rrr_libmap's `unknown` row) and
+   filepath.c, in address order: get_cd_drive 0x217b9, is_cdrom_drive 0x217bf, locate_cd_rom 0x21815 (RRR's own variant, rrr_libmap's `unknown` row) and
    file_path 0x218e4, then the module's _DATA. REKEN writes the
    names with WCC's register-call decoration (`is_cdrom_drive_`), so the C names have none. */
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
-
-/* Watcom's character-class table: CLIB3R.LIB module `istable` (CONST2, 257 bytes), which clib's own
-   ctype modules reach through the EXTDEF `__IsTable` (CONFIRMED: isalpha/isalnum/isdigit in
-   CLIB3R.LIB all carry that fixup). Entry i holds the classes of character i-1, hence the +1 index
-   here; _UPPER|_LOWER = 0x40|0x80 (H/CTYPE.H). */
-extern char __IsTable[];                    /* 0x551e0 */
 
 /* SPECULATIVE names: REKEN's debug info names filepath.c's globals `_cd_drive` and `_cd_directory`;
    in RRR.EXE the davilex-diff function 0x21815-0x218e3 writes a byte at 0x7f96c (get_cd_drive
@@ -30,47 +23,47 @@ extern void exit(int status);                   /* 0x20cf1, clib (a register cal
 
 extern void debugmsg(const char *fmt, ...);  /* 0x1f063, WINLIB rctools.c; cdecl (pushed args) */
 
-/* INT 2Fh multiplex calls, inline: nothing in RRR.EXE's own C range does an `int`, so WINLIB does
-   it here (0x217e8-0x217ef and 0x217f7-0x217fe). SPECULATIVE spelling - the game's bytes are
-   `mov eax,0x1500; xor ebx,ebx; int 0x2f; mov eax,ebx` and `mov eax,0x150b; mov ecx,edi;
-   int 0x2f`; a `parm [eax] [ebx] value [ebx]` aux instead tests EBX directly (no `mov eax,ebx`),
-   and no aux that keeps EDI live leaves the drive number in EDI. */
-int ifs_multiplex(void);
-#pragma aux ifs_multiplex = "mov eax, 0x1500" "xor ebx, ebx" "int 0x2f" "mov eax, ebx" value [eax] modify [eax ecx edx edi];
-int ifs_drive_types(int fn, int drive);
-#pragma aux ifs_drive_types = "int 0x2f" parm [eax] [ecx] value [eax] modify [ebx ecx edx];
+/* Both INT 2Fh multiplex calls are ONE inline aux taking the drive number in EDI: nothing in
+   RRR.EXE's own C range does an `int`, so WINLIB does it here (0x217e8-0x217fe). `parm [edi]` is
+   what puts the `sub edi,0x41` before the first INT 2F, and the aux body's own `or eax,eax` is the
+   test WCC would have written as `test eax,eax`. The label names are ours. */
+unsigned int check_cdrom(int drive);
+#pragma aux check_cdrom = \
+    "mov eax, 0x1500" \
+    "xor ebx, ebx" \
+    "int 0x2f" \
+    "mov eax, ebx" \
+    "or eax, eax" \
+    "je not_inst" \
+    "mov eax, 0x150b" \
+    "mov ecx, edi" \
+    "int 0x2f" \
+    "jmp done" \
+    "not_inst:" \
+    "mov eax, -1" \
+    "done:" \
+    parm [edi] \
+    value [eax] \
+    modify [ebx ecx edx];
 
-/* differs: 5 rows, all the drive number's register and its `sub` - the game has
-   `movzx edi,dl; sub edi,0x41` before the first INT 2F and uses EDI; we get ESI and the `sub` after
-   the call. Tried 2026-11-29 (.work/pi/is_cdrom_drive/v.py, v2.py, v3.py, v4.py, psweep 120 orders):
-   the `(unsigned char)(d + 1)` cast (17 -> 11, kept), the aux body copy `mov eax,ebx` (11 -> 5,
-   kept), aux `modify` lists +esi/+ebx/+edi/exact (5-14), `int n`/`unsigned int n`/`char n`,
-   declaration order, `d - 'A'` as the call argument (8), `parm [edi]` with `n` passed (compile
-   error), if/else arm order, `if (r != 0)`, `int r` with `(unsigned int)r <= 0`. */
 /* 0x217b9 (RKLEUR/topo/REKEN filepath.c get_cd_drive_, first in the module). */
 char get_cd_drive(void)
 {
     return cd_drive[0];
 }
 
-/* short: locate_cd_rom tests the result with `cmp ax,1` (0x21884); the function's own bytes are
+/* MATCH 2026-12-13: one aux for both INT 2F calls (above) and ctype.h's isalpha, which is the
+   `_IsTable[(unsigned char)(d + 1)] & 0xc0` test the bytes show. Was 5 rows with two auxes and the
+   table test written out (src/nearmiss.txt).
+   short: locate_cd_rom tests the result with `cmp ax,1` (0x21884); the function's own bytes are
    the same either way. */
 short is_cdrom_drive(unsigned char drive)
 {
-    unsigned char d;
-    unsigned int r;
-    int n;
+    unsigned char d = toupper(drive);
 
-    d = toupper(drive);
-    if (!(__IsTable[(unsigned char)(d + 1)] & 0xc0))
+    if (!isalpha(d))
         return 0;
-    n = d - 'A';
-    r = ifs_multiplex();
-    if (r)
-        r = ifs_drive_types(0x150b, n);
-    else
-        r = -1;
-    if (r <= 0)
+    if (check_cdrom(d - 'A') <= 0)
         return 0;
     return 1;
 }
