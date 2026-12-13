@@ -11,7 +11,10 @@
    0x190000 boost limit instead of 0x170000 and anim set 0x36 instead of 0x46 - but it also has the
    racer-racer contact test the other crash ticks do without (0x55ff4 records that it bounced),
    which is why it is the bigger of the two. */
-/* differs: 3 rows since 2026-12-06 (the h store in the waypoint test, f = 4 for racer_bounce with d declared before h, the vy self-store in want case 3; was 185 -> 153 -> 128 -> 42 -> 13 -> 11), 1949 of the game's 1950 bytes; nmrefs 147/147 refs
+/* MATCH since 2026-12-13 (decomp scratch mboaW): the heading test through an `int diff` local,
+   the `go == 0` arm as `switch (f24) { case 0: ... case 3: break; }`, `f24 = 3` in the boost arm,
+   `racer_bounce(n, 4)`, and none of the permuter's no-op stores. History below.
+   Was: 3 rows since 2026-12-06 (the h store in the waypoint test, f = 4 for racer_bounce with d declared before h, the vy self-store in want case 3; was 185 -> 153 -> 128 -> 42 -> 13 -> 11), 1949 of the game's 1950 bytes; nmrefs 147/147 refs
    the same. What took it from 128 to 42 (2026-11-26, .work/probe/bcx), each behaviour-neutral:
    `go = 0;` first, so the game's `xor ebp, ebp` holds go in EBP and serves the f1c store (the
    other crash ticks keep it third); the racer_contact test with its true arm first (the game's
@@ -54,10 +57,11 @@ int bull_crash_tick(short n)
     int go;
     unsigned want;
     int m;
+    unsigned f;
     int d;
     int h;
     short k;
-    unsigned f;
+    int diff;
 
     go = 0;
     bodies[n].f1c = 0;
@@ -68,8 +72,7 @@ int bull_crash_tick(short n)
     d = fixdiv(0x1e0000, stats[bodies[n].stats].mass);
     if (lights_done) {
         if (!finished2) {
-            /* 42 -> 13 rows (decomp-permuter): the waypoint x through h, which is only read after its next store */
-            if (abs((bodies[2].x >> 16) - ((h = waypoint2[waypoint_index2].x) >> 16))
+            if (abs((bodies[2].x >> 16) - (waypoint2[waypoint_index2].x >> 16))
                     + abs((bodies[2].y >> 16) - (waypoint2[waypoint_index2].y >> 16)) < 0x28) {
                 ai_waypoint_action(n, waypoint_index2);
                 if (!finished2 && waypoint_index2 < waypoint_count2 - 1)
@@ -78,7 +81,8 @@ int bull_crash_tick(short n)
             if (!ai_unstick(n)) {
                 h = get_obj_2_pos_direction(2, waypoint2[waypoint_index2].x,
                                           waypoint2[waypoint_index2].y);
-                if (h - stats[bodies[n].stats].heading && h != -1)
+                diff = h - stats[bodies[n].stats].heading;
+                if (diff && h != -1)
                     stats[bodies[n].stats].heading =
                         turn_tbl[h][stats[bodies[n].stats].heading];
             }
@@ -115,32 +119,35 @@ int bull_crash_tick(short n)
                 stats[bodies[n].stats].f24 = 0;
                 break;
             case 3:
-                    bodies[n].vy = bodies[n].vy;    /* 11 -> 3 rows (decomp-permuter): a no-op store, LIKELY what is left of a vy update */
-                    bodies[n].speed += d << 4;
-                    stats[bodies[n].stats].f24 = want;
-                    stats[bodies[n].stats].boosts--;
+                bodies[n].speed += d << 4;
+                stats[bodies[n].stats].f24 = 3;
+                stats[bodies[n].stats].boosts--;
                 break;
             }
         } else {
-            if (stats[bodies[n].stats].f24 <= 0) {
-            if (v55ff8) {
-                if (bodies[n].speed < stats[bodies[n].stats].top_speed) {
-                    v71918++;
-                    bodies[n].speed += d;
-                    if (v71918 > 3) {
-                        spawn_puffs(1, 2, 100);
-                        v71918 = 0;
+            switch (stats[bodies[n].stats].f24) {
+            case 0:
+                if (v55ff8) {
+                    if (bodies[n].speed < stats[bodies[n].stats].top_speed) {
+                        v71918++;
+                        bodies[n].speed += d;
+                        if (v71918 > 3) {
+                            spawn_puffs(1, 2, 100);
+                            v71918 = 0;
+                        }
+                    }
+                    if (v55ffc) {
+                        if (bodies[n].speed > -0x40000)
+                            bodies[n].speed -= d;
                     }
                 }
-            }
-            if (v55ffc) {
-                if (bodies[n].speed > -0x40000)
-                    bodies[n].speed -= d;
-            }
-            if (v56004)
-                stats[bodies[n].stats].heading = (stats[bodies[n].stats].heading + 1) & m;
-            if (v56000)
-                stats[bodies[n].stats].heading = (stats[bodies[n].stats].heading + m) & m;
+                if (v56004)
+                    stats[bodies[n].stats].heading = (stats[bodies[n].stats].heading + 1) & m;
+                if (v56000)
+                    stats[bodies[n].stats].heading = (stats[bodies[n].stats].heading + m) & m;
+                break;
+            case 3:
+                break;
             }
         }
     } else if (wait2)
@@ -173,13 +180,12 @@ int bull_crash_tick(short n)
     }
     if (lights_done && !finished2)
         ai_unstick(n);
-    f = 4;                      /* 13 -> 11 rows with d declared before h (decomp-permuter); f is dead here */
     ground_check(n);
     bodies[n].x += bodies[n].vx;
     bodies[n].y += bodies[n].vy;
     if (racer_contact(n, 4)) {
         if (!v55ff4) {
-            racer_bounce(n, f);
+            racer_bounce(n, 4);
             v55ff4 = 1;
         }
     } else

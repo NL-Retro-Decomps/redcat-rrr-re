@@ -18,6 +18,12 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-13: bull_crash_tick 0x19c8c, camera_ease_to 0x13a78 and RESET_VGA_PALETTE 0x32241 MATCH -
+   baseline 478 -> 481.** All three from scratches on decomp.retrodecomps.nl (mboaW, G8mrg, RKQ8j), each
+   checked in its module by src/check.sh. bull_crash_tick: the switch-guard text plus an `int diff` local
+   for the heading test, without the permuter's no-op stores; camera_ease_to: no `t` local, multiplies
+   instead of shifts; RESET_VGA_PALETTE: no count local. Spellings in src/nearmiss.txt.
+
 0. **DONE 2026-12-11, differently: no LatePick under -3r; `givereg.py` built instead.** The
    paper's LatePick is LdStAlloc's rover (x86ldstr.c), and 10.5's LdStAlloc 0x6c81c returns at once
    for CPU level 3 (CONFIRMED, open question 38). The register CHOICE per conflict is now visible and
