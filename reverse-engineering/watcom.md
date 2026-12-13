@@ -126,6 +126,12 @@ wcc9.5b/10.0a/10.0r/10.5/10.6 and the wpp twins. A POST returns the slug and a c
 token to the user, do not commit it). First scratch: D860N, bull_crash_tick from
 `mkscratch.sh bull_crash_tick 0x19c8c`, compiles as C, score 430 of 49800 (our 3 rows). CONFIRMED
 
+### Watcom 10.0a
+
+`.work/watcom/iso10a/WATCOM` (the 10.0a CD's tree) runs as it is: `WC=.work/watcom/iso10a/WATCOM
+reverse-engineering/tools/wc/wcc.sh DIR FILE.C ...` prints "Version 10.0a". Tried on tracker.c 2026-12-13: the
+same rows as 10.5 for play_mod/play_mod_v2/stop_mod.
+
 ## The instruction scheduler (-or)
 
 `-ox` = `-oeilmr -s` here (CONFIRMED on init_objects: identical bytes); `-oeilm -s` leaves out `r`,

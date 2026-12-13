@@ -21,8 +21,9 @@ Short: where the project stands, and what is next. History is in git; no diary.
 0. **2026-12-13: is_cdrom_drive 0x217bf MATCH - baseline 481 -> 482.** Both INT 2Fh calls are one
    `#pragma aux` with `parm [edi]` (the game's `sub edi,0x41` before the first int 0x2f, and the
    aux body's own `or eax,eax`), and `isalpha(d)` replaces the written-out __IsTable test.
-   play_mod 0x3a406 and play_mod_v2 0x3a2fa's notes call their `mov edx,1` + `movsx` pair the same
-   wall as RESET_VGA_PALETTE's and is_cdrom_drive's; both of those now MATCH, so look at it again.
+   play_mod 0x3a406 / play_mod_v2 0x3a2fa (6/11 rows) were looked at again the same day: their
+   `mov edx,1` + `movsx edx,dx` is a short WCC does not fold, which neither match involved; 13 more
+   spellings, aux forms, an inlining helper and Watcom 10.0a all leave 6/11 (src/nearmiss.txt).
 
 0. **2026-12-13: bull_crash_tick 0x19c8c, camera_ease_to 0x13a78 and RESET_VGA_PALETTE 0x32241 MATCH -
    baseline 478 -> 481.** All three from scratches on decomp.retrodecomps.nl (mboaW, G8mrg, RKQ8j), each
