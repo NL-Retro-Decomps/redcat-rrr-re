@@ -17,3 +17,7 @@ permuter = ".work/ext-permuter"
 
 [remote]
 hub = "https://grindmachine.retrodecomps.nl"   # over HTTPS with ~/.config/grind/token
+
+[volunteers]                       # volunteers' machines (grind worker) may run shards of its jobs
+allow = true
+name = "redcat-rrr-re"
