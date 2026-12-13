@@ -724,6 +724,20 @@ Q6; history in QUEUE.md Q5, src/muis.c))
    applied (src/ stays at 3); the chain gains ~15-35 rows per 2 h run. givereg.py --try-all on the
    3-row text (867 single register-choice forces in GiveBestReg): none below 3. A 2 h permuter run from 3 (.work/perm/bull_crash_tick.7, 20218 iterations)
    found nothing below 3.
+   2026-12-13: the switch-guard spelling (pasted by the human, "it got down"; scratch .work/pi/bct-add/A.c): the else arm as
+   `switch (stats[bodies[n].stats].f24) { case 0: ...; case 3: break; }`, v55ffc nested inside v55ff8, `unsigned f`
+   declared first. CONFIRMED by local 10.5 compile: the switch emits the game's guard exactly (`mov edx,[f24];
+   test edx,edx; ja` at 0x19f82) and the function becomes the game's exact 1950 B - the 3-row text's one-byte guard gap
+   disappears - but 13 rows, not fewer, all register/SIB variants, no op-diffs, and the two clusters are the human's two
+   ties: the turn_tbl block 0x19dde-0x19e0e (offsets 0x152-0x182; the game keeps the stats index in EDX, the *48 stats
+   address in EAX, h in EBX, ours EAX/ECX) and the v55ffc block 0x19fe3-0x19feb (offsets 0x357-0x35f; the game keeps n in
+   EBX via `movsx ebx,si`, ours EDX) - the n*40/stats*48 holder class of the 42-row era. The permuter's tweaks do not
+   transfer to this text: the h store costs 109 rows (B.c), the vy self-store is neutral (E.c, 13), `unsigned f` first on
+   the 3-row text costs 60 (O3.c, 63 rows, 1943 B), the old declaration order on the new text 42 (D2.c), the new text
+   with the `if (f24 <= 0)` guard 87 (G2.c), nesting alone on the old text stays 3 (O2.c) - the guard switch carries the
+   new text (87 -> 13) and the declarations must move with it. src/ keeps the 3-row text (3 < 13).
+   givereg.py --try-all on A.c: 867 forces, log .work/pi/bct-add/givereg-A.log; a force at 0 rows would name the one
+   choice the game made and point the natural-spelling search, it is not itself a MATCH.
    2026-12-06: 11 -> 3 by a third run (`bodies[n].vy = bodies[n].vy;` first in the want case-3 arm, a no-op store that leaves the size at 1949 B and moves the allocation; .work/perm/bull_crash_tick.3). 13 -> 11 by a second run (`f = 4;` after the ai_unstick test, `racer_bounce(n, f)`, and `int d` declared before h - the declaration alone 46, f alone 13; .work/perm/bull_crash_tick.2). 42 -> 13 rows, 1949 of 1950 B, by decomp-permuter (`(h = waypoint2[waypoint_index2].x) >> 16` in the distance test; h is next read after its get_obj_2_pos_direction store; .work/perm/bull_crash_tick). Was: ON2: 2026-11-28 15 variants (dlate, dinblock, dinline, wantisf, misint,
 declrev, declk, mlit, guardswap, headswap, demail, v7local, fint, guardnot, wantint_demail), best 42
 rows (control; demail, fint, guardswap and wantint_demail also 42) - where d is materialised, want
