@@ -18,6 +18,9 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-13: clear_repeats 0x35524 MATCH - baseline 482 -> 483.** A `long j` copy of i and a `for`
+   loop (src/lib/automato.c note); automato.c is complete (6 of 6) and its code fixups all agree.
+
 0. **2026-12-13: is_cdrom_drive 0x217bf MATCH - baseline 481 -> 482.** Both INT 2Fh calls are one
    `#pragma aux` with `parm [edi]` (the game's `sub edi,0x41` before the first int 0x2f, and the
    aux body's own `or eax,eax`), and `isalpha(d)` replaces the written-out __IsTable test.

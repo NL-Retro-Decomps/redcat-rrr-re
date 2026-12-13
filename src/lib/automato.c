@@ -81,28 +81,17 @@ void set_pattern(automaton *a)
     }
 }
 
-/* differs: 7 rows, floor after two vbatch batches of 12 (.work/pi/clear_repeats v.py/v2.py). What we
-   have reproduces the game's loop body instruction for instruction - `inc eax` (the &a->repeat[i-1]
-   pointer), `inc edx` (i), `mov byte [eax+0xb],0` at 0x3552e-0x35530 - but not its surroundings: the
-   game saves and relocates ECX (`push ecx` 0x35524, `mov ecx,eax` = a, then the dead `mov eax,edx`,
-   then `lea eax,[edx+ecx]` for the loop-invariant a+i), and its test sits at the bottom behind an entry
-   `jmp` (0x3552c/0x35534 `cmp edx,ebx; jle`), ours at the top. Tried and no better (7 rows): this
-   `while (i <= n) { a->repeat[i] = 0; i++; }`, `*(a->repeat + i) = 0; i++;`, `while (n >= i)`; 8 rows:
-   `for ( ; i <= n; ) { a->repeat[i] = 0; i++; }`, `for ( ; i <= n; ) a->repeat[i++] = 0;`,
-   `for ( ; i <= n; i++) a->repeat[i] = 0;`, `++i`, `(char *)a` + `p[i + 11]`; 9-11: `i++` first with
-   `repeat[i-1]`, `while (i++ <= n)`, `do {} while`, `unsigned char *p = &a->repeat[i]`, `p[i]`.
-   An unused 4th parameter (to force the ECX save) does not compile: reset_repeats already calls it with
-   three. ON: 2026-11-30 24 variants (control, for-inc-tail, for-postinc, while-postinc,
-   while-body-postinc, while-store-inc, for-inc-tail-brace, do-while, for-tail-postinc, ptr, ptr2,
-   for-semicolon, for-tail-store-inc, for-tail-postinc, for-tail-prefixinc, while-reverse-test,
-   castchar, castchar-for, 4param, 4param-for, ptrplus, ptrplus-pre), best 7 rows (while-store-inc,
-   while-reverse-test, ptrplus). */
+/* MATCH 2026-12-13 (22 bytes, all fixups agree): a `long j` copy of i and a `for` loop. The long copy
+   makes WCC save and relocate ECX as the game does (`push ecx; mov ecx,eax` = a, the dead
+   `mov eax,edx`, `lea eax,[edx+ecx]`), and the `for` gives the rotated loop (entry `jmp`, bottom
+   `cmp edx,ebx; jle`). Compiled on its own (a decomp scratch) the lea's base/index order differed
+   ([edx+ecx] against the game's [ecx+edx]); in its module it is the game's. Was: a 7-row SKIP after
+   ~45 spellings (src/nearmiss.txt). */
 void clear_repeats(automaton *a, int i, int n)
 {
-    while (i <= n) {
-        a->repeat[i] = 0;
-        i++;
-    }
+    long j = i;
+    for (; j <= n; j++)
+        a->repeat[j] = 0;
 }
 
 void reset_repeats(automaton *a)
