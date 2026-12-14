@@ -18,6 +18,14 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-14: fill_event 0x03bb90 MATCH - baseline 486 -> 487.** src/lib/read.c, 181 bytes,
+   all fixups agree. The 9 scheduler rows were statement order: `ev->instrument = ...` moved
+   before `ev->param = d;` (sample, instrument, param, period, note) lets WCC interleave the
+   instrument and period chains as the game does and keeps find_note's argument in DX (0x3bbea
+   `movsx eax,dx`) instead of reloading `ev->period` (0x3bbec). Found by the grind-machine permuter
+   (job fill_event-20261214124847-vcen, base 9 -> 0). The next OPEN near-miss line is muis_tick
+   0x130f8 (15 rows).
+
 0. **2026-12-14 (next batch): four permuter runs, no MATCH; the four are SKIP, mod_init_tables
    LAYOUT.** snd_src_fseek (2 h job -20261214073612-iiha, base 15 -> 2, an undefined-helper call),
    play_mod_v2 (1 h -20261214073612-cstk, 11 -> 5, a `(float)` round trip on the size), play_mod
@@ -25,8 +33,8 @@ Short: where the project stands, and what is next. History is in git; no diary.
    an uninitialized `v`) - every winner is a semantic change and none was applied. mod_init_tables
    0x2a281 is LAYOUT: the one-byte `je` at +8 is the compiler's shared-`ret` choice (game forward to
    readjust_pitch's, ours back to create_step_table's); ten block-boundary spellings and Watcom 10.6
-   leave it. src/nearmiss.txt has the job ids and evidence. The next OPEN near-miss line is
-   fill_event 0x03bb90 (9 rows).
+   leave it. src/nearmiss.txt has the job ids and evidence. fill_event was the next line and has
+   since MATCHed (see the entry above).
 
 0. **2026-12-14: g_fg_mouse_set 0x295bb MATCH - baseline 485 -> 486.** src/lib/mouse.c, 469 bytes,
    all fixups agree. The mode-0 arm re-reads the image expression inside its

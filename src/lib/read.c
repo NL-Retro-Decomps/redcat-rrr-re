@@ -207,9 +207,9 @@ void fill_event(event *ev, FILE *f)
     c = checkgetc(f);
     d = checkgetc(f);
     ev->sample = c & 0xf;
+    ev->instrument = (c >> 4) | (a & 0x10);
     ev->param = d;
     ev->period = b | ((a & 0xf) << 8);
-    ev->instrument = (c >> 4) | (a & 0x10);
     ev->note = find_note(ev->period);
     if (ev->period > 0xd60) {
 #line 182 "read.c"

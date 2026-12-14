@@ -204,6 +204,12 @@ Rules for the agent:
     (& 0xFFFF), setup_effect 17 -> 7 (uninitialized v); all four are now SKIP, and mod_init_tables
     is LAYOUT. The next OPEN near-miss line is fill_event 0x03bb90.
 
+  - 2026-12-14 (later): fill_event 0x03bb90 MATCH (src/lib/read.c, baseline 486 -> 487, job
+    fill_event-20261214124847-vcen, base 9 -> 0): the last 9 rows were statement order - moving
+    `ev->instrument = ...` before `ev->param = d;` (sample, instrument, param, period, note) lets
+    WCC interleave the two bit chains and keep find_note's argument in DX. The next OPEN near-miss
+    line is muis_tick 0x130f8 (15 rows).
+
 - [ ] **Q2 Map RRR.EXE's unidentified library code**
   Report: the human asked what a full-game byte match still needs (2026-11-25); 128,477 bytes of
   0x1B916-0x4142F are neither the game's C nor Watcom's clib/math.
