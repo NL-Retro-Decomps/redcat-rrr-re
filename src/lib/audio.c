@@ -116,13 +116,17 @@ void create_step_table(unsigned freq)
    `test edx,edx; je 0x2a2ac` (0x2a286) then `mov eax,edx` (0x2a28a) running straight into
    readjust_pitch at 0x2a28c is WCC's cross-function tail merge, like support.c's floadlow
    (GOTCHAS "Levers"): the two functions must be adjacent in the object, which address order gives. */
-/* differs: 11 bytes, same size, and fndiff shows 0 instruction rows - the one byte WCC gets wrong
+/* LAYOUT: 11 bytes, same size, and fndiff shows 0 instruction rows - the one byte WCC gets wrong
    is the `je` displacement at +8 (0x2a288 `je 0x2a2ac`): the game jumps *forward* over
    readjust_pitch's body to its `ret`, we jump *back* to create_step_table's `ret` (the same
    instruction sequence, so the code is right and only the displacement differs). 15 spellings
    (.work/pi/mod_init_tables v.py/v2.py) leave the byte untouched: `if (!c) return;`, `if (c != 0)`,
    a `readjust_pitch` prototype (K&R and full) before the definition, `int`/`long freq`, `void *c`
    and `long c` with a cast, an explicit `return;`, an `else return;`, and `int` as the return type.
+   2026-12-14: LAYOUT. Ten block-boundary spellings (do{}while(0), if(0){}, a bare block, a label,
+   while(0){}, switch(0){}, for(;;)break, the same after the if, a nested body) leave the byte at
+   0 rows and not a MATCH, and Watcom 10.6 gives the same backward `je`: create_step_table's ret is
+   the preceding epilogue in the object and no C spelling reachable here asks for readjust_pitch's.
    The fall-through tail merge itself is reproduced (the call at 0x2a281, `test edx,edx` at 0x2a286,
    `mov eax,edx` at 0x2a28a running into 0x2a28c). */
 void mod_init_tables(unsigned freq, channel_s *c)

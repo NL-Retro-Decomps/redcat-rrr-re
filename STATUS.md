@@ -18,6 +18,15 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-14 (next batch): mod_init_tables is LAYOUT; four permuter jobs queued.** The one byte
+   left in mod_init_tables 0x2a281 is the shared-`ret` choice at the `je` (+8): the game jumps
+   forward to readjust_pitch's `ret`, ours back to create_step_table's. Ten block-boundary
+   spellings and Watcom 10.6 leave it, and the object order fixes the preceding epilogue, so
+   src/nearmiss.txt now marks it LAYOUT. Grind jobs: snd_src_fseek-20261214073612-iiha (2 h,
+   running), play_mod_v2-20261214073612-cstk, play_mod-20261214073613-wigb and
+   setup_effect-20261214073613-oxqw (1 h each, queued), all 8 cores. The next OPEN near-miss line
+   is snd_src_fseek 0x22f6c.
+
 0. **2026-12-14: g_fg_mouse_set 0x295bb MATCH - baseline 485 -> 486.** src/lib/mouse.c, 469 bytes,
    all fixups agree. The mode-0 arm re-reads the image expression inside its
    `if (mouse_anim_allowedp)`; WCC proves it is the value already in `image` and emits no load, but
