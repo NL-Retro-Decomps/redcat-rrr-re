@@ -24,7 +24,11 @@ Short: where the project stands, and what is next. History is in git; no diary.
    live, 18 rows) and a dead `pos = 65;` in the SEEK_SET error arm, folded into the call's argument
    (no store emitted) but moving the fp/offset tie at 0x22b5a/0x22b5c (11 rows without it). Found by
    the grind-machine permuter (job xvga_src_fseek-20261214013908-wuet, base 11 -> 0). The next
-   near-miss open line is snd_src_fseek 0x22f6c (src/nearmiss.txt). MATCHING.md has the lever.
+   near-miss open line is g_fg_mouse_set 0x295bb (13 rows, src/lib/mouse.c), then snd_src_fseek
+   0x22f6c. g_fg_mouse_set is on the grind machine (job g_fg_mouse_set-20261214023951-lovb, 2 h,
+   8 cores); snd_src_fseek's job snd_src_fseek-20261214020445-dgxw was cancelled at best 2 rows (a
+   helper-call candidate that is not applicable) and its regswap floor is 0 by conflict order
+   (sort 1: 1 <-> 6). MATCHING.md has the lever.
 
 0. **2026-12-13: clear_repeats 0x35524 MATCH - baseline 482 -> 483.** A `long j` copy of i and a `for`
    loop (src/lib/automato.c note); automato.c is complete (6 of 6) and its code fixups all agree.

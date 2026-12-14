@@ -190,7 +190,10 @@ Rules for the agent:
     error arm, folded into the call's argument and emitting no store, but moving the fp/offset tie at
     0x22b5a/0x22b5c (11 rows without it; with it and no volatile 24). Found by the grind-machine
     permuter, job xvga_src_fseek-20261214013908-wuet (base 11 -> 0). Mutations that fail: drop the
-    volatile cast, drop the `pos = 65;`. The next OPEN near-miss line is snd_src_fseek 0x22f6c.
+    volatile cast, drop the `pos = 65;`. The next OPEN near-miss line is g_fg_mouse_set 0x295bb
+    (13 rows, src/lib/mouse.c), then snd_src_fseek 0x22f6c; both went to the grind machine
+    (jobs g_fg_mouse_set-20261214023951-lovb running, snd_src_fseek-20261214020445-dgxw cancelled
+    at best 2, an inapplicable helper-call candidate).
 
 - [ ] **Q2 Map RRR.EXE's unidentified library code**
   Report: the human asked what a full-game byte match still needs (2026-11-25); 128,477 bytes of
