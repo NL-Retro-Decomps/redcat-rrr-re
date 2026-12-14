@@ -1,0 +1,26 @@
+# A push to a pi/* branch (the AI agent on the grind machine, which may not push to main) opens a pull
+# request into main, or leaves the one that is open. The owner reviews and merges.
+name: pi branch -> pull request
+on:
+  push:
+    branches: ['pi/**']
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open a pull request for this branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            echo "a pull request for $BRANCH is already open"
+            exit 0
+          fi
+          body=$(printf 'Pushed by pi on the grind machine.\n\nCommits:\n\n%s\n' \
+            "$(gh api "repos/$GH_REPO/compare/main...$BRANCH" --jq '.commits[] | "- " + (.commit.message | split("\n")[0])')")
+          gh pr create --head "$BRANCH" --base main --title "pi: ${BRANCH#pi/}" --body "$body"
