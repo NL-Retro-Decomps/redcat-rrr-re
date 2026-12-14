@@ -805,7 +805,7 @@ the round-1 reading: the five ties are the allocator's.
    `bodies[n].f1c = go`, `f24 = 3`, the two boost stores swapped, `int m = 0x1f` in the declaration and
    `unsigned m`/`unsigned go` are all invisible (42, same bytes). Same tie class as open question 36.
    (line added 2026-11-28 for QUEUE Q6; history in QUEUE.md Q5 and the differs note in src/crashbull.c)
-25 0x12826 bull_tick  OPEN 2026-12-07: 33 -> 25 by `(y = bodies[2].y >> 16)` in the waypoint test, y a new local declared first (the dead h instead: 122; .work/perm/bull_tick.5). 37 -> 33 by declaring d first (.work/perm/bull_tick.4). 48 -> 37 and 2247 -> 2258 B (the game's size) by an in-place permuter find: `bodies[(bodies[n].speed > -0x40000) * 0].y` in the play_fx(6) distance - a stand-in, not the original C; any comparison times 0 works, constant-folded index forms, a ternary abs (127-149) and a block boundary at all 128 statement positions (48) do not, so LIKELY the original names that access as indexed some other way (.work/perm/bull_tick.3, .work/pi/b7-b9).  ON: 2026-11-28 22 variants (batch 1: wymirrorY, pfxmirrorY, mirrorBoth,
+25 0x12826 bull_tick  SKIP: 2026-12-14: 33 -> 25 by `(y = bodies[2].y >> 16)` in the waypoint test, y a new local declared first (the dead h instead: 122; .work/perm/bull_tick.5). 37 -> 33 by declaring d first (.work/perm/bull_tick.4). 48 -> 37 and 2247 -> 2258 B (the game's size) by an in-place permuter find: `bodies[(bodies[n].speed > -0x40000) * 0].y` in the play_fx(6) distance - a stand-in, not the original C; any comparison times 0 works, constant-folded index forms, a ternary abs (127-149) and a block boundary at all 128 statement positions (48) do not, so LIKELY the original names that access as indexed some other way (.work/perm/bull_tick.3, .work/pi/b7-b9).  ON: 2026-11-28 22 variants (batch 1: wymirrorY, pfxmirrorY, mirrorBoth,
    pfxmirrorX, gozeroFirst, sepIfCrash, waypcntStd, wantArmSwap, vzlt, vxvySwap, modeLast,
    speedtestFlip; batch 2 on the new base: pfxmirrorY, pfxmirrorX, pfxmirrorBoth, wymirrorX,
    speedtestFlip, sepIfCrash, guardField, boostSwap, gozeroFirst, waypcntStd), best 48 rows
@@ -826,7 +826,7 @@ the round-1 reading: the five ties are the allocator's.
    `speed <` first 53. Still open: the head's [esp] scratch (the game spills the objects[] offset at
    0x1285b and reloads at 0x12864) with frame 0x10 vs our 0xc, and the n/want EDI/EBP mirror
    (0x12831, 0x12a74) - open question 34. (line added 2026-11-28 for QUEUE Q6; history in QUEUE.md
-   Q5 and the differs note in src/bull.c)
+   Q5 and the differs note in src/bull.c) 2026-12-14: SKIP. A 2 h job (bull_tick-20261214155605-lnnd, 8 cores, from the 25-row text) found nothing below 25; its only kept candidate ties at 25. The rows are the register-home mirrors (EDX/EAX at 0x1291c, EDI/EBP at 0x12a7b) plus the stand-in index; the earlier 48 -> 37 stand-in and 33 -> 25 `y` find stay.
 0 0x2a331 mod_resample  MATCH 2026-11-29 (QUEUE Q7, src/lib/audio.c): 561 bytes, 151 -> 38 -> 6 -> 0 rows in four batches (.work/pi/mod_resample v.py-v3.py): `ch = &c[j]` in the body, mono unscaled, case 1's index local `k` set per arm before the track test, `right = left = 0x8000`; instrument has a field at 0x25 (see the note above the function).
 0 0x2a562 mod_resample_silence  MATCH 2026-11-29 (QUEUE Q7, src/lib/audio.c): 2 rows -> 0, the stereo arm writes both bytes (if/else), not `if (stereo) one; one;`.
 0 0x2a609 set_current_volume  MATCH 2026-11-29 (QUEUE Q7, src/lib/audio.c): 6 rows -> 0, clamp the parameter then one store.

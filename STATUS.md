@@ -25,8 +25,10 @@ Short: where the project stands, and what is next. History is in git; no diary.
    `movsx eax,dx`) instead of reloading `ev->period` (0x3bbec). Found by the grind-machine permuter
    (job fill_event-20261214124847-vcen, base 9 -> 0). muis_tick 0x130f8 has since been SKIPped:
    a 2 h job from its 15-row text (muis_tick-20261214135449-exkc) found nothing below 15 (its only
-   kept candidate recounts at 44), so the four one-site differences stay. The next OPEN near-miss
-   line is bull_tick 0x12826 (25 rows); job bull_tick-20261214155605-lnnd is running.
+   kept candidate recounts at 44), so the four one-site differences stay. bull_tick 0x12826 is now
+   SKIP too: a 2 h job (bull_tick-20261214155605-lnnd) found nothing below 25 (its only kept
+   candidate ties at 25). The next OPEN near-miss line is add_sound_fx 0x1e73d (62 rows); job
+   add_sound_fx-20261214175825-jrbg is running.
 
 0. **2026-12-14 (next batch): four permuter runs, no MATCH; the four are SKIP, mod_init_tables
    LAYOUT.** snd_src_fseek (2 h job -20261214073612-iiha, base 15 -> 2, an undefined-helper call),
