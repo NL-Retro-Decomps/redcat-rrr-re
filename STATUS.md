@@ -23,8 +23,10 @@ Short: where the project stands, and what is next. History is in git; no diary.
    before `ev->param = d;` (sample, instrument, param, period, note) lets WCC interleave the
    instrument and period chains as the game does and keeps find_note's argument in DX (0x3bbea
    `movsx eax,dx`) instead of reloading `ev->period` (0x3bbec). Found by the grind-machine permuter
-   (job fill_event-20261214124847-vcen, base 9 -> 0). The next OPEN near-miss line is muis_tick
-   0x130f8 (15 rows).
+   (job fill_event-20261214124847-vcen, base 9 -> 0). muis_tick 0x130f8 has since been SKIPped:
+   a 2 h job from its 15-row text (muis_tick-20261214135449-exkc) found nothing below 15 (its only
+   kept candidate recounts at 44), so the four one-site differences stay. The next OPEN near-miss
+   line is bull_tick 0x12826 (25 rows); job bull_tick-20261214155605-lnnd is running.
 
 0. **2026-12-14 (next batch): four permuter runs, no MATCH; the four are SKIP, mod_init_tables
    LAYOUT.** snd_src_fseek (2 h job -20261214073612-iiha, base 15 -> 2, an undefined-helper call),
