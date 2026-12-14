@@ -700,7 +700,7 @@ initializer order 55, ww clamp block first 68. Nothing below 51, so the C stays.
    whole-function pressure, as the deletion diagnostic already said. LIKELY 6 is the floor of
    the source space for this text under 10.6.
    (line added 2026-11-28 for QUEUE Q6; history in QUEUE.md Q5 and the differs note in its src file)
-15 0x130f8 muis_tick  OPEN 2026-12-11: the 15 rows are four places - the heading test (game `mov
+15 0x130f8 muis_tick  SKIP: 2026-12-14 - the 15 rows are four places - the heading test (game `mov
    ebx,edx; sub ebx,[heading]` 0x1327b = `h - heading`, ours `cmp edx,[..]`), a sub direction
    0x13446, the frames/stats index home 0x134d1-0x134ea (ECX vs EAX/EDX), and the tail's y sub
    direction + `movsx edx,dx` 0x138c6. Not ties: regswap.py (tied pairs, sorts 243/29, 5971
@@ -727,7 +727,7 @@ cast over the whole y line is CSEd away by WCC (24, byte-identical) so it does n
 both switch arm orders cost (49 want / 39 f24), the vz h-chain arm order 37, the !finished4 arm swap
 156, `int k` 92 and `unsigned short k` 25 (so `short k`), the second play_fx abs mirrored 28, a
 heading local 127, a speed local 59, the top_speed test mirrored 46 (line added 2026-11-28 for QUEUE
-Q6; history in QUEUE.md Q5, src/muis.c))
+Q6; history in QUEUE.md Q5, src/muis.c)) 2026-12-14: SKIP. A 2 h job (muis_tick-20261214135449-exkc, 8 cores, from the 15-row text) found nothing below 15; its only kept candidate recounts at 44 rows. The earlier 2 h run from the `h - heading` text reached 55, and the fourteen one-site spellings still cost many rows elsewhere, so the remaining four sites (heading arithmetic, play_fx abs, turn_tbl index, tail y movsx) are the budget.
 0 0x19c8c bull_crash_tick  MATCH 2026-12-13 (src/crashbull.c, decomp scratch mboaW, baseline 480 -> 481): 1950 B, all 146
    fixups agree. The switch-guard text of 2026-12-13 below (else arm as `switch (f24) { case 0: ... case 3: break; }`)
    with the heading test through an `int diff` local (`diff = h - stats[..].heading; if (diff && h != -1)`), `f24 = 3`

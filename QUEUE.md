@@ -210,6 +210,11 @@ Rules for the agent:
     WCC interleave the two bit chains and keep find_note's argument in DX. The next OPEN near-miss
     line is muis_tick 0x130f8 (15 rows).
 
+  - 2026-12-14 (later still): muis_tick 0x130f8 is SKIP - a 2 h job (muis_tick-20261214135449-exkc)
+    from the 15-row text found nothing below 15 (best recount 44); the four one-site differences
+    (heading arithmetic, play_fx abs, turn_tbl index, tail y movsx) stay. The next OPEN near-miss
+    line is bull_tick 0x12826 (25 rows), job bull_tick-20261214155605-lnnd running.
+
 - [ ] **Q2 Map RRR.EXE's unidentified library code**
   Report: the human asked what a full-game byte match still needs (2026-11-25); 128,477 bytes of
   0x1B916-0x4142F are neither the game's C nor Watcom's clib/math.
