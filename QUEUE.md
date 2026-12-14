@@ -219,6 +219,11 @@ Rules for the agent:
     from the 25-row text found nothing below 25 (its only kept candidate ties). The next OPEN
     near-miss line is add_sound_fx 0x1e73d (62 rows), job add_sound_fx-20261214175825-jrbg running.
 
+  - 2026-12-14 (night): add_sound_fx 0x1e73d is SKIP - a 2 h job
+    (add_sound_fx-20261214175825-jrbg) took 62 -> 61 only via a `do { ... } while (0);` block
+    boundary, not applied. The next OPEN near-miss line is add_stereo_sound_fx 0x1e9a8 (134 rows),
+    job add_stereo_sound_fx-20261214200006-mtik running.
+
 - [ ] **Q2 Map RRR.EXE's unidentified library code**
   Report: the human asked what a full-game byte match still needs (2026-11-25); 128,477 bytes of
   0x1B916-0x4142F are neither the game's C nor Watcom's clib/math.

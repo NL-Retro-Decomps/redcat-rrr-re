@@ -846,7 +846,7 @@ do_cut 0x3512b MATCH 2026-12-05: the missing 1-byte do_nothing 0x34ef2 was the c
   `-oxa` took the two-statement form 6 -> 2. Mutation: two statements (store, then `if (field)`) = 6 rows;
   a local `st` 10, `short st` 8, a `snd_info *` 15.
 
-OPEN 0x1e73d add_sound_fx  OPEN 2026-12-05: 265 -> 62 rows, 634 of 619 B. Three content fixes read off the game's bytes, shared by the three functions: load_wave_file's
+OPEN 0x1e73d add_sound_fx  SKIP: 2026-12-14: 265 -> 62 rows, 634 of 619 B. Three content fixes read off the game's bytes, shared by the three functions: load_wave_file's
   2nd/3rd arguments were swapped (its dma6.c definition is (name, wave_info *wi, int *len): &dummy_ is 2nd,
   EDX, and &snd_buff_ptr[i].end 3rd, EBX); get_vol_fx2 takes ONE argument (dma6.c `short get_vol_fx2(data)`;
   the `movzx dx,[vol]` before the call is the comparison's left side); both load_wave_file results are
@@ -873,7 +873,7 @@ OPEN 0x1e73d add_sound_fx  OPEN 2026-12-05: 265 -> 62 rows, 634 of 619 B. Three 
    the game's ECX does, and drops fndiff 265 -> 106 rows - but that is a misleading metric, NOT applied:
    the spelling is 493 bytes, 126 SHORT of the game's 619, drops `push edi` (the game pushes
    ecx/esi/edi) and keeps the frame `sub esp,0x10` (the game `sub esp,8`). Same trap as the snd_buff
-   local: the game re-reads, so a cached local comes out short. Row count alone must not drive this one.
+   local: the game re-reads, so a cached local comes out short. Row count alone must not drive this one. 2026-12-14: SKIP. A 2 h job (add_sound_fx-20261214175825-jrbg, 8 cores) took 62 -> 61 only by wrapping the first add_fx2/return in `do { ... } while (0);`, a block-boundary artifact, so it was not applied; the remaining rows are the register homes and the frame/size difference described above.
 OPEN 0x1e9a8 add_stereo_sound_fx  OPEN 2026-12-05: 232 -> 134 rows, 640 of 603 B. Three content fixes read off the game's bytes, shared by the three functions: load_wave_file's
   2nd/3rd arguments were swapped (its dma6.c definition is (name, wave_info *wi, int *len): &dummy_ is 2nd,
   EDX, and &snd_buff_ptr[i].end 3rd, EBX); get_vol_fx2 takes ONE argument (dma6.c `short get_vol_fx2(data)`;
