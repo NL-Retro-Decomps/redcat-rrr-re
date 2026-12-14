@@ -50,7 +50,14 @@ int init_fileio(char *res, char *data)
     return 0;
 }
 
-/* 0x22b58. fseek within the current file of data_fp; any other file is seeked as itself. */
+/* 0x22b58. fseek within the current file of data_fp; any other file is seeked as itself.
+   Two spellings carry the register allocation (MATCH 2026-12-14, 210 bytes): the volatile
+   cast on data_fp in the two SEEK_CUR/SEEK_SET calls makes WCC reload it for their shared
+   fseek tail at 0x22bad (a plain data_fp keeps the entry load live, 18 rows); the dead
+   `pos = 65;` in the SEEK_SET error arm is propagated into the call (no store is emitted) but
+   gives pos the definition that moves the tie which puts fp in ECX and offset in ESI
+   (0x22b5a/0x22b5c) - without it 11 rows. The original text is not known; these are the
+   smallest spellings found that reproduce the game's allocation. */
 int xvga_src_fseek(FILE *fp, long offset, short whence)
 {
     long pos;
@@ -62,13 +69,14 @@ int xvga_src_fseek(FILE *fp, long offset, short whence)
     pos = file_begin_pos + offset;
     switch (whence) {
     case SEEK_CUR:
-        return fseek(data_fp, pos, SEEK_SET);
+        return fseek(*(FILE * volatile *)&data_fp, pos, SEEK_SET);
     case SEEK_SET:
         if (pos > file_end_pos || pos < file_begin_pos) {
+            pos = 65;   /* dead: WCC folds it into the call's argument, see above */
             rc_error("%s(%d) : fseeking past end or begin of file!", "fileio.c", 65);
             return 1001;
         }
-        return fseek(data_fp, pos, SEEK_SET);
+        return fseek(*(FILE * volatile *)&data_fp, pos, SEEK_SET);
     case SEEK_END:
         if (file_end_pos + offset > file_end_pos) {
             rc_error("%s(%d) : fseeking past end file! (%d,%d,%d)", "fileio.c", 74, file_begin_pos, file_end_pos, offset);

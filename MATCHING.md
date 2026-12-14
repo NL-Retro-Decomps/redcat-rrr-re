@@ -216,6 +216,15 @@ cos_sin_init_frames.txt`, 2026-11-27).
   with `stats[b].f24 = 0;` written after the damage store it tests (2026-12-09, open question 35).
   A call kills the entry too; a different-base store, volatile, labels and do-while do not.
 
+- **A dead store WCC folds into a call argument moves the allocator without emitting a byte.**
+  xvga_src_fseek 0x22b58 matched with `pos = 65;` just before `rc_error(..., "fileio.c", 65);`:
+  WCC propagates the 65 into the push and drops the store, but the extra definition renumbers the
+  conflicts and moves the fp/offset register tie (0x22b5a/0x22b5c). The same function needs
+  `(*(FILE *volatile *)&data_fp)` in its two case `fseek` calls so WCC reloads data_fp for their
+  shared tail (a plain global keeps the entry load live). CONFIRMED 2026-12-14, 210 bytes. When
+  decomp-permuter's win is a no-op assignment inside an argument, check whether the compiler folds
+  it: the candidate can be real code even though the store never executes.
+
 - **Option sweep as a diagnostic.** Compile the module under other option sets and see which one
   turns a near miss into a MATCH. The option itself is almost never the answer: the game's and the
   libraries' modules are all plain `-ox` (2026-12-05 sweep of 34 option sets over dma6.c, sndbuf.c,

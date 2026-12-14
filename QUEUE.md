@@ -182,6 +182,16 @@ Rules for the agent:
     `lea` operands". Same sweep also found parallel WCC386 runs score wrong (GOTCHAS "Probes"), so the
     numbers quoted there are all from one-compile-at-a-time runs.
 
+  - 2026-12-14: READY FOR REVIEW, xvga_src_fseek 0x22b58 MATCH (src/lib/fileio.c, baseline 484 ->
+    485): `src/check.sh 2>&1 | grep -c ' MATCH at'` = 485, PROGRESS.md reads 138 of 147 (93.9%),
+    7 near misses, 2 ASM; src/lib/ 347 MATCH, 28 near. Two spellings carry it: the SEEK_CUR/SEEK_SET
+    fseek calls read `(*(FILE *volatile *)&data_fp)` (WCC reloads data_fp for their shared tail at
+    0x22bad; plain data_fp keeps the entry load live, 18 rows), and a dead `pos = 65;` in the SEEK_SET
+    error arm, folded into the call's argument and emitting no store, but moving the fp/offset tie at
+    0x22b5a/0x22b5c (11 rows without it; with it and no volatile 24). Found by the grind-machine
+    permuter, job xvga_src_fseek-20261214013908-wuet (base 11 -> 0). Mutations that fail: drop the
+    volatile cast, drop the `pos = 65;`. The next OPEN near-miss line is snd_src_fseek 0x22f6c.
+
 - [ ] **Q2 Map RRR.EXE's unidentified library code**
   Report: the human asked what a full-game byte match still needs (2026-11-25); 128,477 bytes of
   0x1B916-0x4142F are neither the game's C nor Watcom's clib/math.

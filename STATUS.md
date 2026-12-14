@@ -18,6 +18,14 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-14: xvga_src_fseek 0x22b58 MATCH - baseline 484 -> 485.** src/lib/fileio.c, 210 bytes,
+   all fixups agree. Two spellings: `(*(FILE *volatile *)&data_fp)` in the SEEK_CUR/SEEK_SET fseek
+   calls (WCC reloads data_fp for the shared tail at 0x22bad; plain `data_fp` keeps the entry load
+   live, 18 rows) and a dead `pos = 65;` in the SEEK_SET error arm, folded into the call's argument
+   (no store emitted) but moving the fp/offset tie at 0x22b5a/0x22b5c (11 rows without it). Found by
+   the grind-machine permuter (job xvga_src_fseek-20261214013908-wuet, base 11 -> 0). The next
+   near-miss open line is snd_src_fseek 0x22f6c (src/nearmiss.txt). MATCHING.md has the lever.
+
 0. **2026-12-13: clear_repeats 0x35524 MATCH - baseline 482 -> 483.** A `long j` copy of i and a `for`
    loop (src/lib/automato.c note); automato.c is complete (6 of 6) and its code fixups all agree.
 
