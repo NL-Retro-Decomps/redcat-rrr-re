@@ -199,9 +199,10 @@ Rules for the agent:
   - 2026-12-14 (next batch): mod_init_tables 0x2a281 is now LAYOUT (the one-byte `je` at +8 is
     the compiler's shared-`ret` choice: forward to readjust_pitch's ret in the game, backward to
     create_step_table's in every spelling; 10 block-boundary forms and Watcom 10.6 do not move it).
-    Four 8-core permuter jobs are queued: snd_src_fseek-20261214073612-iiha (2 h, running),
-    play_mod_v2-20261214073612-cstk, play_mod-20261214073613-wigb, setup_effect-20261214073613-oxqw
-    (1 h each). The next OPEN near-miss line is snd_src_fseek 0x22f6c.
+    Four 8-core permuter runs finished with no MATCH (every find a semantic change): snd_src_fseek
+    15 -> 2 (undefined helper), play_mod_v2 11 -> 5 ((float) round trip), play_mod 6 -> 5
+    (& 0xFFFF), setup_effect 17 -> 7 (uninitialized v); all four are now SKIP, and mod_init_tables
+    is LAYOUT. The next OPEN near-miss line is fill_event 0x03bb90.
 
 - [ ] **Q2 Map RRR.EXE's unidentified library code**
   Report: the human asked what a full-game byte match still needs (2026-11-25); 128,477 bytes of

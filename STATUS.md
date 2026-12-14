@@ -18,14 +18,15 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
-0. **2026-12-14 (next batch): mod_init_tables is LAYOUT; four permuter jobs queued.** The one byte
-   left in mod_init_tables 0x2a281 is the shared-`ret` choice at the `je` (+8): the game jumps
-   forward to readjust_pitch's `ret`, ours back to create_step_table's. Ten block-boundary
-   spellings and Watcom 10.6 leave it, and the object order fixes the preceding epilogue, so
-   src/nearmiss.txt now marks it LAYOUT. Grind jobs: snd_src_fseek-20261214073612-iiha (2 h,
-   running), play_mod_v2-20261214073612-cstk, play_mod-20261214073613-wigb and
-   setup_effect-20261214073613-oxqw (1 h each, queued), all 8 cores. The next OPEN near-miss line
-   is snd_src_fseek 0x22f6c.
+0. **2026-12-14 (next batch): four permuter runs, no MATCH; the four are SKIP, mod_init_tables
+   LAYOUT.** snd_src_fseek (2 h job -20261214073612-iiha, base 15 -> 2, an undefined-helper call),
+   play_mod_v2 (1 h -20261214073612-cstk, 11 -> 5, a `(float)` round trip on the size), play_mod
+   (1 h -20261214073613-wigb, 6 -> 5, `& 0xFFFF`), setup_effect (1 h -20261214073613-oxqw, 17 -> 7,
+   an uninitialized `v`) - every winner is a semantic change and none was applied. mod_init_tables
+   0x2a281 is LAYOUT: the one-byte `je` at +8 is the compiler's shared-`ret` choice (game forward to
+   readjust_pitch's, ours back to create_step_table's); ten block-boundary spellings and Watcom 10.6
+   leave it. src/nearmiss.txt has the job ids and evidence. The next OPEN near-miss line is
+   fill_event 0x03bb90 (9 rows).
 
 0. **2026-12-14: g_fg_mouse_set 0x295bb MATCH - baseline 485 -> 486.** src/lib/mouse.c, 469 bytes,
    all fixups agree. The mode-0 arm re-reads the image expression inside its
