@@ -18,6 +18,42 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-14: fill_event 0x03bb90 MATCH - baseline 486 -> 487.** src/lib/read.c, 181 bytes,
+   all fixups agree. The 9 scheduler rows were statement order: `ev->instrument = ...` moved
+   before `ev->param = d;` (sample, instrument, param, period, note) lets WCC interleave the
+   instrument and period chains as the game does and keeps find_note's argument in DX (0x3bbea
+   `movsx eax,dx`) instead of reloading `ev->period` (0x3bbec). Found by the grind-machine permuter
+   (job fill_event-20261214124847-vcen, base 9 -> 0). The next OPEN near-miss line is muis_tick
+   0x130f8 (15 rows).
+
+0. **2026-12-14 (next batch): four permuter runs, no MATCH; the four are SKIP, mod_init_tables
+   LAYOUT.** snd_src_fseek (2 h job -20261214073612-iiha, base 15 -> 2, an undefined-helper call),
+   play_mod_v2 (1 h -20261214073612-cstk, 11 -> 5, a `(float)` round trip on the size), play_mod
+   (1 h -20261214073613-wigb, 6 -> 5, `& 0xFFFF`), setup_effect (1 h -20261214073613-oxqw, 17 -> 7,
+   an uninitialized `v`) - every winner is a semantic change and none was applied. mod_init_tables
+   0x2a281 is LAYOUT: the one-byte `je` at +8 is the compiler's shared-`ret` choice (game forward to
+   readjust_pitch's, ours back to create_step_table's); ten block-boundary spellings and Watcom 10.6
+   leave it. src/nearmiss.txt has the job ids and evidence. fill_event was the next line and has
+   since MATCHed (see the entry above).
+
+0. **2026-12-14: g_fg_mouse_set 0x295bb MATCH - baseline 485 -> 486.** src/lib/mouse.c, 469 bytes,
+   all fixups agree. The mode-0 arm re-reads the image expression inside its
+   `if (mouse_anim_allowedp)`; WCC proves it is the value already in `image` and emits no load, but
+   the extra definition puts the mode-1 anim index in EDX (0x29641 `movsx edx` / `shl edx,3` /
+   `add edx,edi`) where ours used EAX/`lea`; regswap's sort 1: 49 <-> 56 exchange had already
+   accounted for the other 10 rows. Found by the grind-machine permuter (job
+   g_fg_mouse_set-20261214023951-lovb, base 13 -> 0, 2 h). The next OPEN near-miss line is
+   snd_src_fseek 0x22f6c; its regswap order exchange 1 <-> 6 gives 0, so only the allocation order
+   is open (its 2-row permuter find is an inapplicable undefined-helper call).
+
+0. **2026-12-14: xvga_src_fseek 0x22b58 MATCH - baseline 484 -> 485.** src/lib/fileio.c, 210 bytes,
+   all fixups agree. Two spellings: `(*(FILE *volatile *)&data_fp)` in the SEEK_CUR/SEEK_SET fseek
+   calls (WCC reloads data_fp for the shared tail at 0x22bad; plain `data_fp` keeps the entry load
+   live, 18 rows) and a dead `pos = 65;` in the SEEK_SET error arm, folded into the call's argument
+   (no store emitted) but moving the fp/offset tie at 0x22b5a/0x22b5c (11 rows without it). Found by
+   the grind-machine permuter (job xvga_src_fseek-20261214013908-wuet, base 11 -> 0). MATCHING.md
+   has the lever.
+
 0. **2026-12-13: clear_repeats 0x35524 MATCH - baseline 482 -> 483.** A `long j` copy of i and a `for`
    loop (src/lib/automato.c note); automato.c is complete (6 of 6) and its code fixups all agree.
 

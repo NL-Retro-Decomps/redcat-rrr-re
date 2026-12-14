@@ -201,40 +201,68 @@ void g_bk_mouse_set(short x, short y)
 /* 0x295bb. Draw the cursor at (x, y): the current frame of the animation the mode picks (normal,
    button 1, button 2), stepped when animation is allowed, kept on the screen unless clipping is on,
    with the background saved first. */
+/* 0x295bb. Draw the mouse cursor for the current animation mode; x and y are clipped to
+   the screen unless clipping is off. The re-read of the image inside the mode-0 arm is what
+   the bytes require (MATCH 2026-12-14, 469 bytes): WCC proves it recomputes the value already
+   in image and emits no load, but the extra definition is what puts the anim1 index in EDX for
+   the mode-1 arm (without it 13 rows, all in that arm's movsx/shl/add vs lea). The original
+   text is not known. */
 void g_fg_mouse_set(short x, short y)
 {
     int image;
 
     if (!mouse_anim_set)
+    {
         return;
+    }
     image = xvga_anims[rcs_mouse.anim].steps[rcs_mouse.frame].image;
-    switch (rcs_mouse.mode) {
+    switch (rcs_mouse.mode)
+    {
     case 0:
         if (mouse_anim_allowedp)
+        {
+            image = xvga_anims[rcs_mouse.anim].steps[rcs_mouse.frame].image;
             rcs_mouse.frame = (rcs_mouse.frame + 1) % xvga_anims[rcs_mouse.anim].count;
+        }
         break;
+
     case 1:
         image = xvga_anims[rcs_mouse.anim1].steps[rcs_mouse.frame1].image;
         if (mouse_anim_allowedp)
+        {
             rcs_mouse.frame1 = (rcs_mouse.frame1 + 1) % xvga_anims[rcs_mouse.anim1].count;
+        }
         break;
+
     case 2:
         image = xvga_anims[rcs_mouse.anim2].steps[rcs_mouse.frame2].image;
         if (mouse_anim_allowedp)
+        {
             rcs_mouse.frame2 = (rcs_mouse.frame2 + 1) % xvga_anims[rcs_mouse.anim2].count;
+        }
         break;
     }
+
     ms_image_xsize = xvga_mem_images[image].w;
     ms_image_ysize = xvga_mem_images[image].h;
-    if (!get_clipping_toggle()) {
-        if (x > screen_w - ms_image_xsize)
+    if (!get_clipping_toggle())
+    {
+        if (x > (screen_w - ms_image_xsize))
+        {
             x = screen_w - ms_image_xsize;
+        }
         if (x < 0)
+        {
             x = 0;
-        if (y > screen_h - ms_image_ysize)
+        }
+        if (y > (screen_h - ms_image_ysize))
+        {
             y = screen_h - ms_image_ysize;
+        }
         if (y < 0)
+        {
             y = 0;
+        }
     }
     old_ms_image_xsize = xvga_mem_images[image].w;
     old_ms_image_ysize = xvga_mem_images[image].h;

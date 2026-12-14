@@ -182,6 +182,34 @@ Rules for the agent:
     `lea` operands". Same sweep also found parallel WCC386 runs score wrong (GOTCHAS "Probes"), so the
     numbers quoted there are all from one-compile-at-a-time runs.
 
+  - 2026-12-14: READY FOR REVIEW, xvga_src_fseek 0x22b58 MATCH (src/lib/fileio.c, baseline 484 ->
+    485): `src/check.sh 2>&1 | grep -c ' MATCH at'` = 485, PROGRESS.md reads 138 of 147 (93.9%),
+    7 near misses, 2 ASM; src/lib/ 347 MATCH, 28 near. Two spellings carry it: the SEEK_CUR/SEEK_SET
+    fseek calls read `(*(FILE *volatile *)&data_fp)` (WCC reloads data_fp for their shared tail at
+    0x22bad; plain data_fp keeps the entry load live, 18 rows), and a dead `pos = 65;` in the SEEK_SET
+    error arm, folded into the call's argument and emitting no store, but moving the fp/offset tie at
+    0x22b5a/0x22b5c (11 rows without it; with it and no volatile 24). Found by the grind-machine
+    permuter, job xvga_src_fseek-20261214013908-wuet (base 11 -> 0). Mutations that fail: drop the
+    volatile cast, drop the `pos = 65;`. g_fg_mouse_set 0x295bb has since MATCHed too (baseline
+    485 -> 486, job g_fg_mouse_set-20261214023951-lovb, base 13 -> 0: the mode-0 arm's redundant
+    image re-read moves the mode-1 anim index to EDX). The next OPEN near-miss line is
+    snd_src_fseek 0x22f6c; its job was cancelled at best 2 (an inapplicable helper-call candidate)
+    and its regswap order exchange 1 <-> 6 gives 0, so only the allocation order is open.
+
+  - 2026-12-14 (next batch): mod_init_tables 0x2a281 is now LAYOUT (the one-byte `je` at +8 is
+    the compiler's shared-`ret` choice: forward to readjust_pitch's ret in the game, backward to
+    create_step_table's in every spelling; 10 block-boundary forms and Watcom 10.6 do not move it).
+    Four 8-core permuter runs finished with no MATCH (every find a semantic change): snd_src_fseek
+    15 -> 2 (undefined helper), play_mod_v2 11 -> 5 ((float) round trip), play_mod 6 -> 5
+    (& 0xFFFF), setup_effect 17 -> 7 (uninitialized v); all four are now SKIP, and mod_init_tables
+    is LAYOUT. The next OPEN near-miss line is fill_event 0x03bb90.
+
+  - 2026-12-14 (later): fill_event 0x03bb90 MATCH (src/lib/read.c, baseline 486 -> 487, job
+    fill_event-20261214124847-vcen, base 9 -> 0): the last 9 rows were statement order - moving
+    `ev->instrument = ...` before `ev->param = d;` (sample, instrument, param, period, note) lets
+    WCC interleave the two bit chains and keep find_note's argument in DX. The next OPEN near-miss
+    line is muis_tick 0x130f8 (15 rows).
+
 - [ ] **Q2 Map RRR.EXE's unidentified library code**
   Report: the human asked what a full-game byte match still needs (2026-11-25); 128,477 bytes of
   0x1B916-0x4142F are neither the game's C nor Watcom's clib/math.
