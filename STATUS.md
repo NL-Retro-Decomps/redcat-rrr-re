@@ -18,17 +18,23 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-14: g_fg_mouse_set 0x295bb MATCH - baseline 485 -> 486.** src/lib/mouse.c, 469 bytes,
+   all fixups agree. The mode-0 arm re-reads the image expression inside its
+   `if (mouse_anim_allowedp)`; WCC proves it is the value already in `image` and emits no load, but
+   the extra definition puts the mode-1 anim index in EDX (0x29641 `movsx edx` / `shl edx,3` /
+   `add edx,edi`) where ours used EAX/`lea`; regswap's sort 1: 49 <-> 56 exchange had already
+   accounted for the other 10 rows. Found by the grind-machine permuter (job
+   g_fg_mouse_set-20261214023951-lovb, base 13 -> 0, 2 h). The next OPEN near-miss line is
+   snd_src_fseek 0x22f6c; its regswap order exchange 1 <-> 6 gives 0, so only the allocation order
+   is open (its 2-row permuter find is an inapplicable undefined-helper call).
+
 0. **2026-12-14: xvga_src_fseek 0x22b58 MATCH - baseline 484 -> 485.** src/lib/fileio.c, 210 bytes,
    all fixups agree. Two spellings: `(*(FILE *volatile *)&data_fp)` in the SEEK_CUR/SEEK_SET fseek
    calls (WCC reloads data_fp for the shared tail at 0x22bad; plain `data_fp` keeps the entry load
    live, 18 rows) and a dead `pos = 65;` in the SEEK_SET error arm, folded into the call's argument
    (no store emitted) but moving the fp/offset tie at 0x22b5a/0x22b5c (11 rows without it). Found by
-   the grind-machine permuter (job xvga_src_fseek-20261214013908-wuet, base 11 -> 0). The next
-   near-miss open line is g_fg_mouse_set 0x295bb (13 rows, src/lib/mouse.c), then snd_src_fseek
-   0x22f6c. g_fg_mouse_set is on the grind machine (job g_fg_mouse_set-20261214023951-lovb, 2 h,
-   8 cores); snd_src_fseek's job snd_src_fseek-20261214020445-dgxw was cancelled at best 2 rows (a
-   helper-call candidate that is not applicable) and its regswap floor is 0 by conflict order
-   (sort 1: 1 <-> 6). MATCHING.md has the lever.
+   the grind-machine permuter (job xvga_src_fseek-20261214013908-wuet, base 11 -> 0). MATCHING.md
+   has the lever.
 
 0. **2026-12-13: clear_repeats 0x35524 MATCH - baseline 482 -> 483.** A `long j` copy of i and a `for`
    loop (src/lib/automato.c note); automato.c is complete (6 of 6) and its code fixups all agree.
