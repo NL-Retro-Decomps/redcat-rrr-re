@@ -23,9 +23,10 @@ Short: where the project stands, and what is next. History is in git; no diary.
    arm is `else { if (type != 5) ... }` and a dead
    `current_buttons[i].type = current_buttons[i].type;` after the branches is the allocation force
    (WCC drops the store; without it 7 rows). The library near-miss list now has no OPEN entries.
-   The remaining OPEN lines are game functions: MB_EXTRA_FAST_SCREEN_UPDATE 0x11526 (27 rows) and
-   muis_crash_tick 0x1a42a (6 rows); xvga_src_fclose 0x22e32 is LAYOUT (the module CONST is 0x1f
-   bytes short, the orphan string).
+   The remaining OPEN lines were game functions: MB_EXTRA_FAST_SCREEN_UPDATE 0x11526 (27 rows), now
+   SKIP after a typed-base job took it to best 31 (no improvement), and muis_crash_tick 0x1a42a
+   (6 rows), whose job muis_crash_tick-20261215164354-zrbq is running. xvga_src_fclose 0x22e32 is
+   LAYOUT (the module CONST is 0x1f bytes short, the orphan string).
 
 0. **2026-12-14: fill_event 0x03bb90 MATCH - baseline 486 -> 487.** src/lib/read.c, 181 bytes,
    all fixups agree. The 9 scheduler rows were statement order: `ev->instrument = ...` moved
