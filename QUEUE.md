@@ -272,6 +272,11 @@ Rules for the agent:
     2 rows, written `ON2` (round 2) rather than `OPEN`; it is now labelled `OPEN (ON2)` and job
     dropped2_tick-20261215185822-sunb is running. Every other non-MATCH line is SKIP/LAYOUT/ASM.
 
+  - 2026-12-15 (reopened): all 27 row-bearing near misses are OPEN again and queued for 4 h each
+    on the grind machine (8 cores), typed base. 26 former SKIP lines plus dropped2_tick; the two
+    LAYOUT (0 rows/1 byte) and two ASM lines are excluded. Jobs run from
+    dropped2_tick-20261215190334-bexi to read_pcx_line2-20261215190346-ioxf; ids on the dashboard.
+
 - [ ] **Q2 Map RRR.EXE's unidentified library code**
   Report: the human asked what a full-game byte match still needs (2026-11-25); 128,477 bytes of
   0x1B916-0x4142F are neither the game's C nor Watcom's clib/math.
