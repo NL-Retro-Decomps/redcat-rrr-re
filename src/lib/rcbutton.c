@@ -256,7 +256,7 @@ short load_index_button(button_s *b)
     fread(&depth, 1, 2, idx);
     if (ferror(idx))
         rc_error("%s(%d) : read/write error in indexfile <%s>", "rcbutton.c", 191, indexfile);
-    fseek(idx, b->u.id * 4 - 2, SEEK_SET);
+    fseek(idx, (b->u.id * 4) - 2, SEEK_SET);
     if (ferror(idx))
         rc_error("%s(%d) : read/write error in indexfile <%s>", "rcbutton.c", 202, indexfile);
     fread(&where, 1, 4, idx);
@@ -267,10 +267,12 @@ short load_index_button(button_s *b)
         rc_error("%s(%d) : size of button image is zero or negative", "rcbutton.c", 215);
     if (ferror(img))
         rc_error("%s(%d) : read/write error in button", "rcbutton.c", 218);
-    b->bits = malloc(width * size);
+    /* The float cast is a no-op in the code (WCC folds it back to the same imul) but it moves the
+       allocation: without it the rc_error slots below differ. The original text is not known. */
+    b->bits = malloc((float) (width * size));
     if (!b->bits)
         rc_error("%s(%d) : memory overflow error width %d , depth %d", "rcbutton.c", 223,
-                 depth, size);
+                 width, size);
     fread(b->bits, 1, width * size, img);
     if (ferror(img))
         rc_error("%s(%d) : read/write error in imagefile <%s>", "rcbutton.c", 233, imgfile);
@@ -408,9 +410,12 @@ int show_active_buttons(void)
             SET_BUTTON(&current_buttons[i]);
             free(current_buttons[i].bits);
             current_buttons[i].bits = 0;
-        } else if (current_buttons[i].type != 5) {
-            SET_BUTTON(&current_buttons[i]);
+        } else {
+            if (current_buttons[i].type != 5)
+                SET_BUTTON(&current_buttons[i]);
         }
+        /* dead self-assignment: WCC drops the store, but the extra definition moves the allocation */
+        current_buttons[i].type = current_buttons[i].type;
     }
     return i ? 0 : 0x1f40;
 }

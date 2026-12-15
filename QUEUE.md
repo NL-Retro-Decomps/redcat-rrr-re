@@ -240,6 +240,24 @@ Rules for the agent:
     failures. The next OPEN near-miss line is load_index_button 0x2e006 (7 rows), job
     load_index_button-20261215080555-xcrr running.
 
+  - 2026-12-15: load_index_button 0x2e006 MATCH (src/lib/rcbutton.c, baseline 487 -> 488, job
+    load_index_button-20261215080555-xcrr, base 7 -> 1): the seek index `(b->u.id * 4) - 2`, the
+    memory-overflow rc_error args `width, size` (the format says depth, the bytes say size), and a
+    code-invisible `malloc((float) (width * size))` that moves the last slot. 556 bytes, all fixups
+    agree. The next OPEN near-miss line is SET_BUTTON 0x2e2af (10 rows).
+
+  - 2026-12-15 (afternoon): SET_BUTTON 0x2e2af is SKIP - a typed-base 2 h job
+    (SET_BUTTON-20261215112457-ktic) kept no candidate (best -), 25413 iterations, 1804 errors, no
+    permuter failures. The next OPEN near-miss line is show_active_buttons 0x2e555 (12 rows), job
+    show_active_buttons-20261215132727-ivkb running.
+
+  - 2026-12-15 (afternoon): show_active_buttons 0x2e555 MATCH (src/lib/rcbutton.c, baseline
+    488 -> 489, job show_active_buttons-20261215132727-ivkb, 7 -> 0 in 422 iterations): the loop's
+    last arm is `else { if (type != 5) ... }` and a dead self-assignment to
+    `current_buttons[i].type` after the branches is the allocation force. The library near-miss list
+    has no OPEN entries left; the remaining OPEN lines are MB_EXTRA_FAST_SCREEN_UPDATE 0x11526
+    (27 rows) and muis_crash_tick 0x1a42a (6 rows), with xvga_src_fclose LAYOUT (CONST short).
+
 - [ ] **Q2 Map RRR.EXE's unidentified library code**
   Report: the human asked what a full-game byte match still needs (2026-11-25); 128,477 bytes of
   0x1B916-0x4142F are neither the game's C nor Watcom's clib/math.

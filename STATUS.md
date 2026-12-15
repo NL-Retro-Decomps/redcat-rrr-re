@@ -18,6 +18,15 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-15: show_active_buttons 0x2e555 MATCH - baseline 488 -> 489.** src/lib/rcbutton.c, 191
+   bytes, all fixups agree. The typed-base job found it in 422 iterations (7 -> 0): the loop's last
+   arm is `else { if (type != 5) ... }` and a dead
+   `current_buttons[i].type = current_buttons[i].type;` after the branches is the allocation force
+   (WCC drops the store; without it 7 rows). The library near-miss list now has no OPEN entries.
+   The remaining OPEN lines are game functions: MB_EXTRA_FAST_SCREEN_UPDATE 0x11526 (27 rows) and
+   muis_crash_tick 0x1a42a (6 rows); xvga_src_fclose 0x22e32 is LAYOUT (the module CONST is 0x1f
+   bytes short, the orphan string).
+
 0. **2026-12-14: fill_event 0x03bb90 MATCH - baseline 486 -> 487.** src/lib/read.c, 181 bytes,
    all fixups agree. The 9 scheduler rows were statement order: `ev->instrument = ...` moved
    before `ev->param = d;` (sample, instrument, param, period, note) lets WCC interleave the
@@ -39,8 +48,14 @@ Short: where the project stands, and what is next. History is in git; no diary.
    setup_effect still had 2.9% permuter failures, all KeyError 'eval'; the other three had none. The
    next OPEN near-miss line was load_button_pcc 0x2de85; it is now SKIP too - a typed-base 2 h job
    (load_button_pcc-20261215060303-swof) took 9 to best 10 (no improvement), with no permuter
-   failures. The next OPEN near-miss line is load_index_button 0x2e006 (7 rows); job
-   load_index_button-20261215080555-xcrr is running.
+   failures. load_index_button 0x2e006 MATCHed (baseline 487 -> 488, 556 bytes): the typed-base job
+   found the last row was the rc_error arg pair - the call passes `width, size`, not `depth, size`
+   - together with `(b->u.id * 4) - 2` for the seek and a code-invisible
+   `malloc((float) (width * size))` that moves the remaining slot. The next OPEN near-miss line is
+   SET_BUTTON 0x2e2af (10 rows). SET_BUTTON is now SKIP too: the typed-base 2 h job
+   SET_BUTTON-20261215112457-ktic kept no candidate at all (best -), 25413 iterations, 1804 errors,
+   no permuter failures. The next OPEN near-miss line is show_active_buttons 0x2e555 (12 rows); job
+   show_active_buttons-20261215132727-ivkb is running.
 
 0. **2026-12-14 (next batch): four permuter runs, no MATCH; the four are SKIP, mod_init_tables
    LAYOUT.** snd_src_fseek (2 h job -20261214073612-iiha, base 15 -> 2, an undefined-helper call),
