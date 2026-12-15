@@ -37,7 +37,10 @@ Short: where the project stands, and what is next. History is in git; no diary.
    add_stereo_sound_fx, add_sound_fx, setup_effect) all finished without a usable candidate (7 via an
    old-arm argument, 74 no better than 72, 53 via an uninitialized new_var, 11 via an eval swap).
    setup_effect still had 2.9% permuter failures, all KeyError 'eval'; the other three had none. The
-   next OPEN near-miss line is load_button_pcc 0x2de85 (9 rows).
+   next OPEN near-miss line was load_button_pcc 0x2de85; it is now SKIP too - a typed-base 2 h job
+   (load_button_pcc-20261215060303-swof) took 9 to best 10 (no improvement), with no permuter
+   failures. The next OPEN near-miss line is load_index_button 0x2e006 (7 rows); job
+   load_index_button-20261215080555-xcrr is running.
 
 0. **2026-12-14 (next batch): four permuter runs, no MATCH; the four are SKIP, mod_init_tables
    LAYOUT.** snd_src_fseek (2 h job -20261214073612-iiha, base 15 -> 2, an undefined-helper call),
