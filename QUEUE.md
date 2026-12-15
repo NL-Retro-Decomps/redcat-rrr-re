@@ -219,6 +219,27 @@ Rules for the agent:
     from the 25-row text found nothing below 25 (its only kept candidate ties). The next OPEN
     near-miss line is add_sound_fx 0x1e73d (62 rows), job add_sound_fx-20261214175825-jrbg running.
 
+  - 2026-12-14 (night): add_sound_fx 0x1e73d is SKIP - a 2 h job
+    (add_sound_fx-20261214175825-jrbg) took 62 -> 61 only via a `do { ... } while (0);` block
+    boundary, not applied. The next OPEN near-miss line is add_stereo_sound_fx 0x1e9a8 (134 rows),
+    job add_stereo_sound_fx-20261214200006-mtik running.
+
+  - 2026-12-14 (late): add_stereo_sound_fx 0x1e9a8 is SKIP - a 2 h job
+    (add_stereo_sound_fx-20261214200006-mtik) took 134 -> 72 only with semantic changes (dropped
+    busy test, ushort cast, `snd_buff_ptr += 0`), not applied. The next OPEN near-miss line is
+    play_sound_fx 0x1ec03 (27 rows), job play_sound_fx-20261214201150-hndp running.
+
+  - 2026-12-15 (early): the typed-base resubmits finished without a usable candidate: play_sound_fx
+    (7, old-arm argument), add_stereo_sound_fx (74, no better than 72), add_sound_fx (53,
+    uninitialized new_var), setup_effect (11, eval swap). setup_effect still has 2.9% permuter
+    failures, all KeyError 'eval' (19 tracebacks); the other three report none. The next OPEN
+    near-miss line is load_button_pcc 0x2de85 (9 rows).
+
+  - 2026-12-15 (morning): load_button_pcc 0x2de85 is SKIP - a typed-base 2 h job
+    (load_button_pcc-20261215060303-swof) took 9 to best 10 (no improvement), with no permuter
+    failures. The next OPEN near-miss line is load_index_button 0x2e006 (7 rows), job
+    load_index_button-20261215080555-xcrr running.
+
 - [ ] **Q2 Map RRR.EXE's unidentified library code**
   Report: the human asked what a full-game byte match still needs (2026-11-25); 128,477 bytes of
   0x1B916-0x4142F are neither the game's C nor Watcom's clib/math.
