@@ -28,16 +28,18 @@ printf '%s' 'PASTE-YOUR-TOKEN-HERE' > ~/.config/grind/token
 chmod 600 ~/.config/grind/token
 
 # 2. install grind from the grind machine (your token unlocks it)
-python3 -m venv ~/grind-venv          # Debian/Ubuntu: needs the python3-venv package
+python3 -m venv ~/grind-venv &&
 curl -fsS -H "Authorization: Bearer $(cat ~/.config/grind/token)" \
-  https://grindmachine.retrodecomps.nl/hub/app -o /tmp/grind-app.tar.gz
+  https://grindmachine.retrodecomps.nl/hub/app -o /tmp/grind-app.tar.gz &&
 ~/grind-venv/bin/pip install /tmp/grind-app.tar.gz
 
 # 3. start
 ~/grind-venv/bin/grind worker --cores 4
 ```
 
-- Linux or macOS (Windows: WSL), Python 3.11+ and curl.
+- Linux or macOS (Windows: WSL), Python 3.11+, curl and the C preprocessor `cpp`, which decomp-permuter runs on
+  every try. Debian/Ubuntu: `sudo apt install python3-venv cpp`; Fedora: `sudo dnf install cpp`; macOS:
+  `xcode-select --install`.
 - It runs at the lowest CPU priority. Lend half your cores to keep the computer pleasant to use.
 - The first start downloads the Watcom compiler and the permuter once, into `~/.cache/grind`.
 - `no work for this worker` means nothing is queued. It asks again every minute.
@@ -65,7 +67,7 @@ repeating it. Every candidate it sends is scored again on the grind machine when
 3. **grind in `.work/venv`,** from the grind machine:
    ```sh
    curl -fsS -H "Authorization: Bearer $(cat ~/.config/grind/token)" \
-     https://grindmachine.retrodecomps.nl/hub/app -o /tmp/grind-app.tar.gz
+     https://grindmachine.retrodecomps.nl/hub/app -o /tmp/grind-app.tar.gz &&
    .work/venv/bin/pip install /tmp/grind-app.tar.gz
    ```
    Do this again when the grind machine gets a new grind: your grind writes the file the permuter starts from.
@@ -143,6 +145,8 @@ rows, and why its candidates were not used. That saves the next person a run.
 
 | Problem | Try this |
 |---|---|
+| `grind worker: decomp-permuter needs the C preprocessor` | Install `cpp` (see [Lend your cores](#1-lend-your-cores)) |
+| `failed: decomp-permuter stopped with exit code ...` | The worker waits longer after each failed shard. The message names the error; fix it, then restart the worker |
 | `grind: no token` | Save your token in `~/.config/grind/token` (or set `$GRIND_TOKEN`) |
 | `403 this token may not ...` | Your token may not submit, or not for redcat. Ask the maintainer |
 | `grind: X has no address` | The function is not in `reverse-engineering/analysis/rrr_names.txt` |
