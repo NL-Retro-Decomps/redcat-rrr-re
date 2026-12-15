@@ -240,6 +240,12 @@ Rules for the agent:
     failures. The next OPEN near-miss line is load_index_button 0x2e006 (7 rows), job
     load_index_button-20261215080555-xcrr running.
 
+  - 2026-12-15: load_index_button 0x2e006 MATCH (src/lib/rcbutton.c, baseline 487 -> 488, job
+    load_index_button-20261215080555-xcrr, base 7 -> 1): the seek index `(b->u.id * 4) - 2`, the
+    memory-overflow rc_error args `width, size` (the format says depth, the bytes say size), and a
+    code-invisible `malloc((float) (width * size))` that moves the last slot. 556 bytes, all fixups
+    agree. The next OPEN near-miss line is SET_BUTTON 0x2e2af (10 rows).
+
 - [ ] **Q2 Map RRR.EXE's unidentified library code**
   Report: the human asked what a full-game byte match still needs (2026-11-25); 128,477 bytes of
   0x1B916-0x4142F are neither the game's C nor Watcom's clib/math.

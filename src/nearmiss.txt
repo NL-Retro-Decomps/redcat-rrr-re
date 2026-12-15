@@ -934,7 +934,13 @@ OPEN 0x2de85 load_button_pcc  SKIP: 2026-12-15 (src/lib/rcbutton.c, named by RKL
   four computation/store orders, a pcx_header struct instead of the byte array, and the malloc assigned
   inside its test (15). The split `b->bits = malloc(..); if (b->bits == NULL)` is what took it 15 -> 9. 2026-12-15: SKIP. Typed-base job load_button_pcc-20261215060303-swof (2 h) took the 9-row text to best 10 (no improvement); 23335 iterations, 840 errors, no permuter failures or KeyErrors. The frame/slot residue described above stays.
 
-OPEN 0x2e006 load_index_button  OPEN 2026-12-05 (QUEUE Q7 group 4, src/lib/rcbutton.c): 556 bytes
+0 0x2e006 load_index_button  MATCH 2026-12-15 (baseline 487 -> 488): 556 bytes, all fixups agree. Three
+   spellings: the seek index as `(b->u.id * 4) - 2` (the game builds it in EDX, 0x2e0c5), the
+   memory-overflow rc_error passes `width, size` (the format says "depth", but the game pushes the
+   width and size slots at 0x2e1a0/0x2e1a6), and `malloc((float) (width * size))`, a cast WCC folds
+   back to the same imul but which moves the remaining rc_error slot; without it 6 rows. Found by
+   the typed-base job load_index_button-20261215080555-xcrr (base 7 -> 1; the last row was the arg
+   pair). Was: OPEN 2026-12-05 (QUEUE Q7 group 4, src/lib/rcbutton.c): 556 bytes
   = the game's 556, 7 instruction rows (was 557/13). init_mem_button 0x2dcec's MATCH (30 -> 0) landed
   the epilogue merge this was waiting on - the game ends `pop ebp; jmp 0x2ddea` into init_mem_button's
   pops, which needs its push set, so those six rows went with it. The whole file/seek/read/error chain

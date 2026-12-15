@@ -39,8 +39,11 @@ Short: where the project stands, and what is next. History is in git; no diary.
    setup_effect still had 2.9% permuter failures, all KeyError 'eval'; the other three had none. The
    next OPEN near-miss line was load_button_pcc 0x2de85; it is now SKIP too - a typed-base 2 h job
    (load_button_pcc-20261215060303-swof) took 9 to best 10 (no improvement), with no permuter
-   failures. The next OPEN near-miss line is load_index_button 0x2e006 (7 rows); job
-   load_index_button-20261215080555-xcrr is running.
+   failures. load_index_button 0x2e006 MATCHed (baseline 487 -> 488, 556 bytes): the typed-base job
+   found the last row was the rc_error arg pair - the call passes `width, size`, not `depth, size`
+   - together with `(b->u.id * 4) - 2` for the seek and a code-invisible
+   `malloc((float) (width * size))` that moves the remaining slot. The next OPEN near-miss line is
+   SET_BUTTON 0x2e2af (10 rows).
 
 0. **2026-12-14 (next batch): four permuter runs, no MATCH; the four are SKIP, mod_init_tables
    LAYOUT.** snd_src_fseek (2 h job -20261214073612-iiha, base 15 -> 2, an undefined-helper call),
