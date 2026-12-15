@@ -33,8 +33,11 @@ Short: where the project stands, and what is next. History is in git; no diary.
    add_stereo_sound_fx 0x1e9a8 is now SKIP too: a 2 h job
    (add_stereo_sound_fx-20261214200006-mtik) took 134 -> 72 only with semantic changes (the second
    arm's busy test dropped, `((unsigned short) i) != -1`, `snd_buff_ptr += 0;`), not applied. The
-   next OPEN near-miss line is play_sound_fx 0x1ec03 (27 rows); job
-   play_sound_fx-20261214201150-hndp is running.
+   next OPEN near-miss line was play_sound_fx 0x1ec03; the typed-base resubmits (play_sound_fx,
+   add_stereo_sound_fx, add_sound_fx, setup_effect) all finished without a usable candidate (7 via an
+   old-arm argument, 74 no better than 72, 53 via an uninitialized new_var, 11 via an eval swap).
+   setup_effect still had 2.9% permuter failures, all KeyError 'eval'; the other three had none. The
+   next OPEN near-miss line is load_button_pcc 0x2de85 (9 rows).
 
 0. **2026-12-14 (next batch): four permuter runs, no MATCH; the four are SKIP, mod_init_tables
    LAYOUT.** snd_src_fseek (2 h job -20261214073612-iiha, base 15 -> 2, an undefined-helper call),

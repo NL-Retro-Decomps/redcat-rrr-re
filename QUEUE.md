@@ -229,6 +229,12 @@ Rules for the agent:
     busy test, ushort cast, `snd_buff_ptr += 0`), not applied. The next OPEN near-miss line is
     play_sound_fx 0x1ec03 (27 rows), job play_sound_fx-20261214201150-hndp running.
 
+  - 2026-12-15 (early): the typed-base resubmits finished without a usable candidate: play_sound_fx
+    (7, old-arm argument), add_stereo_sound_fx (74, no better than 72), add_sound_fx (53,
+    uninitialized new_var), setup_effect (11, eval swap). setup_effect still has 2.9% permuter
+    failures, all KeyError 'eval' (19 tracebacks); the other three report none. The next OPEN
+    near-miss line is load_button_pcc 0x2de85 (9 rows).
+
 - [ ] **Q2 Map RRR.EXE's unidentified library code**
   Report: the human asked what a full-game byte match still needs (2026-11-25); 128,477 bytes of
   0x1B916-0x4142F are neither the game's C nor Watcom's clib/math.
