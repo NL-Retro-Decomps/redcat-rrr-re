@@ -258,6 +258,11 @@ Rules for the agent:
     has no OPEN entries left; the remaining OPEN lines are MB_EXTRA_FAST_SCREEN_UPDATE 0x11526
     (27 rows) and muis_crash_tick 0x1a42a (6 rows), with xvga_src_fclose LAYOUT (CONST short).
 
+  - 2026-12-15 (late afternoon): MB_EXTRA_FAST_SCREEN_UPDATE 0x11526 is SKIP - a typed-base 2 h
+    job (MB_EXTRA_FAST_SCREEN_UPDATE-20261215143617-asmr) took 27 to best 31 (no improvement),
+    24207 iterations, 674 errors, no permuter failures. The last OPEN line is muis_crash_tick
+    0x1a42a (6 rows), job muis_crash_tick-20261215164354-zrbq running.
+
 - [ ] **Q2 Map RRR.EXE's unidentified library code**
   Report: the human asked what a full-game byte match still needs (2026-11-25); 128,477 bytes of
   0x1B916-0x4142F are neither the game's C nor Watcom's clib/math.
