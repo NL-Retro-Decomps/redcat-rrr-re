@@ -18,6 +18,15 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-15: show_active_buttons 0x2e555 MATCH - baseline 488 -> 489.** src/lib/rcbutton.c, 191
+   bytes, all fixups agree. The typed-base job found it in 422 iterations (7 -> 0): the loop's last
+   arm is `else { if (type != 5) ... }` and a dead
+   `current_buttons[i].type = current_buttons[i].type;` after the branches is the allocation force
+   (WCC drops the store; without it 7 rows). The library near-miss list now has no OPEN entries.
+   The remaining OPEN lines are game functions: MB_EXTRA_FAST_SCREEN_UPDATE 0x11526 (27 rows) and
+   muis_crash_tick 0x1a42a (6 rows); xvga_src_fclose 0x22e32 is LAYOUT (the module CONST is 0x1f
+   bytes short, the orphan string).
+
 0. **2026-12-14: fill_event 0x03bb90 MATCH - baseline 486 -> 487.** src/lib/read.c, 181 bytes,
    all fixups agree. The 9 scheduler rows were statement order: `ev->instrument = ...` moved
    before `ev->param = d;` (sample, instrument, param, period, note) lets WCC interleave the

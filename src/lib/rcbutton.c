@@ -410,9 +410,12 @@ int show_active_buttons(void)
             SET_BUTTON(&current_buttons[i]);
             free(current_buttons[i].bits);
             current_buttons[i].bits = 0;
-        } else if (current_buttons[i].type != 5) {
-            SET_BUTTON(&current_buttons[i]);
+        } else {
+            if (current_buttons[i].type != 5)
+                SET_BUTTON(&current_buttons[i]);
         }
+        /* dead self-assignment: WCC drops the store, but the extra definition moves the allocation */
+        current_buttons[i].type = current_buttons[i].type;
     }
     return i ? 0 : 0x1f40;
 }

@@ -251,6 +251,13 @@ Rules for the agent:
     permuter failures. The next OPEN near-miss line is show_active_buttons 0x2e555 (12 rows), job
     show_active_buttons-20261215132727-ivkb running.
 
+  - 2026-12-15 (afternoon): show_active_buttons 0x2e555 MATCH (src/lib/rcbutton.c, baseline
+    488 -> 489, job show_active_buttons-20261215132727-ivkb, 7 -> 0 in 422 iterations): the loop's
+    last arm is `else { if (type != 5) ... }` and a dead self-assignment to
+    `current_buttons[i].type` after the branches is the allocation force. The library near-miss list
+    has no OPEN entries left; the remaining OPEN lines are MB_EXTRA_FAST_SCREEN_UPDATE 0x11526
+    (27 rows) and muis_crash_tick 0x1a42a (6 rows), with xvga_src_fclose LAYOUT (CONST short).
+
 - [ ] **Q2 Map RRR.EXE's unidentified library code**
   Report: the human asked what a full-game byte match still needs (2026-11-25); 128,477 bytes of
   0x1B916-0x4142F are neither the game's C nor Watcom's clib/math.
