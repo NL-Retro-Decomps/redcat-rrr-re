@@ -43,7 +43,8 @@ instruction diff against the game. [`PROGRESS.md`](PROGRESS.md) has the same
 numbers as tables. `reverse-engineering/tools/progress.py` writes all three
 from a fresh build. The workflow is in [`MATCHING.md`](MATCHING.md), the
 compiler set-up in
-[`reverse-engineering/watcom.md`](reverse-engineering/watcom.md).
+[`reverse-engineering/watcom.md`](reverse-engineering/watcom.md). To help through the grind machine, by
+lending your cores or by sending near misses to decomp-permuter, see [`GRIND.md`](GRIND.md).
 
 ```sh
 src/check.sh                                          # compile src/*.c (one object per module), compare every function
