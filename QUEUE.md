@@ -263,6 +263,11 @@ Rules for the agent:
     24207 iterations, 674 errors, no permuter failures. The last OPEN line is muis_crash_tick
     0x1a42a (6 rows), job muis_crash_tick-20261215164354-zrbq running.
 
+  - 2026-12-15 (evening): muis_crash_tick 0x1a42a is SKIP - a typed-base 2 h job
+    (muis_crash_tick-20261215164354-zrbq) kept no candidate (best -), 18761 iterations, 3 permuter
+    failures (0.02%). With that, src/nearmiss.txt has **no OPEN entries left**: every line is MATCH,
+    SKIP, LAYOUT or ASM. Q1's line is ready for the human; baseline 489, PROGRESS.md regenerated.
+
 - [ ] **Q2 Map RRR.EXE's unidentified library code**
   Report: the human asked what a full-game byte match still needs (2026-11-25); 128,477 bytes of
   0x1B916-0x4142F are neither the game's C nor Watcom's clib/math.

@@ -669,7 +669,7 @@ initializer order 55, ww clamp block first 68. Nothing below 51, so the C stays.
    last drops its slot into the temporary band ([esp+0xc], 75 rows) while declaring it before `x1`
    puts `x1` in a register (84): the two bands are separate and no order reaches the game's numbering
    (see the differs note in src/racer.c). ON: 2026-11-28 7 variants (hmove, boxrev, boxyx, corners, inlinex, declsplit, decllast), best 5 rows (control; boxrev, inlinex and declsplit also 5), SKIP: only the h/x1 stack slots - the game keeps h at [esp+0x10] and x1 at [esp+0x14] (0x14371, 0x1440b), ours the other way round, and nothing else differs (550 = 550 bytes, 71 -> 5); ~5000 in-module declaration orders incl. h moved into the corner tail always move a slot or flip x1 to a register - see the differs note in src/racer.c; 2026-11-26 another ~4300 (merged/split locals, inner-block declarations, inline x1/h, extra holders, module neighbours, types, corner and comparison orders, .work/probe/ht3-hta): none below 5
-6 0x1a42a muis_crash_tick  OPEN (ON2): 2026-11-28 22 variants (fxexact_redef, fxexact2, fxplain2,
+6 0x1a42a muis_crash_tick  SKIP: 2026-12-15 - (ON2): 2026-11-28 22 variants (fxexact_redef, fxexact2, fxplain2,
    fxnomod2, fxecx2, ifswap, ifpos, deadlocal, nintelse, zafter, r_eax_edx, r_exact_eax_edx,
    r_edx_ecx, r_edx_ebx, r_all, r_exact_all, r_pure, r_notpure, l_eax_edx, l_edx_ecx,
    l_exact_edx_ebx, l_pure), best 6 rows (control; fxexact2, fxplain2, fxnomod2, ifswap, deadlocal,
@@ -699,7 +699,7 @@ initializer order 55, ww clamp block first 68. Nothing below 51, so the C stays.
    arm naturally, and a minimal four-statement arm under 10.6 lands neither (EBX) - the pair is
    whole-function pressure, as the deletion diagnostic already said. LIKELY 6 is the floor of
    the source space for this text under 10.6.
-   (line added 2026-11-28 for QUEUE Q6; history in QUEUE.md Q5 and the differs note in its src file)
+   (line added 2026-11-28 for QUEUE Q6; history in QUEUE.md Q5 and the differs note in its src file) 2026-12-15: SKIP. Typed-base job muis_crash_tick-20261215164354-zrbq (2 h) kept no candidate (best -); 18761 iterations, 624 errors, 3 permuter failures (0.02%), no names. The earlier two in-place 2 h runs and the OW 2.0 experiments already put 6 at the floor of the source space under 10.6.
 15 0x130f8 muis_tick  SKIP: 2026-12-14 - the 15 rows are four places - the heading test (game `mov
    ebx,edx; sub ebx,[heading]` 0x1327b = `h - heading`, ours `cmp edx,[..]`), a sub direction
    0x13446, the frames/stats index home 0x134d1-0x134ea (ECX vs EAX/EDX), and the tail's y sub

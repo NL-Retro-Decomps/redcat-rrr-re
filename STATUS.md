@@ -18,6 +18,12 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-15: muis_crash_tick SKIP - the near-miss list has no OPEN entries left.** The typed-base
+   job muis_crash_tick-20261215164354-zrbq (2 h) kept no candidate (best -), 18761 iterations, 3
+   permuter failures (0.02%), no names. Every near-miss line is now MATCH, SKIP, LAYOUT or ASM, so
+   the worklist is exhausted and Q1's line is ready for the human: baseline 489, PROGRESS.md
+   regenerated (src/lib 351 MATCH, 24 near; headline 138/147, 7 near, 2 assembly).
+
 0. **2026-12-15: show_active_buttons 0x2e555 MATCH - baseline 488 -> 489.** src/lib/rcbutton.c, 191
    bytes, all fixups agree. The typed-base job found it in 422 iterations (7 -> 0): the loop's last
    arm is `else { if (type != 5) ... }` and a dead
