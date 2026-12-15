@@ -268,6 +268,10 @@ Rules for the agent:
     failures (0.02%). With that, src/nearmiss.txt has **no OPEN entries left**: every line is MATCH,
     SKIP, LAYOUT or ASM. Q1's line is ready for the human; baseline 489, PROGRESS.md regenerated.
 
+  - 2026-12-15 (correction): the near-miss list still has one OPEN line - dropped2_tick 0x178f6,
+    2 rows, written `ON2` (round 2) rather than `OPEN`; it is now labelled `OPEN (ON2)` and job
+    dropped2_tick-20261215185822-sunb is running. Every other non-MATCH line is SKIP/LAYOUT/ASM.
+
 - [ ] **Q2 Map RRR.EXE's unidentified library code**
   Report: the human asked what a full-game byte match still needs (2026-11-25); 128,477 bytes of
   0x1B916-0x4142F are neither the game's C nor Watcom's clib/math.
