@@ -246,6 +246,11 @@ Rules for the agent:
     code-invisible `malloc((float) (width * size))` that moves the last slot. 556 bytes, all fixups
     agree. The next OPEN near-miss line is SET_BUTTON 0x2e2af (10 rows).
 
+  - 2026-12-15 (afternoon): SET_BUTTON 0x2e2af is SKIP - a typed-base 2 h job
+    (SET_BUTTON-20261215112457-ktic) kept no candidate (best -), 25413 iterations, 1804 errors, no
+    permuter failures. The next OPEN near-miss line is show_active_buttons 0x2e555 (12 rows), job
+    show_active_buttons-20261215132727-ivkb running.
+
 - [ ] **Q2 Map RRR.EXE's unidentified library code**
   Report: the human asked what a full-game byte match still needs (2026-11-25); 128,477 bytes of
   0x1B916-0x4142F are neither the game's C nor Watcom's clib/math.

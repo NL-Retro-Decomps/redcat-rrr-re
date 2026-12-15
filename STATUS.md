@@ -43,7 +43,10 @@ Short: where the project stands, and what is next. History is in git; no diary.
    found the last row was the rc_error arg pair - the call passes `width, size`, not `depth, size`
    - together with `(b->u.id * 4) - 2` for the seek and a code-invisible
    `malloc((float) (width * size))` that moves the remaining slot. The next OPEN near-miss line is
-   SET_BUTTON 0x2e2af (10 rows).
+   SET_BUTTON 0x2e2af (10 rows). SET_BUTTON is now SKIP too: the typed-base 2 h job
+   SET_BUTTON-20261215112457-ktic kept no candidate at all (best -), 25413 iterations, 1804 errors,
+   no permuter failures. The next OPEN near-miss line is show_active_buttons 0x2e555 (12 rows); job
+   show_active_buttons-20261215132727-ivkb is running.
 
 0. **2026-12-14 (next batch): four permuter runs, no MATCH; the four are SKIP, mod_init_tables
    LAYOUT.** snd_src_fseek (2 h job -20261214073612-iiha, base 15 -> 2, an undefined-helper call),
