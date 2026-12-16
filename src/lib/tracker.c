@@ -44,7 +44,7 @@ extern void  register_mod(void *buf, int size, unsigned char track, unsigned cha
 extern void  mod_poll_song(int n);                  /* 0x2b6b8, player.c */
 void debug_printf(char *fmt, ...);                  /* 0x1f063, WINLIB rctools.c (debugmsg in REKEN) */
 
-/* differs: 11 rows, all register homes (see src/nearmiss.txt). CONFIRMED by the bytes: the second
+/* MATCH since 2026-12-16 (src/nearmiss.txt). What follows is from when it had 11 rows. CONFIRMED by the bytes: the second
    parameter is `int`, not `short` - the game copies it raw (`mov ebx,edx` 0x3a2fd, no movsx) and adds
    it to the buffer size after the size has been printed (0x3a3de `add edx,ebx`); its home is EBX and
    the 50 passed to mod_play_song is ECX (a local, not a literal: 0x3a2ff `mov ecx,0x32` at entry, read
@@ -62,13 +62,13 @@ void debug_printf(char *fmt, ...);                  /* 0x1f063, WINLIB rctools.c
 long play_mod_v2(char *name, int extra)
 {
     int speed = 50;
-    short load = 1;
+    int load = 1;
     void *buf;
     int size;
 
     if (!rwm_sb_init_ok)
         return 0;
-    song = mod_read_song(name, load);
+    song = mod_read_song(name, (short)load);
     if (!song)
         return 1000;
     debug_printf("mod player init start\n");
@@ -82,7 +82,8 @@ long play_mod_v2(char *name, int extra)
     }
     debug_printf("init mod player succeeded\n");
     mod_play_song(song, speed);
-    size = mod_get_snd_buffer_size();
+    size = 0;
+    size += mod_get_snd_buffer_size();
     buf = fn_2a23b();
     if (mod_stereo)
         size *= 2;
@@ -93,7 +94,7 @@ long play_mod_v2(char *name, int extra)
     return 0;
 }
 
-/* differs: 6 rows, first draft and no variant run for this one yet (see src/nearmiss.txt): the
+/* MATCH since 2026-12-16 (src/nearmiss.txt). What follows is from when it had 6 rows: the
    prologue (`push ebx/ecx/edx/esi`), both mono/stereo arms (the rate is halved for mod_init_player in
    both - 0x3a45d, 0x3a470 - but passed raw to the STEREO message, 0x3a499), the `if (mod_stereo)
    size *= 2;` test and the tail are byte-identical; what is left is the same register-home and
@@ -106,13 +107,14 @@ long play_mod_v2(char *name, int extra)
 long play_mod(char *name)
 {
     int speed1 = 50;
-    short load1 = 1;
+    int load1 = 1;
     void *buf1;
     int size1;
+    int twice;
 
     if (!rwm_sb_init_ok)
         return 0;
-    song = mod_read_song(name, load1);
+    song = mod_read_song(name, (short)load1);
     if (!song)
         return 1000;
     debug_printf("mod player init start\n");
@@ -126,10 +128,11 @@ long play_mod(char *name)
     }
     debug_printf("init mod player succeeded\n");
     mod_play_song(song, speed1);
-    size1 = mod_get_snd_buffer_size();
+    size1 = 0;
+    size1 += mod_get_snd_buffer_size();
     buf1 = fn_2a23b();
     if (mod_stereo)
-        size1 *= 2;
+        size1 = twice = size1 * 2;
     debug_printf("Play BUffer size = %d\n", size1);
     register_mod(buf1, size1, 64, mod_stereo);
     mod_poll_song(1);
