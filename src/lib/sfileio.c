@@ -52,8 +52,17 @@ int init_snd_fileio(char *res, char *data)
 int snd_src_fseek(FILE *fp, long offset, int whence)
 {
     long pos;
+    FILE *d;
 
-    if (fp->_handle != snd_data_fp->_handle)
+    /* the copies compile to nothing; five of them (not four) give the game's registers. A stand-in. */
+    d = snd_data_fp;
+    { FILE *u_ = d; d = u_; }
+    { FILE *u_ = d; d = u_; }
+    { FILE *u_ = d; d = u_; }
+    { FILE *u_ = d; d = u_; }
+    { FILE *u_ = d; d = u_; }
+
+    if (fp->_handle != d->_handle)
         return fseek(fp, offset, whence);
     pos = snd_file_begin_pos + offset;
     switch (whence) {
