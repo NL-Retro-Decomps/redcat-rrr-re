@@ -7,7 +7,8 @@
 
 /* ---- 0x11526 -------------------------------------------------------------------------------- */
 
-/* differs: 51 rows, register homes only - and they do not move. Tile loop: the game keeps col in
+/* MATCH since 2026-12-16 (src/nearmiss.txt): locals for the sprite table, w, h and `ww - ox`. What follows is
+   from before that. Differs: 51 rows, register homes only - and they do not move. Tile loop: the game keeps col in
    ESI and px in ECX (ours the other way round, which costs `mov edx,ecx` before draw_tile); in the
    clip it holds &sprites[n] in EBP/EDI and spills cx, ox and x + w to slots; in the blit arms it
    spills ww and cx where we hold ox, oy and ww in registers. Matched on the way: the tile loops as
@@ -72,18 +73,26 @@ void MB_EXTRA_FAST_SCREEN_UPDATE(short dy, short dx)
         e = order[e].next;
         if (n < 0 || n > num_sprites)
             rc_error(" %s(%d) : illegal sprite %d, order element %d.", "new2io.c", 80, n, e);
-        cx = sprites[n].x - scroll_x;
-        if (cx < 0) {
-            ox = -cx;
-            if (ox >= sprites[n].w)
-                continue;
-            cx = 0;
-        } else
-            ox = 0;
+        {
+            struct sprite *base = sprites;
+
+            cx = base[n].x - scroll_x;
+            if (cx < 0) {
+                int w = base[n].w;
+
+                ox = -cx;
+                if (ox >= w)
+                    continue;
+                cx = 0;
+            } else
+                ox = 0;
+        }
         cy = sprites[n].y - scroll_y;
         if (cy < 0) {
+            int h = sprites[n].h;
+
             oy = -cy;
-            if (oy >= sprites[n].h)
+            if (oy >= h)
                 continue;
             cy = 0;
         } else
@@ -101,10 +110,14 @@ void MB_EXTRA_FAST_SCREEN_UPDATE(short dy, short dx)
             continue;
         switch (sprites[n].mode) {
         case 1:
-        case 2:
-            BLT_SPRITE(screen_buf, sprites[n].img + ox + sprites[n].w * oy, cx, cy, ww - ox, hh - oy,
-                        sprites[n].w - (ww - ox), screen_w);
+        case 2: {
+            int wv = ww - ox;
+
+            { int u_ = wv; wv = u_; }   /* compiles to nothing, but gives the game's registers: a stand-in */
+            BLT_SPRITE(screen_buf, sprites[n].img + ox + sprites[n].w * oy, cx, cy, wv, hh - oy,
+                        sprites[n].w - wv, screen_w);
             break;
+        }
         case 4:
             TRANS_ASM(screen_buf, sprites[n].img + ox + sprites[n].w * oy, trans, cx, cy, ww - ox,
                               hh - oy, sprites[n].w - (ww - ox), screen_w);
