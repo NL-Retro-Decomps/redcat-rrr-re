@@ -950,7 +950,10 @@ OPEN 0x2de85 load_button_pcc  SKIP: 2026-12-15 (src/lib/rcbutton.c, named by RKL
   rc_error argument reads (0x2e1a6/0x2e1c3/0x2e1c8) pick different registers/stack slots than the
   game's. The local declaration order `short depth, width, size; long where;` already puts the locals
   at the game's [esp+8]/[esp+4]/[esp+0xc] (8 spellings tried, .work/pi/rcb/v_loadidx_decl.py).
-OPEN 0x2e2af SET_BUTTON  SKIP: 2026-12-15 (QUEUE Q7 group 4, src/lib/rcbutton.c): 186 bytes, the
+0 0x2e2af SET_BUTTON  MATCH 2026-12-16 (baseline 489 -> 490): 186 bytes. draw_frame gets (y1, x1, y2 - y1,
+   x2 - x1) of the record, not (x1, y1, ...): the ten rows were +0x0a/+0x0c (and +0x0e/+0x10) exchanged, not a
+   register mirror. So +0x0a is the x and +0x0c the y, and the field names are the wrong way round (not renamed
+   yet). Was: SKIP 2026-12-15 (QUEUE Q7 group 4, src/lib/rcbutton.c): 186 bytes, the
   game's 186, 10 instruction rows. Type-4 lookup, the three reloads of xvga_mem_images (0x2e2d7,
   0x2e2e3, 0x2e2f6), the NULL-bits message and the mouse hide/restore pair around draw_frame are all
   byte-identical. What is left is one register mirror: the game homes the button id in EAX and the

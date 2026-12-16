@@ -36,8 +36,8 @@
    The module's CONST run is 0x54840-0x54c15 in the game; 779 of our 1013 bytes of literals sit where
    the game's do. 2026-12-05: with load_button_pcc 0x2de85 written (its 148 bytes of messages are
    0x54930-0x549c4) the run sits in place.
-   CONFIRMED: the button record's field roles - SET_BUTTON 0x2e2af passes +0x0c/+0x0a as x/y and
-   +0x10-+0x0c / +0x0e-+0x0a as w/h to draw_frame, and handle_buttons_ 0x2e614 compares its two
+   CONFIRMED: the button record's field roles - SET_BUTTON 0x2e2af passes +0x0a/+0x0c as x/y and
+   +0x0e-+0x0a / +0x10-+0x0c as w/h to draw_frame (so the x and y names below are exchanged), and handle_buttons_ 0x2e614 compares its two
    parameters against +0x0a..+0x0e (first parameter, EAX) and +0x0c..+0x10 (second, EDX) and writes
    keystate[[+0x06]] = 1 and returns +0x06. So +0x06 is a key code, +0x08 the animation-table index,
    +0x0a y1, +0x0c x1, +0x0e y2, +0x10 x2.
@@ -319,7 +319,7 @@ void _pascal SET_BUTTON(button_s *b)
         rc_error("%s(%d) : attempting to read NULL button to screen", "rcbutton.c", 284);
     if (mouse_on)
         set_bk_mouse();
-    draw_frame(screen_buf, b->bits, b->x1, b->y1, b->x2 - b->x1, b->y2 - b->y1);
+    draw_frame(screen_buf, b->bits, b->y1, b->x1, b->y2 - b->y1, b->x2 - b->x1);
     if (mouse_on)
         get_bk_mouse();
 }
