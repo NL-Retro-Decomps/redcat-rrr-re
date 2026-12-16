@@ -13,6 +13,13 @@
 
 /* ---- 0x12826 -------------------------------------------------------------------------------- */
 
+/* Best now 10 rows (2026-12-16): two damage/fuel ifs, y assigned first in the waypoint test,
+   decl order go,m,f,y,want,k,h,d, want = 3 in case 3, and the code-free field no-op
+   stats[bodies[n].stats].heading += 0; between the vx and vy lines. Only the tail/return-0
+   register allocation remains. See .work/scratch/bull_tick/score10_vy_heading.c and NOTES.md
+   in decomp-mcp: savdiag on this text reaches 0 with t425 +1 or t259 +2, but no natural source
+   spelling for that reorder is found yet. Earlier: 25 rows. */
+
 /* Brutus driving normally: bull_crash_tick 0x19c8c's head and AI, muis_tick 0x130f8's shape below,
    and the two things only the living Brutus does - the engine sound play_fx(6, distance to RedCat)
    and the racer-contact test, whose bump sound is play_fx(13, |speed| / 65536 * 10). Boost limit
@@ -78,14 +85,15 @@
    plus the f24/want arm placement (src/nearmiss.txt). */
 int bull_tick(short n)
 {
-    int y;                      /* holds the body y in the waypoint test: 33 -> 25 (decomp-permuter, in place) */
-    int d;                      /* first: 37 -> 33 (decomp-permuter, in place) */
-    int m;
-    unsigned want;
-    int h;
-    short k;
     int go;
+    int m;
     unsigned f;
+    int y;
+    unsigned want;
+    short k;
+    int h;
+    int d;
+
 
     bodies[n].f1c = 0;
     sprites[objects[n].sprite].mode = 1;
@@ -93,7 +101,11 @@ int bull_tick(short n)
     m = 0x1f;
     if (objects[n].period == -1)
         return 0;
-    if (stats[bodies[n].stats].damage < 0 || stats[bodies[n].stats].fuel < 0) {
+    if (stats[bodies[n].stats].damage < 0) {
+        crash2 = 1;
+        return 0;
+    }
+    if (stats[bodies[n].stats].fuel < 0) {
         crash2 = 1;
         return 0;
     }
@@ -101,7 +113,7 @@ int bull_tick(short n)
     if (lights_done) {
         if (!finished2) {
             if (abs((bodies[2].x >> 16) - (waypoint2[waypoint_index2].x >> 16))
-                    + abs((waypoint2[waypoint_index2].y >> 16) - (y = bodies[2].y >> 16)) < 0x28) {
+                    + abs((y = bodies[2].y >> 16) - (waypoint2[waypoint_index2].y >> 16)) < 0x28) {
                 ai_waypoint_action(n, waypoint_index2);
                 if (!finished2 && waypoint_count2 - 1 > waypoint_index2)
                     waypoint_index2++;
@@ -145,6 +157,7 @@ int bull_tick(short n)
                 break;
             case 3:
                 bodies[n].speed += d << 4;
+                want = 3;
                 stats[bodies[n].stats].f24 = want;
                 stats[bodies[n].stats].boosts--;
                 break;
@@ -189,6 +202,7 @@ int bull_tick(short n)
             bodies[n].speed = 0;
     }
     bodies[n].vx = fixmul(bodies[n].speed, cos_tbl[stats[bodies[n].stats].heading]);
+    stats[bodies[n].stats].heading += 0;
     bodies[n].vy = fixmul(bodies[n].speed, sin_tbl[stats[bodies[n].stats].heading]);
     if (!finished2) {
         bodies[n].vx = fixmul(bodies[n].speed, cos_tbl[stats[bodies[n].stats].heading]);
@@ -249,4 +263,3 @@ int bull_tick(short n)
     objects[n].y = (short)((bodies[n].y >> 16) - (bodies[n].z >> 16)) - frames[k].fa;
     return 0;
 }
-
