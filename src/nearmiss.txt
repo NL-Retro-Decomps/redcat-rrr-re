@@ -987,7 +987,9 @@ OPEN 0x2de85 load_button_pcc  SKIP: 2026-12-15 (src/lib/rcbutton.c, named by RKL
   c as short/int/none, jn[0].f0e as c+62 or f0a+62, the two f10 stores split or chained, six
   spellings of t's sum. Best (applied): `int bk, fg`, no c, f0e = f0a + 62: 25 -> 22. message_, the
   same block for one button, MATCHes with the same t.
-2 0x1dda9 newirq7_stereo_rm  SKIP: 2026-12-04 (QUEUE Q7 group 4, src/lib/dma6.c): 474 bytes, the game
+0 0x1dda9 newirq7_stereo_rm  MATCH 2026-12-16 (src/lib/dma6.c): 473 bytes. `port = SB; st = inp(port + 5) & 1;`
+  with `unsigned char st`: the byte type gives `and al,1`, and the port base in an int of its own keeps end and
+  poll in the game's slots (a byte st without it swaps them, 5 rows). Was: SKIP 2026-12-04, 2 rows: 2026-12-04 (QUEUE Q7 group 4, src/lib/dma6.c): 474 bytes, the game
   473. The DSP-status test is `and al,1` (0x1de08), ours `and eax,1`: an `int st = inp(..) & 1` temp
   gives the game's stack slots for end/poll and this one row; `unsigned char st` gives `and al,1` but
   swaps the two slots (5 rows); no temp, 6. Tried (.work/pi/dma6/v24-v28.py): 120 declaration
@@ -996,7 +998,10 @@ OPEN 0x2de85 load_button_pcc  SKIP: 2026-12-15 (src/lib/rcbutton.c, named by RKL
   bytes, but end and poll swap [ebp-8]/[ebp-0xc] (5 rows); short/unsigned short 11; st declared
   inside the else block 11 (char) or 2 (int); `if (!(st = inp(..) & 1) && ..)`, `st == 0`,
   `(unsigned char)inp(..) & 1` 2-6. Still 2 rows.
-2 0x1d2ac mixer_voice_volume  SKIP: 2026-12-04 (src/lib/dma6.c): 123 bytes, the game 125; the same
+0 0x1d2ac mixer_voice_volume  MATCH 2026-12-16 (src/lib/dma6.c): 125 bytes. `port = SB; v = inp(port + 5);`: the
+  port base in an int of its own is the extra 32-bit conflict round 3 below asked for. `port = SB + 5;
+  inp(port)` is 4 rows. 210 of 6336 combined spellings matched, so the exact text is not settled. Was: SKIP
+  2026-12-04, 2 rows: 2026-12-04 (src/lib/dma6.c): 123 bytes, the game 125; the same
   6 rows in mixer_master/midi/line/cd_volume 0x1d329/0x1d3a6/0x1d423/0x1d4a0. The game indexes
   sb_addresses with EDX in the read-back branch (0x1d2ca, 0x1d2dd), ours with EAX: in the game the
   parameter stays live in AL for the `else v = vol` path. Tried (.work/pi/dma6/v7-v10.py, ~70):
@@ -1023,10 +1028,10 @@ OPEN 0x2de85 load_button_pcc  SKIP: 2026-12-15 (src/lib/rcbutton.c, named by RKL
   adds the same-savings conflict with no code change but leaves the 6 rows: the conflict's
   identity matters, not only the savings sequence. Next: a temp of the loaded value that is
   32-bit (a cast that is a no-op in code but still a separate conflict).
-2 0x1d329 mixer_master_volume  SKIP: 2026-12-04 (src/lib/dma6.c): the same rows as mixer_voice_volume 0x1d2ac (6, now 2).
-2 0x1d3a6 mixer_midi_volume  SKIP: 2026-12-04 (src/lib/dma6.c): the same rows as mixer_voice_volume 0x1d2ac (6, now 2).
-2 0x1d423 mixer_line_volume  SKIP: 2026-12-04 (src/lib/dma6.c): the same rows as mixer_voice_volume 0x1d2ac (6, now 2).
-2 0x1d4a0 mixer_cd_volume  SKIP: 2026-12-04 (src/lib/dma6.c): the same rows as mixer_voice_volume 0x1d2ac (6, now 2).
+0 0x1d329 mixer_master_volume  MATCH 2026-12-16 (src/lib/dma6.c): as mixer_voice_volume 0x1d2ac.
+0 0x1d3a6 mixer_midi_volume  MATCH 2026-12-16 (src/lib/dma6.c): as mixer_voice_volume 0x1d2ac.
+0 0x1d423 mixer_line_volume  MATCH 2026-12-16 (src/lib/dma6.c): as mixer_voice_volume 0x1d2ac.
+0 0x1d4a0 mixer_cd_volume  MATCH 2026-12-16 (src/lib/dma6.c): as mixer_voice_volume 0x1d2ac.
 7 0x1daee newirq7_mono_rm  SKIP: 2026-12-04 (src/lib/dma6.c): 698 bytes, the game 699. The two
   stereo-sample arms (identical code, 0x1dc48-0x1dcd7) must not merge: with one temp they merge
   whole (42 rows); with two temps w/w2 they stay apart but the second gets its own slot (-0x18,

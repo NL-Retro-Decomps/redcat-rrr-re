@@ -675,12 +675,14 @@ void set_mixer_frequency(int f)
 int mixer_voice_volume(unsigned char vol)
 {
     unsigned char v;
+    int port;
 
     if (!sb_init_ok)
         return 3000;
     if (dsp_h < 4) {
         outp(SB + 4, 4);
-        v = inp((unsigned short)SB + 5);
+        port = SB;
+        v = inp(port + 5);
         vol &= 0xee;
         v &= 0x11;
         v |= vol;
@@ -695,12 +697,14 @@ int mixer_voice_volume(unsigned char vol)
 int mixer_master_volume(unsigned char vol)
 {
     unsigned char v;
+    int port;
 
     if (!sb_init_ok)
         return 3000;
     if (dsp_h < 4) {
         outp(SB + 4, 0x22);
-        v = inp((unsigned short)SB + 5);
+        port = SB;
+        v = inp(port + 5);
         vol &= 0xee;
         v &= 0x11;
         v |= vol;
@@ -715,12 +719,14 @@ int mixer_master_volume(unsigned char vol)
 int mixer_midi_volume(unsigned char vol)
 {
     unsigned char v;
+    int port;
 
     if (!sb_init_ok)
         return 3000;
     if (dsp_h < 4) {
         outp(SB + 4, 0x26);
-        v = inp((unsigned short)SB + 5);
+        port = SB;
+        v = inp(port + 5);
         vol &= 0xee;
         v &= 0x11;
         v |= vol;
@@ -735,12 +741,14 @@ int mixer_midi_volume(unsigned char vol)
 int mixer_line_volume(unsigned char vol)
 {
     unsigned char v;
+    int port;
 
     if (!sb_init_ok)
         return 3000;
     if (dsp_h < 4) {
         outp(SB + 4, 0x2e);
-        v = inp((unsigned short)SB + 5);
+        port = SB;
+        v = inp(port + 5);
         vol &= 0xee;
         v &= 0x11;
         v |= vol;
@@ -755,12 +763,14 @@ int mixer_line_volume(unsigned char vol)
 int mixer_cd_volume(unsigned char vol)
 {
     unsigned char v;
+    int port;
 
     if (!sb_init_ok)
         return 3000;
     if (dsp_h < 4) {
         outp(SB + 4, 0x28);
-        v = inp((unsigned short)SB + 5);
+        port = SB;
+        v = inp(port + 5);
         vol &= 0xee;
         v &= 0x11;
         v |= vol;
@@ -1064,7 +1074,8 @@ void __interrupt __far newirq7_stereo_rm(void)
 {
     unsigned i, t, sum, end, c;
     int poll, mod_track;
-    int st;
+    int port;
+    unsigned char st;
 
     rwm_irq_busyp = 1;
     rm_teller++;
@@ -1072,7 +1083,8 @@ void __interrupt __far newirq7_stereo_rm(void)
         inp(SB + 0xe);
     else {
         outp(SB + 4, 0x82);
-        st = inp(SB + 5) & 1;
+        port = SB;
+        st = inp(port + 5) & 1;
         if (!st && chain_yes)
             _chain_intr(oldirq7);
     }
