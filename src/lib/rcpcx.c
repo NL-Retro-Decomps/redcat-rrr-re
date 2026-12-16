@@ -184,11 +184,12 @@ int read_pcx_line2(unsigned char *dst, FILE *f)
     int n = 0;
     unsigned char c;
     int cnt;
+    int b;
 
     if (screen_w * 2 < image_bytes)
         rc_error("%s(%d) : read_pcx_line out of bounds", "rcpcx.c", 155);
     do {
-        c = fgetc(f);
+        c = b = fgetc(f);
         if ((c & 0xc0) == 0xc0) {
             cnt = c & 0x3f;
             c = fgetc(f);
