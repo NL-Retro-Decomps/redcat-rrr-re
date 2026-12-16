@@ -18,6 +18,14 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-15: all 27 row-bearing near misses reopened for 4 h typed-base runs.** The 26 SKIP
+   lines are back to OPEN and dropped2_tick 0x178f6 is OPEN (ON2); the two LAYOUT lines
+   (mod_init_tables, xvga_src_fclose - 0 rows, 1 byte each) and the two ASM lines (BLT_SPRITE,
+   TRANS_ASM) are excluded, the first for having no row signal and the others for not being C.
+   27 jobs at 4 h/8 cores are queued: dropped2_tick-20261215190334-bexi first,
+   read_pcx_line2-20261215190346-ioxf last (ids on the dashboard). Baseline 489; Q1's accept waits
+   on the batch.
+
 0. **2026-12-15: show_active_buttons 0x2e555 MATCH - baseline 488 -> 489.** src/lib/rcbutton.c, 191
    bytes, all fixups agree. The typed-base job found it in 422 iterations (7 -> 0): the loop's last
    arm is `else { if (type != 5) ... }` and a dead
