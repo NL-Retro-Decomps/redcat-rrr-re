@@ -1069,7 +1069,8 @@ OPEN 0x2de85 load_button_pcc  SKIP: 2026-12-15 (src/lib/rcbutton.c, named by RKL
   never read: 34 rows without it) and `(ch = (short)dma_channel_8) | 0x58` with a short ch. Grind-machine
   job InitDMADSP-20261215190345-zhkn (2 h) had best 8 alone; the same candidate is 11 in place, its
   `(0, 0x83)` changes nothing.
-8 0x1c5e4 set_dsp_vars  SKIP: 2026-12-04 (src/lib/dma6.c): 153 bytes, the game 155. `(unsigned
+8 0x1c5e4 set_dsp_vars  MATCH 2026-12-17: `irq_nr = irq; if (irq <= 32767) return 0; break;` in the
+  case arm (a test that is always true for a short) gives the game's block order. Was SKIP: 2026-12-04 (src/lib/dma6.c): 153 bytes, the game 155. `(unsigned
   short)dma > 1 && dma != 3` gives the game's DMA test; left are the port/irq registers swapped
   (game ESI/ECX) and the IRQ switch's store placed before its default. Tried (v5, v30, v31: 54):
   switch shapes, parameter types, loop forms.

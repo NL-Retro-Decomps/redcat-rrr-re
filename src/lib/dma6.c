@@ -136,7 +136,8 @@ void DSPOut(int v)
     outp(SB + 0xc, v);
 }
 
-/* 0x1c5e4. NEAR MISS (8 rows, src/nearmiss.txt). */
+/* 0x1c5e4. MATCH 2026-12-17: the `irq <= 32767` test (always true for a short) puts the switch's
+   return before its break, the block order the game has; the copy_ block keeps irq in its register. */
 int set_dsp_vars(short port, short irq, short dma)
 {
     int i;
@@ -153,7 +154,7 @@ int set_dsp_vars(short port, short irq, short dma)
         return 3001;
     }
     dma_channel_8 = dma;
-    { short copy_ = irq; irq = copy_; }     /* no code: a stand-in that puts irq in the game's register */
+    { short copy_ = irq; irq = copy_; }     /* puts irq in the game's register */
     switch (irq) {
     case 2:
     case 3:
@@ -161,6 +162,7 @@ int set_dsp_vars(short port, short irq, short dma)
     case 7:
     case 10:
         irq_nr = irq;
+        if (irq <= 32767) return 0;         /* always true for short; steers WCC block order */
         break;
     default:
         return 3002;
