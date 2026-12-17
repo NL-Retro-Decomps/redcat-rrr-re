@@ -1041,23 +1041,37 @@ OPEN 0x2de85 load_button_pcc  SKIP: 2026-12-15 (src/lib/rcbutton.c, named by RKL
   whole (42 rows); with two temps w/w2 they stay apart but the second gets its own slot (-0x18,
   frame 0x18 not 0x14) and their common `shr ecx,1` is cross-jumped; block-scoped temps, volatile
   (77-99 rows), `>>1` vs `/2` do not do better. Plus the `and al,1` of newirq7_stereo_rm.
+  2026-12-17: grind-machine job newirq7_mono_rm-20261215190344-dqjl (2 h) best 5: needs
+  `v = 0; v += 0; v += w >> 1;`, no-ops only. Without them (declaration order, unsigned char st, a temp
+  for w2) 7 to 11 in place. Not applied.
 0 0x1d060 same_pagep  MATCH 2026-12-05 (src/lib/dma6.c): 49 bytes. `end` written through a pointer
   (`unsigned long end; ...; unsigned long *p = &end; *p = dma_buffer_size + start - 1;`), end declared
   first: the address-taken local makes WCC spill the end address to [esp] like the game (0x1d078).
   Found by an option sweep: `-oxa` matches the plain spelling, but dma6.c is not -oa (11 MATCHes break).
   Mutation: the plain `unsigned long end = dma_buffer_size + start - 1;` = 10 rows; `*&end =`, `p` used
   only for the read, or the ushort high-word read = 10-15. Was SKIP 2026-12-04 (22 spellings).
-13 0x1cd62 add_track_fx  SKIP: 2026-12-04 (src/lib/dma6.c): 160 bytes, same length. Only the
+10 0x1cd62 add_track_fx  SKIP: 2026-12-04 (src/lib/dma6.c): 160 bytes, same length. Only the
   scratch register for the stack-passed stereo/left/right bytes (game CH, ours DL) and where the
   mode store is scheduled. Tried (v20: 175 store orders) without a change.
-13 0x1cf52 InitDMADSP  SKIP: 2026-12-04 (src/lib/dma6.c): 270 bytes, the game 262. The game keeps
+  2026-12-17: 13 -> 10 with the stereo store moved before len (applied). Grind-machine job
+  add_track_fx-20261215190345-hkdt (2 h) had best 6, but every candidate under 8 stores an unset temp
+  into left; its other changes (a byte copy of right, val1/val2 locals) give nothing in place.
+11 0x1cf52 InitDMADSP  SKIP: 2026-12-04 (src/lib/dma6.c): 270 bytes, the game 262. The game keeps
   page, offset and the 0xff mask in stack slots and loads dma_channel_8/dma_buffer_size as words
   (`mov ax,word`) for the first three port writes. Tried (v12, v13: 52): casts, mask types and
   declaration orders; `volatile int mask` (applied, a stand-in) 22 -> 13.
-16 0x1c5e4 set_dsp_vars  SKIP: 2026-12-04 (src/lib/dma6.c): 153 bytes, the game 155. `(unsigned
+  2026-12-17: 13 -> 11 (applied, 267 bytes): the two `& mask` as `& 0xff` (the volatile mask stays,
+  never read: 34 rows without it) and `(ch = (short)dma_channel_8) | 0x58` with a short ch. Grind-machine
+  job InitDMADSP-20261215190345-zhkn (2 h) had best 8 alone; the same candidate is 11 in place, its
+  `(0, 0x83)` changes nothing.
+8 0x1c5e4 set_dsp_vars  SKIP: 2026-12-04 (src/lib/dma6.c): 153 bytes, the game 155. `(unsigned
   short)dma > 1 && dma != 3` gives the game's DMA test; left are the port/irq registers swapped
   (game ESI/ECX) and the IRQ switch's store placed before its default. Tried (v5, v30, v31: 54):
   switch shapes, parameter types, loop forms.
+  2026-12-17: 16 -> 8 (applied): irq copied once through a block local before the switch, no code, a
+  stand-in (two or three copies also 8). Grind-machine job set_dsp_vars-20261215190346-qnuk (2 h) had
+  best 5, but it stores an unset temp into irq_nr; `irq_nr = irq` before the switch (9) sets it on the
+  error path too.
 0 0x233f3 read_pcx_line  MATCH 2026-12-17 (src/lib/rcpcx.c): 82 bytes. `c = fgetc(f) & 0xFFu;`: the redundant mask keeps c in AH and tests the copy in AL, as the game does (0x23404 `mov ah,al; and al,0xc0`). Found by the grind-machine permuter (job read_pcx_line-20261215190346-ghpf, base 5 -> 0, 2 h). Was: 5 rows, SKIP: 2026-12-05 (src/lib/rcpcx.c): 82 bytes, the game 82. Everything but the byte register of the run test: the game keeps c in AH and tests a copy in AL (0x23404 `mov ah,al; and al,0xc0`), ours keeps c in AL and tests DL. Tried (scratchpad rn/rp): `dst[n++] = c` against `dst[n] = c; n++` (the latter applied, 38 -> 7), a hoisted `p = dst + n`, `&dst[n]`, an unsigned char cnt (41), the fgetc in the condition, a second char for the run byte, `(unsigned char)fgetc(f)` for memset's value (applied, 7 -> 5).
 0 0x23445 read_pcx_line2  MATCH 2026-12-16 (src/lib/rcpcx.c): 129 bytes. `c = b = fgetc(f);` with an `int b` nothing else reads: the extra conflict puts the masked copy in AH, not DL. `b = fgetc(f); c = b;` stays at 3. The same change takes read_pcx_line 5 -> 4 only (not applied). Was: SKIP 2026-12-05, 3 rows: 2026-12-05 (src/lib/rcpcx.c): 129 bytes, the game 129. The same register choice: the game tests the copy in AH (0x2347f `mov ah,al; and ah,0xc0`), ours in DL. Tried: the branches swapped with `!=` (20), a named temp for `c & 0xc0` (3), an int c (24).
 0 0x23290-0x23efe rcpcx.c (15 functions)  MATCH 2026-12-05 (src/lib/rcpcx.c; RKLEUR and topo rcpcx.c order): UNPACK_PCX_FILE_SCREEN, load_pcc_palette, unpack_pcc_file_buffer, load_pcx_file, load_pcc_file_buffer, create_pcc_buffer, load_pcc_file_buffer2, load_pcc_file, get_pixel_xy, get_pakket, write_pcx_line, pack_pcx_file, special_save_pcx_file. Spellings that mattered: UNPACK_PCX_FILE_SCREEN walks a pointer `p += screen_w`; load_pcx_file declares `int i; FILE *f; unsigned char pal[768]` in that order (others 9 rows); load_pcc_file_buffer `char *buf; FILE *f`; write_pcx_line `cnt` before `c`; load_pcc_file_buffer2's size test is `h < ymax - ymin + 1`. Register parameters the callee does not save are the evidence of arity: create_pcc_buffer saves ECX but not EDX/EBX, so it has three parameters (two unread); get_pakket saves ECX, so three, not four. rcpcx.c's CONST (524 B) is in place.
