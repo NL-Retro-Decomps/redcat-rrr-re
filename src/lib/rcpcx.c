@@ -3,8 +3,8 @@
    (rrr_names.txt). Names: REKEN's debug info for the nine functions whose bytes equal its copy,
    RKLEUR's and topo's for the rest. A lower-case `name_` is a register call written without the `_`,
    an upper-case name is __pascal (FADE_AWAY's `ret 0xc` at 0x23337, SET_PCX_PALETTE's `ret 4`).
-   Status 2026-12-05: 22 of 24 MATCH; read_pcx_line and read_pcx_line2 are near misses (a byte
-   register choice, src/nearmiss.txt). The module's globals (header, the palette, depth, width,
+   Status 2026-12-17: 24 of 24 MATCH (read_pcx_line and read_pcx_line2 last, both a byte register
+   choice, src/nearmiss.txt). The module's globals (header, the palette, depth, width,
    image_bytes) are BSS and stay extern. */
 #include <stdio.h>
 #include <stdlib.h>
@@ -157,7 +157,8 @@ void __pascal FADE_IN(unsigned char *pal, short colours, short steps)
 }
 
 /* 0x233f3. One RLE-packed PCX line into dst, image_bytes long; returns the bytes written. Its
-   epilogue (0x2343f) is shared by read_pcx_line2, load_pcx_file and write_pcx_line. */
+   epilogue (0x2343f) is shared by read_pcx_line2, load_pcx_file and write_pcx_line. The `& 0xFFu`
+   is a no-op that keeps c in AH and tests a copy in AL, as the game does (found by the permuter). */
 int read_pcx_line(unsigned char *dst, FILE *f)
 {
     int n = 0;
@@ -165,7 +166,7 @@ int read_pcx_line(unsigned char *dst, FILE *f)
     int cnt;
 
     do {
-        c = fgetc(f);
+        c = fgetc(f) & 0xFFu;
         if ((c & 0xc0) == 0xc0) {
             cnt = c & 0x3f;
             memset(dst + n, (unsigned char)fgetc(f), cnt);

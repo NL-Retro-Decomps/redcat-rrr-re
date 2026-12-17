@@ -136,7 +136,7 @@ void DSPOut(int v)
     outp(SB + 0xc, v);
 }
 
-/* 0x1c5e4 */
+/* 0x1c5e4. NEAR MISS (8 rows, src/nearmiss.txt). */
 int set_dsp_vars(short port, short irq, short dma)
 {
     int i;
@@ -153,6 +153,7 @@ int set_dsp_vars(short port, short irq, short dma)
         return 3001;
     }
     dma_channel_8 = dma;
+    { short copy_ = irq; irq = copy_; }     /* no code: a stand-in that puts irq in the game's register */
     switch (irq) {
     case 2:
     case 3:
@@ -406,7 +407,7 @@ int track_busyp(int track)
     return snd_buffer[track].free == 0;
 }
 
-/* 0x1cd62 */
+/* 0x1cd62. NEAR MISS (10 rows, src/nearmiss.txt). */
 int add_track_fx(int track, unsigned char *data, int len, unsigned char vol, unsigned char stereo,
                  unsigned char left, unsigned char right)
 {
@@ -415,9 +416,9 @@ int add_track_fx(int track, unsigned char *data, int len, unsigned char vol, uns
     if (snd_buffer[track].free) {
         snd_buffer[track].pos = 0;
         snd_buffer[track].mode = 1;
+        snd_buffer[track].stereo = stereo;
         snd_buffer[track].len = len;
         snd_buffer[track].data = data;
-        snd_buffer[track].stereo = stereo;
         snd_buffer[track].left = left;
         snd_buffer[track].right = right;
         if (vol < volumes[max_tracks])
@@ -495,12 +496,14 @@ short busy_fx(unsigned char *data, unsigned char *end)
 
 #line 400 "dma6.c"
 
-/* 0x1cf52. The 8237's address, count and page ports of the 8-bit channel. NEAR MISS (13 rows,
-   src/nearmiss.txt): the game keeps page, offset and the 0xff mask in stack slots; `volatile` on the
-   mask is a stand-in that gets closest (22 rows without it), not a claim about the source. */
+/* 0x1cf52. The 8237's address, count and page ports of the 8-bit channel. NEAR MISS (11 rows,
+   src/nearmiss.txt): the game keeps page, offset and the 0xff mask in stack slots; the `volatile`
+   mask, never read, and ch, a copy of the channel nothing else reads, are stand-ins that get closest
+   (34 rows without the mask), not a claim about the source. */
 unsigned char InitDMADSP(dma_rec *d, int rate)
 {
     unsigned short addr, count, page_port;
+    short ch;
     volatile int mask = 0xff;
     unsigned short off;
     unsigned short page;
@@ -528,11 +531,11 @@ unsigned char InitDMADSP(dma_rec *d, int rate)
     off = d->offset;
     outp(0xa, (short)dma_channel_8 | 4);
     outp(0xc, 0);
-    outp(0xb, (short)dma_channel_8 | 0x58);
-    outp(count, ((short)dma_buffer_size - 1) & mask);
+    outp(0xb, (ch = (short)dma_channel_8) | 0x58);
+    outp(count, ((short)dma_buffer_size - 1) & 0xff);
     outp(count, (dma_buffer_size - 1) >> 8);
     outp(page_port, page);
-    outp(addr, off & mask);
+    outp(addr, off & 0xff);
     outp(addr, off >> 8);
     outp(0xa, dma_channel_8);
     switch (dma_mode) {

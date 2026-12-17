@@ -14,7 +14,8 @@ tools/wc/libmatch.py, REKEN's debug-info modules via tools/modmatch.py, the Smac
 
 It also writes docs/RRRPROGRESS.HTML (every function, searchable and filterable, with its instruction
 diff against the game; the layout of wacky-re's report, template tools/progress.html) and
-docs/RRRPROGRESS.SVG (the progress badge the README shows).
+docs/RRRPROGRESS.SVG (the progress badge the README shows), and refreshes the summary between the
+README's `<!-- progress -->` and `<!-- /progress -->` markers.
 """
 import base64
 import difflib
@@ -154,6 +155,16 @@ def write_html(path, allf, sub_of, order, al, head, notes):
     t = open(os.path.join(TOOLS, 'progress.html')).read()
     t = t.replace('/*ICON*/', logo_png()).replace('/*DATA*/', data.replace('</', '<\\/'))
     open(path, 'w').write(t)
+
+
+def write_readme(path, lines):
+    """The summary between README.md's progress markers; the rest of the README is left alone."""
+    t = open(path).read()
+    m = re.search(r'(<!-- progress -->\n).*?(<!-- /progress -->)', t, re.S)
+    if not m:
+        print('%s: no <!-- progress --> markers, not updated' % os.path.relpath(path, ROOT))
+        return
+    open(path, 'w').write(t[:m.end(1)] + ''.join(x + '\n' for x in lines) + t[m.start(2):])
 
 
 def write_svg(path, done, total):
@@ -378,6 +389,15 @@ def main():
     lorder = order + sorted({lib_label(a) for a, _, _ in libl})
     write_html(os.path.join(ROOT, 'docs', 'RRRPROGRESS.HTML'), sorted(allf + libl), sub_of, lorder, al, head, notes)
     write_svg(os.path.join(ROOT, 'docs', 'RRRPROGRESS.SVG'), done, total)
+    lib_m, lib_n = sum(1 for x in libl if x[2] == 'match'), sum(1 for x in libl if x[2] == 'near')
+    write_readme(os.path.join(ROOT, 'README.md'), [
+        '**%d of the %d functions known in the game\'s own C** compile to the original\'s exact bytes (%s),'
+        % (done, total, pct(done, total)),
+        'and %d of the Davilex library functions in `src/lib/` (%d near misses). %s of the %s bytes of'
+        % (lib_m, lib_n, num(overall), num(whole)),
+        'RRR.EXE\'s code after `BEGTEXT` (%s) are rebuilt or identified as Watcom library code. Measured'
+        % pct(overall, whole),
+        'at commit `%s` by `reverse-engineering/tools/progress.py`.' % head])
     print('%s: %d of %d byte-identical (%s), %d near misses, %d not written, %d assembly; src/lib/ %d MATCH, %d near'
           % (os.path.relpath(out, ROOT), done, total, pct(done, total), near, unwritten, asm,
              sum(1 for x in libl if x[2] == 'match'), sum(1 for x in libl if x[2] == 'near')))
