@@ -1050,7 +1050,9 @@ OPEN 0x2de85 load_button_pcc  SKIP: 2026-12-15 (src/lib/rcbutton.c, named by RKL
   Found by an option sweep: `-oxa` matches the plain spelling, but dma6.c is not -oa (11 MATCHes break).
   Mutation: the plain `unsigned long end = dma_buffer_size + start - 1;` = 10 rows; `*&end =`, `p` used
   only for the read, or the ushort high-word read = 10-15. Was SKIP 2026-12-04 (22 spellings).
-10 0x1cd62 add_track_fx  SKIP: 2026-12-04 (src/lib/dma6.c): 160 bytes, same length. Only the
+10 0x1cd62 add_track_fx  MATCH 2026-12-17: the volume reads are written
+  `((unsigned *)&dma_mode)[max_tracks - 10]` (the game's fixup is _dma_mode-0x28, not _volumes) and
+  left/right are stored right after stereo, before len and data. Was SKIP: 2026-12-04 (src/lib/dma6.c): 160 bytes, same length. Only the
   scratch register for the stack-passed stereo/left/right bytes (game CH, ours DL) and where the
   mode store is scheduled. Tried (v20: 175 store orders) without a change.
   2026-12-17: 13 -> 10 with the stereo store moved before len (applied). Grind-machine job

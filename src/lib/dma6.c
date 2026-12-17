@@ -407,7 +407,7 @@ int track_busyp(int track)
     return snd_buffer[track].free == 0;
 }
 
-/* 0x1cd62. NEAR MISS (10 rows, src/nearmiss.txt). */
+/* 0x1cd62. The target addresses volumes as _dma_mode-0x28, so index it from dma_mode. */
 int add_track_fx(int track, unsigned char *data, int len, unsigned char vol, unsigned char stereo,
                  unsigned char left, unsigned char right)
 {
@@ -417,14 +417,14 @@ int add_track_fx(int track, unsigned char *data, int len, unsigned char vol, uns
         snd_buffer[track].pos = 0;
         snd_buffer[track].mode = 1;
         snd_buffer[track].stereo = stereo;
-        snd_buffer[track].len = len;
-        snd_buffer[track].data = data;
         snd_buffer[track].left = left;
         snd_buffer[track].right = right;
-        if (vol < volumes[max_tracks])
+        snd_buffer[track].len = len;
+        snd_buffer[track].data = data;
+        if (vol < ((unsigned *)&dma_mode)[max_tracks - 10])
             snd_buffer[track].vol = vol;
         else
-            snd_buffer[track].vol = volumes[max_tracks];
+            snd_buffer[track].vol = ((unsigned *)&dma_mode)[max_tracks - 10];
         snd_buffer[track].free = 0;
         return 0;
     }
