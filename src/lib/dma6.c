@@ -498,19 +498,22 @@ short busy_fx(unsigned char *data, unsigned char *end)
 
 #line 400 "dma6.c"
 
-/* 0x1cf52. The 8237's address, count and page ports of the 8-bit channel. NEAR MISS (11 rows,
-   src/nearmiss.txt): the game keeps page, offset and the 0xff mask in stack slots; the `volatile`
-   mask, never read, and ch, a copy of the channel nothing else reads, are stand-ins that get closest
-   (34 rows without the mask), not a claim about the source. */
+/* 0x1cf52. The 8237's address, count and page ports of the 8-bit channel. MATCH 2026-12-17: the
+   0xff mask stored as a dword into a short (`*(int *)&mask = 0xff`) and read back as an unsigned
+   int puts it in the game's stack slot; the switch is on an int copy ch of the channel, and the two
+   masked values are cast to short. The dword store into a 2-byte local is harmless in WCC's 4-byte
+   stack slots but is a spelling that reproduces the bytes, not a claim about the source (SPECULATIVE
+   what the original wrote; likely a long or int mask). */
 unsigned char InitDMADSP(dma_rec *d, int rate)
 {
     unsigned short addr, count, page_port;
-    short ch;
-    volatile int mask = 0xff;
+    unsigned short mask;
     unsigned short off;
+    int ch = dma_channel_8;
     unsigned short page;
 
-    switch (dma_channel_8) {
+    *(int *)&mask = 0xff;
+    switch (ch) {
     case 0:
         addr = 0;
         count = 1;
@@ -533,11 +536,11 @@ unsigned char InitDMADSP(dma_rec *d, int rate)
     off = d->offset;
     outp(0xa, (short)dma_channel_8 | 4);
     outp(0xc, 0);
-    outp(0xb, (ch = (short)dma_channel_8) | 0x58);
-    outp(count, ((short)dma_buffer_size - 1) & 0xff);
+    outp(0xb, (short)dma_channel_8 | 0x58);
+    outp(count, (short)((short)(dma_buffer_size - 1) & *(unsigned int *)&mask));
     outp(count, (dma_buffer_size - 1) >> 8);
     outp(page_port, page);
-    outp(addr, off & 0xff);
+    outp(addr, (short)(off & *(unsigned int *)&mask));
     outp(addr, off >> 8);
     outp(0xa, dma_channel_8);
     switch (dma_mode) {

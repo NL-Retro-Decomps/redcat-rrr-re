@@ -1076,7 +1076,10 @@ OPEN 0x1ec03 play_sound_fx  MATCH 2026-12-17: `debugmsg("%d freeing %s\n", i, sn
   2026-12-17: 13 -> 10 with the stereo store moved before len (applied). Grind-machine job
   add_track_fx-20261215190345-hkdt (2 h) had best 6, but every candidate under 8 stores an unset temp
   into left; its other changes (a byte copy of right, val1/val2 locals) give nothing in place.
-11 0x1cf52 InitDMADSP  SKIP: 2026-12-04 (src/lib/dma6.c): 270 bytes, the game 262. The game keeps
+0 0x1cf52 InitDMADSP  MATCH 2026-12-17: `int ch = dma_channel_8; switch (ch)`, the mask as
+  `unsigned short mask; *(int *)&mask = 0xff;` read through `*(unsigned int *)&mask`, and both masked
+  port values cast to short (user's find; a scratch at the module's nonzero offset showed 15 only
+  because call targets are shown relative to it, 0 at offset 0). Was SKIP: 2026-12-04 (src/lib/dma6.c): 270 bytes, the game 262. The game keeps
   page, offset and the 0xff mask in stack slots and loads dma_channel_8/dma_buffer_size as words
   (`mov ax,word`) for the first three port writes. Tried (v12, v13: 52): casts, mask types and
   declaration orders; `volatile int mask` (applied, a stand-in) 22 -> 13.
