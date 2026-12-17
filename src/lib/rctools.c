@@ -1031,7 +1031,8 @@ int message(char *fmt, ...)
     }
 }
 
-/* 0x208b1. The same with Ja/Nee buttons: Esc or N gives 0, Enter, F7, O or J gives 1. */
+/* 0x208b1. The same with Ja/Nee buttons: Esc or N gives 0, Enter, F7, O or J gives 1. The order
+   of the button-rectangle stores is the game's: it decides which register keeps t. */
 int yn_message(char *fmt, ...)
 {
     int bk, fg;
@@ -1064,12 +1065,12 @@ int yn_message(char *fmt, ...)
     activate_xvga_buttons(jn);
     t = msg_wn.y * (short)xvga_ascii_ysize + (msg_wn.h - 3) * (short)xvga_ascii_ysize;
     jn[0].f0c = t - 2;
+    jn[0].f0a = (screen_w - 144) / 2;
     jn[0].f10 = t + 31;
     jn[1].f10 = t + 31;
-    jn[0].f0a = (screen_w - 144) / 2;
     jn[0].f0e = jn[0].f0a + 62;
-    jn[1].f0a = (screen_w - 144) / 2 + 82;
     jn[1].f0c = jn[0].f0c;
+    jn[1].f0a = (screen_w - 144) / 2 + 82;
     jn[1].f0e = jn[1].f0a + 62;
     show_active_buttons();
     EMPTY_KEY_BUFFER();
