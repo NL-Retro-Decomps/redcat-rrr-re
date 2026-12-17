@@ -1054,7 +1054,10 @@ OPEN 0x1ec03 play_sound_fx  MATCH 2026-12-17: `debugmsg("%d freeing %s\n", i, sn
 0 0x1d3a6 mixer_midi_volume  MATCH 2026-12-16 (src/lib/dma6.c): as mixer_voice_volume 0x1d2ac.
 0 0x1d423 mixer_line_volume  MATCH 2026-12-16 (src/lib/dma6.c): as mixer_voice_volume 0x1d2ac.
 0 0x1d4a0 mixer_cd_volume  MATCH 2026-12-16 (src/lib/dma6.c): as mixer_voice_volume 0x1d2ac.
-7 0x1daee newirq7_mono_rm  SKIP: 2026-12-04 (src/lib/dma6.c): 698 bytes, the game 699. The two
+0 0x1daee newirq7_mono_rm  MATCH 2026-12-18: the last stereo arm reuses w and passes `w >> 1` through
+  `mono_pass`, an empty `#pragma aux` (parm [ecx] value [ecx] modify exact [] nomemory) that emits
+  nothing but keeps the two identical arms from merging; w2 dropped; st unsigned char (user's find).
+  dma6.c now matches whole. Was SKIP: 2026-12-04 (src/lib/dma6.c): 698 bytes, the game 699. The two
   stereo-sample arms (identical code, 0x1dc48-0x1dcd7) must not merge: with one temp they merge
   whole (42 rows); with two temps w/w2 they stay apart but the second gets its own slot (-0x18,
   frame 0x18 not 0x14) and their common `shr ecx,1` is cross-jumped; block-scoped temps, volatile
