@@ -14,7 +14,8 @@ tools/wc/libmatch.py, REKEN's debug-info modules via tools/modmatch.py, the Smac
 
 It also writes docs/RRRPROGRESS.HTML (every function, searchable and filterable, with its instruction
 diff against the game; the layout of wacky-re's report, template tools/progress.html) and
-docs/RRRPROGRESS.SVG (the progress badge the README shows), and refreshes the summary between the
+docs/RRRPROGRESS.SVG and docs/RRRLIBPROGRESS.SVG (the README's two progress badges: the game's own
+C, and the Davilex SOUNDLIB/WINLIB functions in src/lib/), and refreshes the summary between the
 README's `<!-- progress -->` and `<!-- /progress -->` markers.
 """
 import base64
@@ -167,8 +168,8 @@ def write_readme(path, lines):
     open(path, 'w').write(t[:m.end(1)] + ''.join(x + '\n' for x in lines) + t[m.start(2):])
 
 
-def write_svg(path, done, total):
-    """The README badge: RedCat's kart, RRR.EXE, and a bar filled to the byte-identical share."""
+def write_svg(path, done, total, label='RRR.EXE'):
+    """A README badge: RedCat's kart, a label, and a bar filled to the byte-identical share."""
     pct = 100.0 * done / total
     w = 290 * pct / 100
     svg = (
@@ -178,7 +179,7 @@ def write_svg(path, done, total):
         '<image x="85" y="8" width="150" height="128" style="image-rendering:pixelated" '
         'xlink:href="data:image/png;base64,%s"/>\n'
         '<text x="160" y="176" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="22" '
-        'fill="#e8c030">RRR.EXE</text>\n'
+        'fill="#e8c030">%s</text>\n'
         '<clipPath id="fill"><rect x="15" y="196" width="%.2f" height="24"/></clipPath>\n'
         '<rect x="15" y="196" width="290" height="24" fill="#000" stroke="#eef2f8" stroke-width="1.5"/>\n'
         '<text x="160" y="213" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="14" '
@@ -186,7 +187,7 @@ def write_svg(path, done, total):
         '<g clip-path="url(#fill)"><rect x="15" y="196" width="290" height="24" fill="#e8c030"/>\n'
         '<text x="160" y="213" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="14" '
         'fill="#01162b">%.1f%%</text></g>\n'
-        '</svg>\n') % (logo_png(), w, pct, pct)
+        '</svg>\n') % (logo_png(), label, w, pct, pct)
     open(path, 'w').write(svg)
 
 
@@ -390,11 +391,13 @@ def main():
     write_html(os.path.join(ROOT, 'docs', 'RRRPROGRESS.HTML'), sorted(allf + libl), sub_of, lorder, al, head, notes)
     write_svg(os.path.join(ROOT, 'docs', 'RRRPROGRESS.SVG'), done, total)
     lib_m, lib_n = sum(1 for x in libl if x[2] == 'match'), sum(1 for x in libl if x[2] == 'near')
+    lib_total = len(set(libfn) | set(libfuncs))   # every SOUNDLIB/WINLIB function, and the rest of src/lib/
+    write_svg(os.path.join(ROOT, 'docs', 'RRRLIBPROGRESS.SVG'), lib_m, lib_total, 'DAVILEX LIBS')
     write_readme(os.path.join(ROOT, 'README.md'), [
         '**%d of the %d functions known in the game\'s own C** compile to the original\'s exact bytes (%s),'
         % (done, total, pct(done, total)),
-        'and %d of the Davilex library functions in `src/lib/` (%d near misses). %s of the %s bytes of'
-        % (lib_m, lib_n, num(overall), num(whole)),
+        'and %d of the %d Davilex library functions known (%s, %d near misses in `src/lib/`). %s of the %s bytes of'
+        % (lib_m, lib_total, pct(lib_m, lib_total), lib_n, num(overall), num(whole)),
         'RRR.EXE\'s code after `BEGTEXT` (%s) are rebuilt or identified as Watcom library code. Measured'
         % pct(overall, whole),
         'at commit `%s` by `reverse-engineering/tools/progress.py`.' % head])
