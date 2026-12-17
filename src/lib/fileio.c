@@ -139,12 +139,19 @@ FILE *xvga_src_fopen(char *name)
     return data_fp;
 }
 
-/* 0x22e32. Closing the data file only copies the FILE back (0x22e66 `rep movsd` + `movsw`, 26 bytes). */
+/* 0x22e32. Closing the data file only copies the FILE back (0x22e66 `rep movsd` + `movsw`, 26 bytes).
+   MATCH 2026-12-18: fclose(fp) is written in both else arms. The copy under `!fileopened` needs no
+   `mov eax,esi` (EAX still holds fp), so after WCC merges the two calls that path jumps straight to
+   the call (0x22e3f `je 0x22e70`); one shared else gives `je 0x22e6e`. An early
+   `if (!fileopened) { fclose(fp); return; }` compiles to the same bytes. */
 void xvga_src_fclose(FILE *fp)
 {
-    if (fileopened && fp->_handle == data_fp->_handle) {
-        debugmsg("closing copying..\n");
-        *data_fp = *fp;
+    if (fileopened) {
+        if (fp->_handle == data_fp->_handle) {
+            debugmsg("closing copying..\n");
+            *data_fp = *fp;
+        } else
+            fclose(fp);
     } else
         fclose(fp);
 }
