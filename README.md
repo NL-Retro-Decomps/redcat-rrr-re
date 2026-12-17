@@ -33,22 +33,23 @@ Nothing here changes or redistributes the original files.
 ## Matching decompilation
 
 <a href="https://nl-retro-decomps.github.io/redcat-rrr-re/RRRPROGRESS.HTML"><img src="docs/RRRPROGRESS.SVG" width="40%" alt="RRR.EXE: the share of the race program's own C functions that compile to the original's bytes"></a>
-<a href="https://nl-retro-decomps.github.io/redcat-rrr-re/RRRPROGRESS.HTML"><img src="docs/RRRLIBPROGRESS.SVG" width="40%" alt="Davilex libraries: the share of RRR.EXE's SOUNDLIB and WINLIB functions that compile to the original's bytes"></a>
+<a href="https://nl-retro-decomps.github.io/redcat-rrr-re/RRRLIBPROGRESS.HTML"><img src="docs/RRRLIBPROGRESS.SVG" width="40%" alt="Davilex libraries: the share of RRR.EXE's SOUNDLIB and WINLIB functions that compile to the original's bytes"></a>
 
 <!-- progress -->
 **139 of the 147 functions known in the game's own C** compile to the original's exact bytes (94.6%),
 and 366 of the 376 Davilex library functions known (97.3%, 9 near misses in `src/lib/`). 116,822 of the 201,760 bytes of
 RRR.EXE's code after `BEGTEXT` (57.9%) are rebuilt or identified as Watcom library code. Measured
-at commit `0993759` by `reverse-engineering/tools/progress.py`.
+at commit `c847e78` by `reverse-engineering/tools/progress.py`.
 <!-- /progress -->
 
 Next to the port, the original's C is being rebuilt function by function so
 that it compiles to the same bytes, with the game's own compiler: Watcom
 C/C++ 10.5, `wcc386 -3r -s -ox`, under Wine. It starts with `RRR.EXE`, the
-race. [`docs/RRRPROGRESS.HTML`](https://nl-retro-decomps.github.io/redcat-rrr-re/RRRPROGRESS.HTML) lists every function:
+race. [`docs/RRRPROGRESS.HTML`](https://nl-retro-decomps.github.io/redcat-rrr-re/RRRPROGRESS.HTML) lists every function of the game's own C,
+and [`docs/RRRLIBPROGRESS.HTML`](https://nl-retro-decomps.github.io/redcat-rrr-re/RRRLIBPROGRESS.HTML) every Davilex library function:
 search it, filter it by status or subsystem, and click a near miss to see its
 instruction diff against the game. [`PROGRESS.md`](PROGRESS.md) has the same
-numbers as tables. `reverse-engineering/tools/progress.py` writes all three
+numbers as tables. `reverse-engineering/tools/progress.py` writes them all
 from a fresh build. The workflow is in [`MATCHING.md`](MATCHING.md), the
 compiler set-up in
 [`reverse-engineering/watcom.md`](reverse-engineering/watcom.md). To help through the grind machine, by

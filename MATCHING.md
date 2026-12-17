@@ -119,7 +119,8 @@ game's own C. vbatch.py, psweep.py, inplace.py, splitprobe.py and mkscratch.sh f
   fixable in C>`, `ASM: <why the game's function is hand-written assembly, so check.sh never compares
   it and nearmiss.sh never lists it>` (that line is written by hand).
 - `reverse-engineering/analysis/rrr_subsystems.txt`: our grouping of the functions, for the report.
-- `PROGRESS.md`, `docs/RRRPROGRESS.HTML` and `docs/RRRPROGRESS.SVG`: written by
+- `PROGRESS.md`, `docs/RRRPROGRESS.HTML`, `docs/RRRPROGRESS.SVG`, `docs/RRRLIBPROGRESS.HTML` and
+  `docs/RRRLIBPROGRESS.SVG`: written by
   `reverse-engineering/tools/progress.py` from a fresh build, never by hand.
 
 ## 4. The check: `src/check.sh`

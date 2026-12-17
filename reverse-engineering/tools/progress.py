@@ -12,8 +12,9 @@ reverse-engineering/analysis/rrr_subsystems.txt. The library rows come from tool
 it reruns to regenerate reverse-engineering/analysis/rrr_libmap.tsv (Watcom 10.6's libraries via
 tools/wc/libmatch.py, REKEN's debug-info modules via tools/modmatch.py, the Smacker player).
 
-It also writes docs/RRRPROGRESS.HTML (every function, searchable and filterable, with its instruction
-diff against the game; the layout of wacky-re's report, template tools/progress.html) and
+It also writes docs/RRRPROGRESS.HTML (every function of the game's own C, searchable and filterable,
+with its instruction diff against the game; the layout of wacky-re's report, template
+tools/progress.html), docs/RRRLIBPROGRESS.HTML (the same for the Davilex library functions) and
 docs/RRRPROGRESS.SVG and docs/RRRLIBPROGRESS.SVG (the README's two progress badges: the game's own
 C, and the Davilex SOUNDLIB/WINLIB functions in src/lib/), and refreshes the summary between the
 README's `<!-- progress -->` and `<!-- /progress -->` markers.
@@ -133,13 +134,15 @@ def align_all(near):
     return out
 
 
-def logo_png():
-    """RedCat on his rocket kart (docs/media/redcat.png), transparent RGBA."""
-    with open(os.path.join(ROOT, 'docs', 'media', 'redcat.png'), 'rb') as f:
+def logo_png(name='redcat.png'):
+    """A 200x170 transparent RGBA logo from docs/media: RedCat on his rocket kart (redcat.png), or the
+    Davilex wordmark (davilex.png, from Davilex's 1997 A2 Racer intro via the Avid wiki)."""
+    with open(os.path.join(ROOT, 'docs', 'media', name), 'rb') as f:
         return base64.b64encode(f.read()).decode()
 
 
-def write_html(path, allf, sub_of, order, al, head, notes):
+def write_html(path, allf, sub_of, order, al, head, notes, title='RRR.EXE', logo='redcat.png',
+               alt="RedCat on his rocket kart, the Start! button of the game's menu", src='src/rrr.c'):
     fs = []
     for a, n, s in allf:
         f = {'a': a, 'n': n, 's': s, 'sub': sub_of.get(n, 'unsorted')}
@@ -154,7 +157,9 @@ def write_html(path, allf, sub_of, order, al, head, notes):
     subs += ['unsorted'] if any(f['sub'] == 'unsorted' for f in fs) else []
     data = json.dumps({'commit': head, 'subsystems': subs, 'functions': fs}, separators=(',', ':'))
     t = open(os.path.join(TOOLS, 'progress.html')).read()
-    t = t.replace('/*ICON*/', logo_png()).replace('/*DATA*/', data.replace('</', '<\\/'))
+    for k, v in (('/*TITLE*/', title), ('/*ALT*/', alt), ('/*SRC*/', src), ('/*ICON*/', logo_png(logo))):
+        t = t.replace(k, v)
+    t = t.replace('/*DATA*/', data.replace('</', '<\\/'))
     open(path, 'w').write(t)
 
 
@@ -168,8 +173,8 @@ def write_readme(path, lines):
     open(path, 'w').write(t[:m.end(1)] + ''.join(x + '\n' for x in lines) + t[m.start(2):])
 
 
-def write_svg(path, done, total, label='RRR.EXE'):
-    """A README badge: RedCat's kart, a label, and a bar filled to the byte-identical share."""
+def write_svg(path, done, total, label='RRR.EXE', logo='redcat.png'):
+    """A README badge: a logo, a label, and a bar filled to the byte-identical share."""
     pct = 100.0 * done / total
     w = 290 * pct / 100
     svg = (
@@ -187,7 +192,7 @@ def write_svg(path, done, total, label='RRR.EXE'):
         '<g clip-path="url(#fill)"><rect x="15" y="196" width="290" height="24" fill="#e8c030"/>\n'
         '<text x="160" y="213" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="14" '
         'fill="#01162b">%.1f%%</text></g>\n'
-        '</svg>\n') % (logo_png(), label, w, pct, pct)
+        '</svg>\n') % (logo_png(logo), label, w, pct, pct)
     open(path, 'w').write(svg)
 
 
@@ -245,13 +250,14 @@ def main():
     libmap = os.path.join(ANALYSIS, 'rrr_libmap.tsv')
     run([PY, os.path.join(TOOLS, 'libmap.py'), '--tsv', libmap], timeout=1200)
     owners, watcom_bytes = {}, 0
-    libfn = {}                        # soundlib/winlib start -> (owner, module), from REKEN's, RKLEUR's or topo's debug info
+    libfn = {}                        # soundlib/winlib start -> (owner, module, name), from REKEN's, RKLEUR's or topo's debug info
     for line in open(libmap):
         if line.startswith('0x'):
             f = line.rstrip('\n').split('\t')
             owners[f[3]] = owners.get(f[3], 0) + int(f[2])
             if f[3] in ('soundlib', 'winlib'):
-                libfn[int(f[0], 16)] = (f[3], f[5].rsplit(' ', 1)[0].split('\\')[-1])
+                path, name = f[5].rsplit(' ', 1)
+                libfn[int(f[0], 16)] = (f[3], path.split('\\')[-1], name)
             if f[4] == 'libmatch' and f[3] in ('clib', 'math', 'emu', 'startup'):
                 watcom_bytes += int(f[2])
 
@@ -276,12 +282,12 @@ def main():
     c_bytes = sum(sz for _, (_, sz, ok) in allfuncs.items() if ok)
 
     def lib_label(a):
-        o, m = libfn.get(a, ('davilex-diff', '?'))
+        o, m, _ = libfn.get(a, ('davilex-diff', '?', ''))
         return '%s %s' % ({'soundlib': 'SOUNDLIB', 'winlib': 'WINLIB'}.get(o, 'Davilex'), m)
     libl = sorted((a, n, 'match' if ok else 'near') for a, (n, _, ok) in libfuncs.items())
 
     def lib_status(owner):
-        ks = [a for a, (o, _) in libfn.items() if o == owner]
+        ks = [a for a, (o, _, _) in libfn.items() if o == owner]
         m_ = sum(1 for a in ks if a in libfuncs and libfuncs[a][2])
         n_ = sum(1 for a in ks if a in libfuncs and not libfuncs[a][2])
         return '; in `src/lib/`: %d of %d functions byte-identical, %d near misses' % (m_, len(ks), n_)
@@ -308,7 +314,8 @@ def main():
     w('from a recursive-descent scan that finds about 60% of the code, so the total will grow.')
     w('')
     w('To search and filter the functions and see each near miss\'s diff, open')
-    w('[`docs/RRRPROGRESS.HTML`](docs/RRRPROGRESS.HTML) in a browser.')
+    w('[`docs/RRRPROGRESS.HTML`](docs/RRRPROGRESS.HTML) (the game\'s own C) or')
+    w('[`docs/RRRLIBPROGRESS.HTML`](docs/RRRLIBPROGRESS.HTML) (the Davilex libraries) in a browser.')
     w('')
     w('## RRR.EXE part by part')
     w('')
@@ -385,14 +392,19 @@ def main():
             w('| 0x%05X | `%s` | %s | %s |' % (a, n, lib_label(a), st))
         w('')
     open(out, 'w').write('\n'.join(L))
-    for a, n, _ in libl:
-        sub_of.setdefault(n, lib_label(a))
-    lorder = order + sorted({lib_label(a) for a, _, _ in libl})
-    write_html(os.path.join(ROOT, 'docs', 'RRRPROGRESS.HTML'), sorted(allf + libl), sub_of, lorder, al, head, notes)
+    write_html(os.path.join(ROOT, 'docs', 'RRRPROGRESS.HTML'), allf, sub_of, order, al, head, notes)
+    # the library page: src/lib/'s functions, and the SOUNDLIB/WINLIB ones not written yet (libmap's
+    # names keep WCC's register-call `_`)
+    libpage = libl + [(a, n[:-1] if n.endswith('_') else n, 'none')
+                      for a, (_, _, n) in libfn.items() if a not in libfuncs]
+    lib_sub = {n: lib_label(a) for a, n, _ in libpage}
+    write_html(os.path.join(ROOT, 'docs', 'RRRLIBPROGRESS.HTML'), sorted(libpage), lib_sub,
+               sorted(set(lib_sub.values())), al, head, notes, 'DAVILEX LIBRARIES', 'davilex.png',
+               'The Davilex logo', 'src/lib/')
     write_svg(os.path.join(ROOT, 'docs', 'RRRPROGRESS.SVG'), done, total)
     lib_m, lib_n = sum(1 for x in libl if x[2] == 'match'), sum(1 for x in libl if x[2] == 'near')
     lib_total = len(set(libfn) | set(libfuncs))   # every SOUNDLIB/WINLIB function, and the rest of src/lib/
-    write_svg(os.path.join(ROOT, 'docs', 'RRRLIBPROGRESS.SVG'), lib_m, lib_total, 'DAVILEX LIBS')
+    write_svg(os.path.join(ROOT, 'docs', 'RRRLIBPROGRESS.SVG'), lib_m, lib_total, 'SOUNDLIB+WINLIB', 'davilex.png')
     write_readme(os.path.join(ROOT, 'README.md'), [
         '**%d of the %d functions known in the game\'s own C** compile to the original\'s exact bytes (%s),'
         % (done, total, pct(done, total)),
