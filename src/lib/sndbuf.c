@@ -5,8 +5,7 @@
    get_unclaimed_file 0x1e61f, claim_snd_file 0x1e65c, check_sound_fx 0x1e715,
    add_sound_fx 0x1e73d, add_stereo_sound_fx 0x1e9a8, play_sound_fx 0x1ec03, free_all_snds 0x1ef6d -
    all twelve functions of the module are written and the whole 0x1e3c5-0x1efb4 range is ours.
-   8 of the twelve MATCH; claim_snd_file is 6 rows off and add_sound_fx, add_stereo_sound_fx and
-   play_sound_fx are open (src/nearmiss.txt).
+   10 of the twelve MATCH; add_sound_fx and add_stereo_sound_fx are open (src/nearmiss.txt).
    Only play_sound_fx is called from RRR's own code (0x103c5, src/main.c:198); the other eleven are
    library-internal or unused, so their parameter lists are read from their own code.
 
@@ -403,7 +402,8 @@ extern void add_track_fx(int track, char *start, char *end, unsigned char vol, u
    cannot fire here; the old index is read first and saved (0x1ede5/0x1ee19 `mov [esp],ebx`) for the
    `%d freeing %s` line. get_infreq_snd_buff returning -1 goes to 'assert : %s(%d) :
    get_infreq_snd_buf failed' (line 0x1ec = 492) and then returns 0.
-   This function is NOT yet byte-identical (src/nearmiss.txt); the C below is the first draft. */
+   MATCH 2026-12-17: the `%d freeing %s` line prints the slot i, not the old file index (the old
+   index only picks the name). */
 int play_sound_fx(int track, int sample, unsigned char vol)
 {
     int i;
@@ -454,7 +454,7 @@ int play_sound_fx(int track, int sample, unsigned char vol)
         snd_buff_ptr[i].file = sample;
         if (snd_buff_ptr[i].file == -1)
             rc_error(" assert : %s(%d) : snd ptr illegal", "sndbuf.c", 0x1d8);
-        debugmsg("%d freeing %s\n", old, snd_info_ptr[old].name);
+        debugmsg("%d freeing %s\n", i, snd_info_ptr[old].name);
         free(snd_buff_ptr[i].start);
         debugmsg("loading %s\n", snd_info_ptr[sample].name);
         if (!(snd_buff_ptr[i].start = load_wave_file(&snd_info_ptr[sample], &dummy_, &snd_buff_ptr[i].end))) {

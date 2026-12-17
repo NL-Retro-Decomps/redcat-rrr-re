@@ -896,7 +896,8 @@ OPEN 0x1e9a8 add_stereo_sound_fx  SKIP: 2026-12-14 - 232 -> 134 rows, 640 of 603
   comment. Tried (4 spellings, .work/pi/sndbuf2 v7.py plus the edit in src/): six parameters (ret 8),
   five (ret 4, one pushed argument short), four (compile error since `fifth` is used). 2026-12-14: SKIP. A 2 h job (add_stereo_sound_fx-20261214200006-mtik, 8 cores) took 134 -> 72 only with semantic changes: the second arm's `if (stereo && busy_fx(...))` test is dropped, `i != -1` becomes `((unsigned short) i) != -1`, and a `snd_buff_ptr += 0;` is inserted; not applied. The register/frame residue described above stays. 2026-12-15: typed-base job add_stereo_sound_fx-20261214225912-stlc (2 h) best 74, no better than the old 72; still semantic; no permuter failures in the new base.
 
-OPEN 0x1ec03 play_sound_fx  SKIP: 2026-12-15 - 112 -> 27 rows, 865 of 874 B (the load_wave_file argument
+OPEN 0x1ec03 play_sound_fx  MATCH 2026-12-17: `debugmsg("%d freeing %s\n", i, snd_info_ptr[old].name)` -
+  the first argument is the slot i, not old (27 rows -> MATCH, 874 B). Was SKIP: 2026-12-15 - 112 -> 27 rows, 865 of 874 B (the load_wave_file argument
   order fix below add_sound_fx's took it 33 -> 27). Two content fixes: debugmsg was
   undeclared in sndbuf.c, so its calls compiled as register calls (`mov eax,@`) where the game pushes the
   format (cdecl varargs) - declared, 112 -> 52; both load_wave_file results are assigned inside the test,
@@ -1050,7 +1051,9 @@ OPEN 0x2de85 load_button_pcc  SKIP: 2026-12-15 (src/lib/rcbutton.c, named by RKL
   Found by an option sweep: `-oxa` matches the plain spelling, but dma6.c is not -oa (11 MATCHes break).
   Mutation: the plain `unsigned long end = dma_buffer_size + start - 1;` = 10 rows; `*&end =`, `p` used
   only for the read, or the ushort high-word read = 10-15. Was SKIP 2026-12-04 (22 spellings).
-10 0x1cd62 add_track_fx  SKIP: 2026-12-04 (src/lib/dma6.c): 160 bytes, same length. Only the
+10 0x1cd62 add_track_fx  MATCH 2026-12-17: the volume reads are written
+  `((unsigned *)&dma_mode)[max_tracks - 10]` (the game's fixup is _dma_mode-0x28, not _volumes) and
+  left/right are stored right after stereo, before len and data. Was SKIP: 2026-12-04 (src/lib/dma6.c): 160 bytes, same length. Only the
   scratch register for the stack-passed stereo/left/right bytes (game CH, ours DL) and where the
   mode store is scheduled. Tried (v20: 175 store orders) without a change.
   2026-12-17: 13 -> 10 with the stereo store moved before len (applied). Grind-machine job
