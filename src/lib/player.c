@@ -20,10 +20,10 @@
    /0x2bcec, RRR has voices, channel, VSYNC, info at 0x84ca4/0x84ca8/0x84cac/0x84cb0. `_chan` is the
    four 0x5c-byte channels at RRR 0x84b34 (0x170 bytes = REKEN's 2:0x2bb70-0x2bbce0 gap exactly) and
    `_eval` the 16 effect-handler pointers at 0x84af4 (0x40 = REKEN's 2:0x2bb30-0x2bb70).
-   Seven of the eight functions here MATCH: mod_init_player, adjust_sync, mod_poll_song,
+   All eight functions here MATCH: mod_init_player, adjust_sync, mod_poll_song,
    mod_get_snd_buffer_size and mod_play_song on the first draft with no variant, init_channel and
    mod_play_once after one vbatch batch each (.work/pi/init_channel/v.py 7 variants,
-   .work/pi/mod_play_once/v.py 11). setup_effect is a 17-row near miss. */
+   .work/pi/mod_play_once/v.py 11), setup_effect with register pins (2026-12-17). */
 
 /* The three structures, sized from the displacements these functions use. WCC 10.5 -3r packs structs
    at 1 byte (probe .work/pi/probe/pack, recorded for automato.c), so the sizes below follow from the
@@ -154,43 +154,47 @@ void mod_init_player(int freq)
     mod_init_effects(eval);
 }
 
-/* differs: 17 rows, 191 bytes vs the game's 175. Two vbatch batches, 20 spellings
-   (.work/pi/setup_effect v.py/v2.py). What the bytes fix: the instrument number is read once and
-   multiplied once (`movzx edx,byte [ebx]` 0x2b557, `test edx,edx` 0x2b55a, `imul edx,edx,0x31` 0x2b55e,
-   and that EDX is the index of all three table reads at 0x2b561/0x2b56a/0x2b577), so `int nr =
-   n->instrument;` plus three `voices[nr]` is right (30 -> 20 rows); the global is re-read every time -
-   an `instrument *ip` local costs 6 rows more; and the pitch term is `(pitch_table + c->pitch * 84)[v]`
-   (20 -> 17: `pitch_table[c->pitch * 84 + v]` gives `imul edx,...,0x54` where the game has `imul
-   edx,...,0x150` at 0x2b599 and puts the *4 in the scaled index). The 17 rows left: the game keeps
-   `n->f3` in a register across its three uses (the load 0x2b588, `mov [ecx+0xb1],eax`, `cmp eax,0xfe`
-   0x2b592 and the table index 0x2b5a0) while our `int v = n->f3;` is spilled to the frame (`sub esp,4`,
-   `mov [esp],eax`, `mov eax,[esp]`) - that spill plus the EBP save is the whole 16-byte size gap - and
-   it loads `n->effect` late (0x2b5b7, just after the `mov [ecx+0xad],eax` store) into EDI and copies it
-   to EBX for the eval call, where our two early locals make WCC push EBP as a third one. Tried and no
-   better: `unsigned char`/`short` versions of the two locals (21-28 rows), the declaration order of
-   effect/nr/v (20), `effect` declared and assigned in its source position (24), reading the instrument
-   table through a pointer local (26), `pitch_table[v + c->pitch * 84]` (20), `unsigned char nr` (22). */
+/* MATCH 2026-12-17 (was 17 rows, 191 bytes against the game's 175). The game keeps the instrument
+   number in EDX (`movzx edx,byte [ebx]` 0x2b557, `imul edx,edx,0x31` 0x2b55e) and `n->f3` in EAX
+   across its three uses (0x2b588-0x2b5a0) where plain locals were spilled, and copies `n->effect`
+   to EBX for the call (0x2b5e7). The empty `#pragma aux` force_* functions pin those registers. The
+   effect table is reached as `chan - 0x40` (0x84b34 - 0x40 = 0x84af4, `_eval`); with it the module's
+   address check goes from 38 to 46 agreeing targets; the 20 plain spellings and two permuter jobs before this are in
+   src/nearmiss.txt. */
+int force_eax(int);
+int force_ebx(int);
+int force_edx(int);
+#pragma aux force_eax = "" parm [eax] value [eax];
+#pragma aux force_ebx = "" parm [ebx] value [ebx];
+#pragma aux force_edx = "" parm [edx] value [edx];
+
 void setup_effect(channel_s *c, automaton *a, note *n)
 {
-    int effect = n->effect;
-    int nr = n->instrument;
-    int v = n->f3;
-
+    int nr;
+    int v;
+    int effect;
+    nr = force_edx(n->instrument);
     if (nr) {
-        c->ins = &voices[nr];
-        c->pitch = voices[nr].pitch;
-        set_current_volume(c, voices[nr].volume);
+        nr = force_edx(nr * 0x31);
+        c->ins = (instrument *)((char *)(instrument *)force_eax((int)voices) + nr);
+        c->pitch = *(short *)((char *)(instrument *)force_eax((int)voices) + nr + 0x27);
+        set_current_volume(c, *(short *)((char *)(instrument *)force_eax((int)voices) + nr + 0x25));
     }
+    v = force_eax(n->f3);
     a->fb1 = v;
     if (v != 0xfe)
         a->fad = (pitch_table + c->pitch * 84)[v];
     else
         a->fad = n->f4;
+    effect = n->effect;
     a->fb5 = n->f2;
     if (a->fad && effect != 3 && effect != 5)
         reset_note(c, a->fb1, a->fad);
-    c->handler = do_nothing;
-    eval[effect](a, c, effect);
+    {
+        int e = force_ebx(effect);
+        c->handler = do_nothing;
+        ((void (**)(automaton *, channel_s *))((char *)chan - 0x40))[e](a, c);
+    }
 }
 
 void adjust_sync(int freq, int speed)
