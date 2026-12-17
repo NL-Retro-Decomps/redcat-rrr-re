@@ -213,6 +213,10 @@
    negation spellings, flat else-if arms, if/else-if chains over the four cases in all 24 orders
    (best 823 bytes, 18 rows). nmrefs main: refs 75/75 same, no one-sided jump-target block.
 2 0x178f6 dropped2_tick  ON2: 2026-11-28 28 variants (hassign, hassign2, hfull, hpre, hsub, xstore, nestedx, castshort, revorder, yfirst, fplocal, hboth, hchain3, shortk, hassign2_decl, suborder, parens, hshortcast, revh), best 2 rows (control; hassign2, hpre, revorder, shortk, parens, revh, hassign2_decl all byte-identical to it) - the same text compiles to the game's `sub eax,0x10` in smoke_tick and to `lea` in cactus_tick, so the pair is an allocation tie (see the note in src/shadeobj2.c). ON: 2026-11-28 16 variants (anim16, statsidx, anim16_statsidx, xholder, twostore, fold16, speedlocal, statslocal, testorder, kint, holdall, holdchain, dmgassign, f24sub, errnocast, yswap), best 2 rows (control; errnocast also 2 but same bytes), OPEN, 16 -> 2 with the stats-index holder (`h = bodies[2].stats; stats[h].damage -= 10;` in the FIRST damage block, sharing the aim block's `int h`), which also took seven other functions to MATCH. What is left is one Watcom tie in the last x store, `sub edi,0x10` + `mov ,di` (game) vs `lea esi,[edi-0x10]` + `mov ,si` (ours), at the identical 619 bytes: ~70 tail spellings (.work/probe/d8-d11) and the older 34 of the damage statements (.work/probe/d2) do not move it - see the differs note in src/shadeobj2.c
+  2026-12-17: grind job dropped2_tick-20261216192430-bzqm (1 h) best 1 row is not usable: in place the
+  function shrinks 619 -> 570 B (a `tmp1 += (tmp2 = x - f8) - 16` tail) and WCC cross-jumps its tail into
+  the neighbouring tick functions', so mine_tick, sign_tick, bomb_tick, smoke_tick, cactus_tick,
+  dropped0_tick and dropped4_tick all stop matching (check.sh 507 -> 500). Not applied.
 0 0x1103e start_lights  MATCH 2026-11-26: two pointer locals - lamps 1, 2, 5 through f and lamps 3, 4 through g (src/rrr.c). Was SKIP at 3 rows (one lamp's product register) through ~2400 one-local spellings (.work/probe/sl2); 26 of the 52 ways to share locals among the five lamps match (.work/probe/sl4), so which sharing the original had is not known - open question 33.
 
 0 0x148db init_objects  MATCH 2026-12-09 (src/init.c, baseline 475 -> 476): two changes together -
@@ -876,6 +880,9 @@ OPEN 0x1e73d add_sound_fx  SKIP: 2026-12-14: 265 -> 62 rows, 634 of 619 B. Three
    the spelling is 493 bytes, 126 SHORT of the game's 619, drops `push edi` (the game pushes
    ecx/esi/edi) and keeps the frame `sub esp,0x10` (the game `sub esp,8`). Same trap as the snd_buff
    local: the game re-reads, so a cached local comes out short. Row count alone must not drive this one. 2026-12-14: SKIP. A 2 h job (add_sound_fx-20261214175825-jrbg, 8 cores) took 62 -> 61 only by wrapping the first add_fx2/return in `do { ... } while (0);`, a block-boundary artifact, so it was not applied; the remaining rows are the register homes and the frame/size difference described above. 2026-12-15: typed-base job add_sound_fx-20261214225913-fitb (2 h) reached 53 only via an uninitialized `new_var` passed to add_fx2; no permuter failures in the new base; not applied.
+  2026-12-17: job add_sound_fx-20261216192432-snkt (1 h) best 53 is 53 in place too (657 B), but the
+  candidate swaps add_fx2's start/end arguments and passes an uninitialised tmp1 for vol - not the
+  game's behaviour. Not applied.
 OPEN 0x1e9a8 add_stereo_sound_fx  SKIP: 2026-12-14 - 232 -> 134 rows, 640 of 603 B. Three content fixes read off the game's bytes, shared by the three functions: load_wave_file's
   2nd/3rd arguments were swapped (its dma6.c definition is (name, wave_info *wi, int *len): &dummy_ is 2nd,
   EDX, and &snd_buff_ptr[i].end 3rd, EBX); get_vol_fx2 takes ONE argument (dma6.c `short get_vol_fx2(data)`;
@@ -897,6 +904,9 @@ OPEN 0x1e9a8 add_stereo_sound_fx  SKIP: 2026-12-14 - 232 -> 134 rows, 640 of 603
   spelling WCC needs to emit two pushed arguments) and records the question as SPECULATIVE in its head
   comment. Tried (4 spellings, .work/pi/sndbuf2 v7.py plus the edit in src/): six parameters (ret 8),
   five (ret 4, one pushed argument short), four (compile error since `fifth` is used). 2026-12-14: SKIP. A 2 h job (add_stereo_sound_fx-20261214200006-mtik, 8 cores) took 134 -> 72 only with semantic changes: the second arm's `if (stereo && busy_fx(...))` test is dropped, `i != -1` becomes `((unsigned short) i) != -1`, and a `snd_buff_ptr += 0;` is inserted; not applied. The register/frame residue described above stays. 2026-12-15: typed-base job add_stereo_sound_fx-20261214225912-stlc (2 h) best 74, no better than the old 72; still semantic; no permuter failures in the new base.
+  2026-12-17: job add_stereo_sound_fx-20261216192433-vpgs (1 h) best 45 is a degenerate candidate:
+  `i += check_snd_buff(file); i = 0;` makes the i != -1 test constant, WCC drops most of the
+  function (218 of 603 B) and fndiff counts fewer rows over the shorter listing. Not applied.
 
 OPEN 0x1ec03 play_sound_fx  MATCH 2026-12-17: `debugmsg("%d freeing %s\n", i, snd_info_ptr[old].name)` -
   the first argument is the slot i, not old (27 rows -> MATCH, 874 B). Was SKIP: 2026-12-15 - 112 -> 27 rows, 865 of 874 B (the load_wave_file argument
@@ -930,7 +940,12 @@ OPEN 0x1ec03 play_sound_fx  MATCH 2026-12-17: `debugmsg("%d freeing %s\n", i, sn
   (frame 4 slots vs 3, vol in bl/cl vs spilled to [esp+8], offset built once vs IMUL, results parked
   in [esp+4]/[esp+8] vs registers), none of it steerable from C without the original's local structure. 2026-12-15: SKIP after two typed-base runs. The old-base job play_sound_fx-20261214201150-hndp reached 9 (cancelled when the base changed); the new one (play_sound_fx-20261214225912-yryw, 2 h) reached 7, but only by passing `old = 0xff, old` to the third add_track_fx (an uninitialized/other-arm value) and by block formatting; no permuter failures in the new base; not applied.
 0 0x2dcec init_mem_button  MATCH 2026-12-05 (QUEUE Q7 group 4, src/lib/rcbutton.c): 30 -> 0 rows, 244 -> 260 bytes = the game's size. Two content fixes, both read off the bytes' shape. (a) The case-4 animation arm: the image index is a SHORT - `short n = ((short *)xvga_anims[b[i].u.id].tab)[b[i].anim * 2 + 1];` - so WCC loads it `mov bx` + `movsx ecx,bx` (the game's 0x2dd98/0x2dd9d) instead of `movsx ebx` out of an `int`, AND the three image fields are read straight from `xvga_mem_images[n].bits/.w04/.w06` with no `img_rec *im` local, so WCC reloads xvga_mem_images per access (0x2dda3/0x2ddaf/0x2ddc2) as the game does instead of caching it; `short n` with the local kept is 33, direct accesses with an `int n` are 13, both together 5. (b) The return tests `i == 0` with 0x1f40 first (`return i == 0 ? 0x1f40 : 0;`), which lands the game's `test dx,dx; jne` with 0x1f40 in the fall-through arm; `return i ? 0 : 0x1f40;` and `i != 0 ? 0 : 0x1f40` compile to the inverted `je` (5 rows). The record still needs its +0x06 field (0x16 = 22 bytes, the imul at 0x2dd10). Check: `src/check.sh` 339 MATCH = baseline, 0 WRONG, DATA 12517.
-OPEN 0x2de85 load_button_pcc  SKIP: 2026-12-15 (src/lib/rcbutton.c, named by RKLEUR's/topo's debug info): 378 of
+0 0x2de85 load_button_pcc  MATCH 2026-12-17: grind job
+  load_button_pcc-20261216192431-wwcn (1 h, 8 cores) found it: declarations w, f, h, hdr; w through an
+  unsigned cast; h through an unsigned temporary; one no-op `{ int c = h; h = c; }` block and x2 added
+  through a block-local copy of h (both blocks needed, see src/lib/rcbutton.c). Its image_bytes store
+  showed as WRONG until objmatch.py learnt module-scoped names (0x84dd8 is rcbutton.c's, 0x80040
+  rcpcx.c's). Was SKIP: 2026-12-15 (src/lib/rcbutton.c, named by RKLEUR's/topo's debug info): 378 of
   385 bytes, 9 rows. Written from the bytes; it puts rcbutton.c's CONST (1161 B) in place. Left: the game
   keeps w (xmax-xmin+1) in a stack slot ([esp+0x80], read 3 times) and h in ECX; ours keeps w in a register
   and 7 bytes less. Floor 9 over all 24 declaration orders, 40 w/h type pairs (int/unsigned/long/short),
