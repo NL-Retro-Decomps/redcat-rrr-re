@@ -133,9 +133,10 @@ def align_all(near):
     return out
 
 
-def logo_png():
-    """RedCat on his rocket kart (docs/media/redcat.png), transparent RGBA."""
-    with open(os.path.join(ROOT, 'docs', 'media', 'redcat.png'), 'rb') as f:
+def logo_png(name='redcat.png'):
+    """A 200x170 transparent RGBA logo from docs/media: RedCat on his rocket kart (redcat.png), or the
+    Davilex wordmark (davilex.png, from Davilex's 1997 A2 Racer intro via the Avid wiki)."""
+    with open(os.path.join(ROOT, 'docs', 'media', name), 'rb') as f:
         return base64.b64encode(f.read()).decode()
 
 
@@ -168,8 +169,8 @@ def write_readme(path, lines):
     open(path, 'w').write(t[:m.end(1)] + ''.join(x + '\n' for x in lines) + t[m.start(2):])
 
 
-def write_svg(path, done, total, label='RRR.EXE'):
-    """A README badge: RedCat's kart, a label, and a bar filled to the byte-identical share."""
+def write_svg(path, done, total, label='RRR.EXE', logo='redcat.png'):
+    """A README badge: a logo, a label, and a bar filled to the byte-identical share."""
     pct = 100.0 * done / total
     w = 290 * pct / 100
     svg = (
@@ -187,7 +188,7 @@ def write_svg(path, done, total, label='RRR.EXE'):
         '<g clip-path="url(#fill)"><rect x="15" y="196" width="290" height="24" fill="#e8c030"/>\n'
         '<text x="160" y="213" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="14" '
         'fill="#01162b">%.1f%%</text></g>\n'
-        '</svg>\n') % (logo_png(), label, w, pct, pct)
+        '</svg>\n') % (logo_png(logo), label, w, pct, pct)
     open(path, 'w').write(svg)
 
 
@@ -392,7 +393,7 @@ def main():
     write_svg(os.path.join(ROOT, 'docs', 'RRRPROGRESS.SVG'), done, total)
     lib_m, lib_n = sum(1 for x in libl if x[2] == 'match'), sum(1 for x in libl if x[2] == 'near')
     lib_total = len(set(libfn) | set(libfuncs))   # every SOUNDLIB/WINLIB function, and the rest of src/lib/
-    write_svg(os.path.join(ROOT, 'docs', 'RRRLIBPROGRESS.SVG'), lib_m, lib_total, 'DAVILEX LIBS')
+    write_svg(os.path.join(ROOT, 'docs', 'RRRLIBPROGRESS.SVG'), lib_m, lib_total, 'SOUNDLIB+WINLIB', 'davilex.png')
     write_readme(os.path.join(ROOT, 'README.md'), [
         '**%d of the %d functions known in the game\'s own C** compile to the original\'s exact bytes (%s),'
         % (done, total, pct(done, total)),
