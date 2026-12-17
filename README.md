@@ -37,9 +37,9 @@ Nothing here changes or redistributes the original files.
 
 <!-- progress -->
 **139 of the 147 functions known in the game's own C** compile to the original's exact bytes (94.6%),
-and 370 of the 376 Davilex library functions known (98.4%, 5 near misses in `src/lib/`). 117,807 of the 201,760 bytes of
-RRR.EXE's code after `BEGTEXT` (58.4%) are rebuilt or identified as Watcom library code. Measured
-at commit `a283bf3` by `reverse-engineering/tools/progress.py`.
+and 371 of the 376 Davilex library functions known (98.7%, 4 near misses in `src/lib/`). 118,506 of the 201,760 bytes of
+RRR.EXE's code after `BEGTEXT` (58.7%) are rebuilt or identified as Watcom library code. Measured
+at commit `b7c3ee5` by `reverse-engineering/tools/progress.py`.
 <!-- /progress -->
 
 Next to the port, the original's C is being rebuilt function by function so

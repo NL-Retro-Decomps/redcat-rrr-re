@@ -1004,13 +1004,20 @@ int snd_irq_busyp(void)
 }
 
 /* 0x1daee. Mixes the next half of the DMA buffer: each byte the sum of the tracks (0x80 for an
-   idle one) divided by max_tracks. A stereo sample is the mean of its two bytes. */
+   idle one) divided by max_tracks. A stereo sample is the mean of its two bytes.
+   MATCH 2026-12-18: the two stereo arms are the same code; with one temp WCC merges them, with two
+   the second temp gets its own stack slot. mono_pass, an empty inline asm (value in and out in ECX,
+   nothing clobbered), emits no byte but is opaque to the optimiser, so the arms stay apart on one
+   temp w (LIKELY why; CONFIRMED that it matches). A stand-in that reproduces the bytes, not a claim
+   that the source had it. st is unsigned char, as in newirq7_stereo_rm. */
+unsigned mono_pass(unsigned);
+#pragma aux mono_pass = "" parm [ecx] value [ecx] modify exact [] nomemory;
+
 void __interrupt __far newirq7_mono_rm(void)
 {
     unsigned i, t, sum, v, w;
     int poll, mod_track;
-    int st;
-    unsigned w2;
+    unsigned char st;
 
     rwm_irq_busyp = 1;
     rm_teller++;
@@ -1053,9 +1060,9 @@ void __interrupt __far newirq7_mono_rm(void)
                 w += snd_buffer[t].data[snd_buffer[t].pos++];
                 v = w >> 1;
             } else {
-                w2 = snd_buffer[t].data[snd_buffer[t].pos++];
-                w2 += snd_buffer[t].data[snd_buffer[t].pos++];
-                v = w2 >> 1;
+                w = snd_buffer[t].data[snd_buffer[t].pos++];
+                w += snd_buffer[t].data[snd_buffer[t].pos++];
+                v = mono_pass(w >> 1);
             }
             sum += v;
         }

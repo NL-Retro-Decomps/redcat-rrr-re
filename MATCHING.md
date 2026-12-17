@@ -226,6 +226,13 @@ cos_sin_init_frames.txt`, 2026-11-27).
   decomp-permuter's win is a no-op assignment inside an argument, check whether the compiler folds
   it: the candidate can be real code even though the store never executes.
 
+- **An empty `#pragma aux` keeps identical code apart.** Two arms that compile to the same code
+  get merged (or, with a second temp, cross-jumped and given a frame slot of their own).
+  newirq7_mono_rm 0x1daee matched with one arm's value passed through
+  `unsigned mono_pass(unsigned); #pragma aux mono_pass = "" parm [ecx] value [ecx] modify exact []
+  nomemory;` - no byte emitted, but the optimiser cannot see through it (2026-12-18). Treat it as a
+  stand-in, like the dead-store lever above: it reproduces the bytes, not the source.
+
 - **Option sweep as a diagnostic.** Compile the module under other option sets and see which one
   turns a near miss into a MATCH. The option itself is almost never the answer: the game's and the
   libraries' modules are all plain `-ox` (2026-12-05 sweep of 34 option sets over dma6.c, sndbuf.c,
