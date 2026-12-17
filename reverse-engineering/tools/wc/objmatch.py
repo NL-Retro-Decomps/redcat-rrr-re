@@ -27,6 +27,7 @@ from the names file), fixup bytes masked; a segment counts only when every byte 
 line is `data: N of M bytes identical in place` (src/check.sh sums it; src/data.baseline holds it).
 """
 import json
+import re
 import os
 import struct
 import sys
@@ -68,16 +69,35 @@ def publics(recs):
     return out
 
 
-def names(prog):
-    out = {}
+def names(prog, module=None):
+    """name -> address from analysis/PROG_names.txt. A name listed at two or more different addresses
+    (two modules' statics, e.g. rcpcx.c's and rcbutton.c's image_bytes) takes the entry whose comment
+    names MODULE.c; when none does, the value is a tuple of all of them and any one is accepted.
+    Without MODULE (the other tools' call) the last entry wins and every value is an int."""
+    seen = {}
     try:
         for line in open(os.path.join(L.ROOT, 'reverse-engineering', 'analysis', prog + '_names.txt')):
-            f = line.split('#')[0].split()
+            code, _, note = line.partition('#')
+            f = code.split()
             if len(f) >= 2 and f[0].startswith('0x'):
-                out[f[1]] = int(f[0], 16)
+                seen.setdefault(f[1], []).append((int(f[0], 16), note))
     except OSError:
         pass
+    out = {}
+    for nm, ents in seen.items():
+        addrs = sorted(set(a for a, _ in ents))
+        if len(addrs) == 1 or module is None:
+            out[nm] = ents[-1][0]
+            continue
+        mine = set(a for a, note in ents
+                   if module and re.search(r'(?<![\w.])%s\.c\b' % re.escape(module.lower()), note))
+        out[nm] = mine.pop() if len(mine) == 1 else tuple(addrs)
     return out
+
+
+def one_addr(a):
+    """One address from a names() value (a tuple when the name is ambiguous)."""
+    return a[0] if isinstance(a, tuple) else a
 
 
 def plain(sym):
@@ -89,7 +109,7 @@ def check_fixups(recs, pubs, placed, code, cbase, known):
     """placed: {public name: game address} for the functions that matched"""
     pubat = {name: (seg, off) for seg, off, name in publics(recs)}
     funcs = sorted((off, seg, name) for seg, off, name in pubs)
-    bases, bad, new, ok = {}, [], {}, 0
+    bases, bad, new, ok, amb = {}, [], {}, 0, set()
     for name, addr in placed.items():
         seg, off = pubat[name]
         bases.setdefault(seg, {}).setdefault(addr - off, []).append(name)
@@ -118,11 +138,19 @@ def check_fixups(recs, pubs, placed, code, cbase, known):
         want = known.get(plain(nm))
         if want is None:
             new.setdefault(plain(nm), set()).add(tgt - disp)
-        elif want + disp == tgt:
+        elif isinstance(want, tuple) and tgt - disp in want:
+            ok += 1
+            amb.add(plain(nm))
+        elif not isinstance(want, tuple) and want + disp == tgt:
             ok += 1
         else:
-            bad.append('%s@0x%x: %s+%d should be 0x%x, game has 0x%x' % (fn[1], game_at, nm, disp, want + disp, tgt))
+            bad.append('%s@0x%x: %s+%d should be %s, game has 0x%x' % (
+                fn[1], game_at, nm, disp, ' or '.join('0x%x' % (w + disp) for w in
+                                                    (want if isinstance(want, tuple) else (want,))), tgt))
     print('fixups: %d named targets agree' % ok)
+    for nm in sorted(amb):
+        print('  AMBIGUOUS %s: listed at %s in the names file and no entry names this module; one of them taken'
+              % (nm, ' and '.join('0x%x' % a for a in known[nm])))
     for b in bad:
         print('  WRONG ' + b)
     for seg, bs in sorted(bases.items()):
@@ -154,7 +182,7 @@ def compare_data(recs, bases, prog, known):
         buf, mask = segs[seg]
         cand = dict((b, len(v)) for b, v in bases.get(seg, {}).items())
         for sg, off, name in pubs:
-            a = known.get(plain(name))
+            a = one_addr(known.get(plain(name)))
             if sg == seg and a is not None:
                 cand[a - off] = cand.get(a - off, 0) + 1
         n = len(buf)
@@ -235,9 +263,9 @@ def main():
     (_, recs), = list(L.modules(open(obj, 'rb').read()))
     segs = L.code_of(recs)
     pubs = sorted(p for p in publics(recs) if p[0] in segs)
-    known = names(prog)
+    known = names(prog, os.path.splitext(os.path.basename(obj))[0])
     if not want:                                   # no addresses given: the names file's, by function name
-        want = [known.get(plain(name), 0) for _, _, name in pubs]
+        want = [one_addr(known.get(plain(name), 0)) for _, _, name in pubs]
     fi = 0
     placed = {}
     for i, (seg, off, name) in enumerate(pubs):
