@@ -188,6 +188,18 @@ the game go in `research/discoveries.md`); delete an entry when it stops being t
   it also emits dead code before a switch's first case label, `float` round trips and
   uninitialised locals (spawn_dropped_object 8 -> 7, left_of 8 -> 7: rejected); (3) fixups, below.
   CONFIRMED (2026-12-06)
+  Also (2026-12-17, CONFIRMED): compare the function's SIZE and the whole check.sh MATCH count, not
+  only its rows. A candidate that makes code dead scores fewer rows over a shorter listing
+  (add_stereo_sound_fx `i = 0;` after the call: 134 -> 45 rows at 218 of 603 B), and one that
+  shortens a tail lets WCC cross-jump it into the near-identical functions after it, so the target
+  drops to 1 row while seven neighbours stop matching (dropped2_tick, 507 -> 500). No-op blocks in
+  a candidate that MATCHes outright are kept, as with init_objects' `do { } while (0);`
+  (load_button_pcc: an `h = h` block and a block-local copy of h, both needed). [generic]
+- **A `WRONG` line on a name the names file lists twice is a lookup problem, not code.** Two
+  modules' own globals can share a name (rcpcx.c's image_bytes 0x80040, rcbutton.c's 0x84dd8).
+  objmatch.py now takes the entry whose comment names the object's module (`rcbutton.c`), so write
+  the module in the comment of every such duplicate; with none it accepts any of them and prints
+  `AMBIGUOUS`. The other tools (fndiff, nmrefs) still take the last entry. CONFIRMED 2026-12-17
 - **0 fndiff rows is not a MATCH: fndiff masks fixup bytes.** Same-shaped stores in another order
   (`mov edx,[rrrio+N]; mov [eax+stats+M],edx`) are byte-identical and show only as check.sh `WRONG`
   lines. init_objects with a block boundary: 0 rows, 10 WRONG, best 4 over 6,720 store orders. The

@@ -190,13 +190,19 @@ void _pascal INIT_BUTTON_INDEX(char *filename, char *indexfilename)
    byte-identical). Loads a button's picture from its own PCC file, named by the record's +0x00: reads
    the 128-byte PCX header, sets the far corners from the image size, allocates (w+3)*(h+3) bytes and,
    for a version-5 file whose byte at end-769 is the 256-colour palette marker 12, unpacks it. It ends
-   in init_mem_button's epilogue (0x2e001 `jmp 0x2ddea`), so it is in this object. */
+   in init_mem_button's epilogue (0x2e001 `jmp 0x2ddea`), so it is in this object.
+   MATCH 2026-12-17 (9 rows -> 0, found by decomp-permuter on the grind machine, job
+   load_button_pcc-20261216192431-wwcn): the declaration order w, f, h, hdr; w through an unsigned
+   cast; h through an unsigned temporary t; and the two no-op blocks - an `h = h` copy and x2 added
+   through a block-local copy of h. They emit nothing but renumber WCC's temporaries, which puts w in
+   the game's stack slot ([esp+0x80]) and h in ECX; drop either block and it no longer matches. */
 short load_button_pcc(button_s *b)
 {
     int w;
+    FILE *f;
     int h;
     unsigned char hdr[0x80];
-    FILE *f;
+    unsigned t;
 
     if (b == NULL)
         rc_error("%s(%d) : write to null button ptr", "rcbutton.c", 102);
@@ -207,9 +213,17 @@ short load_button_pcc(button_s *b)
         xvga_src_fclose(f);
         return 0x3e9;
     }
-    w = *(short *)&hdr[8] - *(short *)&hdr[4] + 1;
-    h = *(short *)&hdr[10] - *(short *)&hdr[6] + 1;
-    b->x2 = b->x1 + h;
+    w = (unsigned)*(short *)&hdr[8] - *(short *)&hdr[4] + 1;
+    t = *(short *)&hdr[10] - *(short *)&hdr[6];
+    h = t + 1;
+    {
+        int c = h;
+        h = c;
+    }
+    {
+        int v = h;
+        b->x2 = b->x1 + v;
+    }
     b->y2 = b->y1 + w;
     b->bits = malloc((w + 3) * (h + 3));
     if (b->bits == NULL)
