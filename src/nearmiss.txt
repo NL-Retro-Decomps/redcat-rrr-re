@@ -217,6 +217,11 @@
   function shrinks 619 -> 570 B (a `tmp1 += (tmp2 = x - f8) - 16` tail) and WCC cross-jumps its tail into
   the neighbouring tick functions', so mine_tick, sign_tick, bomb_tick, smoke_tick, cactus_tick,
   dropped0_tick and dropped4_tick all stop matching (check.sh 507 -> 500). Not applied.
+  2026-12-18: grind job dropped2_tick-20261218004834-hsbw (2 h, .work/perm/dropped2_tick.6) best 1 row is
+  the same tail without tmp2 (`unsigned tmp1 = 0; tmp1 += ((bodies[n].x >> 16) - frames[k].f8) - 16;
+  objects[n].x = tmp1;`): in place 619 -> 570 B again, the same seven neighbours lose their MATCH
+  (check.sh 511 -> 504). Not applied. The grind's row count does not see the 49-byte shrink and the
+  cross-jumped tail, so this family will keep coming back as "1 row" - resubmitting is not worth it.
 0 0x1103e start_lights  MATCH 2026-11-26: two pointer locals - lamps 1, 2, 5 through f and lamps 3, 4 through g (src/rrr.c). Was SKIP at 3 rows (one lamp's product register) through ~2400 one-local spellings (.work/probe/sl2); 26 of the 52 ways to share locals among the five lamps match (.work/probe/sl4), so which sharing the original had is not known - open question 33.
 
 0 0x148db init_objects  MATCH 2026-12-09 (src/init.c, baseline 475 -> 476): two changes together -
