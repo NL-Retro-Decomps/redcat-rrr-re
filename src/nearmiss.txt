@@ -721,7 +721,11 @@ initializer order 55, ww clamp block first 68. Nothing below 51, so the C stays.
    candidate below 5. Its allocator oracle (1306 tries, sort 0) reaches 0 only through PAIRS of savings
    changes, never one: all 16 pairs carry conflict 98 (t184, savings 3 -> 4), plus a -1/-2 on one of eight
    others (25 t309, 52 t346, 82 t162, 67 t235, 68 t403, 84 t167, 85 t168, 100 t195). CONFIRMED in the
-   emulator; which C names t184 is not yet looked up (the next step: map t184 and t195 to source).
+   emulator. tempmap.py (2026-12-18): t184 is `(int)n` in block 55, the finished4 arm (bodies[n].vx/vy/speed = 0;
+   objects[n].frame = 2;), savings 3 = 1 write + 2 reads (the bodies index copy t393 and objects' n << 4); t195 is
+   that arm's `objects` load. The local dose `{ short u_ = n; n = u_; }` never reaches t184 (savings stay 3 at the
+   arm's top, end, 1/2/5 times; also `n = n;`, an int dose, casts, `n + 0`, `n | 0`, (objects + n)->: all 5
+   rows); placed between the stores it splits the conversion in two (2 + 2, 50 rows). Scratch dose1.
 15 0x130f8 muis_tick  SKIP: 2026-12-14 - the 15 rows are four places - the heading test (game `mov
    ebx,edx; sub ebx,[heading]` 0x1327b = `h - heading`, ours `cmp edx,[..]`), a sub direction
    0x13446, the frames/stats index home 0x134d1-0x134ea (ECX vs EAX/EDX), and the tail's y sub
@@ -858,6 +862,14 @@ the round-1 reading: the five ties are the allocator's.
    re-allocate everything (100+). So the dose has to be on the temp's own expression (a common subexpression), not
    a local. Three targeted searches with the distance (643 + 3380 + 3289 tries) found nothing below 9 rows /
    distance 1; of the last, only 19 tries reached distance 2 - its edits move the allocator by 50-100 units.
+   2026-12-18 CORRECTION (tempmap.py, CONFIRMED in the emulator): t425 is NOT a late tail temp. It is the load of
+   bodies[n].stats (+32) in block 2, the head's `if (stats[bodies[n].stats].damage < 0)`, read twice by the x48
+   index (t426 = t425; <<2; - t425; <<4). Its savings 3 = 1 write + 2 reads, so +1 means one more read of that
+   loaded value inside the damage test, and the 432-variant dose sweep above (tail lines) never touched it.
+   t259 is `fixmul(..) + 0x4000` (block 62, the vz line). 11 spellings of the damage test (scratch dose2: dose
+   copies of bodies[n].stats, a dead `k = bodies[n].stats;`, (stats + i)->, (int) cast, `+ 0`, `| 0`, `>= 0`
+   negated, `<= -1`, `>> 31`, an i - i term) leave t425 at 3 (rows 9 or worse): the read count is fixed by the
+   strength-reduced multiply, so no spelling of this test found yet adds the read.
 0 0x2a331 mod_resample  MATCH 2026-11-29 (QUEUE Q7, src/lib/audio.c): 561 bytes, 151 -> 38 -> 6 -> 0 rows in four batches (.work/pi/mod_resample v.py-v3.py): `ch = &c[j]` in the body, mono unscaled, case 1's index local `k` set per arm before the track test, `right = left = 0x8000`; instrument has a field at 0x25 (see the note above the function).
 0 0x2a562 mod_resample_silence  MATCH 2026-11-29 (QUEUE Q7, src/lib/audio.c): 2 rows -> 0, the stereo arm writes both bytes (if/else), not `if (stereo) one; one;`.
 0 0x2a609 set_current_volume  MATCH 2026-11-29 (QUEUE Q7, src/lib/audio.c): 6 rows -> 0, clamp the parameter then one store.

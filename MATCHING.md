@@ -595,6 +595,14 @@ two register choices). Use `--force K=REG --try-all` to search a second force on
 10.5): changes one conflict's savings by +-1/+-2 before the register sort and measures rows; with
 --pairs it combines improving singles. A 0 names the conflicts whose use count differs from the
 original. follower_tick: no single, but pure raises in pairs (t74 +1 and t57 +1) give 0.
+`reverse-engineering/tools/wc/tempmap.py SRC FUNC [98 | t184 | name ...] [--all]` (2026-12-18) says what C is
+behind such a conflict: it reads the code generator's instruction list at the register sort and prints the
+instructions that write and read the conflict as C-like expressions (`t184 = (int)n`, then `t194 = (int)n << 4`),
+with the block they are in (--all prints every block). Its labels and positions are savdiag's and the grind
+oracle's. [generic] A temporary's savings is its own writes and reads in the instruction list (a CSE'd
+conversion or load: 1 write + its readers), so a dose on the C variable (`{ short u_ = n; n = u_; }`) does not
+reach the conversion `(int)n`, and an index scaled by a strength-reduced multiply (x48 = ((x<<2)-x)<<4) reads
+its value a fixed number of times whatever the spelling (muis_crash_tick t184, bull_tick t425; src/nearmiss.txt).
 `reverse-engineering/tools/wc/ordplan.py SRC FUNC WORKDIR [JOBS] [GOOD.txt]` goes one step further: a Python
 copy of the unstable Shell sort (checked against the compiler's own order first) turns each list edit - one temp
 fewer, one more conflict at raw place Q with savings S, savings +-d - into an order, and forces that order in the
