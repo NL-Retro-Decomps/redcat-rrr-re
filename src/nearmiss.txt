@@ -877,7 +877,13 @@ do_cut 0x3512b MATCH 2026-12-05: the missing 1-byte do_nothing 0x34ef2 was the c
   `-oxa` took the two-statement form 6 -> 2. Mutation: two statements (store, then `if (field)`) = 6 rows;
   a local `st` 10, `short st` 8, a `snd_info *` 15.
 
-OPEN 0x1e73d add_sound_fx  SKIP: 2026-12-14: 265 -> 62 rows, 634 of 619 B. Three content fixes read off the game's bytes, shared by the three functions: load_wave_file's
+OPEN 0x1e73d add_sound_fx  2026-12-18: 62 -> 23 rows, 609 of 619 B. The free-slot path's tail is a
+  three-way `if (!stereo) add_fx2(..); else if (busy_fx(..)) { get/set vol } else add_fx2(..); return 0;`
+  (two add_fx2 blocks, as the game's 0x1e80a/0x1e916 pair suggests) and the infreq path is
+  `if (i != -1) { ... return 0; } return 0;` instead of `if (i == -1) return 0; ...`. Left: the game
+  pushes EDI and uses it as a temp in the add_fx2 argument blocks (0x1e7ba, 0x1e80f, 0x1e8c3; ours loads
+  the args in a different register order) and ours has an extra je/jmp pair at 0x1e993 (the shared
+  load-failure tail). Was: SKIP: 2026-12-14: 265 -> 62 rows, 634 of 619 B. Three content fixes read off the game's bytes, shared by the three functions: load_wave_file's
   2nd/3rd arguments were swapped (its dma6.c definition is (name, wave_info *wi, int *len): &dummy_ is 2nd,
   EDX, and &snd_buff_ptr[i].end 3rd, EBX); get_vol_fx2 takes ONE argument (dma6.c `short get_vol_fx2(data)`;
   the `movzx dx,[vol]` before the call is the comparison's left side); both load_wave_file results are
