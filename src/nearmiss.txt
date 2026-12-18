@@ -711,6 +711,12 @@ initializer order 55, ww clamp block first 68. Nothing below 51, so the C stays.
    whole-function pressure, as the deletion diagnostic already said. LIKELY 6 is the floor of
    the source space for this text under 10.6.
    (line added 2026-11-28 for QUEUE Q6; history in QUEUE.md Q5 and the differs note in its src file)
+   2026-12-18: the C is complete - two register CHOICES are left (givereg.py --try-all, CONFIRMED in the
+   emulator): forcing decision 110 (t393, savings 3) eax -> edx gives 4 rows, and on top of it decision 57 (t196,
+   savings 4) -> edx, or 188 (t195) -> edx, gives 0. Both decisions are ties: every candidate register has
+   CountRegMoves saves 0 and eax wins by coming first, so the lever is a spelling that gives edx a saved move for
+   that value (e.g. it meets a value already in EDX, such as a call's second argument), not savings or order.
+   Reproduce: `givereg.py src/crashmuis.c muis_crash_tick --force 110=edx --try-all` (~830 compiles).
 15 0x130f8 muis_tick  SKIP: 2026-12-14 - the 15 rows are four places - the heading test (game `mov
    ebx,edx; sub ebx,[heading]` 0x1327b = `h - heading`, ours `cmp edx,[..]`), a sub direction
    0x13446, the frames/stats index home 0x134d1-0x134ea (ECX vs EAX/EDX), and the tail's y sub
@@ -838,6 +844,15 @@ the round-1 reading: the five ties are the allocator's.
    0x1285b and reloads at 0x12864) with frame 0x10 vs our 0xc, and the n/want EDI/EBP mirror
    (0x12831, 0x12a74) - open question 34. (line added 2026-11-28 for QUEUE Q6; history in QUEUE.md
    Q5 and the differs note in src/bull.c) 2026-12-14: SKIP. A 2 h job (bull_tick-20261214155605-lnnd, 8 cores, from the 25-row text) found nothing below 25; its only kept candidate ties at 25. The rows are the register-home mirrors (EDX/EAX at 0x1291c, EDI/EBP at 0x12a7b) plus the stand-in index; the earlier 48 -> 37 stand-in and 33 -> 25 `y` find stay.
+   2026-12-18: grind's new allocator oracle (grind-machine branch alloc-score, `python -m grind.alloc RUN`;
+   .work/perm/bull_tick.13, 1046 forced compiles) gives the same two conflicts savdiag named: sort-0 conflict 216 =
+   t425 (savings 3, +1 or +2) or conflict 82 = t259 (savings 2, +2) gives 0 rows. t425 is a short-lived temp
+   (givereg: candidates eax/edx/ebx only, gets eax) in a tie group of ~20 savings-3 temps, created late (t423-t426,
+   around the clamps/tail). A dose sweep (432 variants: `{ T u_ = v; v = u_; }` and `v = v;` for every local at
+   every statement gap of lines 213-262 of base.c) moves neither: the locals' raisers are inert (9 rows) or, for n,
+   re-allocate everything (100+). So the dose has to be on the temp's own expression (a common subexpression), not
+   a local. Three targeted searches with the distance (643 + 3380 + 3289 tries) found nothing below 9 rows /
+   distance 1; of the last, only 19 tries reached distance 2 - its edits move the allocator by 50-100 units.
 0 0x2a331 mod_resample  MATCH 2026-11-29 (QUEUE Q7, src/lib/audio.c): 561 bytes, 151 -> 38 -> 6 -> 0 rows in four batches (.work/pi/mod_resample v.py-v3.py): `ch = &c[j]` in the body, mono unscaled, case 1's index local `k` set per arm before the track test, `right = left = 0x8000`; instrument has a field at 0x25 (see the note above the function).
 0 0x2a562 mod_resample_silence  MATCH 2026-11-29 (QUEUE Q7, src/lib/audio.c): 2 rows -> 0, the stereo arm writes both bytes (if/else), not `if (stereo) one; one;`.
 0 0x2a609 set_current_volume  MATCH 2026-11-29 (QUEUE Q7, src/lib/audio.c): 6 rows -> 0, clamp the parameter then one store.
