@@ -747,3 +747,71 @@ scratch fs/2-3), and keeps it with `if (&global == 0)` or `if (&local == 0)` but
 code (234-259 bytes against the game's 210). Until the source spelling is found, both modules' CONST
 segments disagree in place (every later string sits 0x1f bytes early in ours).
 
+
+## player_crash_tick 0x19497 (2026-12-19): exact register target found; C instruction stream complete
+
+`src/tick.c` stays 38 fndiff rows (2038 B vs game 2037; frame 0x10, slots go/want/m/vv at
+[esp]/[esp+4]/[esp+8]/[esp+0xc]; nmrefs 165/165). It is the cast/tmp2/tmp3/ks tricks text, not the
+original spelling. The 39 -> 38 step wraps the anim walk in
+`{ short ks = animset[objects[n].anim].steps[objects[n].frame].frame; k = ks; }` (k stays int; gives
+the game's `mov dx` / `movsx ebp,dx` pair).
+
+Natural source check (`.work/perm/cand5g`, copied to
+`.work/perm/player_crash_tick_findings/natural_base_cand5g.c`): no steer cast (`t = steer_tbl[vv][h]`),
+natural tail (`objects[n].x = (short)(bodies[n].x >> 16) - frames[k].f8 - 16;`
+`objects[n].y = (short)((bodies[n].y >> 16) - (bodies[n].z >> 16)) - frames[k].fa;`), `short k`.
+All instruction shapes match the game; only register allocation differs (85 fndiff rows at the best
+declaration order found by sampling). The same is true of `crashbull.c` (MATCH) and `crashmuis.c`
+(6 rows).
+
+Exact allocator target (CONFIRMED): with the natural source and six savings hook deltas applied at
+WCC's `SortList` calls (base-list positions in `target_alloc_cand5g.json`: 168 f (`v2ae`) +1,
+29 frames[k].f8 load (`t324`) +2, 50 z-block objects index (`t286`) +1, 209 head objects load
+(`t27`) +2, 145 steering h<<2 (`t105`) +1, 205 sprite<<4 (`t21`) +2), the function is 8 fndiff rows
+(2035 B) with the cand5g declaration order; swapping `want`/`vv` declaration order fixes the stack
+slots. Forcing three GiveBestReg decisions in the emulator on top of that state -
+204 (`t20`, sprite load) -> EAX, 110 (`t286`, n<<4 in the z > 0x80000 arm) -> EDX, 148 (`t283`,
+(int)n) -> EAX - gives 0 instruction diffs, 2037 bytes, and 162 named fixups agreeing
+(`objmatch`: exact MATCH). The C is therefore complete; the remaining gap is purely allocator
+source input.
+
+Mechanism notes:
+- Dropping the `t286` +1 delta makes the `t287` objects load sort before `t286` naturally
+  (`t287 -> EAX`, `t286 -> EDX`, `t283 -> EAX` = the game's block-72 register pair), but breaks
+  other decisions/slots unless compensated.
+- Forcing `t20 -> EAX` alone (one GiveBestReg decision) gives 4 fndiff rows; no single savings
+  delta from the 8-row state reaches 0 (all 1058 single ±1/±2 deltas tested, best remains 5 grind
+  rows).
+- Tie swaps/declaration orders alone cannot reproduce the target sorted order (state B inverts
+  390 pairs across unequal natural savings, so savings/source structure must differ somewhere).
+
+Source-level hill-climb (CONFIRMED working, not finished): `.work/perm/player_crash_tick_findings/hill.py`
+takes a candidate text, enumerates all `grind.tricks.Editor` edits (temp/cast/narrow/commute/sum/swap/
+fields/copies/share/hoist/args/double/type/order/widen), compiles each with `perm.compile_candidate`
+using run dir `.work/perm/cand5g`, and greedily keeps the lowest `perm.rows` (grind's asm.diff row
+count; fndiff is ~+6 higher). Path found from the natural base:
+90 grind rows -> 49 by two `share` edits (inserting `{ int val1 = E; { int copy_ = val1; val1 = copy_; }
+USE(val1); }` self-copy doses around `f24` and `frames[k].f8`) -> 44 by swapping `m`/`want` in the
+declarations and `go = 0; want = 0;` in the head -> 29 grind / 35 fndiff by a narrow
+`(unsigned char)` cast on `(bodies[n].x >> 16)` in the tail. The 29-row step is behavior-changing
+and emits `mov dl`/`movzx` (not game instructions), so it is a search waypoint, not a MATCH.
+Saved candidates: `hill_44_1r.c` (44 grind / 51 fndiff, all behavior-neutral so far),
+`hill_29_0r.c` (29 grind / 35 fndiff), `out1243.c` (49 row parent). The hill process was stopped at
+wrap-up; restart with
+`.work/venv/bin/python .work/perm/player_crash_tick_findings/hill.py /tmp/hill_44_1r.c 40 8 ""`
+(the copy in `.work/perm/player_crash_tick_findings/hill_29_0r.c` is the 29-row state; log was
+`/tmp/hill_all.log`). Any 0-row candidate must be verified with `fndiff.py` and `objmatch.py` (and
+`src/check.sh` after moving into `src/tick.c`; the 29-row state is 2043 B, not a match).
+
+Other findings:
+- `t323` (`(int)t318`, the tail x>>16 sign-extend) +1 and `t324` (`frames[k].f8` load) +2 were the
+  top single allocator deltas on the natural text (79 -> 36 rows for t323 alone); `f` (`v2ae`) +1
+  and `t105`/`t21`/`t286`/`t27` came from the beam.
+- A `short` holder (`ks`) on a short expression was the only manual typed-holder dose that paid
+  (39 -> 38 on the old text); casts to int, pointer locals, duplicate statements, identity wrappers
+  (`x | 0`, `x * 1`, ...) are folded away before IR and inert; `(short)` casts on h/vv and int
+  holders change codegen badly.
+- Tooling fixes kept: `savdiag.py`/`ordplan.py` use spawn Pool + `gc.collect()` per probe;
+  `.work/venv/.../grind/compilers/watcom_cf.py` and `../grind-machine/app/...` have the `del emu;
+  gc.collect()` fix; stale orphan workers must be killed by PID range (pkill -f on the spawn_main
+  command line kills the calling shell too).

@@ -47,6 +47,21 @@
    which showed the C was complete and the diff was allocator tie order; savdiag singles/pairs
    (t323+1 44, f+1 56, best pair 36) and ordplan (239 conflicts, all single rm/ins/sav edits, best
    49) on the 84-row text are in the session notes. The old note follows.
+   2026-12-19 evening (session notes in research/open-questions.md, artifacts under
+   .work/perm/player_crash_tick_findings/): the instruction stream is proven complete. A natural
+   spelling (no steer cast, natural tail `(short)((bodies[n].y >> 16) - (bodies[n].z >> 16)) -
+   frames[k].fa`, short k) at .work/perm/cand5g compiles to 85 fndiff rows, but with six allocator
+   savings delta hooks (f +1, frames[k].f8 load +2, z-block objects index +1, head objects load +2,
+   steering h<<2 +1, sprite<<4 +2) it is 8 fndiff rows, and forcing three GiveBestReg choices
+   (t20 sprite load -> EAX, t286 n<<4 in the z>0x80000 arm -> EDX, t283 (int)n -> EAX) gives
+   exactly 0 diffs, 2037 bytes, 162 fixups agreeing = MATCH. So only the allocator's register choices
+   remain; the 38-row text's cast/tmp2 stand-ins are not needed in the natural source. A systematic
+   hill-climb (tools in findings/hill.py, tricks' Editor edits) walked the natural source
+   90 -> 49 (two share `val1/copy_` self-copy doses around f24 and frames[k].f8) -> 44 (m/want
+   declaration swap and go=0/want=0 statement swap) -> 29 grind / 35 fndiff rows (narrow uchar cast,
+   a behavior-changing waypoint that emits mov dl/movzx; hill_29_0r.c). Continue from hill_29_0r.c
+   or hill_44_1r.c, or realize the six savings deltas in source; verify any zero with objmatch and
+   src/check.sh.
    Was: 113 rows (was 282 -> 276 -> 259 -> 114), 2066 of the game's 2037 bytes, nmrefs: no constant or
    address one side only. 2026-12-04: content fix - the `bodies[n].z > 0x80000` wreck test zeroes
    `objects[n].frame` (the game's `mov word [edx+eax+0xa],0` at 0x19bcc; the animset lookup right
