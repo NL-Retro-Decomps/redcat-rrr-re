@@ -12,7 +12,9 @@ Forcing only reorders the existing conflicts; a removed one keeps its place, an 
 Work dirs under WORKDIR; nothing in src/. (Layered Blind Rewriting's "force target order, then dose-then-place".)"""
 import sys, os, struct, subprocess, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from multiprocessing import Pool
+import gc
+import multiprocessing as _mp
+Pool = _mp.get_context('spawn').Pool   # fork + the parent's Uc/TB mappings fails to allocate in workers
 from unicorn import UC_HOOK_CODE
 from unicorn import x86_const as X
 import wccemu, wccslots, regswap
@@ -64,6 +66,10 @@ def rows(obj, func):
     m = re.search(r', (\d+) instruction diffs', out); return int(m.group(1)) if m else 9999
 
 SRC = FUNC = FN = WORK = None
+def _init(src, func, fn, work):
+    global SRC, FUNC, FN, WORK
+    SRC, FUNC, FN, WORK = src, func, fn, work
+
 def run(args):
     tag, order = args
     w = '%s/%s' % (WORK, tag); os.makedirs(w, exist_ok=True)
@@ -71,9 +77,13 @@ def run(args):
     try:
         p.run()
     except SystemExit:          # a forced order can crash the compiler; a dead pool worker hangs Pool.map forever
+        gc.collect()            # the WccEmu/Uc hook cycle otherwise leaks 240 MB per compile (6 per process max)
         return 9999, tag, None
     r = rows(os.path.join(w, mod + ".OBJ"), FUNC)
-    return (r, tag, p) if order is None else (r, tag, None)
+    res = (r, tag, p) if order is None else (r, tag, None)
+    if order is not None:
+        gc.collect()
+    return res
 
 def model(items):  # items: list of (rawindex or None, savings) ; returns order of raw indices
     s = shell(items, lambda x, y: x[1] > y[1])
@@ -133,7 +143,7 @@ if __name__ == '__main__':
         seen[key] = [tag]; jobs.append(('j%d' % len(jobs), list(order)))
     print('edits', len(edits), 'distinct new orders', len(jobs))
     keys = list(seen)
-    with Pool(int(sys.argv[4]) if len(sys.argv) > 4 else 10) as Pl:
+    with Pool(int(sys.argv[4]) if len(sys.argv) > 4 else 10, initializer=_init, initargs=(SRC, FUNC, FN, WORK)) as Pl:
         res = Pl.map(run, jobs)
     res = sorted((r, int(t[1:])) for r, t, _ in res)
     from collections import Counter
