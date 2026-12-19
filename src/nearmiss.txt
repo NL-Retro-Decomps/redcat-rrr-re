@@ -131,7 +131,7 @@
 0 0x22ab5 init_fileio  MATCH 2026-12-05 (src/lib/fileio.c; named by topo's D:\doslib\fileio.c, the module is topo's size): first compile; WCC itself merges the two "could not open <%s>" literals of one function into one CONST copy and cross-jumps the two error tails (0x22b49 `jmp 0x22af9`).
 0 0x22c2a xvga_src_filelength  MATCH 2026-12-05 (src/lib/fileio.c): first compile.
 0 0x22c71 xvga_src_fopen  MATCH 2026-12-05 (src/lib/fileio.c): first compile, 449 bytes; fseek's result is debugmsg's last argument (0x22df1 `push eax`).
-0 0x22e32 xvga_src_fclose  LAYOUT: instruction-identical 2026-12-05 (src/lib/fileio.c): 0 instruction rows; differs only where the "closing copying.." literal's address sits, because the module's CONST is 0x1f bytes short (the orphan string, open-questions). `*data_fp = *fp;` is the game's `rep movsd`/`movsw`.
+0 0x22e32 xvga_src_fclose  MATCH 2026-12-18 (src/lib/fileio.c): `fclose(fp)` in both else arms (nested ifs, or an early `if (!fileopened) { fclose(fp); return; }`). Was LAYOUT 2026-12-05, blamed on the "closing copying.." literal's address and the 0x1f-byte-short CONST, which was wrong: literal addresses are masked, and the one differing byte was the `je` at 0x22e3f (game 0x22e70, the call itself, skipping `mov eax,esi` because EAX still holds fp on that path; ours 0x22e6e). fndiff showed 0 rows because it masks branch targets as addresses. The CONST shortfall is real but separate: it is the data segment, not this function. `*data_fp = *fp;` is the game's `rep movsd`/`movsw`.
 0 0x22e79 exit_fileio  MATCH 2026-12-05 (src/lib/fileio.c): first compile; rc_error gets only its format (the game's own bug).
 0 0x22ec9 init_snd_fileio, 0x22fea snd_src_filelength, 0x23031 snd_src_fopen, 0x231d7 exit_snd_fileio  MATCH 2026-12-05 (src/lib/sfileio.c, SOUNDLIB fileio.c): first compile, the WINLIB code with "rb+" and no "no copy". 0x231bf snd_src_fclose (MATCH since 2026-11-30 as xvga_src_fclose) moved here.
 0 0x2602b INIT_OBJECTS  MATCH 2026-12-05 (src/lib/rcobj.c; RKLEUR byte-identical): first compile, __pascal with a short counter, fields copied x, y, sprite, period, callback.
@@ -217,6 +217,15 @@
   function shrinks 619 -> 570 B (a `tmp1 += (tmp2 = x - f8) - 16` tail) and WCC cross-jumps its tail into
   the neighbouring tick functions', so mine_tick, sign_tick, bomb_tick, smoke_tick, cactus_tick,
   dropped0_tick and dropped4_tick all stop matching (check.sh 507 -> 500). Not applied.
+  2026-12-18: grind job dropped2_tick-20261218004834-hsbw (2 h, .work/perm/dropped2_tick.6) best 1 row is
+  the same tail without tmp2 (`unsigned tmp1 = 0; tmp1 += ((bodies[n].x >> 16) - frames[k].f8) - 16;
+  objects[n].x = tmp1;`): in place 619 -> 570 B again, the same seven neighbours lose their MATCH
+  (check.sh 511 -> 504). Not applied. The grind's row count does not see the 49-byte shrink and the
+  cross-jumped tail, so this family will keep coming back as "1 row" - resubmitting is not worth it.
+  2026-12-19: grind job dropped2_tick-20261218211500-cmtf (2 h, cancelled early, .work/perm/dropped2_tick.7)
+  best 1 row is the same family again (`tmp2 = 0; tmp2 += ((bodies[n].x >> 16) - (tmp1 = frames[k].f8)) - 16;
+  objects[n].x = tmp2;`): in place 619 -> 570 B, the same seven neighbours lose their MATCH (check.sh
+  511 -> 504). Not applied.
 0 0x1103e start_lights  MATCH 2026-11-26: two pointer locals - lamps 1, 2, 5 through f and lamps 3, 4 through g (src/rrr.c). Was SKIP at 3 rows (one lamp's product register) through ~2400 one-local spellings (.work/probe/sl2); 26 of the 52 ways to share locals among the five lamps match (.work/probe/sl4), so which sharing the original had is not known - open question 33.
 
 0 0x148db init_objects  MATCH 2026-12-09 (src/init.c, baseline 475 -> 476): two changes together -
@@ -706,6 +715,21 @@ initializer order 55, ww clamp block first 68. Nothing below 51, so the C stays.
    whole-function pressure, as the deletion diagnostic already said. LIKELY 6 is the floor of
    the source space for this text under 10.6.
    (line added 2026-11-28 for QUEUE Q6; history in QUEUE.md Q5 and the differs note in its src file)
+   2026-12-18: the C is complete - two register CHOICES are left (givereg.py --try-all, CONFIRMED in the
+   emulator): forcing decision 110 (t393, savings 3) eax -> edx gives 4 rows, and on top of it decision 57 (t196,
+   savings 4) -> edx, or 188 (t195) -> edx, gives 0. Both decisions are ties: every candidate register has
+   CountRegMoves saves 0 and eax wins by coming first, so the lever is a spelling that gives edx a saved move for
+   that value (e.g. it meets a value already in EDX, such as a call's second argument), not savings or order.
+   Reproduce: `givereg.py src/crashmuis.c muis_crash_tick --force 110=edx --try-all` (~830 compiles).
+   2026-12-18 job muis_crash_tick-20261218185739-zgas (2 h, 8 cores, .work/perm/muis_crash_tick.8): no
+   candidate below 5. Its allocator oracle (1306 tries, sort 0) reaches 0 only through PAIRS of savings
+   changes, never one: all 16 pairs carry conflict 98 (t184, savings 3 -> 4), plus a -1/-2 on one of eight
+   others (25 t309, 52 t346, 82 t162, 67 t235, 68 t403, 84 t167, 85 t168, 100 t195). CONFIRMED in the
+   emulator. tempmap.py (2026-12-18): t184 is `(int)n` in block 55, the finished4 arm (bodies[n].vx/vy/speed = 0;
+   objects[n].frame = 2;), savings 3 = 1 write + 2 reads (the bodies index copy t393 and objects' n << 4); t195 is
+   that arm's `objects` load. The local dose `{ short u_ = n; n = u_; }` never reaches t184 (savings stay 3 at the
+   arm's top, end, 1/2/5 times; also `n = n;`, an int dose, casts, `n + 0`, `n | 0`, (objects + n)->: all 5
+   rows); placed between the stores it splits the conversion in two (2 + 2, 50 rows). Scratch dose1.
 15 0x130f8 muis_tick  SKIP: 2026-12-14 - the 15 rows are four places - the heading test (game `mov
    ebx,edx; sub ebx,[heading]` 0x1327b = `h - heading`, ours `cmp edx,[..]`), a sub direction
    0x13446, the frames/stats index home 0x134d1-0x134ea (ECX vs EAX/EDX), and the tail's y sub
@@ -833,6 +857,23 @@ the round-1 reading: the five ties are the allocator's.
    0x1285b and reloads at 0x12864) with frame 0x10 vs our 0xc, and the n/want EDI/EBP mirror
    (0x12831, 0x12a74) - open question 34. (line added 2026-11-28 for QUEUE Q6; history in QUEUE.md
    Q5 and the differs note in src/bull.c) 2026-12-14: SKIP. A 2 h job (bull_tick-20261214155605-lnnd, 8 cores, from the 25-row text) found nothing below 25; its only kept candidate ties at 25. The rows are the register-home mirrors (EDX/EAX at 0x1291c, EDI/EBP at 0x12a7b) plus the stand-in index; the earlier 48 -> 37 stand-in and 33 -> 25 `y` find stay.
+   2026-12-18: grind's new allocator oracle (grind-machine branch alloc-score, `python -m grind.alloc RUN`;
+   .work/perm/bull_tick.13, 1046 forced compiles) gives the same two conflicts savdiag named: sort-0 conflict 216 =
+   t425 (savings 3, +1 or +2) or conflict 82 = t259 (savings 2, +2) gives 0 rows. t425 is a short-lived temp
+   (givereg: candidates eax/edx/ebx only, gets eax) in a tie group of ~20 savings-3 temps, created late (t423-t426,
+   around the clamps/tail). A dose sweep (432 variants: `{ T u_ = v; v = u_; }` and `v = v;` for every local at
+   every statement gap of lines 213-262 of base.c) moves neither: the locals' raisers are inert (9 rows) or, for n,
+   re-allocate everything (100+). So the dose has to be on the temp's own expression (a common subexpression), not
+   a local. Three targeted searches with the distance (643 + 3380 + 3289 tries) found nothing below 9 rows /
+   distance 1; of the last, only 19 tries reached distance 2 - its edits move the allocator by 50-100 units.
+   2026-12-18 CORRECTION (tempmap.py, CONFIRMED in the emulator): t425 is NOT a late tail temp. It is the load of
+   bodies[n].stats (+32) in block 2, the head's `if (stats[bodies[n].stats].damage < 0)`, read twice by the x48
+   index (t426 = t425; <<2; - t425; <<4). Its savings 3 = 1 write + 2 reads, so +1 means one more read of that
+   loaded value inside the damage test, and the 432-variant dose sweep above (tail lines) never touched it.
+   t259 is `fixmul(..) + 0x4000` (block 62, the vz line). 11 spellings of the damage test (scratch dose2: dose
+   copies of bodies[n].stats, a dead `k = bodies[n].stats;`, (stats + i)->, (int) cast, `+ 0`, `| 0`, `>= 0`
+   negated, `<= -1`, `>> 31`, an i - i term) leave t425 at 3 (rows 9 or worse): the read count is fixed by the
+   strength-reduced multiply, so no spelling of this test found yet adds the read.
 0 0x2a331 mod_resample  MATCH 2026-11-29 (QUEUE Q7, src/lib/audio.c): 561 bytes, 151 -> 38 -> 6 -> 0 rows in four batches (.work/pi/mod_resample v.py-v3.py): `ch = &c[j]` in the body, mono unscaled, case 1's index local `k` set per arm before the track test, `right = left = 0x8000`; instrument has a field at 0x25 (see the note above the function).
 0 0x2a562 mod_resample_silence  MATCH 2026-11-29 (QUEUE Q7, src/lib/audio.c): 2 rows -> 0, the stereo arm writes both bytes (if/else), not `if (stereo) one; one;`.
 0 0x2a609 set_current_volume  MATCH 2026-11-29 (QUEUE Q7, src/lib/audio.c): 6 rows -> 0, clamp the parameter then one store.
@@ -852,7 +893,18 @@ do_cut 0x3512b MATCH 2026-12-05: the missing 1-byte do_nothing 0x34ef2 was the c
   `-oxa` took the two-statement form 6 -> 2. Mutation: two statements (store, then `if (field)`) = 6 rows;
   a local `st` 10, `short st` 8, a `snd_info *` 15.
 
-OPEN 0x1e73d add_sound_fx  SKIP: 2026-12-14: 265 -> 62 rows, 634 of 619 B. Three content fixes read off the game's bytes, shared by the three functions: load_wave_file's
+OPEN 0x1e73d add_sound_fx  2026-12-19: 21 -> 19 fndiff rows, 609 -> 614 of 619 B, first difference +2 -> +35,
+  from grind job add_sound_fx-20261218232639-djkj (.work/perm/add_sound_fx.5, output-920-1): `r = 0;` before
+  check_free_fx and `return r;` at the end of the cached non-stereo arm, plus `e = snd_buff_ptr[i].end;` held
+  for the stereo arm's busy_fx/add_fx2. Both are code-free; MATCH stays 511. Neither alone helps (zero holder
+  21, after check_free_fx 21; end holder in a block 32). Candidate 736 (also 19) swaps add_fx2's vol and stereo
+  arguments: not usable. 2026-12-18: 62 -> 23 rows, 609 of 619 B. The free-slot path's tail is a
+  three-way `if (!stereo) add_fx2(..); else if (busy_fx(..)) { get/set vol } else add_fx2(..); return 0;`
+  (two add_fx2 blocks, as the game's 0x1e80a/0x1e916 pair suggests) and the infreq path is
+  `if (i != -1) { ... return 0; } return 0;` instead of `if (i == -1) return 0; ...`. Left: the game
+  pushes EDI and uses it as a temp in the add_fx2 argument blocks (0x1e7ba, 0x1e80f, 0x1e8c3; ours loads
+  the args in a different register order) and ours has an extra je/jmp pair at 0x1e993 (the shared
+  load-failure tail). Was: SKIP: 2026-12-14: 265 -> 62 rows, 634 of 619 B. Three content fixes read off the game's bytes, shared by the three functions: load_wave_file's
   2nd/3rd arguments were swapped (its dma6.c definition is (name, wave_info *wi, int *len): &dummy_ is 2nd,
   EDX, and &snd_buff_ptr[i].end 3rd, EBX); get_vol_fx2 takes ONE argument (dma6.c `short get_vol_fx2(data)`;
   the `movzx dx,[vol]` before the call is the comparison's left side); both load_wave_file results are
@@ -1054,7 +1106,10 @@ OPEN 0x1ec03 play_sound_fx  MATCH 2026-12-17: `debugmsg("%d freeing %s\n", i, sn
 0 0x1d3a6 mixer_midi_volume  MATCH 2026-12-16 (src/lib/dma6.c): as mixer_voice_volume 0x1d2ac.
 0 0x1d423 mixer_line_volume  MATCH 2026-12-16 (src/lib/dma6.c): as mixer_voice_volume 0x1d2ac.
 0 0x1d4a0 mixer_cd_volume  MATCH 2026-12-16 (src/lib/dma6.c): as mixer_voice_volume 0x1d2ac.
-7 0x1daee newirq7_mono_rm  SKIP: 2026-12-04 (src/lib/dma6.c): 698 bytes, the game 699. The two
+0 0x1daee newirq7_mono_rm  MATCH 2026-12-18: the last stereo arm reuses w and passes `w >> 1` through
+  `mono_pass`, an empty `#pragma aux` (parm [ecx] value [ecx] modify exact [] nomemory) that emits
+  nothing but keeps the two identical arms from merging; w2 dropped; st unsigned char (user's find).
+  dma6.c now matches whole. Was SKIP: 2026-12-04 (src/lib/dma6.c): 698 bytes, the game 699. The two
   stereo-sample arms (identical code, 0x1dc48-0x1dcd7) must not merge: with one temp they merge
   whole (42 rows); with two temps w/w2 they stay apart but the second gets its own slot (-0x18,
   frame 0x18 not 0x14) and their common `shr ecx,1` is cross-jumped; block-scoped temps, volatile
@@ -1076,7 +1131,10 @@ OPEN 0x1ec03 play_sound_fx  MATCH 2026-12-17: `debugmsg("%d freeing %s\n", i, sn
   2026-12-17: 13 -> 10 with the stereo store moved before len (applied). Grind-machine job
   add_track_fx-20261215190345-hkdt (2 h) had best 6, but every candidate under 8 stores an unset temp
   into left; its other changes (a byte copy of right, val1/val2 locals) give nothing in place.
-11 0x1cf52 InitDMADSP  SKIP: 2026-12-04 (src/lib/dma6.c): 270 bytes, the game 262. The game keeps
+0 0x1cf52 InitDMADSP  MATCH 2026-12-17: `int ch = dma_channel_8; switch (ch)`, the mask as
+  `unsigned short mask; *(int *)&mask = 0xff;` read through `*(unsigned int *)&mask`, and both masked
+  port values cast to short (user's find; a scratch at the module's nonzero offset showed 15 only
+  because call targets are shown relative to it, 0 at offset 0). Was SKIP: 2026-12-04 (src/lib/dma6.c): 270 bytes, the game 262. The game keeps
   page, offset and the 0xff mask in stack slots and loads dma_channel_8/dma_buffer_size as words
   (`mov ax,word`) for the first three port writes. Tried (v12, v13: 52): casts, mask types and
   declaration orders; `volatile int mask` (applied, a stand-in) 22 -> 13.

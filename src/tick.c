@@ -19,7 +19,35 @@
    pair of the other two is still here, but nothing sets it, so the whole `if (go)` arm at 0x19672
    is dead code the game carries anyway. It also asks ground_check what the ground height is and
    only scrapes along when the body is above it. */
-/* differs: 113 rows (was 282 -> 276 -> 259 -> 114), 2066 of the game's 2037 bytes, nmrefs: no constant or
+/* differs: 38 rows, 2038 of the game's 2037 bytes, frame 0x10 with the game's slots (go [esp],
+   want [esp+4], m [esp+8], vv [esp+c]), nmrefs 165/165 same. 2026-12-19: the current text came out of
+   grind's targeted ("tricks") search plus declaration-order sampling, and its extra code is
+   behaviour-neutral stand-ins that give the allocator the game's conflict list:
+     - `tmp3 = stats[bodies[n].stats].f24; f = tmp3;` (same value through an unsigned int local);
+     - `t = 0; t += (short)steer_tbl[vv][h];` (steer_tbl's entries are 4,0,28,8,-1,24,12,16,20, all
+       short); the cast makes WCC narrow the load to `movsx reg,word` which still costs the steering
+       block ~12 rows, but removing the cast costs ~40 rows elsewhere (t17/n<<4 and the whole early
+       allocation change);
+     - tail: `tmp1 = (((short)(bodies[n].x >> 16)) - frames[k].f8) - 16;` through val1/copy_ copies to
+       objects[n].x, and `tmp2 = (bodies[n].y >> 16) - (bodies[n].z >> 16); objects[n].y =
+       ((short)tmp2) - frames[k].fa;` - the low 16 bits stored to the short fields are identical to
+       the original expressions; tmp2 makes WCC do the last subtraction in 16 bits (costs ~5 rows).
+   2026-12-19 later: grind tricks on the 42-row text (job player_crash_tick.21, best 37 grind
+   rows) added `int k` instead of `short k` (animstep.frame is a short, same value), `k = 0; k +=
+   animset[...]...;`, and the first heading store as `m & turn_tbl[m & t][...]` (the & is
+   commutative; WCC forwards the first result into the second turn_tbl index and stores only the
+   final value) -> 39 rows.
+   2026-12-19 later still: wrapping the anim walk in `{ short ks = animset[...].frame; k = ks; }`
+   (same short value k held as int) gives the game's mov dx/movsx pair -> 2038 bytes, 38 rows
+   (1 byte over the game, so the aligner counts the next function's first byte).
+   Remaining 38: steering block ~13 (the cast's word load and its register cascade), tail ~10
+   (animset/x registers, tmp2's 16-bit sub), z>0x80000 ~8, finished0-else ~3, block-16 n*40
+   chain ~3, end alignment 1 (1-byte size gap).
+   Forcing givereg decision 132 (t17) to EDX gave 35 rows on the 84-row text (and with 205=ECX 33),
+   which showed the C was complete and the diff was allocator tie order; savdiag singles/pairs
+   (t323+1 44, f+1 56, best pair 36) and ordplan (239 conflicts, all single rm/ins/sav edits, best
+   49) on the 84-row text are in the session notes. The old note follows.
+   Was: 113 rows (was 282 -> 276 -> 259 -> 114), 2066 of the game's 2037 bytes, nmrefs: no constant or
    address one side only. 2026-12-04: content fix - the `bodies[n].z > 0x80000` wreck test zeroes
    `objects[n].frame` (the game's `mov word [edx+eax+0xa],0` at 0x19bcc; the animset lookup right
    after reads .anim, so it is the game's own no-op, and the port's player_wreck_tick agrees) -
@@ -59,16 +87,19 @@ tied: a stats holder there costs 243-244 and f24 = 3 last 130 (.work/pi/pct3). 2
    the game's 2037 bytes. */
 int player_crash_tick(short n)
 {
-    short k;
-    unsigned want;
-    int m;
     unsigned f;
+    unsigned want;
+    unsigned int tmp3;
+    int k;
+    int t;
+    unsigned int tmp1;
+    int tmp2;
     int d;
+    int m;
+    int h;
     int vv;
     int g;
-    int h;
     int go;
-    int t;
 
     key_forward = 0;
     key_back = 0;
@@ -95,8 +126,8 @@ int player_crash_tick(short n)
         v55fe8 = key_pressed(keymap[1]);
         v55fe4 = key_pressed(keymap[0]);
     }
-    if (abs((waypoint0[waypoint_index0].x >> 16) - (bodies[0].x >> 16))
-            + abs((waypoint0[waypoint_index0].y >> 16) - (bodies[0].y >> 16)) < 0x78) {
+    if (abs((bodies[0].x >> 16) - (waypoint0[waypoint_index0].x >> 16))
+            + abs((bodies[0].y >> 16) - (waypoint0[waypoint_index0].y >> 16)) < 0x78) {
         if (!finished0 && waypoint_count0 - 1 > waypoint_index0)
             waypoint_index0++;
     }
@@ -108,14 +139,14 @@ int player_crash_tick(short n)
             stats[bodies[n].stats].f24 = 0;
             break;
         case 3:
-            stats[bodies[n].stats].f24 = 3;
             bodies[n].speed += d << 4;
+            stats[bodies[n].stats].f24 = 3;
             stats[bodies[n].stats].boosts--;
-
             break;
         }
     } else if (!finished0) {
-        f = stats[bodies[n].stats].f24;
+        tmp3 = stats[bodies[n].stats].f24;
+        f = tmp3;
         if (f <= 0) {
         if (v55fe4) {
             if (!v55fc8) {
@@ -153,13 +184,11 @@ int player_crash_tick(short n)
             vv = 0;
         if (key_back)
             vv = 2;
-        t = steer_tbl[vv][h];
+        t = 0;
+        t += (short) steer_tbl[vv][h];
         if (t != -1) {
-            h = stats[bodies[n].stats].heading;
-            h = turn_tbl[t & m][h] & m;
-            stats[bodies[n].stats].heading = h;
-            h = turn_tbl[t & m][h] & m;
-            stats[bodies[n].stats].heading = h;
+            stats[bodies[n].stats].heading = m & turn_tbl[m & t][stats[bodies[n].stats].heading];
+            stats[bodies[n].stats].heading = turn_tbl[t & m][stats[bodies[n].stats].heading] & m;
         }
         if (!v55fe0 || bodies[n].speed > stats[bodies[n].stats].top_speed) {
             bodies[n].speed = fixmul(bodies[n].speed, 0xe666);
@@ -183,9 +212,8 @@ int player_crash_tick(short n)
         bodies[n].vx -= fixmul(bodies[n].vx, 0x2666);
         bodies[n].vy -= fixmul(bodies[n].vy, 0x2666);
         bodies[n].z = 0;
-        h = n;                  /* 112 -> 106 (decomp-permuter, in place): h is dead after the steering block */
         if (abs(bodies[n].vz) > 0x10000)
-            bodies[h].vz = -fixmul(0x4ccc, bodies[n].vz);
+            bodies[n].vz = -fixmul(0x4ccc, bodies[n].vz);
         else
             bodies[n].vz = 0;
     }
@@ -214,10 +242,21 @@ int player_crash_tick(short n)
         bodies[n].y = 0;
     if (bodies[n].z > 0x80000)
         objects[n].frame = 0;
-    objects[n].frame = stats[bodies[n].stats].heading + 0x16;
-    k = animset[objects[n].anim].steps[objects[n].frame].frame;
-    objects[n].x = (bodies[n].x >> 16) - frames[k].f8 - 16;
-    /* 113 -> 112 (decomp-permuter, in place): z >> 16 as two shifts, the same value */
-    objects[n].y = (short)((bodies[n].y >> 16) - ((bodies[n].z >> 9) >> 7)) - frames[k].fa;
+    objects[n].anim = stats[bodies[n].stats].heading + 0x16;
+    {
+        short ks = animset[objects[n].anim].steps[objects[n].frame].frame;
+        k = ks;
+    }
+    tmp1 = (((short)(bodies[n].x >> 16)) - frames[k].f8) - 16;
+    {
+        unsigned int val1 = tmp1;
+        {
+            unsigned int copy_ = val1;
+            val1 = copy_;
+        }
+        objects[n].x = val1;
+    }
+    tmp2 = (bodies[n].y >> 16) - (bodies[n].z >> 16);
+    objects[n].y = ((short)tmp2) - frames[k].fa;
     return 0;
 }

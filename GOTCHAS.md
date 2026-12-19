@@ -151,6 +151,12 @@ the game go in `research/discoveries.md`); delete an entry when it stops being t
   nmrefs all print it as `@`). Only the game's raw displacement says, and a second site pins the
   base - 0x1b2f0's `mov [r*40+0x6cc08],0` is bodies+0x18 (speed) because the boost body's narrowed
   `add word [r*40+0x6cc0a],8` in the same function is bodies+0x1a. [generic]
+- **fndiff's 0 rows hides a short branch to another target.** It prints branch targets as `@`, so
+  `je 0x22e6e` and `je 0x22e70` are the same row; only check.sh's first differing byte (a `74 xx`)
+  or objdiff.py's listing shows it. Read where each side's branch lands before calling a 0-row miss
+  LAYOUT: xvga_src_fclose sat as LAYOUT (blamed on CONST layout) until its game `je` turned out to
+  skip one `mov eax,esi`, the mark of a second, merged `fclose(fp)` call in the C (MATCH
+  2026-12-18). Code addresses never depend on data layout. [generic]
 - **`_TEXT DISAGREES` in check.sh is expected** while functions between the matched ones are
   missing; it means something only once `src/rrr.c` is complete in address order.
 - **RRR was several modules.** `src/rrr.c` is one file; where a function's code depends on what

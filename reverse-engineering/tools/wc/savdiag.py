@@ -16,12 +16,14 @@ Hook: the call to SortList (0x703af) at 0x619CF / 0x61AA2 in AssignConflicts; EA
 """
 import argparse
 import os
+import gc
 import re
 import struct
 import subprocess
 import sys
 import tempfile
-from multiprocessing import Pool
+import multiprocessing as _mp
+Pool = _mp.get_context('spawn').Pool   # fork + the parent's Uc/TB mappings fails to allocate in workers
 
 from unicorn import UC_HOOK_CODE
 from unicorn import x86_const as X
@@ -80,11 +82,14 @@ def one(args):
     try:
         p.run()
     except SystemExit:
+        gc.collect()        # the WccEmu/Uc hook cycle otherwise leaks 240 MB per compile (6 compiles per process max)
         return 9999, changes, None
     info = None
     if not changes and p.info is not None:
         info = [(p.label(x['name']) if x['name'] else '-', x['savings']) for x in p.info]
-    return rows(os.path.join(work, mod + '.OBJ'), func), changes, info
+    res = rows(os.path.join(work, mod + '.OBJ'), func), changes, info
+    gc.collect()
+    return res
 
 
 def main():
