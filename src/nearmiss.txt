@@ -222,6 +222,10 @@
   objects[n].x = tmp1;`): in place 619 -> 570 B again, the same seven neighbours lose their MATCH
   (check.sh 511 -> 504). Not applied. The grind's row count does not see the 49-byte shrink and the
   cross-jumped tail, so this family will keep coming back as "1 row" - resubmitting is not worth it.
+  2026-12-19: grind job dropped2_tick-20261218211500-cmtf (2 h, cancelled early, .work/perm/dropped2_tick.7)
+  best 1 row is the same family again (`tmp2 = 0; tmp2 += ((bodies[n].x >> 16) - (tmp1 = frames[k].f8)) - 16;
+  objects[n].x = tmp2;`): in place 619 -> 570 B, the same seven neighbours lose their MATCH (check.sh
+  511 -> 504). Not applied.
 0 0x1103e start_lights  MATCH 2026-11-26: two pointer locals - lamps 1, 2, 5 through f and lamps 3, 4 through g (src/rrr.c). Was SKIP at 3 rows (one lamp's product register) through ~2400 one-local spellings (.work/probe/sl2); 26 of the 52 ways to share locals among the five lamps match (.work/probe/sl4), so which sharing the original had is not known - open question 33.
 
 0 0x148db init_objects  MATCH 2026-12-09 (src/init.c, baseline 475 -> 476): two changes together -
@@ -889,7 +893,12 @@ do_cut 0x3512b MATCH 2026-12-05: the missing 1-byte do_nothing 0x34ef2 was the c
   `-oxa` took the two-statement form 6 -> 2. Mutation: two statements (store, then `if (field)`) = 6 rows;
   a local `st` 10, `short st` 8, a `snd_info *` 15.
 
-OPEN 0x1e73d add_sound_fx  2026-12-18: 62 -> 23 rows, 609 of 619 B. The free-slot path's tail is a
+OPEN 0x1e73d add_sound_fx  2026-12-19: 21 -> 19 fndiff rows, 609 -> 614 of 619 B, first difference +2 -> +35,
+  from grind job add_sound_fx-20261218232639-djkj (.work/perm/add_sound_fx.5, output-920-1): `r = 0;` before
+  check_free_fx and `return r;` at the end of the cached non-stereo arm, plus `e = snd_buff_ptr[i].end;` held
+  for the stereo arm's busy_fx/add_fx2. Both are code-free; MATCH stays 511. Neither alone helps (zero holder
+  21, after check_free_fx 21; end holder in a block 32). Candidate 736 (also 19) swaps add_fx2's vol and stereo
+  arguments: not usable. 2026-12-18: 62 -> 23 rows, 609 of 619 B. The free-slot path's tail is a
   three-way `if (!stereo) add_fx2(..); else if (busy_fx(..)) { get/set vol } else add_fx2(..); return 0;`
   (two add_fx2 blocks, as the game's 0x1e80a/0x1e916 pair suggests) and the infreq path is
   `if (i != -1) { ... return 0; } return 0;` instead of `if (i == -1) return 0; ...`. Left: the game
