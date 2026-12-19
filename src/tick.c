@@ -19,7 +19,7 @@
    pair of the other two is still here, but nothing sets it, so the whole `if (go)` arm at 0x19672
    is dead code the game carries anyway. It also asks ground_check what the ground height is and
    only scrapes along when the body is above it. */
-/* differs: 42 rows, 2036 of the game's 2037 bytes, frame 0x10 with the game's slots (go [esp],
+/* differs: 39 rows, 2035 of the game's 2037 bytes, frame 0x10 with the game's slots (go [esp],
    want [esp+4], m [esp+8], vv [esp+c]), nmrefs 165/165 same. 2026-12-19: the current text came out of
    grind's targeted ("tricks") search plus declaration-order sampling, and its extra code is
    behaviour-neutral stand-ins that give the allocator the game's conflict list:
@@ -32,9 +32,14 @@
        objects[n].x, and `tmp2 = (bodies[n].y >> 16) - (bodies[n].z >> 16); objects[n].y =
        ((short)tmp2) - frames[k].fa;` - the low 16 bits stored to the short fields are identical to
        the original expressions; tmp2 makes WCC do the last subtraction in 16 bits (costs ~5 rows).
-   Remaining 42: steering block ~12 (the cast's word load and its register cascade), tail ~16
-   (animset/k/x registers, tmp2's 16-bit sub), z>0x80000 ~8, finished0-else ~3, block-16 n*40
-   chain ~3 (EBX/ECX vs ECX/ECX), 1 ret row from the 1-byte size gap.
+   2026-12-19 later: grind tricks on the 42-row text (job player_crash_tick.21, best 37 grind
+   rows) added `int k` instead of `short k` (animstep.frame is a short, same value), `k = 0; k +=
+   animset[...]...;`, and the first heading store as `m & turn_tbl[m & t][...]` (the & is
+   commutative; WCC forwards the first result into the second turn_tbl index and stores only the
+   final value) -> 39 rows.
+   Remaining 39: steering block ~13 (the cast's word load and its register cascade), tail ~12
+   (animset/x registers, tmp2's 16-bit sub), z>0x80000 ~8, finished0-else ~3, block-16 n*40
+   chain ~3 (EBX/ECX vs ECX/ECX), end-of-function alignment ~2 from the 2-byte size gap.
    Forcing givereg decision 132 (t17) to EDX gave 35 rows on the 84-row text (and with 205=ECX 33),
    which showed the C was complete and the diff was allocator tie order; savdiag singles/pairs
    (t323+1 44, f+1 56, best pair 36) and ordplan (239 conflicts, all single rm/ins/sav edits, best
@@ -82,7 +87,7 @@ int player_crash_tick(short n)
     unsigned f;
     unsigned want;
     unsigned int tmp3;
-    short k;
+    int k;
     int t;
     unsigned int tmp1;
     int tmp2;
@@ -179,7 +184,7 @@ int player_crash_tick(short n)
         t = 0;
         t += (short) steer_tbl[vv][h];
         if (t != -1) {
-            stats[bodies[n].stats].heading = turn_tbl[t & m][stats[bodies[n].stats].heading] & m;
+            stats[bodies[n].stats].heading = m & turn_tbl[m & t][stats[bodies[n].stats].heading];
             stats[bodies[n].stats].heading = turn_tbl[t & m][stats[bodies[n].stats].heading] & m;
         }
         if (!v55fe0 || bodies[n].speed > stats[bodies[n].stats].top_speed) {
@@ -235,7 +240,8 @@ int player_crash_tick(short n)
     if (bodies[n].z > 0x80000)
         objects[n].frame = 0;
     objects[n].anim = stats[bodies[n].stats].heading + 0x16;
-    k = animset[objects[n].anim].steps[objects[n].frame].frame;
+    k = 0;
+    k += animset[objects[n].anim].steps[objects[n].frame].frame;
     tmp1 = (((short)(bodies[n].x >> 16)) - frames[k].f8) - 16;
     {
         unsigned int val1 = tmp1;
