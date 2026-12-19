@@ -19,7 +19,7 @@
    pair of the other two is still here, but nothing sets it, so the whole `if (go)` arm at 0x19672
    is dead code the game carries anyway. It also asks ground_check what the ground height is and
    only scrapes along when the body is above it. */
-/* differs: 39 rows, 2035 of the game's 2037 bytes, frame 0x10 with the game's slots (go [esp],
+/* differs: 38 rows, 2038 of the game's 2037 bytes, frame 0x10 with the game's slots (go [esp],
    want [esp+4], m [esp+8], vv [esp+c]), nmrefs 165/165 same. 2026-12-19: the current text came out of
    grind's targeted ("tricks") search plus declaration-order sampling, and its extra code is
    behaviour-neutral stand-ins that give the allocator the game's conflict list:
@@ -37,9 +37,12 @@
    animset[...]...;`, and the first heading store as `m & turn_tbl[m & t][...]` (the & is
    commutative; WCC forwards the first result into the second turn_tbl index and stores only the
    final value) -> 39 rows.
-   Remaining 39: steering block ~13 (the cast's word load and its register cascade), tail ~12
+   2026-12-19 later still: wrapping the anim walk in `{ short ks = animset[...].frame; k = ks; }`
+   (same short value k held as int) gives the game's mov dx/movsx pair -> 2038 bytes, 38 rows
+   (1 byte over the game, so the aligner counts the next function's first byte).
+   Remaining 38: steering block ~13 (the cast's word load and its register cascade), tail ~10
    (animset/x registers, tmp2's 16-bit sub), z>0x80000 ~8, finished0-else ~3, block-16 n*40
-   chain ~3 (EBX/ECX vs ECX/ECX), end-of-function alignment ~2 from the 2-byte size gap.
+   chain ~3, end alignment 1 (1-byte size gap).
    Forcing givereg decision 132 (t17) to EDX gave 35 rows on the 84-row text (and with 205=ECX 33),
    which showed the C was complete and the diff was allocator tie order; savdiag singles/pairs
    (t323+1 44, f+1 56, best pair 36) and ordplan (239 conflicts, all single rm/ins/sav edits, best
@@ -240,8 +243,10 @@ int player_crash_tick(short n)
     if (bodies[n].z > 0x80000)
         objects[n].frame = 0;
     objects[n].anim = stats[bodies[n].stats].heading + 0x16;
-    k = 0;
-    k += animset[objects[n].anim].steps[objects[n].frame].frame;
+    {
+        short ks = animset[objects[n].anim].steps[objects[n].frame].frame;
+        k = ks;
+    }
     tmp1 = (((short)(bodies[n].x >> 16)) - frames[k].f8) - 16;
     {
         unsigned int val1 = tmp1;
