@@ -21,8 +21,10 @@ Short: where the project stands, and what is next. History is in git; no diary.
 0. **2026-12-20: dropped2_tick 0x178f6 MATCH - baseline 511 -> 512.** The tail's x line edit in all three
    dropped ticks together (MATCHING.md lever "A tail that other functions jump into"). Left in the
    game's own C: player_tick, bull_tick, muis_tick, muis_crash_tick, player_crash_tick (the sibling
-   ticks; check whether their shared tails need the same joint edit) plus add_sound_fx,
-   add_stereo_sound_fx and mod_init_tables (LAYOUT).
+   ticks) plus add_sound_fx, add_stereo_sound_fx and mod_init_tables (LAYOUT). CONFIRMED 2026-12-20
+   (grind.partners.find over every src/ function): none of the five ticks jumps into another function
+   in the game or is jumped into, so the joint edit has nothing to work with there; the "shared
+   tails" in older notes are our one-file build's, not the game's. Their rows are their own.
 
 0. **2026-12-15: show_active_buttons 0x2e555 MATCH - baseline 488 -> 489.** src/lib/rcbutton.c, 191
    bytes, all fixups agree. The typed-base job found it in 422 iterations (7 -> 0): the loop's last
