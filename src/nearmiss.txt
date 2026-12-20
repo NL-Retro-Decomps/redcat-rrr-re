@@ -226,6 +226,13 @@
   best 1 row is the same family again (`tmp2 = 0; tmp2 += ((bodies[n].x >> 16) - (tmp1 = frames[k].f8)) - 16;
   objects[n].x = tmp2;`): in place 619 -> 570 B, the same seven neighbours lose their MATCH (check.sh
   511 -> 504). Not applied.
+  2026-12-20: grind job dropped2_tick-20261220012757-yrpj (2 h) best 1 row, the fourth time (targeted search,
+  output-11-500002: `tmp1 = 0; tmp1 += (((bodies[n].x >> 16) - frames[k].f8) + 0) - 16; objects[n].x = tmp1;`):
+  in place 570 B, mine_tick, sign_tick, bomb_tick, smoke_tick, cactus_tick, dropped0_tick and dropped4_tick lose
+  their MATCH (check.sh 511 -> 504). Not applied. Why grind said 1: asm.diff counted the target only up to our
+  length when ours was shorter, so the 49 bytes WCC cross-jumped away were never rows. Fixed in grind (asm.missing:
+  the target's tail up to its end counts when the code before falls through or branches into it, padding not):
+  this candidate now scores 17, base.c still 2; no other redcat count moves (parity_redcat, 520 functions).
 0 0x1103e start_lights  MATCH 2026-11-26: two pointer locals - lamps 1, 2, 5 through f and lamps 3, 4 through g (src/rrr.c). Was SKIP at 3 rows (one lamp's product register) through ~2400 one-local spellings (.work/probe/sl2); 26 of the 52 ways to share locals among the five lamps match (.work/probe/sl4), so which sharing the original had is not known - open question 33.
 
 0 0x148db init_objects  MATCH 2026-12-09 (src/init.c, baseline 475 -> 476): two changes together -
