@@ -26,6 +26,16 @@ the game go in `research/discoveries.md`); delete an entry when it stops being t
    or mark the QUEUE item BLOCKED and work offline. [generic]
 7. **Ghidra drops Watcom register arguments** (`in_EAX`, `extraout_ECX`): read call sites in
    `reverse-engineering/tools/disasm.py`. [generic]
+8. **A "1-row" candidate that shrinks the function and breaks its neighbours is often the answer,
+   applied to too few functions.** Before rejecting it, read where its in-place compile jumps (the
+   cross-jumped tail lands in another function's copy of the same code) and which functions jump
+   into the target in the game (`disasm.py`). Watcom shares a tail only when the copies are
+   identical, so the game's choice in a shared tail is made by every function that runs it: put the
+   same edit in each one that jumps in BEFORE the edited line, and not in those that only jump to
+   the epilogue. dropped2_tick: four grind jobs and three weeks at 2 rows, then MATCH with the edit
+   in dropped2/0/4_tick (all 11 identical lines: 4 of 15 match). Also run the allocator oracles
+   (`givereg.py --try-all`) on every near miss older than they are: they named the choice here in
+   one run. grind's targeted search does the joint edit itself now (`grind.partners`). [generic]
 
 ## This project's traps
 
