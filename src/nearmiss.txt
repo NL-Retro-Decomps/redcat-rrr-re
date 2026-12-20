@@ -736,6 +736,13 @@ initializer order 55, ww clamp block first 68. Nothing below 51, so the C stays.
    CountRegMoves saves 0 and eax wins by coming first, so the lever is a spelling that gives edx a saved move for
    that value (e.g. it meets a value already in EDX, such as a call's second argument), not savings or order.
    Reproduce: `givereg.py src/crashmuis.c muis_crash_tick --force 110=edx --try-all` (~830 compiles).
+   2026-12-20: the two forced conflicts are both in the finished4 else arm (tempmap: t393 = (int)n for the
+   bodies[n] index, read twice for n*5; t196 = objects + ((int)n << 4) for `objects[n].frame = 2`); the six rows
+   are that arm's EAX/EDX mirror (game: n in EAX, objects in EDX, 6-byte `mov edx,[objects]`). No tail partners
+   (the function jumps nowhere outside itself in the game). Not below 6 (scratch mc/): all 24 orders of the
+   arm's four stores (frame store not last: 31-36), `int t = n` holder or `(int)n` casts (6, same bytes), the
+   dropped2_tick `t = 0; t += n;` dose on the objects store (87), the whole arm (59) or the first store (73),
+   a `struct object *o` pointer (25), one chained `vx = vy = speed = 0` (103).
    2026-12-18 job muis_crash_tick-20261218185739-zgas (2 h, 8 cores, .work/perm/muis_crash_tick.8): no
    candidate below 5. Its allocator oracle (1306 tries, sort 0) reaches 0 only through PAIRS of savings
    changes, never one: all 16 pairs carry conflict 98 (t184, savings 3 -> 4), plus a -1/-2 on one of eight
