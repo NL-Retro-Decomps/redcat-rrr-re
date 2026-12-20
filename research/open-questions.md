@@ -100,7 +100,8 @@
     the one-register-choice questions (25, 26, 28, 29, 31) are still C questions. Still open: what
     else REKEN's debug block holds (locals, types, line numbers).
 
-25. **Open: the droppedN_tick damage-block register choice.** In
+25. **RESOLVED 2026-12-20 (dropped2_tick MATCH; src/nearmiss.txt): the last register choice was the
+    shared tail's, made by all three dropped ticks together.** Earlier text: In
     dropped2_tick 0x178f6 (and dropped0_tick 0x17b61, dropped4_tick 0x17c74)
     the game's first damage block loads `bodies[2].stats` with
     `mov eax, [0x6cc60]` and builds the stats index in EDX; every C spelling

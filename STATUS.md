@@ -18,6 +18,12 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-20: dropped2_tick 0x178f6 MATCH - baseline 511 -> 512.** The tail's x line edit in all three
+   dropped ticks together (MATCHING.md lever "A tail that other functions jump into"). Left in the
+   game's own C: player_tick, bull_tick, muis_tick, muis_crash_tick, player_crash_tick (the sibling
+   ticks; check whether their shared tails need the same joint edit) plus add_sound_fx,
+   add_stereo_sound_fx and mod_init_tables (LAYOUT).
+
 0. **2026-12-15: show_active_buttons 0x2e555 MATCH - baseline 488 -> 489.** src/lib/rcbutton.c, 191
    bytes, all fixups agree. The typed-base job found it in 422 iterations (7 -> 0): the loop's last
    arm is `else { if (type != 5) ... }` and a dead

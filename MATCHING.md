@@ -198,6 +198,16 @@ commit as the code that adds a MATCH, and only after `src/check.sh` shows the co
 
 Levers seen so far (add to this list when one produces a MATCH):
 
+- **A tail that other functions jump into must change in all of them at once.** dropped2_tick
+  0x178f6 sat at 2 rows for three weeks, and four grind jobs found a "1-row" candidate that shrank it
+  to 570 B and broke seven neighbours. givereg.py named the choice (one temp, ESI vs EDI tied at
+  2 saves); forcing it reproduced the shrink, and the shrink's jmp went into dropped0_tick's own copy
+  of the tail. In the game dropped0_tick and dropped4_tick jump INTO dropped2_tick's tail, so the
+  game's register choice there is the choice of all three copies: the same code-free edit
+  (`{ int tmp1 = 0; tmp1 += ... - 16; objects[n].x = tmp1; }`) in all three = 15 of 15 MATCH
+  (2026-12-20). [generic] When a candidate's in-place compile jumps into another function, read
+  where it jumps and apply the edit there too, before rejecting it.
+
 - **Frame layout: put the value in an object, not a local.** WCC lays the frame out as a band of
   4-byte scalars at the top, then a gap (its FP temporaries / alignment), then what it will not band -
   local arrays and 8-byte objects - at the next 8-byte-aligned offset; unused locals, dead stores,
