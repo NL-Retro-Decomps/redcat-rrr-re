@@ -982,6 +982,11 @@ OPEN 0x1e73d add_sound_fx  2026-12-19: 21 -> 19 fndiff rows, 609 -> 614 of 619 B
   instructions reached. The job's other candidates are semantic, and behave.py shows where: 721 (17 rows) and 810
   (18) pass an unset end to the stereo arm's busy_fx, and 821/731 (18/19) truncate end with an
   `(unsigned char)` cast. (A first review by eye had rejected 815 as well: its diff view hid unchanged lines.)
+  2026-12-21 later: a local 3-minute job with grind's behaviour check (.work/perm/add_sound_fx.9) kept one
+  faithful candidate, 17 rows: the stereo arm's end read through `tmp1 = snd_buff_ptr;` plus two
+  `{ snd_buff *c = tmp1; tmp1 = c; }` copies (one copy or none: 18). 614 B against 616 (game 619), and the same
+  residue (the add_fx2 argument loads' register order at 0x1e7a4, 0x1e817, 0x1e8c3): one register move traded
+  for two bytes, not applied.
 OPEN 0x1e9a8 add_stereo_sound_fx  SKIP: 2026-12-14 - 232 -> 134 rows, 640 of 603 B. Three content fixes read off the game's bytes, shared by the three functions: load_wave_file's
   2nd/3rd arguments were swapped (its dma6.c definition is (name, wave_info *wi, int *len): &dummy_ is 2nd,
   EDX, and &snd_buff_ptr[i].end 3rd, EBX); get_vol_fx2 takes ONE argument (dma6.c `short get_vol_fx2(data)`;

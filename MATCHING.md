@@ -543,8 +543,11 @@ Use it on every permuter candidate before judging it by eye: on 2026-12-21 it fo
 18-row output-815-1 faithful after a by-eye review had rejected it, and pointed each rejected candidate
 at its exact divergence. Not covered: callees' writes through pointers, varargs beyond the fixed
 arguments, float arguments. It needs the game addresses of the externals; those the names file lacks
-are read off the game at the fixups of the functions that already MATCH (cached in
-`.work/behave-externs.json`).
+are read off the game at the fixups of the functions that already MATCH (grind.toml `[behave] objects`).
+
+The check is grind's (`grind/behave.py` in ../grind-machine; the tool here wraps it), and every grind job
+runs it: a try that does not behave like the game is never kept, and the recount puts the verdict of each
+candidate in the run's `behave.json` (a divergent one ranks after every faithful one in `rows.txt`).
 
 ## 7. Names, after the match, with their evidence
 
