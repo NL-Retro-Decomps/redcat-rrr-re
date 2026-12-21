@@ -63,7 +63,7 @@ int player_tick(short n)
     int hz;
     short k;
     unsigned f, want;
-    int t, vv, m, d, go, h, g, tmp1;
+    int t, vv, m, d, go, h, g, tmp1, tmp2;
 
     want = 0;
     key_forward = 0;
@@ -146,7 +146,7 @@ int player_tick(short n)
             } else
                 v55fcc = 0;
             if (v55fe0) {
-                if (bodies[n].speed <= stats[bodies[n].stats].top_speed) {
+                if (bodies[n].speed <= (tmp2 = stats[bodies[n].stats].top_speed)) {
                     if (bodies[n].speed < 0x3333)
                         play_fx(15, 0);
                     bodies[n].speed += d;
@@ -251,7 +251,7 @@ int player_tick(short n)
     objects[n].frame = stats[bodies[n].stats].heading + hz;
     k = animset[objects[n].anim].steps[objects[n].frame].frame;
     objects[n].x = (short)(bodies[n].x >> 16) - frames[k].f8 - 16;
-    objects[n].y = (short)((bodies[n].y >> 16) - (bodies[n].z >> 16)) - frames[k].fa;
+    objects[n].y = (short)((bodies[n].y >> 16) - ((int)(char *)(bodies[n].z >> 16))) - frames[k].fa;
     return 0;
 }
 
