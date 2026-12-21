@@ -60,10 +60,10 @@
    muis_crash_tick) and the bounce-test chain. */
 int player_tick(short n)
 {
+    int hz;
     short k;
-    struct stats *st;
     unsigned f, want;
-    int t, vv, hz, m, d, go, h, g;  /* t first: 34 -> 30 (decomp-permuter, in place) */
+    int t, vv, m, d, go, h, g, tmp1;
 
     want = 0;
     key_forward = 0;
@@ -101,7 +101,7 @@ int player_tick(short n)
     if (key_forward || key_back || key_left || key_right)
         v55fe0 = 1;
     if (abs((bodies[0].x >> 16) - (waypoint0[waypoint_index0].x >> 16))
-            + abs((waypoint0[waypoint_index0].y >> 16) - (bodies[0].y >> 16)) < 0x78) {
+            + abs((bodies[0].y >> 16) - (waypoint0[waypoint_index0].y >> 16)) < 0x78) {
         if (!finished0 && waypoint_count0 - 1 > waypoint_index0)
             waypoint_index0++;
     }
@@ -187,8 +187,7 @@ int player_tick(short n)
     }
     if (!finished0) {
         bodies[n].vx = fixmul(bodies[n].speed, cos_tbl[stats[bodies[n].stats].heading]);
-        st = stats;             /* 53 -> 48 (decomp-permuter, in place): the vy line reads stats through a pointer */
-        bodies[n].vy = fixmul(bodies[n].speed, sin_tbl[st[bodies[n].stats].heading]);
+        bodies[n].vy = fixmul(bodies[n].speed, sin_tbl[stats[bodies[n].stats].heading]);
     } else {
         bodies[n].vx = 0;
         bodies[n].vy = 0;
@@ -197,7 +196,7 @@ int player_tick(short n)
     bodies[n].z += bodies[n].vz;
     if (bodies[n].vz > -0x140000)
         bodies[n].vz -= fixmul(0x4000, abs(bodies[n].vz)) + 0x4000;
-    if (g * 1000 * 0x10000 > bodies[n].z) {
+    if ((g * 1000) << 16 > bodies[n].z) {
         bodies[n].vx -= fixmul(bodies[n].vx, 0x2666);
         bodies[n].vy -= fixmul(bodies[n].vy, 0x2666);
         bodies[n].z = 0;
@@ -221,7 +220,7 @@ int player_tick(short n)
     } else if (racer_contact(n, 2)) {
         if (!v55fc4) {
             racer_bounce(n, 2);
-            play_fx(13, (short)(abs(bodies[n].speed) >> 16) * 10);
+            play_fx(13, (short)(tmp1 = abs(bodies[n].speed) >> 16) * 10);
             if (rand() % 100 >= 20)
                 play_fx(4, 0);
             v55fc4 = 1;
@@ -252,7 +251,7 @@ int player_tick(short n)
     objects[n].frame = stats[bodies[n].stats].heading + hz;
     k = animset[objects[n].anim].steps[objects[n].frame].frame;
     objects[n].x = (short)(bodies[n].x >> 16) - frames[k].f8 - 16;
-    objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - frames[k].fa;
+    objects[n].y = (short)((bodies[n].y >> 16) - (bodies[n].z >> 16)) - frames[k].fa;
     return 0;
 }
 
