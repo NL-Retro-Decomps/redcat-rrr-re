@@ -18,6 +18,14 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-21: mod_init_tables 0x2a281 MATCH - baseline 512 -> 513.** src/lib/audio.c, 11 bytes,
+   audio.c now 13 of 13 MATCH (no LAYOUT near misses left). Defining readjust_pitch before
+   mod_init_tables puts readjust_pitch's `ret` ahead of create_step_table's on WCC's LIFO RetList
+   (optcom.c ComTail), so mod_init_tables's `je` binds to readjust_pitch's `ret` (0x2a2ac) and
+   StraightenCode (optpull.c) pushes readjust_pitch after mod_init_tables's tail jmp so binary order
+   stays 0x2a281 then 0x2a28c. Left: player_tick, bull_tick, muis_tick, muis_crash_tick,
+   player_crash_tick, add_sound_fx, add_stereo_sound_fx (7 C near misses).
+
 0. **2026-12-20: dropped2_tick 0x178f6 MATCH - baseline 511 -> 512.** The tail's x line edit in all three
    dropped ticks together (MATCHING.md lever "A tail that other functions jump into"). Left in the
    game's own C: player_tick, bull_tick, muis_tick, muis_crash_tick, player_crash_tick (the sibling
