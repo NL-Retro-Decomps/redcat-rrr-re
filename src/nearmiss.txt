@@ -976,6 +976,11 @@ OPEN 0x1e73d add_sound_fx  2026-12-19: 21 -> 19 fndiff rows, 609 -> 614 of 619 B
   2026-12-17: job add_sound_fx-20261216192432-snkt (1 h) best 53 is 53 in place too (657 B), but the
   candidate swaps add_fx2's start/end arguments and passes an uninitialised tmp1 for vol - not the
   game's behaviour. Not applied.
+  2026-12-21: job add_sound_fx-20261220230230-hfwy (2 h, .work/perm/add_sound_fx.7) best 17 (output-721-500003),
+  four candidates at 17-18: all drop the stereo arm's `return 0` after add_fx2, so the volume check runs after
+  it. The game returns there: 0x1e7d5 `jmp 0x1e82a` goes to the shared add_fx2 call and does not reach the
+  get_vol_fx2 block at 0x1e7d7. 721 also passes an uninitialised tmp1 as end, 810 uses e before it is set,
+  and 821 casts end to unsigned char. Not applied.
 OPEN 0x1e9a8 add_stereo_sound_fx  SKIP: 2026-12-14 - 232 -> 134 rows, 640 of 603 B. Three content fixes read off the game's bytes, shared by the three functions: load_wave_file's
   2nd/3rd arguments were swapped (its dma6.c definition is (name, wave_info *wi, int *len): &dummy_ is 2nd,
   EDX, and &snd_buff_ptr[i].end 3rd, EBX); get_vol_fx2 takes ONE argument (dma6.c `short get_vol_fx2(data)`;
@@ -1000,6 +1005,10 @@ OPEN 0x1e9a8 add_stereo_sound_fx  SKIP: 2026-12-14 - 232 -> 134 rows, 640 of 603
   2026-12-17: job add_stereo_sound_fx-20261216192433-vpgs (1 h) best 45 is a degenerate candidate:
   `i += check_snd_buff(file); i = 0;` makes the i != -1 test constant, WCC drops most of the
   function (218 of 603 B) and fndiff counts fewer rows over the shorter listing. Not applied.
+  2026-12-21: job add_stereo_sound_fx-20261220230230-ukmp (2 h, .work/perm/add_stereo_sound_fx.6) best 64
+  (output-4308-500014); the top five (64-70) are all semantic: the infreq arm passes an uninitialised tmp2 as
+  vol (set only after the call), 4384 swaps stereo and fourth, and the rest is copy_ chains with
+  `(int)(char *)(vol > ...)` casts. Not applied.
 
 OPEN 0x1ec03 play_sound_fx  MATCH 2026-12-17: `debugmsg("%d freeing %s\n", i, snd_info_ptr[old].name)` -
   the first argument is the slot i, not old (27 rows -> MATCH, 874 B). Was SKIP: 2026-12-15 - 112 -> 27 rows, 865 of 874 B (the load_wave_file argument
