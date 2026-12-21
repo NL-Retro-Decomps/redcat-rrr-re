@@ -249,6 +249,7 @@ int check_sound_fx(int file)
 
 int add_sound_fx(short file, unsigned char vol, unsigned char stereo)
 {
+    char *s;
     int i;
     int r;
     char *e;
@@ -287,11 +288,14 @@ int add_sound_fx(short file, unsigned char vol, unsigned char stereo)
         }
         if (!stereo) {
             add_fx2(snd_buff_ptr[i].start, snd_buff_ptr[i].end, vol, snd_info_ptr[file].stereo);
-        } else if (busy_fx(snd_buff_ptr[i].start, snd_buff_ptr[i].end)) {
-            if (vol > get_vol_fx2(snd_buff_ptr[i].start))
-                set_vol_fx2(snd_buff_ptr[i].start, vol);
         } else {
-            add_fx2(snd_buff_ptr[i].start, snd_buff_ptr[i].end, vol, snd_info_ptr[file].stereo);
+            s = snd_buff_ptr[i].start;
+            if (busy_fx(s, snd_buff_ptr[i].end)) {
+                if (vol > get_vol_fx2(snd_buff_ptr[i].start))
+                    set_vol_fx2(snd_buff_ptr[i].start, vol);
+            } else {
+                add_fx2(snd_buff_ptr[i].start, snd_buff_ptr[i].end, vol, snd_info_ptr[file].stereo);
+            }
         }
         return 0;
     }

@@ -526,6 +526,26 @@ count. `reverse-engineering/tools/wc/nmrefs.py rrr .work/src/RRR.OBJ [-v] [NAME=
 both sides to the addresses they use (globals, strings, calls, jump targets). After a change, a new
 address on one side is a behaviour difference: fix it or do not keep the change.
 
+**Behaviour: `behave.py`.** nmrefs compares which addresses are used; `reverse-engineering/tools/wc/behave.py`
+compares what the code does with them. It runs the game's function and ours under Unicorn from the same
+inputs, with every callee stubbed, and compares the calls (callee, arguments per prototype, every byte
+written outside the stack so far) and the return. Inputs are found coverage-guided (the callees' results
+and the parameters mutated until the game's function's paths are reached; the last line gives the
+instructions reached). Registers, stack garbage and parameter bits above their type differ between the
+two sides, so an unset local or a truncating cast diverges.
+
+```sh
+behave.py --obj .work/src/SNDBUF.OBJ add_sound_fx src/lib/sndbuf.c   # our src/ against the game
+behave.py .work/perm/add_sound_fx.7 .work/perm/add_sound_fx.7/output-815-1 ...   # grind candidates
+```
+
+Use it on every permuter candidate before judging it by eye: on 2026-12-21 it found add_sound_fx's
+18-row output-815-1 faithful after a by-eye review had rejected it, and pointed each rejected candidate
+at its exact divergence. Not covered: callees' writes through pointers, varargs beyond the fixed
+arguments, float arguments. It needs the game addresses of the externals; those the names file lacks
+are read off the game at the fixups of the functions that already MATCH (cached in
+`.work/behave-externs.json`).
+
 ## 7. Names, after the match, with their evidence
 
 Names go in `reverse-engineering/analysis/rrr_names.txt` with an evidence level (CONFIRMED,
