@@ -198,6 +198,28 @@ commit as the code that adds a MATCH, and only after `src/check.sh` shows the co
 
 Levers seen so far (add to this list when one produces a MATCH):
 
+- **Reducing return-value (`t4`) savings by merging duplicate `return K;` statements via `goto`.**
+  When `grind.alloc` reports that the function's return-value temporary (`t4`, written by every
+  `return K;` statement) needs lower savings (`savings N-2`), each `return K;` replaced by `goto L;`
+  jumping to an identical `L: return K;` removes one write to `t4` without changing emitted code or
+  moving the epilogue. `add_sound_fx` 0x1e73d (21 rows, 609 B in clean `add_stereo_sound_fx` form)
+  had a single-conflict 0-row oracle (`t4` savings `9-2`); sharing the free-slot arm's `err: return
+  0x7d0;` and `done: return 0;` from the infreq arm dropped `t4`'s writes from 7 to 5 and matched
+  byte-for-byte (619 B, `src/lib/` 375/375 = 100%, CONFIRMED 2026-12-22).
+
+- **Split `if (a && b) { X; return K; } Y;` into nested `if (a) { if (!b) Y; else X; } else Y;` and
+  wrap early `if (!cond) return 0;` guards in `if (cond) { ... } return 0;`.** Even when WCC
+  tail-merges the two `Y` copies back into one block, putting `Y` inside `if (!b)` changes the CFG
+  and live-range graph before register allocation: `add_stereo_sound_fx` 0x1e9a8 went 72 -> 12 -> 0
+  fndiff rows (629 -> 603 B, 100% clean C, eliminating the `push edi` save of `short file` and
+  shrinking the frame `sub esp, 0x10` -> `sub esp, 0xc`) from writing `if (stereo) { if (!busy_fx(..))
+  add_stereo_fx(..); else if (vol > ..) set_vol_fx2(..); } else { add_stereo_fx(..); }` in both arms.
+  Its final 1-byte `+50` diff (`je 0x1eb8e` skipping `xor eax, eax` vs the game's `je 0x1eb8c`
+  hitting `xor eax, eax`) was resolved by wrapping the body in `if (check_free_fx()) { ... } return 0;`
+  instead of `if (!check_free_fx()) return 0;` — when `cond` is already 0 in `eax` on the false
+  branch, WCC optimizes the early `return 0` to jump past `xor eax, eax`, whereas the wrapped form
+  falls through/jumps to the shared `xor eax, eax` return (CONFIRMED 2026-12-22).
+
 - **Block-local + `copy_` on an oracle-named temporary (including call expressions).** When the
   allocator oracle (`grind.alloc`) says a single temporary's savings needs `+1` or `+2` to reach 0
   rows, wrapping that expression in a block-local with a single `{ T c_ = v_; v_ = c_; }` copy
