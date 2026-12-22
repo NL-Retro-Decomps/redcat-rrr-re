@@ -198,6 +198,19 @@ commit as the code that adds a MATCH, and only after `src/check.sh` shows the co
 
 Levers seen so far (add to this list when one produces a MATCH):
 
+- **Separate the two halves of a register swap: allocation order, then instruction order.** [generic]
+  `player_tick` 0x11eb5 (7 -> 4 -> 0, MATCH 2026-12-22). fndiff masks addresses, so a row like
+  `sub eax,ebx` vs `sub ebx,eax` hides which operand is loaded first. Read the fixups. A block-local
+  holder on ONE operand moves its load to the front, and then no allocation order can match; an
+  allocator oracle on that text still reports 0 rows, because its forced spill reorders the loads.
+  Put the holder and its copy on the whole expression, inside it with commas: `(short)(dy = a - b,
+  c_ = dy, dy = c_)`. That raises the use count without moving a load.
+- **Pointer lookups: name the steps in the game's load order.** `k = animset[an].steps[fr].frame` lists
+  the scaled index before the `steps` load whatever the operand order in C (pointer + int is
+  normalised). Locals for each load, in the order of the game's instructions (`an`, `set = animset`, `fr`,
+  `steps = set[an].steps`), flip it with no copies. `steps` alone, without `set`, gives the right
+  registers but loses the `[ebx+esi*8+4]` address fold (+3 bytes).
+
 - **Reducing return-value (`t4`) savings by merging duplicate `return K;` statements via `goto`.**
   When `grind.alloc` reports that the function's return-value temporary (`t4`, written by every
   `return K;` statement) needs lower savings (`savings N-2`), each `return K;` replaced by `goto L;`
