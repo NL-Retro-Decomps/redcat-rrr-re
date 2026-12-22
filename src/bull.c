@@ -181,10 +181,10 @@ int bull_tick(short n)
                             v71918 = 0;
                         }
                     }
-                }
-                if (v55ffc) {
-                    if (bodies[n].speed > -0x40000)
-                        bodies[n].speed -= d;
+                    if (v55ffc) {
+                        if (bodies[n].speed > -0x40000)
+                            bodies[n].speed -= d;
+                    }
                 }
                 if (v56004)
                     stats[bodies[n].stats].heading =
@@ -212,8 +212,11 @@ int bull_tick(short n)
         bodies[n].vy = 0;
     }
     bodies[n].z += bodies[n].vz;
-    if (bodies[n].vz > -0x140000)
-        bodies[n].vz -= fixmul(0x4000, abs(bodies[n].vz)) + 0x4000;
+    if (bodies[n].vz > -0x140000) {
+        int v_ = fixmul(0x4000, abs(bodies[n].vz)) + 0x4000;
+        { int c_ = v_; v_ = c_; }
+        bodies[n].vz -= v_;
+    }
     if (bodies[n].z < 0) {
         bodies[n].vx -= fixmul(bodies[n].vx, 0x2666);
         bodies[n].vy -= fixmul(bodies[n].vy, 0x2666);
