@@ -215,7 +215,10 @@ int player_crash_tick(short n)
         }
     } else {
         bodies[n].speed = 0;
-        objects[n].frame = 2;
+        {
+            struct object *p = objects;
+            p[n].frame = 2;
+        }
     }
     bodies[n].vx = fixmul(bodies[n].speed, cos_tbl[stats[bodies[n].stats].heading]);
     bodies[n].vy = fixmul(bodies[n].speed, sin_tbl[stats[bodies[n].stats].heading]);
