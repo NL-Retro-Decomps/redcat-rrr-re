@@ -139,10 +139,10 @@ int muis_tick(short n)
                             v71ddc = 0;
                         }
                     }
-                }
-                if (v5601c) {
-                    if (bodies[n].speed > -0x40000)
-                        bodies[n].speed -= d;
+                    if (v5601c) {
+                        if (bodies[n].speed > -0x40000)
+                            bodies[n].speed -= d;
+                    }
                 }
                 if (v56024)
                     stats[bodies[n].stats].heading =
