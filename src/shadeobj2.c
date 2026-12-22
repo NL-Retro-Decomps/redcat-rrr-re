@@ -353,7 +353,15 @@ int rocket_tick(short n)
 
 /* ---- 0x178f6 -------------------------------------------------------------------------------- */
 
-/* differs: 2 rows, one register choice in the last x store: the game does `sub edi,0x10` +
+/* MATCH 2026-12-20, 619 bytes: the last x store goes through `{ int tmp1 = 0; tmp1 += (...) - 16;
+   objects[n].x = tmp1; }` in dropped2_tick AND in dropped0_tick and dropped4_tick (a code-free
+   stand-in: `= 0; +=` gives the temp the savings for EDI, so the game's in-place `sub edi,0x10` +
+   `mov [objects+4],di`). The three ticks must change together: dropped0/4 jump into dropped2's tail,
+   so with the edit in dropped2 alone its tail no longer equals theirs and WCC merges the y line the
+   other way (570 B, seven neighbours lost - the grind "1-row family"). Plain `int x = ... - 16;`
+   holders give 9 rows; givereg.py named it first (decision 63 t151 = edi gives the sub, 1 row).
+   What follows is the history from before.
+   Was: 2 rows, one register choice in the last x store: the game does `sub edi,0x10` +
    `mov [objects+4],di`, ours `lea esi,[edi-0x10]` + `mov [objects+4],si`, for the same
    `(bodies[n].x >> 16) - frames[k].f8 - 16`. 619 = 619 bytes.
    What took 16 -> 2 (and took dropped0_tick 0x17b61, dropped4_tick 0x17c74, mine_tick 0x16b53,
@@ -443,7 +451,7 @@ int dropped2_tick(short n)
     objects[n].anim = 16;
     objects[n].frame = bodies[n].stats;
     k = animset[objects[n].anim].steps[objects[n].frame].frame;
-    objects[n].x = (bodies[n].x >> 16) - frames[k].f8 - 16;
+    { int tmp1 = 0; tmp1 += ((bodies[n].x >> 16) - frames[k].f8) - 16; objects[n].x = tmp1; }
     objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - frames[k].fa;
     return 0;
 }
@@ -497,7 +505,7 @@ int dropped0_tick(short n)
     objects[n].anim = 16;
     objects[n].frame = bodies[n].stats;
     k = animset[objects[n].anim].steps[objects[n].frame].frame;
-    objects[n].x = (bodies[n].x >> 16) - frames[k].f8 - 16;
+    { int tmp1 = 0; tmp1 += ((bodies[n].x >> 16) - frames[k].f8) - 16; objects[n].x = tmp1; }
     objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - frames[k].fa;
     return 0;
 }
@@ -551,7 +559,7 @@ int dropped4_tick(short n)
     objects[n].anim = 16;
     objects[n].frame = bodies[n].stats;
     k = animset[objects[n].anim].steps[objects[n].frame].frame;
-    objects[n].x = (bodies[n].x >> 16) - frames[k].f8 - 16;
+    { int tmp1 = 0; tmp1 += ((bodies[n].x >> 16) - frames[k].f8) - 16; objects[n].x = tmp1; }
     objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - frames[k].fa;
     return 0;
 }

@@ -6,7 +6,9 @@
    0x2a2e4-0x2a331, mod_resample 0x2a331-0x2a562, mod_resample_silence 0x2a562-0x2a5d4, reset_note
    0x2a5d4-0x2a5fb, set_current_pitch 0x2a5fb-0x2a609, set_current_volume 0x2a609-0x2a621,
    setup_audio 0x2a621-0x2a6a2, close_audio 0x2a6a2-0x2a6c0.
-   In this file: all twelve, in address order (11 MATCH; mod_init_tables 1 byte, see its note), and
+   In this file: all twelve, in address order (13 of 13 MATCH; readjust_pitch is defined right
+   before mod_init_tables so WCC's StraightenCode places mod_init_tables first with its `je` bound
+   to readjust_pitch's `ret`), and
    mod_reset_ouput_buffer 0x2a2ad (REKEN's debug info has it at 1:0x16d93 in that gap; the libmap row
    is `unknown` only because RRR's store address differs from REKEN's).
    REKEN writes every function name with a trailing `_`: Watcom register calls, arguments in EAX,
@@ -112,42 +114,34 @@ void create_step_table(unsigned freq)
         step_table[i] = 0x6d208001 / (i * 2 * freq);
 }
 
-/* EAX = freq, EDX = the channel array or 0. The tail `call create_step_table` (0x2a281) then
-   `test edx,edx; je 0x2a2ac` (0x2a286) then `mov eax,edx` (0x2a28a) running straight into
-   readjust_pitch at 0x2a28c is WCC's cross-function tail merge, like support.c's floadlow
-   (GOTCHAS "Levers"): the two functions must be adjacent in the object, which address order gives. */
-/* LAYOUT: 11 bytes, same size, and fndiff shows 0 instruction rows - the one byte WCC gets wrong
-   is the `je` displacement at +8 (0x2a288 `je 0x2a2ac`): the game jumps *forward* over
-   readjust_pitch's body to its `ret`, we jump *back* to create_step_table's `ret` (the same
-   instruction sequence, so the code is right and only the displacement differs). 15 spellings
-   (.work/pi/mod_init_tables v.py/v2.py) leave the byte untouched: `if (!c) return;`, `if (c != 0)`,
-   a `readjust_pitch` prototype (K&R and full) before the definition, `int`/`long freq`, `void *c`
-   and `long c` with a cast, an explicit `return;`, an `else return;`, and `int` as the return type.
-   2026-12-14: LAYOUT. Ten block-boundary spellings (do{}while(0), if(0){}, a bare block, a label,
-   while(0){}, switch(0){}, for(;;)break, the same after the if, a nested body) leave the byte at
-   0 rows and not a MATCH, and Watcom 10.6 gives the same backward `je`: create_step_table's ret is
-   the preceding epilogue in the object and no C spelling reachable here asks for readjust_pitch's.
-   The fall-through tail merge itself is reproduced (the call at 0x2a281, `test edx,edx` at 0x2a286,
-   `mov eax,edx` at 0x2a28a running into 0x2a28c). */
-void mod_init_tables(unsigned freq, channel_s *c)
-{
-    create_step_table(freq);
-    if (c)
-        readjust_pitch(c);
-}
-
 /* CONFIRMED (2026-11-29, .work/pi/readjust_pitch/v.py, 5 rows -> 0): it is an index loop over the
    four records, not a pointer walk - WCC strength-reduces `c[i]` into the game's shape itself:
    `mov ebx,eax` (0x2a28e, dead behind the next lea) + `lea ebx,[eax+0x170]` (0x2a290, the end), then
    body, `add eax,0x5c` (0x2a299) and the bottom test `cmp eax,ebx; jne` (0x2a2a6) with no entry
    test. Writing it with an explicit `channel_s *end = c + 4;` and a while or a do-while keeps WCC's
-   entry test and costs 3-5 rows; `while (c != end)` is 3. */
+   entry test and costs 3-5 rows; `while (c != end)` is 3.
+   Defined BEFORE mod_init_tables so readjust_pitch's `ret` sits ahead of create_step_table's on
+   WCC's LIFO RetList (optcom.c ComTail): mod_init_tables's `je` binds to readjust_pitch's `ret`
+   (0x2a2ac), and StraightenCode (optpull.c) then pushes readjust_pitch after mod_init_tables's tail
+   jmp so the binary order stays mod_init_tables 0x2a281 then readjust_pitch 0x2a28c. */
 void readjust_pitch(channel_s *c)
 {
     int i;
 
     for (i = 0; i < 4; i++)
         c[i].step = step_table[c[i].pitch];
+}
+
+/* EAX = freq, EDX = the channel array or 0. The tail `call create_step_table` (0x2a281) then
+   `test edx,edx; je 0x2a2ac` (0x2a286) then `mov eax,edx` (0x2a28a) running straight into
+   readjust_pitch at 0x2a28c is WCC's cross-function tail merge + StraightenCode.
+   MATCH 2026-12-21: defining readjust_pitch before mod_init_tables makes ComTail bind `je` to
+   readjust_pitch's `ret` (0x2a2ac) instead of create_step_table's (0x2a280). */
+void mod_init_tables(unsigned freq, channel_s *c)
+{
+    create_step_table(freq);
+    if (c)
+        readjust_pitch(c);
 }
 
 /* 0x2a2ad (REKEN's debug info names it, with its typo, between readjust_pitch_ and

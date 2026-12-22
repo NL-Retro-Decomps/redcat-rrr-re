@@ -198,6 +198,16 @@ commit as the code that adds a MATCH, and only after `src/check.sh` shows the co
 
 Levers seen so far (add to this list when one produces a MATCH):
 
+- **A tail that other functions jump into must change in all of them at once.** dropped2_tick
+  0x178f6 sat at 2 rows for three weeks, and four grind jobs found a "1-row" candidate that shrank it
+  to 570 B and broke seven neighbours. givereg.py named the choice (one temp, ESI vs EDI tied at
+  2 saves); forcing it reproduced the shrink, and the shrink's jmp went into dropped0_tick's own copy
+  of the tail. In the game dropped0_tick and dropped4_tick jump INTO dropped2_tick's tail, so the
+  game's register choice there is the choice of all three copies: the same code-free edit
+  (`{ int tmp1 = 0; tmp1 += ... - 16; objects[n].x = tmp1; }`) in all three = 15 of 15 MATCH
+  (2026-12-20). [generic] When a candidate's in-place compile jumps into another function, read
+  where it jumps and apply the edit there too, before rejecting it.
+
 - **Frame layout: put the value in an object, not a local.** WCC lays the frame out as a band of
   4-byte scalars at the top, then a gap (its FP temporaries / alignment), then what it will not band -
   local arrays and 8-byte objects - at the next 8-byte-aligned offset; unused locals, dead stores,
@@ -515,6 +525,29 @@ prints every absolute address as `@`, so a wrong global or a wrong call can hide
 count. `reverse-engineering/tools/wc/nmrefs.py rrr .work/src/RRR.OBJ [-v] [NAME=0xADDR ...]` reduces
 both sides to the addresses they use (globals, strings, calls, jump targets). After a change, a new
 address on one side is a behaviour difference: fix it or do not keep the change.
+
+**Behaviour: `behave.py`.** nmrefs compares which addresses are used; `reverse-engineering/tools/wc/behave.py`
+compares what the code does with them. It runs the game's function and ours under Unicorn from the same
+inputs, with every callee stubbed, and compares the calls (callee, arguments per prototype, every byte
+written outside the stack so far) and the return. Inputs are found coverage-guided (the callees' results
+and the parameters mutated until the game's function's paths are reached; the last line gives the
+instructions reached). Registers, stack garbage and parameter bits above their type differ between the
+two sides, so an unset local or a truncating cast diverges.
+
+```sh
+behave.py --obj .work/src/SNDBUF.OBJ add_sound_fx src/lib/sndbuf.c   # our src/ against the game
+behave.py .work/perm/add_sound_fx.7 .work/perm/add_sound_fx.7/output-815-1 ...   # grind candidates
+```
+
+Use it on every permuter candidate before judging it by eye: on 2026-12-21 it found add_sound_fx's
+18-row output-815-1 faithful after a by-eye review had rejected it, and pointed each rejected candidate
+at its exact divergence. Not covered: callees' writes through pointers, varargs beyond the fixed
+arguments, float arguments. It needs the game addresses of the externals; those the names file lacks
+are read off the game at the fixups of the functions that already MATCH (grind.toml `[behave] objects`).
+
+The check is grind's (`grind/behave.py` in ../grind-machine; the tool here wraps it), and every grind job
+runs it: a try that does not behave like the game is never kept, and the recount puts the verdict of each
+candidate in the run's `behave.json` (a divergent one ranks after every faithful one in `rows.txt`).
 
 ## 7. Names, after the match, with their evidence
 

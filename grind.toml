@@ -21,3 +21,6 @@ hub = "https://grindmachine.retrodecomps.nl"   # over HTTPS with ~/.config/grind
 [volunteers]                       # volunteers' machines (grind worker) may run shards of its jobs
 allow = true
 name = "redcat-rrr-re"
+
+[behave]                           # the behaviour check (grind behave.py): externals the names file lacks are
+objects = [".work/src/*.OBJ", ".work/src/*/*.OBJ"]   # read off the game at the fixups of these objects' matches
