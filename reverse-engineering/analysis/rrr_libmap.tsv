@@ -343,8 +343,7 @@
 0x2a7d4	0x2a7da	6	unknown	-	
 0x2a7da	0x2a833	89	soundlib	reken	C:\PROTMOD\SOUNDLIB\wc32\mod\support.c setvbuffersize_
 0x2a833	0x2a8a1	110	soundlib	reken	C:\PROTMOD\SOUNDLIB\wc32\mod\support.c realfree_
-0x2a8a1	0x2a8a3	2	soundlib	rkleur	C:\PROTMOD\SOUNDLIB\wc32\mod\support.c realfree_
-0x2a8a3	0x2a8a4	1	unknown	-	
+0x2a8a1	0x2a8a4	3	unknown	-	
 0x2a8a4	0x2a8db	55	davilex-asm	reken	doscalls.asm _AllocLowMem
 0x2a8db	0x2a8f9	30	davilex-asm	reken	doscalls.asm _FreeLowMem
 0x2a8f9	0x2a920	39	davilex-asm	reken	doscalls.asm _RealPtr
