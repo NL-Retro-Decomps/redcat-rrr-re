@@ -18,6 +18,19 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-22: muis_tick 0x130f8 MATCH - baseline 518 -> 519.** 144 of 147 game C (98.0%), 375 of 375
+   `src/lib/`, 0 WRONG, DATA 22269/23161. **1** C near miss left in `RRR.EXE`: `player_crash_tick` 34 rows (the other 2
+   functions are assembly). Check: `src/check.sh 2>&1 | grep -c ' MATCH at'` = 519. Mutations that fail it: dropping the copy
+   of `body_y` in the waypoint test (21 rows) or of `y` in the tail (20 rows).
+   Next for player_crash_tick: its waypoint test and tail y line are the same C; try the two levers there (not tested).
+
+0. **2026-12-22: player_tick 0x11eb5 MATCH - baseline 517 -> 518.** 143 of 147 game C (97.3%), 375 of 375
+   `src/lib/`, 0 WRONG, DATA 22269/23161. **2** C near misses left in `RRR.EXE`: `muis_tick` 10,
+   `player_crash_tick` 34 (2 more functions are assembly). Check: `src/check.sh 2>&1 | grep -c ' MATCH at'` = 518.
+   Mutations that fail it: `animset[an].steps[fr]` without the `set`/`steps` locals (4 rows), the plain y line without `dy`'s
+   copy (6 rows). Both levers are in MATCHING.md section 5; muis_tick's 3 rows at 0x138ca are the same y line,
+   so the `dy` form was tried there first: it does not work as is (13 rows or more); see muis_tick's item above.
+
 0. **2026-12-22: add_sound_fx 0x1e73d MATCH - baseline 516 -> 517 (`src/lib/` 375/375 = 100.0% MATCH!).**
    142 of 147 game C (96.6%), **375 of 375 `src/lib/` (100%)**, 0 WRONG, DATA 22269/23161; only **3**
    C near misses left in the entire `RRR.EXE` binary (`player_tick` 7, `muis_tick` 13,

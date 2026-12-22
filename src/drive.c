@@ -19,51 +19,20 @@
    the crash tick's, and the game shares one tail between the two bounce tests: racer 2's arm
    compares rand() % 100 with 20 at 0x12696 and jmps into racer 4's `jl` at 0x12628, past the call.
 
-   differs: 53 rows (2428 of the game's 2417 bytes; 136 before the four content fixes below, 143
-   back in one drive.c with the other two ticks - the cross-function tail merge). The fourth fix is
-   2026-12-04's: the bounce explosion is `rand() % 100 >= 10` / `>= 20` (the game's shared tail is
-   `cmp edx,10; jl skip; call play_fx(4,0)` at 0x12625-0x12631, racer 2's `cmp edx,0x14` at 0x12696
-   jmping into the same jl), src/ had both inverted - 54 -> 53; 3,000 sampled declaration orders of
-   the 11 declarations on the fixed text floor at 53 (.work/pi/ptg).
-   nmclass: 19 home, 16 shape, 9 only-ours, 10 only-game (21 B).
-   Frame map (stackmap.py): ours and the game's are both frame 0x10 with six pushes; the game's
-   slots are go [esp], vv [esp+4], m [esp+8], h [esp+0xc] with want in EBP, ours has [esp] still a
-   hole. The game re-derives the bodies[] index per block.
-   2026-11-29 (round 1: 68 spellings in six vbatch batches, .work/pi/pt/v.py .. v6.py, control 136;
-   three of them together take 136 -> 54):
-   - `want = 0;` as the FIRST statement of the body (136 -> 121, CONFIRMED): the game materialises
-     zero in EBP (`xor ebp,ebp` 0x11ec6) and stores that one register to all seven key globals
-     (0x55fd0-0x55fe8 at 0x11ecb-0x11ef6), to bodies[n].f1c (0x11f02) and to its own go slot
-     (0x11f3f `mov [esp],ebp`), and EBP is also `want` (its f24 store 0x120f2
-     `mov DWORD [eax+0x6fbe4],ebp`). Without an assignment to want WCC has no live zero and emits
-     nine `mov dword [@], 0` immediates instead.
-   - the vz -> objects[n].frame chain has its OWN local `hz`, not the steer `h` (121 -> 100):
-     the game keeps the steer `h` in memory ([esp+0xc]: stores 0x1231c/0x12327, load 0x1233e) while
-     the chain's frame offset runs in EAX (0x1273c, 0x12743, 0x12762, 0x12769, 0x12770) and is
-     added to the heading there (0x12796 `add esi,eax`) - two homes, so two variables. Splitting
-     the steer `h` as well (hs) costs 114.
-   - declaration order (100 -> 56): `int vv, hz, m, t, d, go, h, g;`. `int hz, vv, ...` 73,
-     `int vv, m, hz, ...` and `vv, m, t, hz, ...` and `vv, hz, m, t, d, h, go, g;` 56 too, while
-     `vv, hz, m, go, t, ...` 56, `vv, hz, m, t, d, h, go, g;` 91, `... go, g, h;` 94,
-     `... h, g, hz;` 98, `vv, hz, m, d, t, ...` 98, `int h, m, vv, go, ...` 130.
-   - the waypoint sum's y term is waypoint - body, its x term body - waypoint (56 -> 54), exactly
-     as in bull_tick 0x12826: 0x1202f `mov edx,ds:0x6cbf0` (bodies[0].x) before 0x12035
-     `mov eax,[eax*8+0x70f94]`, but 0x12052 `mov edx,[eax*8+0x70f98]` (waypoint0[].y) before 0x12059
-     `mov eax,ds:0x6cbf4`.
-   Worse on this base, not applied: `(g * 1000) << 16` 59 (it wins at 136 and 121 rows - 140 and 126
-   - and loses now), `(short)` on the tail y difference 107, testing stats[].f24 directly instead of
-   through `f` 132, `m = 0x1f;` moved next to its use 81, vv/h key arm order 66, the top_speed
-   if/else arms swapped 85, `go = 0;` moved up front 54 (same), `unsigned want, f;` 163 at the old
-   text, chained zero stores, `want > 0 && want != 3`, `q = g * 1000`, four friction-test spellings
-   (2026-11-28 notes above). Rest: the f24/want arm placement (test + `jbe else`, `cmp 3` +
-   `je body` at 0x120cd, the body out of line - the same one decision that costs 22 rows in
-   muis_crash_tick) and the bounce-test chain. */
+   MATCH 2026-12-22 (0x11eb5, 2417 bytes). What the text depends on (history: src/nearmiss.txt):
+   - `want = 0;` first: the game keeps that zero in EBP and stores it to the key globals.
+   - `hz` is its own local, not the steer `h` (two homes in the game).
+   - the frame lookup goes through `set` and `steps`, read in the game's order (anim, animset, frame):
+     with `animset[an].steps[...]` written directly, anim and frame swap ESI and EDI.
+   - the y difference is held in `dy` with one copy inside the expression. The copy emits nothing; it
+     raises the difference's use count, which gives y EBX and z EAX. A holder for z alone loads z
+     first (the game loads y first), and `dy` as its own statement costs 60 rows.
+   - `tmp1` and the copy of `v_` are the same kind of allocator prop: 86 and 10 rows without them. */
 int player_tick(short n)
 {
     int hz;
     short k;
     unsigned f;
-    int new_var;
     unsigned want;
     int t, vv, m, d, go, h, g, tmp1;
 
@@ -103,7 +72,7 @@ int player_tick(short n)
     if (key_forward || key_back || key_left || key_right)
         v55fe0 = 1;
     if (abs((bodies[0].x >> 16) - (waypoint0[waypoint_index0].x >> 16))
-            + abs((bodies[0].y >> 16) - (new_var = waypoint0[waypoint_index0].y >> 16)) < 0x78) {
+            + abs((bodies[0].y >> 16) - (waypoint0[waypoint_index0].y >> 16)) < 0x78) {
         if (!finished0 && waypoint_count0 - 1 > waypoint_index0)
             waypoint_index0++;
     }
@@ -255,12 +224,16 @@ int player_tick(short n)
     objects[n].frame = stats[bodies[n].stats].heading + hz;
     {
         int an = objects[n].anim;
-        k = animset[an].steps[objects[n].frame].frame;
+        struct animset *set = animset;
+        int fr = objects[n].frame;
+        struct animstep *steps = set[an].steps;
+        k = steps[fr].frame;
     }
     objects[n].x = (short)(bodies[n].x >> 16) - frames[k].f8 - 16;
     {
-        int z_ = bodies[n].z >> 16;
-        objects[n].y = (short)((bodies[n].y >> 16) - z_) - frames[k].fa;
+        int dy, c_;
+        objects[n].y = (short)(dy = (bodies[n].y >> 16) - (bodies[n].z >> 16), c_ = dy, dy = c_)
+                       - frames[k].fa;
     }
     return 0;
 }

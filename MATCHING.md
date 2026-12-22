@@ -198,6 +198,34 @@ commit as the code that adds a MATCH, and only after `src/check.sh` shows the co
 
 Levers seen so far (add to this list when one produces a MATCH):
 
+- **Separate the two halves of a register swap: allocation order, then instruction order.** [generic]
+  `player_tick` 0x11eb5 (7 -> 4 -> 0, MATCH 2026-12-22). fndiff masks addresses, so a row like
+  `sub eax,ebx` vs `sub ebx,eax` hides which operand is loaded first. Read the fixups. A block-local
+  holder on ONE operand moves its load to the front, and then no allocation order can match; an
+  allocator oracle on that text still reports 0 rows, because its forced spill reorders the loads.
+  Put the holder and its copy on the whole expression, inside it with commas: `(short)(dy = a - b,
+  c_ = dy, dy = c_)`. That raises the use count without moving a load.
+- **Bump the operand that must win the register, and keep the load order with a comma.** [generic]
+  When the game computes `a - b` but reads b first, write `(vb = b, va = a, c_ = va, va = c_) - vb`: the
+  subtraction keeps its direction, b is loaded first and a's one copy (no code) allocates it before b.
+  To read a first and favour b: `va = a; va - (vb = b, c_ = vb, vb = c_)`. Which operand to bump is in
+  `givereg.py`: look for the one that shows `MEMORY`, or comes later than its rival, where the game
+  has it in the register. `muis_tick` 0x130f8: 10 -> 3 at the waypoint test, and the same lever in its
+  tail (MATCH 2026-12-22). Reusing a dead variable as the holder and moving one declaration can matter
+  where a fresh local adds rows elsewhere; the first `abs()` of a sum may want a local of its own.
+  C leaves the order inside `(vb = b, ...) - vb` open; Watcom does the deeper side first (the matched
+  bytes show it), another compiler may not, so don't copy this form into `port/`.
+  grind's targeted search makes these edits since 2026-12-22: `bump` (this lever; it finds
+  muis_tick's 10 -> 3 in one edit) and `loads` ("Pointer lookups" below; player_tick 7 -> 3 in one).
+- **Score each site, not only the function.** [generic] Split fndiff's rows by address range (head,
+  each site, tail). An edit that fixes its site and breaks another is a base to build on, but its
+  total hides that: `muis_tick`'s winning tail form scored 7 against a base of 3.
+- **Pointer lookups: name the steps in the game's load order.** `k = animset[an].steps[fr].frame` lists
+  the scaled index before the `steps` load whatever the operand order in C (pointer + int is
+  normalised). Locals for each load, in the order of the game's instructions (`an`, `set = animset`, `fr`,
+  `steps = set[an].steps`), flip it with no copies. `steps` alone, without `set`, gives the right
+  registers but loses the `[ebx+esi*8+4]` address fold (+3 bytes).
+
 - **Reducing return-value (`t4`) savings by merging duplicate `return K;` statements via `goto`.**
   When `grind.alloc` reports that the function's return-value temporary (`t4`, written by every
   `return K;` statement) needs lower savings (`savings N-2`), each `return K;` replaced by `goto L;`
