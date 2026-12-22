@@ -198,6 +198,15 @@ commit as the code that adds a MATCH, and only after `src/check.sh` shows the co
 
 Levers seen so far (add to this list when one produces a MATCH):
 
+- **Reducing return-value (`t4`) savings by merging duplicate `return K;` statements via `goto`.**
+  When `grind.alloc` reports that the function's return-value temporary (`t4`, written by every
+  `return K;` statement) needs lower savings (`savings N-2`), each `return K;` replaced by `goto L;`
+  jumping to an identical `L: return K;` removes one write to `t4` without changing emitted code or
+  moving the epilogue. `add_sound_fx` 0x1e73d (21 rows, 609 B in clean `add_stereo_sound_fx` form)
+  had a single-conflict 0-row oracle (`t4` savings `9-2`); sharing the free-slot arm's `err: return
+  0x7d0;` and `done: return 0;` from the infreq arm dropped `t4`'s writes from 7 to 5 and matched
+  byte-for-byte (619 B, `src/lib/` 375/375 = 100%, CONFIRMED 2026-12-22).
+
 - **Split `if (a && b) { X; return K; } Y;` into nested `if (a) { if (!b) Y; else X; } else Y;` and
   wrap early `if (!cond) return 0;` guards in `if (cond) { ... } return 0;`.** Even when WCC
   tail-merges the two `Y` copies back into one block, putting `Y` inside `if (!b)` changes the CFG

@@ -249,92 +249,67 @@ int check_sound_fx(int file)
 
 int add_sound_fx(short file, unsigned char vol, unsigned char stereo)
 {
-    char *s;
     int i;
-    int r;
-    char *e;
-    snd_buff *tmp1;
-    unsigned int tmp2;
-    snd_buff *tmp3;
 
     if (file < 0 || file >= max_snd_info_ptr)
         return 0xbc4;
-    r = 0;
-    if (!check_free_fx())
-        return 0;
-    i = check_snd_buff(file);
-    if (i != -1) {
-        snd_info_ptr[file].n++;
-        if (stereo) {
-            tmp1 = (tmp2 = snd_buff_ptr);
-            { snd_buff *copy_ = tmp1; tmp1 = copy_; }
-            { snd_buff *copy_ = tmp1; tmp1 = copy_; }
-            { snd_buff *copy_ = tmp1; tmp1 = copy_; }
-            { snd_buff *copy_ = tmp1; tmp1 = copy_; }
-            { snd_buff *copy_ = tmp1; tmp1 = copy_; }
-            { snd_buff *copy_ = tmp1; tmp1 = copy_; }
-            { snd_buff *copy_ = tmp1; tmp1 = copy_; }
-            { snd_buff *copy_ = tmp1; tmp1 = copy_; }
-            e = tmp1[i].end;
-            if (!busy_fx(snd_buff_ptr[i].start, e)) {
-                add_fx2(snd_buff_ptr[i].start, e, vol, snd_info_ptr[file].stereo);
-                return 0;
-            }
-            if (vol > get_vol_fx2(snd_buff_ptr[i].start))
-                set_vol_fx2(snd_buff_ptr[i].start, vol);
-            return 0;
-        }
-        {
-            short val1 = file;
-            tmp3 = snd_buff_ptr;
-            { snd_buff *copy_ = tmp3; tmp3 = copy_; }
-            add_fx2(tmp3[i].start, snd_buff_ptr[i].end, vol, snd_info_ptr[file].stereo);
-            return r;
-        }
-    }
-    tmp2 = get_free_snd_buff();
-    i = tmp2;
-    if (i != -1) {
-        do { } while (0);
-        snd_info_ptr[file].n++;
-        snd_buff_ptr[i].avail = 0;
-        snd_buff_ptr[i].file = file;
-        if (!(snd_buff_ptr[i].start = load_wave_file(&snd_info_ptr[file], &dummy_, &snd_buff_ptr[i].end))) {
-            snd_info_ptr[file].n--;
-            snd_buff_ptr[i].avail = 1;
-            snd_buff_ptr[i].file = -1;
-            return 0x7d0;
-        }
-        if (!stereo) {
-            add_fx2(snd_buff_ptr[i].start, snd_buff_ptr[i].end, vol, snd_info_ptr[file].stereo);
-        } else {
-            s = snd_buff_ptr[i].start;
-            { char *copy_ = s; s = copy_; }
-            { char *copy_ = s; s = copy_; }
-            { char *copy_ = s; s = copy_; }
-            if (busy_fx(s, snd_buff_ptr[i].end)) {
-                if (vol > get_vol_fx2(snd_buff_ptr[i].start))
+    if (check_free_fx()) {
+        i = check_snd_buff(file);
+        if (i != -1) {
+            snd_info_ptr[file].n++;
+            if (stereo) {
+                if (!busy_fx(snd_buff_ptr[i].start, snd_buff_ptr[i].end))
+                    add_fx2(snd_buff_ptr[i].start, snd_buff_ptr[i].end, vol,
+                            snd_info_ptr[file].stereo);
+                else if (vol > get_vol_fx2(snd_buff_ptr[i].start))
                     set_vol_fx2(snd_buff_ptr[i].start, vol);
             } else {
-                add_fx2(snd_buff_ptr[i].start, snd_buff_ptr[i].end, vol, snd_info_ptr[file].stereo);
+                add_fx2(snd_buff_ptr[i].start, snd_buff_ptr[i].end, vol,
+                        snd_info_ptr[file].stereo);
             }
+            return 0;
         }
-        return 0;
-    }
-    i = get_infreq_snd_buff();
-    if (i != -1) {
-        snd_info_ptr[file].n++;
-        snd_buff_ptr[i].avail = 0;
-        snd_buff_ptr[i].file = file;
-        free(snd_buff_ptr[i].start);
-        if (!(snd_buff_ptr[i].start = load_wave_file(&snd_info_ptr[file], &dummy_, &snd_buff_ptr[i].end))) {
-            snd_info_ptr[file].n--;
-            snd_buff_ptr[i].avail = 1;
-            snd_buff_ptr[i].file = -1;
-            return 0x7d0;
+        i = get_free_snd_buff();
+        if (i != -1) {
+            snd_info_ptr[file].n++;
+            snd_buff_ptr[i].avail = 0;
+            snd_buff_ptr[i].file = file;
+            if (!(snd_buff_ptr[i].start = load_wave_file(&snd_info_ptr[file], &dummy_, &snd_buff_ptr[i].end))) {
+                snd_info_ptr[file].n--;
+                snd_buff_ptr[i].avail = 1;
+                snd_buff_ptr[i].file = -1;
+err:
+                return 0x7d0;
+            }
+            if (stereo) {
+                if (!busy_fx(snd_buff_ptr[i].start, snd_buff_ptr[i].end))
+                    add_fx2(snd_buff_ptr[i].start, snd_buff_ptr[i].end, vol,
+                            snd_info_ptr[file].stereo);
+                else if (vol > get_vol_fx2(snd_buff_ptr[i].start))
+                    set_vol_fx2(snd_buff_ptr[i].start, vol);
+            } else {
+                add_fx2(snd_buff_ptr[i].start, snd_buff_ptr[i].end, vol,
+                        snd_info_ptr[file].stereo);
+            }
+done:
+            return 0;
         }
-        add_fx2(snd_buff_ptr[i].start, snd_buff_ptr[i].end, vol, snd_info_ptr[file].stereo);
-        return 0;
+        i = get_infreq_snd_buff();
+        if (i != -1) {
+            snd_info_ptr[file].n++;
+            snd_buff_ptr[i].avail = 0;
+            snd_buff_ptr[i].file = file;
+            free(snd_buff_ptr[i].start);
+            if (!(snd_buff_ptr[i].start = load_wave_file(&snd_info_ptr[file], &dummy_, &snd_buff_ptr[i].end))) {
+                snd_info_ptr[file].n--;
+                snd_buff_ptr[i].avail = 1;
+                snd_buff_ptr[i].file = -1;
+                goto err;
+            }
+            add_fx2(snd_buff_ptr[i].start, snd_buff_ptr[i].end, vol,
+                    snd_info_ptr[file].stereo);
+            goto done;
+        }
     }
     return 0;
 }

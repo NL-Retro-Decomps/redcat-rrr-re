@@ -18,6 +18,18 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-22: add_sound_fx 0x1e73d MATCH - baseline 516 -> 517 (`src/lib/` 375/375 = 100.0% MATCH!).**
+   142 of 147 game C (96.6%), **375 of 375 `src/lib/` (100%)**, 0 WRONG, DATA 22269/23161; only **3**
+   C near misses left in the entire `RRR.EXE` binary (`player_tick` 7, `muis_tick` 13,
+   `player_crash_tick` 34 / 2037 B). `add_sound_fx` matched (619 B, 100% clean C, no temps/hacks)
+   using the same `if (check_free_fx()) { ... }` + `if (stereo) { if (!busy_fx(...)) ... }` structure
+   as `add_stereo_sound_fx`, plus `grind.alloc`'s single-conflict 0-row target (`t4`, return value,
+   savings `9-2`): merging the infreq arm's `return 0x7d0;` and `return 0;` via `goto err;` /
+   `goto done;` to the free-slot arm's matching returns cuts `t4`'s writes from 7 to 5 and hits an
+   exact byte match (all 12 functions in `src/lib/sndbuf.c` now agree on `_TEXT` base 0x1e3c5).
+   `player_tick` also improved 8 -> 7 rows (exact 2417 B, first 2,301 consecutive bytes identical,
+   clean C, 0-row allocator oracle).
+
 0. **2026-12-22: add_stereo_sound_fx 0x1e9a8 MATCH - baseline 515 -> 516.**
    142 of 147 game C (96.6%), 374 of 375 src/lib/, 0 WRONG, DATA 22269/23161; only 4 C near misses
    left (`player_tick` 8, `muis_tick` 13, `add_sound_fx` 15, `player_crash_tick` 34 / 2037 B).
