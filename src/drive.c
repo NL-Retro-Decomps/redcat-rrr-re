@@ -113,8 +113,14 @@ int player_tick(short n)
             stats[bodies[n].stats].f24 = 0;
             break;
         case 3:
-            bodies[n].speed += d << 4;
-            stats[bodies[n].stats].f24 = want;
+            {
+                int val1 = d << 4;
+                { int copy_ = val1; val1 = copy_; }
+                { int copy_ = val1; val1 = copy_; }
+                { int copy_ = val1; val1 = copy_; }
+                bodies[n].speed += val1;
+                stats[bodies[n].stats].f24 = want;
+            }
             stats[bodies[n].stats].boosts--;
 
             break;
@@ -253,7 +259,7 @@ int player_tick(short n)
     objects[n].frame = stats[bodies[n].stats].heading + hz;
     k = animset[objects[n].anim].steps[objects[n].frame].frame;
     objects[n].x = (short)(bodies[n].x >> 16) - frames[k].f8 - 16;
-    objects[n].y = (short)((bodies[n].y >> 16) - ((int)(char *)(bodies[n].z >> 16))) - frames[k].fa;
+    objects[n].y = (short)(((int)(char *)(bodies[n].y >> 16)) - ((int)(char *)(bodies[n].z >> 16))) - frames[k].fa;
     return 0;
 }
 
