@@ -36,10 +36,10 @@ Nothing here changes or redistributes the original files.
 <a href="https://nl-retro-decomps.github.io/redcat-rrr-re/RRRLIBPROGRESS.HTML"><img src="docs/RRRLIBPROGRESS.SVG" width="40%" alt="Davilex libraries: the share of RRR.EXE's SOUNDLIB and WINLIB functions that compile to the original's bytes"></a>
 
 <!-- progress -->
-**140 of the 147 functions known in the game's own C** compile to the original's exact bytes (95.2%),
-and 373 of the 376 Davilex library functions known (99.2%, 2 near misses in `src/lib/`). 119,207 of the 201,760 bytes of
-RRR.EXE's code after `BEGTEXT` (59.1%) are rebuilt or identified as Watcom library code. Measured
-at commit `f55c03c` by `reverse-engineering/tools/progress.py`.
+**142 of the 147 functions known in the game's own C** compile to the original's exact bytes (96.6%),
+and 373 of the 376 Davilex library functions known (99.2%, 2 near misses in `src/lib/`). 123,342 of the 201,760 bytes of
+RRR.EXE's code after `BEGTEXT` (61.1%) are rebuilt or identified as Watcom library code. Measured
+at commit `f298d3b` by `reverse-engineering/tools/progress.py`.
 <!-- /progress -->
 
 Next to the port, the original's C is being rebuilt function by function so
