@@ -253,6 +253,9 @@ int add_sound_fx(short file, unsigned char vol, unsigned char stereo)
     int i;
     int r;
     char *e;
+    snd_buff *tmp1;
+    unsigned int tmp2;
+    snd_buff *tmp3;
 
     if (file < 0 || file >= max_snd_info_ptr)
         return 0xbc4;
@@ -263,7 +266,16 @@ int add_sound_fx(short file, unsigned char vol, unsigned char stereo)
     if (i != -1) {
         snd_info_ptr[file].n++;
         if (stereo) {
-            e = snd_buff_ptr[i].end;
+            tmp1 = (tmp2 = snd_buff_ptr);
+            { snd_buff *copy_ = tmp1; tmp1 = copy_; }
+            { snd_buff *copy_ = tmp1; tmp1 = copy_; }
+            { snd_buff *copy_ = tmp1; tmp1 = copy_; }
+            { snd_buff *copy_ = tmp1; tmp1 = copy_; }
+            { snd_buff *copy_ = tmp1; tmp1 = copy_; }
+            { snd_buff *copy_ = tmp1; tmp1 = copy_; }
+            { snd_buff *copy_ = tmp1; tmp1 = copy_; }
+            { snd_buff *copy_ = tmp1; tmp1 = copy_; }
+            e = tmp1[i].end;
             if (!busy_fx(snd_buff_ptr[i].start, e)) {
                 add_fx2(snd_buff_ptr[i].start, e, vol, snd_info_ptr[file].stereo);
                 return 0;
@@ -272,11 +284,18 @@ int add_sound_fx(short file, unsigned char vol, unsigned char stereo)
                 set_vol_fx2(snd_buff_ptr[i].start, vol);
             return 0;
         }
-        add_fx2(snd_buff_ptr[i].start, snd_buff_ptr[i].end, vol, snd_info_ptr[file].stereo);
-        return r;
+        {
+            short val1 = file;
+            tmp3 = snd_buff_ptr;
+            { snd_buff *copy_ = tmp3; tmp3 = copy_; }
+            add_fx2(tmp3[i].start, snd_buff_ptr[i].end, vol, snd_info_ptr[file].stereo);
+            return r;
+        }
     }
-    i = get_free_snd_buff();
+    tmp2 = get_free_snd_buff();
+    i = tmp2;
     if (i != -1) {
+        do { } while (0);
         snd_info_ptr[file].n++;
         snd_buff_ptr[i].avail = 0;
         snd_buff_ptr[i].file = file;
@@ -290,6 +309,9 @@ int add_sound_fx(short file, unsigned char vol, unsigned char stereo)
             add_fx2(snd_buff_ptr[i].start, snd_buff_ptr[i].end, vol, snd_info_ptr[file].stereo);
         } else {
             s = snd_buff_ptr[i].start;
+            { char *copy_ = s; s = copy_; }
+            { char *copy_ = s; s = copy_; }
+            { char *copy_ = s; s = copy_; }
             if (busy_fx(s, snd_buff_ptr[i].end)) {
                 if (vol > get_vol_fx2(snd_buff_ptr[i].start))
                     set_vol_fx2(snd_buff_ptr[i].start, vol);
@@ -334,21 +356,24 @@ int add_stereo_sound_fx(short file, unsigned char vol, unsigned char stereo, uns
                         unsigned char fifth)
 {
     int i;
+    char *s;
+    snd_info *si;
 
     if (file < 0 || file >= max_snd_info_ptr)
         return 0xbc4;
     if (!check_free_fx())
         return 0;
     i = check_snd_buff(file);
+    si = &snd_info_ptr[file];
     if (i != -1) {
         snd_info_ptr[file].n++;
         if (stereo && busy_fx(snd_buff_ptr[i].start, snd_buff_ptr[i].end)) {
             if (vol > get_vol_fx2(snd_buff_ptr[i].start))
-                set_vol_fx2(snd_buff_ptr[i].start, vol);
+                set_vol_fx2(s = snd_buff_ptr[i].start, vol);
             return 0;
         }
         add_stereo_fx(snd_buff_ptr[i].start, snd_buff_ptr[i].end, vol,
-                      snd_info_ptr[file].stereo, fourth, fifth);
+                      si->stereo, fourth, fifth);
         return 0;
     }
     i = get_free_snd_buff();
@@ -368,7 +393,7 @@ int add_stereo_sound_fx(short file, unsigned char vol, unsigned char stereo, uns
             return 0;
         }
         add_stereo_fx(snd_buff_ptr[i].start, snd_buff_ptr[i].end, vol,
-                      snd_info_ptr[file].stereo, fourth, fifth);
+                      si->stereo, fourth, fifth);
         return 0;
     }
     i = get_infreq_snd_buff();
@@ -385,7 +410,7 @@ int add_stereo_sound_fx(short file, unsigned char vol, unsigned char stereo, uns
         return 0x7d0;
     }
     add_stereo_fx(snd_buff_ptr[i].start, snd_buff_ptr[i].end, vol,
-                  snd_info_ptr[file].stereo, fourth, fifth);
+                  si->stereo, fourth, fifth);
     return 0;
 }
 

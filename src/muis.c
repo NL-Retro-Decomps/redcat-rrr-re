@@ -113,6 +113,7 @@ int muis_tick(short n)
         if (go) {
             switch (want) {
             case 0:
+                bodies[n].vy = bodies[n].vy;    /* 14 -> 12 rows (decomp-permuter, in place): no-op store */
                 stats[bodies[n].stats].f24 = 0;
                 break;
             case 3:

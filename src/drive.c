@@ -62,7 +62,9 @@ int player_tick(short n)
 {
     int hz;
     short k;
-    unsigned f, want;
+    unsigned f;
+    int new_var;
+    unsigned want;
     int t, vv, m, d, go, h, g, tmp1, tmp2;
 
     want = 0;
@@ -101,7 +103,7 @@ int player_tick(short n)
     if (key_forward || key_back || key_left || key_right)
         v55fe0 = 1;
     if (abs((bodies[0].x >> 16) - (waypoint0[waypoint_index0].x >> 16))
-            + abs((bodies[0].y >> 16) - (waypoint0[waypoint_index0].y >> 16)) < 0x78) {
+            + abs((bodies[0].y >> 16) - (new_var = waypoint0[waypoint_index0].y >> 16)) < 0x78) {
         if (!finished0 && waypoint_count0 - 1 > waypoint_index0)
             waypoint_index0++;
     }
