@@ -51,9 +51,14 @@
    that movsx is a WCC choice none of these shapes reaches. Nothing below 24. */
 int muis_tick(short n)
 {
+    int m;
+    int h;
+    int go;
+    int y;
+    unsigned f;
+    int d;
     short k;
-    int d, m, h, go;
-    unsigned want, f;
+    unsigned want;
 
     bodies[n].f1c = 0;
     sprites[objects[n].sprite].mode = 1;
@@ -73,7 +78,7 @@ int muis_tick(short n)
     if (lights_done) {
         if (!finished4) {
             if (abs((bodies[4].x >> 16) - (waypoint4[waypoint_index4].x >> 16))
-                    + abs((bodies[4].y >> 16) - (waypoint4[waypoint_index4].y >> 16)) < 0x28) {
+                    + abs((y = waypoint4[waypoint_index4].y >> 16) - (bodies[4].y >> 16)) < 0x28) {
                 ai_waypoint_action(n, waypoint_index4);
                 if (!finished4 && waypoint_count4 - 1 > waypoint_index4)
                     waypoint_index4++;
@@ -81,7 +86,7 @@ int muis_tick(short n)
             if (!ai_unstick(n)) {
                 h = get_obj_2_pos_direction(4, waypoint4[waypoint_index4].x,
                                           waypoint4[waypoint_index4].y);
-                if (h != stats[bodies[n].stats].heading && h != -1)
+                if (h - stats[bodies[n].stats].heading && h != -1)
                     stats[bodies[n].stats].heading =
                         turn_tbl[h][stats[bodies[n].stats].heading];
             }
@@ -113,15 +118,13 @@ int muis_tick(short n)
         if (go) {
             switch (want) {
             case 0:
-                bodies[n].vy = bodies[n].vy;    /* 14 -> 12 rows (decomp-permuter, in place): no-op store */
                 stats[bodies[n].stats].f24 = 0;
                 break;
             case 3:
                 bodies[n].speed += d << 4;
-                want = 3;               /* 21 -> 16 rows (decomp-permuter, in place): a no-op store, want is 3 in this arm */
+                want = 3;
                 stats[bodies[n].stats].f24 = want;
                 stats[bodies[n].stats].boosts--;
-
                 break;
             }
         } else {
@@ -129,9 +132,12 @@ int muis_tick(short n)
             if (f <= 0) {
                 if (v56018) {
                     if (bodies[n].speed < stats[bodies[n].stats].top_speed) {
-                        if (bodies[n].speed < 0x20000)
-                            play_fx(7, abs((bodies[0].x >> 16) - (bodies[n].x >> 16))
+                        if (bodies[n].speed < 0x20000) {
+                            int x_ = bodies[n].x >> 16;
+                            { int c_ = x_; x_ = c_; }
+                            play_fx(7, abs(x_ - (bodies[0].x >> 16))
                                        + abs((bodies[n].y >> 16) - (bodies[0].y >> 16)));
+                        }
                         v71ddc++;
                         bodies[n].speed += d;
                         if (v71ddc > 3) {
@@ -147,11 +153,9 @@ int muis_tick(short n)
                 if (v56024)
                     stats[bodies[n].stats].heading =
                         (stats[bodies[n].stats].heading + 1) & m;
-                if (v56020) {
+                if (v56020)
                     stats[bodies[n].stats].heading =
                         (stats[bodies[n].stats].heading + m) & m;
-                    m = 0x1f;           /* 16 -> 15 (decomp-permuter, in place): m is 0x1f already */
-                }
             }
         }
     } else if (wait4)
@@ -206,9 +210,12 @@ int muis_tick(short n)
         h = 0;
     objects[n].frame = stats[bodies[n].stats].heading + h;
     k = animset[objects[n].anim].steps[objects[n].frame].frame;
+    { short c_ = k; k = c_; }
     objects[n].x = (short)(bodies[n].x >> 16) - frames[k].f8 - 16;
-    /* 24 -> 21 rows (decomp-permuter): z >> 16 as two shifts, the same value */
-    objects[n].y = (bodies[n].y >> 16) - ((bodies[n].z >> 3) >> 13) - frames[k].fa;
+    {
+        int z_ = bodies[n].z >> 16;
+        objects[n].y = (short)((bodies[n].y >> 16) - z_) - frames[k].fa;
+    }
     return 0;
 }
 
