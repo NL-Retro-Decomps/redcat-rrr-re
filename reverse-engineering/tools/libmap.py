@@ -138,6 +138,8 @@ def main():
     owner = {}
     order = {'libmatch': 0, 'reken': 1, 'rkleur': 2, 'topo': 3, 'smacker': 4}
     for s, e, c, n, src in sorted(spans, key=lambda t: order[t[4]]):
+        if s in owner and owner[s][0] == c and owner[s][1] == n:
+            continue            # same function already claimed by a higher-priority source (avoid trailing-padding fragments)
         for a in range(s, e):
             owner.setdefault(a, (c, n, src))
     # unmatched bytes in a function whose strings name a Davilex source file
