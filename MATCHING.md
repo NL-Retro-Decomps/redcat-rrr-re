@@ -198,6 +198,19 @@ commit as the code that adds a MATCH, and only after `src/check.sh` shows the co
 
 Levers seen so far (add to this list when one produces a MATCH):
 
+- **Block-local + `copy_` on an oracle-named temporary (including call expressions).** When the
+  allocator oracle (`grind.alloc`) says a single temporary's savings needs `+1` or `+2` to reach 0
+  rows, wrapping that expression in a block-local with a single `{ T c_ = v_; v_ = c_; }` copy
+  raises its savings with zero extra bytes emitted: `bull_tick` 0x12826 matched (9 -> 0 rows) with
+  `{ int v_ = fixmul(0x4000, abs(bodies[n].vz)) + 0x4000; { int c_ = v_; v_ = c_; } bodies[n].vz -=
+  v_; }` (giving conflict 82 / `t259` its +2 savings, which also produced WCC's `mov eax,ebx; ...;
+  xor eax,ebx` `return 0` tail automatically), and `muis_crash_tick` 0x1a42a matched (5 -> 0 rows)
+  with `int v_ = n;` + 1 copy block across its `else`-arm stores plus `{ struct object *p_ =
+  objects; p_[v_].frame = 2; }`. Always check `objmatch.py` when `fndiff` hits 0 rows: `fndiff`
+  masks branch targets as `@`, so both functions still had a 1-byte `je` displacement diff until
+  their brake `if` (`v55ffc`/`v5601c`) was nested inside their throttle `if` (`v55ff8`/`v56018`)
+  (CONFIRMED 2026-12-22).
+
 - **A tail that other functions jump into must change in all of them at once.** dropped2_tick
   0x178f6 sat at 2 rows for three weeks, and four grind jobs found a "1-row" candidate that shrank it
   to 570 B and broke seven neighbours. givereg.py named the choice (one temp, ESI vs EDI tied at

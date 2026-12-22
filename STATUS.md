@@ -18,6 +18,18 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-22: bull_tick 0x12826 and muis_crash_tick 0x1a42a MATCH - baseline 513 -> 515.**
+   142 of 147 game C (96.6%), 373 of 375 src/lib/, 0 WRONG, DATA 22269/23161; only 5 C near misses
+   left (`player_tick` 8, `muis_tick` 13, `player_crash_tick` 37, `add_sound_fx` 15,
+   `add_stereo_sound_fx` 72). Both matched from the same two findings: (1) a block-local with 1
+   `copy_` block on the allocator oracle's target temporary (`bull_tick`: `v_ = fixmul(...) + 0x4000`
+   for conflict 82 / `t259`, 9 -> 0 fndiff rows, confirming `xor eax,ebx` at 0x130ec is WCC's own
+   `return 0` peephole; `muis_crash_tick`: `int v_ = n;` with 1 copy + `{ struct object *p_ = objects;
+   p_[v_].frame = 2; }` in the `else` arm, 5 -> 0 fndiff rows); (2) both still differed by 1 byte
+   (`je` displacement, masked by fndiff) because all four AI ticks (`bull_crash_tick`, `bull_tick`,
+   `muis_crash_tick`, `muis_tick`) nest their brake `if` (`v55ffc`/`v5601c`) INSIDE their throttle
+   `if` (`v55ff8`/`v56018`).
+
 0. **2026-12-21: mod_init_tables 0x2a281 MATCH - baseline 512 -> 513.** src/lib/audio.c, 11 bytes,
    audio.c now 13 of 13 MATCH (no LAYOUT near misses left). Defining readjust_pitch before
    mod_init_tables puts readjust_pitch's `ret` ahead of create_step_table's on WCC's LIFO RetList
