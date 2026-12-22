@@ -213,6 +213,10 @@ Levers seen so far (add to this list when one produces a MATCH):
   has it in the register. `muis_tick` 0x130f8: 10 -> 3 at the waypoint test, and the same lever in its
   tail (MATCH 2026-12-22). Reusing a dead variable as the holder and moving one declaration can matter
   where a fresh local adds rows elsewhere; the first `abs()` of a sum may want a local of its own.
+  C leaves the order inside `(vb = b, ...) - vb` open; Watcom does the deeper side first (the matched
+  bytes show it), another compiler may not, so don't copy this form into `port/`.
+  grind's targeted search makes these edits since 2026-12-22: `bump` (this lever; it finds
+  muis_tick's 10 -> 3 in one edit) and `loads` ("Pointer lookups" below; player_tick 7 -> 3 in one).
 - **Score each site, not only the function.** [generic] Split fndiff's rows by address range (head,
   each site, tail). An edit that fixes its site and breaks another is a base to build on, but its
   total hides that: `muis_tick`'s winning tail form scored 7 against a base of 3.

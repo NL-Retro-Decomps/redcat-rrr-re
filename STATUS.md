@@ -29,7 +29,7 @@ Short: where the project stands, and what is next. History is in git; no diary.
    `player_crash_tick` 34 (2 more functions are assembly). Check: `src/check.sh 2>&1 | grep -c ' MATCH at'` = 518.
    Mutations that fail it: `animset[an].steps[fr]` without the `set`/`steps` locals (4 rows), the plain y line without `dy`'s
    copy (6 rows). Both levers are in MATCHING.md section 5; muis_tick's 3 rows at 0x138ca are the same y line,
-   so try the `dy` form there first (LIKELY, not tested).
+   so the `dy` form was tried there first: it does not work as is (13 rows or more); see muis_tick's item above.
 
 0. **2026-12-22: add_sound_fx 0x1e73d MATCH - baseline 516 -> 517 (`src/lib/` 375/375 = 100.0% MATCH!).**
    142 of 147 game C (96.6%), **375 of 375 `src/lib/` (100%)**, 0 WRONG, DATA 22269/23161; only **3**
