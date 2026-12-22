@@ -18,46 +18,26 @@
    by how fast the body is rising or falling (0x20/0x40 climbing, 0x60/0x80 falling) instead of a
    frame from the heading. The boost limit is 0x1a0000, not Snitch's wreck 0x170000.
 
-   differs: 15 rows since 2026-12-07 (z >> 3 >> 13, want = 3 in its own case-3 arm, m = 0x1f after the v56020 turn; was 24 -> 21 -> 16), 2036 of 2037 bytes. The frame map already equals the game's (`stackmap.py`: frame
-   0xc, slots [esp], [esp+4], [esp+8], no hole); 14 of the 24 rows are homes and the other 10 sit at
-   four sites - the heading test (the game's `mov ebx,edx; sub ebx,[eax+@]` at 0x1327b), play_fx's
-   first abs (0x13446), the index chain of the turn_tbl store (0x13266-0x1329a) and the tail's y
-   difference, where the game keeps the `movsx edx,dx` of 0x138cd that WCC drops for us. All fourteen
-   spellings that fix one site cost many rows elsewhere (.work/scratch/muis_tick/gen.py): the
-   arithmetic heading test gives 86/95/119 depending on spelling (it shrinks the frame to 8 and moves
-   `m` into EBP), the `(short)` cast on the y difference gives 76, and mirroring play_fx's first abs
-   gives 29. So the heading test stays `h != ...` and the y line stays uncast: 24 rows is the
-   knife-edge where the whole function's allocation lines up. src/nearmiss.txt.
-
-   2026-11-28, 24 more in-module variants (.work/pi/mt/v.py, v2.py, control 24): the GOTCHAS
-   stats-index holder (`s = bodies[n].stats`, shared over the damage/fuel pair, over the heading
-   block, over the f24 sites, over the frame store) costs 91-170 - the lever that took
-   dropped2_tick 16 -> 2 does NOT apply here (CONFIRMED); a local for the turn_tbl index 127, a
-   local for bodies[n].speed 59; both switch arm orders (want 49, f24 39), the vz h-chain arm order
-   37, the !finished4 arm swap 156, the top_speed test mirrored 46, the second play_fx abs mirrored
-   28, `int k` 92 / `unsigned short k` 25 (so `short k`, CONFIRMED). Tail site named byte for byte:
-   the game is `mov edx,[y]; mov eax,[z]; sar; sar; sub edx,eax; movsx edx,dx` (0x138b2-0x138cd) and
-   we are `mov eax,[y]; mov edx,[z]; sar; sar; sub eax,edx; mov edx,eax` - its 3-byte movsx against
-   our 2-byte copy is the whole 2036-of-2037-byte gap (CONFIRMED), and no spelling tried gets it:
-   the difference in a `short` local 162, two stores 135, one `(y - z) >> 16` 136 (so the two
-   separate `sar 16` are the game's, CONFIRMED), the fa term before the z term 35, and a `(short)`
-   cast over the whole expression is dropped by WCC (24, byte-identical). Nothing below 24.
-
-   2026-11-28 round 2, 6 more (.work/pi/muis_tick/v.py, control 24; labels yflip, yflip_nocast,
-   yfa_first, yshort_first, ytemp_h, ytemp_d): the game's `sub edx,eax` direction IS reachable - the
-   y line written as `(bodies[n].z >> 16) - (bodies[n].y >> 16)` holds the same 24 rows - but it does
-   not buy the `movsx edx,dx`, and with a `(short)` over it 76, `(short)(y >> 16)` first 75, the fa
-   term first 38, the difference through a `-=` temp in the dead `h` 89 (in `d` 111). SPECULATIVE:
-   that movsx is a WCC choice none of these shapes reaches. Nothing below 24. */
+   MATCH 2026-12-22 (0x130f8, 2037 bytes). What the text depends on (history: src/nearmiss.txt):
+   - the waypoint test computes body - waypoint but reads the waypoint's y first (the game spills it
+     to [esp] at 0x131f2): a comma expression sets `y`, then `body_y` with one copy. The copy emits
+     nothing; it raises body_y's use count, so body_y gets EAX and `y` the stack slot.
+   - the tail's y difference is the same lever: `ty` first, then z in the reused `y` with one copy,
+     which gives y EDX and z EAX. A fresh local for z costs rows.
+   - play_fx's x distance is its own local `dx` (EBX in the game).
+   - the copy of `k`, `want = 3;` and the declaration order are allocator props too: 15, 81 and 2 or
+     more rows without them. */
 int muis_tick(short n)
 {
     int m;
-    int h;
     int go;
     int y;
+    int body_y;
+    int c_;
     unsigned f;
     int d;
     short k;
+    int h;
     unsigned want;
 
     bodies[n].f1c = 0;
@@ -78,7 +58,7 @@ int muis_tick(short n)
     if (lights_done) {
         if (!finished4) {
             if (abs((bodies[4].x >> 16) - (waypoint4[waypoint_index4].x >> 16))
-                    + abs((y = waypoint4[waypoint_index4].y >> 16) - (bodies[4].y >> 16)) < 0x28) {
+                    + abs((y = waypoint4[waypoint_index4].y >> 16, body_y = bodies[4].y >> 16, c_ = body_y, body_y = c_) - y) < 0x28) {
                 ai_waypoint_action(n, waypoint_index4);
                 if (!finished4 && waypoint_count4 - 1 > waypoint_index4)
                     waypoint_index4++;
@@ -133,10 +113,9 @@ int muis_tick(short n)
                 if (v56018) {
                     if (bodies[n].speed < stats[bodies[n].stats].top_speed) {
                         if (bodies[n].speed < 0x20000) {
-                            int x_ = bodies[n].x >> 16;
-                            { int c_ = x_; x_ = c_; }
-                            play_fx(7, abs(x_ - (bodies[0].x >> 16))
-                                       + abs((bodies[n].y >> 16) - (bodies[0].y >> 16)));
+                            int dx = abs((bodies[n].x >> 16) - (bodies[0].x >> 16));
+
+                            play_fx(7, dx + abs((bodies[n].y >> 16) - (bodies[0].y >> 16)));
                         }
                         v71ddc++;
                         bodies[n].speed += d;
@@ -213,8 +192,8 @@ int muis_tick(short n)
     { short c_ = k; k = c_; }
     objects[n].x = (short)(bodies[n].x >> 16) - frames[k].f8 - 16;
     {
-        int z_ = bodies[n].z >> 16;
-        objects[n].y = (short)((bodies[n].y >> 16) - z_) - frames[k].fa;
+        int ty = bodies[n].y >> 16, c_;
+        objects[n].y = (short)(ty - (y = bodies[n].z >> 16, c_ = y, y = c_)) - frames[k].fa;
     }
     return 0;
 }

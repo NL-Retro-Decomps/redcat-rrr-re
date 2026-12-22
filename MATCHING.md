@@ -205,6 +205,17 @@ Levers seen so far (add to this list when one produces a MATCH):
   allocator oracle on that text still reports 0 rows, because its forced spill reorders the loads.
   Put the holder and its copy on the whole expression, inside it with commas: `(short)(dy = a - b,
   c_ = dy, dy = c_)`. That raises the use count without moving a load.
+- **Bump the operand that must win the register, and keep the load order with a comma.** [generic]
+  When the game computes `a - b` but reads b first, write `(vb = b, va = a, c_ = va, va = c_) - vb`: the
+  subtraction keeps its direction, b is loaded first and a's one copy (no code) allocates it before b.
+  To read a first and favour b: `va = a; va - (vb = b, c_ = vb, vb = c_)`. Which operand to bump is in
+  `givereg.py`: look for the one that shows `MEMORY`, or comes later than its rival, where the game
+  has it in the register. `muis_tick` 0x130f8: 10 -> 3 at the waypoint test, and the same lever in its
+  tail (MATCH 2026-12-22). Reusing a dead variable as the holder and moving one declaration can matter
+  where a fresh local adds rows elsewhere; the first `abs()` of a sum may want a local of its own.
+- **Score each site, not only the function.** [generic] Split fndiff's rows by address range (head,
+  each site, tail). An edit that fixes its site and breaks another is a base to build on, but its
+  total hides that: `muis_tick`'s winning tail form scored 7 against a base of 3.
 - **Pointer lookups: name the steps in the game's load order.** `k = animset[an].steps[fr].frame` lists
   the scaled index before the `steps` load whatever the operand order in C (pointer + int is
   normalised). Locals for each load, in the order of the game's instructions (`an`, `set = animset`, `fr`,

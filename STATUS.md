@@ -18,6 +18,12 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-22: muis_tick 0x130f8 MATCH - baseline 518 -> 519.** 144 of 147 game C (98.0%), 375 of 375
+   `src/lib/`, 0 WRONG, DATA 22269/23161. **1** C near miss left in `RRR.EXE`: `player_crash_tick` 34 rows (the other 2
+   functions are assembly). Check: `src/check.sh 2>&1 | grep -c ' MATCH at'` = 519. Mutations that fail it: dropping the copy
+   of `body_y` in the waypoint test (21 rows) or of `y` in the tail (20 rows).
+   Next for player_crash_tick: its waypoint test and tail y line are the same C; try the two levers there (not tested).
+
 0. **2026-12-22: player_tick 0x11eb5 MATCH - baseline 517 -> 518.** 143 of 147 game C (97.3%), 375 of 375
    `src/lib/`, 0 WRONG, DATA 22269/23161. **2** C near misses left in `RRR.EXE`: `muis_tick` 10,
    `player_crash_tick` 34 (2 more functions are assembly). Check: `src/check.sh 2>&1 | grep -c ' MATCH at'` = 518.
