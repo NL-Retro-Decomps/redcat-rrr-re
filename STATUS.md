@@ -18,6 +18,20 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-22: add_stereo_sound_fx 0x1e9a8 MATCH - baseline 515 -> 516.**
+   142 of 147 game C (96.6%), 374 of 375 src/lib/, 0 WRONG, DATA 22269/23161; only 4 C near misses
+   left (`player_tick` 8, `muis_tick` 13, `add_sound_fx` 15, `player_crash_tick` 34 / 2037 B).
+   `add_stereo_sound_fx` matched (603 B, 100% clean C, no temps/hacks) from two CFG fixes: (1)
+   splitting `if (stereo && busy_fx(...))` into `if (stereo) { if (!busy_fx(...)) add_stereo_fx(...);
+   else if (vol > ...) set_vol_fx2(...); } else { add_stereo_fx(...); }` in both arms (72 -> 12 -> 0
+   fndiff rows, eliminating the `push edi` save of `short file` and shrinking `sub esp, 0x10` ->
+   `0xc`); (2) wrapping the body in `if (check_free_fx()) { ... } return 0;` instead of early
+   `if (!check_free_fx()) return 0;` so `0x1e9d8: je` targets `0x1eb8c: xor eax, eax` instead of
+   skipping it (+50 byte diff). Also fixed the old speculative 6-param comment: it genuinely takes 5
+   params (`short file, unsigned char vol, unsigned char stereo, unsigned char left, unsigned char
+   right`, `ret 4`). `player_crash_tick` also improved 38 -> 34 rows (exact 2037 B) via
+   `{ struct object *p = objects; p[n].frame = 2; }` and is currently grinding on `grindmachine`.
+
 0. **2026-12-22: bull_tick 0x12826 and muis_crash_tick 0x1a42a MATCH - baseline 513 -> 515.**
    142 of 147 game C (96.6%), 373 of 375 src/lib/, 0 WRONG, DATA 22269/23161; only 5 C near misses
    left (`player_tick` 8, `muis_tick` 13, `player_crash_tick` 37, `add_sound_fx` 15,

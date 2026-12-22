@@ -198,6 +198,19 @@ commit as the code that adds a MATCH, and only after `src/check.sh` shows the co
 
 Levers seen so far (add to this list when one produces a MATCH):
 
+- **Split `if (a && b) { X; return K; } Y;` into nested `if (a) { if (!b) Y; else X; } else Y;` and
+  wrap early `if (!cond) return 0;` guards in `if (cond) { ... } return 0;`.** Even when WCC
+  tail-merges the two `Y` copies back into one block, putting `Y` inside `if (!b)` changes the CFG
+  and live-range graph before register allocation: `add_stereo_sound_fx` 0x1e9a8 went 72 -> 12 -> 0
+  fndiff rows (629 -> 603 B, 100% clean C, eliminating the `push edi` save of `short file` and
+  shrinking the frame `sub esp, 0x10` -> `sub esp, 0xc`) from writing `if (stereo) { if (!busy_fx(..))
+  add_stereo_fx(..); else if (vol > ..) set_vol_fx2(..); } else { add_stereo_fx(..); }` in both arms.
+  Its final 1-byte `+50` diff (`je 0x1eb8e` skipping `xor eax, eax` vs the game's `je 0x1eb8c`
+  hitting `xor eax, eax`) was resolved by wrapping the body in `if (check_free_fx()) { ... } return 0;`
+  instead of `if (!check_free_fx()) return 0;` — when `cond` is already 0 in `eax` on the false
+  branch, WCC optimizes the early `return 0` to jump past `xor eax, eax`, whereas the wrapped form
+  falls through/jumps to the shared `xor eax, eax` return (CONFIRMED 2026-12-22).
+
 - **Block-local + `copy_` on an oracle-named temporary (including call expressions).** When the
   allocator oracle (`grind.alloc`) says a single temporary's savings needs `+1` or `+2` to reach 0
   rows, wrapping that expression in a block-local with a single `{ T c_ = v_; v_ = c_; }` copy
