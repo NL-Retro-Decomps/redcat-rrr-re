@@ -65,7 +65,7 @@ int player_tick(short n)
     unsigned f;
     int new_var;
     unsigned want;
-    int t, vv, m, d, go, h, g, tmp1, tmp2;
+    int t, vv, m, d, go, h, g, tmp1;
 
     want = 0;
     key_forward = 0;
@@ -113,16 +113,9 @@ int player_tick(short n)
             stats[bodies[n].stats].f24 = 0;
             break;
         case 3:
-            {
-                int val1 = d << 4;
-                { int copy_ = val1; val1 = copy_; }
-                { int copy_ = val1; val1 = copy_; }
-                { int copy_ = val1; val1 = copy_; }
-                bodies[n].speed += val1;
-                stats[bodies[n].stats].f24 = want;
-            }
+            bodies[n].speed += d << 4;
+            stats[bodies[n].stats].f24 = want;
             stats[bodies[n].stats].boosts--;
-
             break;
         }
     } else if (!finished0) {
@@ -154,7 +147,7 @@ int player_tick(short n)
             } else
                 v55fcc = 0;
             if (v55fe0) {
-                if (bodies[n].speed <= (tmp2 = stats[bodies[n].stats].top_speed)) {
+                if (bodies[n].speed <= stats[bodies[n].stats].top_speed) {
                     if (bodies[n].speed < 0x3333)
                         play_fx(15, 0);
                     bodies[n].speed += d;
@@ -202,8 +195,11 @@ int player_tick(short n)
     }
     g = ground_check(n);
     bodies[n].z += bodies[n].vz;
-    if (bodies[n].vz > -0x140000)
-        bodies[n].vz -= fixmul(0x4000, abs(bodies[n].vz)) + 0x4000;
+    if (bodies[n].vz > -0x140000) {
+        int v_ = fixmul(0x4000, abs(bodies[n].vz)) + 0x4000;
+        { int c_ = v_; v_ = c_; }
+        bodies[n].vz -= v_;
+    }
     if ((g * 1000) << 16 > bodies[n].z) {
         bodies[n].vx -= fixmul(bodies[n].vx, 0x2666);
         bodies[n].vy -= fixmul(bodies[n].vy, 0x2666);
@@ -257,9 +253,15 @@ int player_tick(short n)
     } else
         hz = 0;
     objects[n].frame = stats[bodies[n].stats].heading + hz;
-    k = animset[objects[n].anim].steps[objects[n].frame].frame;
+    {
+        int an = objects[n].anim;
+        k = animset[an].steps[objects[n].frame].frame;
+    }
     objects[n].x = (short)(bodies[n].x >> 16) - frames[k].f8 - 16;
-    objects[n].y = (short)(((int)(char *)(bodies[n].y >> 16)) - ((int)(char *)(bodies[n].z >> 16))) - frames[k].fa;
+    {
+        int z_ = bodies[n].z >> 16;
+        objects[n].y = (short)((bodies[n].y >> 16) - z_) - frames[k].fa;
+    }
     return 0;
 }
 
