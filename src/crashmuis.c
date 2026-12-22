@@ -178,10 +178,10 @@ int muis_crash_tick(short n)
                         v71ddc = 0;
                     }
                 }
-            }
-            if (v5601c) {
-                if (bodies[n].speed > -0x40000)
-                    bodies[n].speed -= d;
+                if (v5601c) {
+                    if (bodies[n].speed > -0x40000)
+                        bodies[n].speed -= d;
+                }
             }
             if (v56024)
                 stats[bodies[n].stats].heading = (stats[bodies[n].stats].heading + 1) & m;
@@ -200,10 +200,15 @@ int muis_crash_tick(short n)
         bodies[n].vx = fixmul(bodies[n].speed, cos_tbl[stats[bodies[n].stats].heading]);
         bodies[n].vy = fixmul(bodies[n].speed, sin_tbl[stats[bodies[n].stats].heading]);
     } else {
-        bodies[n].vx = 0;
-        bodies[n].vy = 0;
-        bodies[n].speed = 0;
-        objects[n].frame = 2;
+        int v_ = n;
+        { int c_ = v_; v_ = c_; }
+        bodies[v_].vx = 0;
+        bodies[v_].vy = 0;
+        bodies[v_].speed = 0;
+        {
+            struct object *p_ = objects;
+            p_[v_].frame = 2;
+        }
     }
     bodies[n].z += bodies[n].vz;
     if (bodies[n].vz > -0x140000)

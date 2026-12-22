@@ -704,7 +704,11 @@ initializer order 55, ww clamp block first 68. Nothing below 51, so the C stays.
    last drops its slot into the temporary band ([esp+0xc], 75 rows) while declaring it before `x1`
    puts `x1` in a register (84): the two bands are separate and no order reaches the game's numbering
    (see the differs note in src/racer.c). ON: 2026-11-28 7 variants (hmove, boxrev, boxyx, corners, inlinex, declsplit, decllast), best 5 rows (control; boxrev, inlinex and declsplit also 5), SKIP: only the h/x1 stack slots - the game keeps h at [esp+0x10] and x1 at [esp+0x14] (0x14371, 0x1440b), ours the other way round, and nothing else differs (550 = 550 bytes, 71 -> 5); ~5000 in-module declaration orders incl. h moved into the corner tail always move a slot or flip x1 to a register - see the differs note in src/racer.c; 2026-11-26 another ~4300 (merged/split locals, inner-block declarations, inline x1/h, extra holders, module neighbours, types, corner and comparison orders, .work/probe/ht3-hta): none below 5
-6 0x1a42a muis_crash_tick  OPEN (ON2): 2026-11-28 22 variants (fxexact_redef, fxexact2, fxplain2,
+0 0x1a42a muis_crash_tick  MATCH 2026-12-22 (src/crashmuis.c, baseline 514 -> 515): 1877 bytes, all
+   fixups agree. Two fixes off the 5-row base: (1) in the `else` arm of `if (!finished4)`, `int v_ = n;`
+   with 1 copy block for all 4 stores plus `{ struct object *p_ = objects; p_[v_].frame = 2; }` flips the
+   EAX/EDX mirror (5 -> 0 fndiff rows, 1877 B); (2) `if (v5601c)` nested inside `if (v56018)` (same as
+   bull_tick / bull_crash_tick) fixes the last byte (+784 `je 0x1a7a4` vs `je 0x1a77c`). Was: OPEN (ON2): 2026-11-28 22 variants (fxexact_redef, fxexact2, fxplain2,
    fxnomod2, fxecx2, ifswap, ifpos, deadlocal, nintelse, zafter, r_eax_edx, r_exact_eax_edx,
    r_edx_ecx, r_edx_ebx, r_all, r_exact_all, r_pure, r_notpure, l_eax_edx, l_edx_ecx,
    l_exact_edx_ebx, l_pure), best 6 rows (control; fxexact2, fxplain2, fxnomod2, ifswap, deadlocal,
