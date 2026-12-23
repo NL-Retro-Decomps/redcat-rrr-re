@@ -628,6 +628,14 @@ cos_sin_init_frames.txt`, 2026-11-27).
 - [generic] **`givereg.py` and `regswap.py` also take src/reken/*.c** (the program follows from the included header).
   Read which conflict takes the register first: in genereerminussom the table index took EBX because `getal[0]` was
   assigned too late to conflict with it.
+- [generic] **A test that can never be true still leaves traces.** `if (n < 0) t[n] = n;` with an unsigned char n
+  compiles to nothing, but the index before it becomes `mov ebx,edx; shl ebx,2; mov [ebx+t],eax` instead of
+  `mov [edx*4+t],eax` (REKEN genereerminussomm3, 8 -> 0 rows). Suspect one when a lone `shl` replaces a scaled index; what the
+  dead arm does matters (`= n` matches, `= 0` misses the copy).
+- [generic] **`cmp r,1; jb; jbe; jmp` for a switch on 0 and 1 means a third case**, here an empty `case 2: break;`
+  (showkaartjes). With two cases Watcom tests 0 and then 1.
+- [generic] **Vary independent functions of a module in the same compile** and score each apart: one search of 150
+  compiles solved three of module3.c's functions at once, two by the order of the locals alone.
 - [generic] **One local reused for two jobs keeps the size right.** REKEN's handleform is 20 bytes short with a variable
   each for the old cursor place and the old field, and the right size with one `old`. When a near miss has the wrong
   length and every order of the locals gives the same best score, merge or split locals before more orders.
