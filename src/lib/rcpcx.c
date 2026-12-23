@@ -32,15 +32,15 @@
    no argument and returns a BIOS-tick based count in EAX (0x32171 `xor ah,ah; int 0x1a`), STALL.ASM's
    takes one count pushed (0x321f7 `mov ecx,[ebp+8]`) and returns nothing (0x321f7 `mov ecx,[ebp+8]`, `jecxz`). SPECULATIVE names. */
 extern void __cdecl fg_setdacs(int colour, int n, void *rgb);   /* 0x3211f, __cdecl (pal.c) */
-extern int  fn_3215d(void);                             /* Fastgraph MEASURE.ASM */
-extern void __cdecl fn_321f4(int n);                            /* Fastgraph STALL.ASM */
+extern int  fg_measure(void);                             /* Fastgraph MEASURE.ASM */
+extern void __cdecl fg_stall(int n);                            /* Fastgraph STALL.ASM */
 extern void __cdecl fg_makepcx(int x0, int x1, int y0, int y1, char *name);  /* 0x20d1f, MAKEPCX.ASM */
 extern void __cdecl fg_makegif(int x0, int x1, int y0, int y1, char *name);  /* 0x322bb, MAKEGIF.ASM */
 
 /* The game's own screen geometry (src/rrr.h 199-248): the buffer plus its two shorts. Declared
    byte-pointed here because rcpcx.c does arithmetic on it and Watcom rejects `void *` arithmetic. */
-extern short screen_w, screen_h;                        /* 0x7f95e, 0x7f962 */
-extern unsigned char *screen_buf;                       /* 0x7f954 */
+extern short scr_x_size, scr_y_size;                        /* 0x7f95e, 0x7f962 */
+extern unsigned char *xvga_screen;                       /* 0x7f954 */
 
 /* src/rrr.h's `palette[256][3]`, the game's own DAC mirror. */
 unsigned char palette[768];                             /* 0x7fd38 */
@@ -72,7 +72,7 @@ int image_bytes;                                       /* 0x80040 */
 extern int mouse_on;                                          /* 0x80cf8, REKEN mouse.c `_mouse_on` */
 extern void set_bk_mouse(void);                               /* 0x29790 */
 extern void get_bk_mouse(void);                               /* 0x297c1 */
-extern void rc_error(char *fmt, ...);                         /* 0x1be78 */
+extern void fatal_exit(char *fmt, ...);                         /* 0x1be78 */
 extern void debugmsg(char *fmt, ...);                         /* 0x1f063 */
 extern void xvga_do_screen_update(void);                      /* 0x1f604, rctools.c */
 extern FILE *xvga_src_fopen(char *name);                      /* 0x22c71, fileio.c */
@@ -100,7 +100,7 @@ void xvga_set_palette(unsigned char *rgb, int n, int colour)
    MEASURE.ASM runs first of all (0x232a7) and its count is divided by 4 (0x232cc-0x232d6: `sar/shl/
    sbb/sar`, C's signed /4) and kept in EDI for the STALL call in every round.
    MEASURE.ASM's count is kept raw across the copy (0x232ba `mov edx,eax`) and divided after it, so
-   the source assigns the delay after the memcpy: `delay = fn_3215d(); memcpy(...); delay = delay / 4;`
+   the source assigns the delay after the memcpy: `delay = fg_measure(); memcpy(...); delay = delay / 4;`
    (dividing in the initialiser puts the divide before the copy, 9 rows).
    The fade is driven by one variable EBP that holds 0 and is zeroed once (0x232db `xor ebp,ebp`): it
    supplies the repeat loop's `changed` (0x232dd `mov esi,ebp`), both loop inits (0x232df, 0x232e1),
@@ -123,7 +123,7 @@ void __pascal FADE_AWAY(unsigned char *pal, short colours, short steps)
     int j;
     int delay;
 
-    delay = fn_3215d();
+    delay = fg_measure();
     memcpy(work, pal, 768);
     delay = delay / 4;
     to = 0;
@@ -136,7 +136,7 @@ void __pascal FADE_AWAY(unsigned char *pal, short colours, short steps)
                     work[j]--;
                 }
         xvga_set_palette(work, 256, to);
-        fn_321f4(delay);
+        fg_stall(delay);
     } while (changed);
 }
 
@@ -158,7 +158,7 @@ void __pascal FADE_IN(unsigned char *pal, short colours, short steps)
     short j;
     int delay;
 
-    delay = fn_3215d();
+    delay = fg_measure();
     memset(work, 0, 768);
     delay = delay / 4;
     do {
@@ -170,7 +170,7 @@ void __pascal FADE_IN(unsigned char *pal, short colours, short steps)
                     work[j]++;
                 }
         xvga_set_palette(work, 256, 0);
-        fn_321f4(delay);
+        fg_stall(delay);
     } while (changed);
 }
 
@@ -205,8 +205,8 @@ int read_pcx_line(unsigned char *dst, FILE *f)
     unsigned char c;
     int cnt;
 
-    if (screen_w * 2 < image_bytes)
-        rc_error("%s(%d) : read_pcx_line out of bounds", "rcpcx.c", 126);
+    if (scr_x_size * 2 < image_bytes)
+        fatal_exit("%s(%d) : read_pcx_line out of bounds", "rcpcx.c", 126);
     memset(dst, 0, image_bytes);
     do {
         c = fgetc(f) & 0xFFu;
@@ -229,8 +229,8 @@ int read_pcx_line2(unsigned char *dst, FILE *f)
     int cnt;
     int b;
 
-    if (screen_w * 2 < image_bytes)
-        rc_error("%s(%d) : read_pcx_line out of bounds", "rcpcx.c", 155);
+    if (scr_x_size * 2 < image_bytes)
+        fatal_exit("%s(%d) : read_pcx_line out of bounds", "rcpcx.c", 155);
     do {
         c = b = fgetc(f);
         if ((c & 0xc0) == 0xc0) {
@@ -275,13 +275,13 @@ void __pascal SET_PCX_PALETTE(short n)
 void __pascal UNPACK_PCX_FILE_SCREEN(FILE *f)
 {
     int i;
-    unsigned char *p = screen_buf;
+    unsigned char *p = xvga_screen;
 
-    if (screen_h <= depth)
-        depth = screen_h;
+    if (scr_y_size <= depth)
+        depth = scr_y_size;
     for (i = 0; i < depth; i++) {
         read_pcx_line(p, f);
-        p += screen_w;
+        p += scr_x_size;
     }
 }
 #else
@@ -289,10 +289,10 @@ void __pascal UNPACK_PCX_FILE_SCREEN(FILE *f)
 {
     int i;
 
-    if (screen_h < depth)
-        depth = screen_h;
+    if (scr_y_size < depth)
+        depth = scr_y_size;
     for (i = 0; i < depth; i++)
-        read_pcx_line(screen_buf + screen_w * i, f);
+        read_pcx_line(xvga_screen + scr_x_size * i, f);
 }
 #endif
 
@@ -303,30 +303,30 @@ void __pascal UNPACK_PCX_FILE_SCREEN(FILE *f)
    no REKEN name to borrow and keeps its placeholder. */
 
 /* The image size rcpcx.c unpacks into: three adjacent dwords at 0x80038/0x8003c/0x80040, here the
-   row count, clamped to the screen height at 0x23555-0x2355e (`if (screen_h <= depth)` - the load
-   comes before the `dec`, so the test is on screen_h itself). REKEN's debug info names exactly three
+   row count, clamped to the screen height at 0x23555-0x2355e (`if (scr_y_size <= depth)` - the load
+   comes before the `dec`, so the test is on scr_y_size itself). REKEN's debug info names exactly three
    data globals for rcpcx.c after its palette - `_depth`, `_width`, `_image_bytes` - adjacent at
    2:0x27028/0x2702c/0x27030 (wdbg.py globals), and the rcpcx.c block here uses three adjacent dwords
-   with the second one clamped against screen_w (0x237a3-0x237ab, in the davilex-diff variant) and the
+   with the second one clamped against scr_x_size (0x237a3-0x237ab, in the davilex-diff variant) and the
    third loaded from the word at 0x7fcfa (0x237b0). STRONGLY SUPPORTED mapping, same order. */
 /* __pascal (src, x, row): unpack PCC rows into the screen buffer at column x, starting at row.
    The row index in the address is `row + i`: WCC strength-reduces that sum into a second counter,
    which is why the bytes have two counters - EBX holds row+i (the param loaded at 0x23563, `inc ebx`
    per round, 0x23572 `imul eax,ebx`) and ECX counts the rounds against the global, re-read at
-   0x23588 every round. `screen_buf + (screen_w * (row + i) + x)` with the inner parentheses is what
+   0x23588 every round. `xvga_screen + (scr_x_size * (row + i) + x)` with the inner parentheses is what
    gives the game's `lea edx,[eax+edi]` + `add eax,edx` (0x23575/0x2357e); the same expression written
-   `screen_buf + screen_w * row + x` with two explicit counters is 11 rows and parenthesising it alone
-   9, `screen_buf + screen_w * (row + i) + x` 3, and no spelling of two explicit counters reaches 0
+   `xvga_screen + scr_x_size * row + x` with two explicit counters is 11 rows and parenthesising it alone
+   9, `xvga_screen + scr_x_size * (row + i) + x` 3, and no spelling of two explicit counters reaches 0
    (24 variants, .work/pi/UNPACK_PCC_FILE_SCREEN v.py/v2.py). Its one caller is 0x23c63, inside the
    davilex-diff row 0x2369f-0x23c7a (E8 scan of the code object). */
 void __pascal UNPACK_PCC_FILE_SCREEN(FILE *src, int x, int row)
 {
     int i;
 
-    if (screen_h <= depth)
-        depth = screen_h - 1;
+    if (scr_y_size <= depth)
+        depth = scr_y_size - 1;
     for (i = 0; i < depth; i++)
-        read_pcx_line(screen_buf + (screen_w * (row + i) + x), src);
+        read_pcx_line(xvga_screen + (scr_x_size * (row + i) + x), src);
 }
 
 /* 0x23595. The 768-byte palette at the end of a PCX file into palette, as 6-bit DAC values. */
@@ -354,9 +354,9 @@ int load_pcc_palette(char *name)
 unsigned char bgetc(unsigned char *buf, int size)
 {
     if (fp_ptr > size)
-        rc_error("read error : fg_ptr %d , size %d", fp_ptr, size);
+        fatal_exit("read error : fg_ptr %d , size %d", fp_ptr, size);
     if (fp_ptr < 0)
-        rc_error("read error : fg_ptr %d , size %d", fp_ptr, size);
+        fatal_exit("read error : fg_ptr %d , size %d", fp_ptr, size);
     return buf[fp_ptr++];
 }
 
@@ -448,22 +448,22 @@ int load_pcx_file(char *name, int flags)
     unsigned char pal[768];
 
     if ((f = xvga_src_fopen(name)) == NULL) {
-        rc_error("%s(%d) : file <%s> could not open", "rcpcx.c", 294, name);
+        fatal_exit("%s(%d) : file <%s> could not open", "rcpcx.c", 294, name);
         return 1000;
     }
     fread(&header, 128, 1, f);
     if (ferror(f)) {
-        rc_error("%s(%d) : file <%s> read/write error <%s>\n", "rcpcx.c", 303, name, sys_errlist[_doserrno]);
+        fatal_exit("%s(%d) : file <%s> read/write error <%s>\n", "rcpcx.c", 303, name, sys_errlist[_doserrno]);
         xvga_src_fclose(f);
         return 1001;
     }
     if ((flags & 1) && header.manufacturer == 10 && header.version == 5) {
         width = header.xmax - header.xmin;
         depth = header.ymax - header.ymin + 1;
-        if (screen_h < depth)
-            depth = screen_h;
-        if (screen_w < width)
-            width = screen_w;
+        if (scr_y_size < depth)
+            depth = scr_y_size;
+        if (scr_x_size < width)
+            width = scr_x_size;
         image_bytes = header.bytes_per_line;
         if (mouse_on)
             set_bk_mouse();
@@ -475,7 +475,7 @@ int load_pcx_file(char *name, int flags)
         xvga_src_fseek(f, -768, SEEK_END);
         fread(pal, 768, 1, f);
         if (ferror(f))
-            rc_error(" %s(%d) : error reading\n", "rcpcx.c", 332);
+            fatal_exit(" %s(%d) : error reading\n", "rcpcx.c", 332);
         for (i = 0; i < 768; i++)
             palette[i] = pal[i] >> 2;
     }
@@ -494,22 +494,22 @@ int load_pcx_file(char *name, int flags)
     FILE *f;
 
     if ((f = xvga_src_fopen(name)) == NULL) {
-        rc_error("%s(%d) : file <%s> could not open", "rcpcx.c", 290, name);
+        fatal_exit("%s(%d) : file <%s> could not open", "rcpcx.c", 290, name);
         return 1000;
     }
     fread(&header, 128, 1, f);
     if (ferror(f)) {
-        rc_error("%s(%d) : file <%s> read/write error <%s>\n", "rcpcx.c", 299, name, sys_errlist[_doserrno]);
+        fatal_exit("%s(%d) : file <%s> read/write error <%s>\n", "rcpcx.c", 299, name, sys_errlist[_doserrno]);
         xvga_src_fclose(f);
         return 1001;
     }
     if ((flags & 1) && header.manufacturer == 10 && header.version == 5) {
         width = header.xmax - header.xmin;
         depth = header.ymax - header.ymin + 1;
-        if (screen_h < depth)
-            depth = screen_h;
-        if (screen_w < width)
-            width = screen_w;
+        if (scr_y_size < depth)
+            depth = scr_y_size;
+        if (scr_x_size < width)
+            width = scr_x_size;
         image_bytes = header.bytes_per_line;
         if (mouse_on)
             set_bk_mouse();
@@ -534,9 +534,9 @@ int load_pcx_file(char *name, int flags)
 /* REKEN 0x20a82. An image without a header, the size of the screen. */
 int load_pcx_chunk(FILE *f)
 {
-    depth = screen_h;
-    width = screen_w;
-    image_bytes = screen_w;
+    depth = scr_y_size;
+    width = scr_x_size;
+    image_bytes = scr_x_size;
     UNPACK_PCX_FILE_SCREEN(f);
     return 0;
 }
@@ -552,7 +552,7 @@ char *load_pcc_file_buffer(char *name, int *w, int *h)
     FILE *f;
 
     if ((f = xvga_src_fopen(name)) == NULL) {
-        rc_error("%s(%d) : file <%s> could not open", "rcpcx.c", 361, name);
+        fatal_exit("%s(%d) : file <%s> could not open", "rcpcx.c", 361, name);
         return NULL;
     }
     fread(&header, 128, 1, f);
@@ -586,7 +586,7 @@ char *load_pcc_file_buffer(char *name, int *w, int *h)
     FILE *f;
 
     if ((f = xvga_src_fopen(name)) == NULL) {
-        rc_error("%s(%d) : file <%s> could not open", "rcpcx.c", 380, name);
+        fatal_exit("%s(%d) : file <%s> could not open", "rcpcx.c", 380, name);
         return NULL;
     }
     fread(&header, 128, 1, f);
@@ -609,7 +609,7 @@ char *load_pcc_file_buffer(char *name, int *w, int *h)
 }
 #endif
 
-/* 0x23a06. A whole file into a new buffer, screen_w bytes longer; line 404 is the game's. Two more
+/* 0x23a06. A whole file into a new buffer, scr_x_size bytes longer; line 404 is the game's. Two more
    register parameters that are never read: the game saves ECX/ESI/EDI but not EDX/EBX, which it
    uses (0x23a35, 0x23a58), so EDX and EBX are parameter registers. Their types are SPECULATIVE
    (load_pcc_file_buffer's). */
@@ -620,11 +620,11 @@ char *create_pcc_buffer(char *name, int *w, int *h)
     long len;
 
     if ((f = xvga_src_fopen(name)) == NULL) {
-        rc_error("%s(%d) : file <%s> could not open", "rcpcx.c", LINE(404, 417), name);
+        fatal_exit("%s(%d) : file <%s> could not open", "rcpcx.c", LINE(404, 417), name);
         return NULL;
     }
     len = xvga_src_filelength(f);
-    if ((buf = malloc(len + screen_w)) == NULL) {
+    if ((buf = malloc(len + scr_x_size)) == NULL) {
         xvga_src_fclose(f);
         return NULL;
     }
@@ -644,7 +644,7 @@ PIXEL load_pcc_file_buffer2(char *name, char *buf, int w, int h)
     FILE *f;
 
     if ((f = xvga_src_fopen(name)) == NULL) {
-        rc_error("%s(%d) : file <%s> could not open", "rcpcx.c", LINE(435, 448), name);
+        fatal_exit("%s(%d) : file <%s> could not open", "rcpcx.c", LINE(435, 448), name);
         return 1000;
     }
     fread(&header, 128, 1, f);
@@ -655,7 +655,7 @@ PIXEL load_pcc_file_buffer2(char *name, char *buf, int w, int h)
     if (header.manufacturer == 10 && header.version == 5) {
         image_bytes = header.bytes_per_line;
         if (header.xmax - header.xmin + 1 > w || h < header.ymax - header.ymin + 1)
-            rc_error("%s(%d) : load_pcc_file_buffer2 pcx is groter dan :%d,%d", w, h);
+            fatal_exit("%s(%d) : load_pcc_file_buffer2 pcx is groter dan :%d,%d", w, h);
         UNPACK_PCC_FILE_BUFFER2(f, buf, w, h);
     }
     xvga_src_fclose(f);
@@ -671,7 +671,7 @@ int load_pcc_buffer_buffer(char *src, char *buf, int w, int h)
     if (header.manufacturer == 10 && header.version == 5) {
         image_bytes = header.bytes_per_line;
         if (w < header.xmax - header.xmin + 1 || h < header.ymax - header.ymin + 1)
-            rc_error("%s(%d) : load_pcc_buffer_buffer pcx is groter dan :%d,%d", w, h);
+            fatal_exit("%s(%d) : load_pcc_buffer_buffer pcx is groter dan :%d,%d", w, h);
         UNPACK_PCC_BUFFER_BUFFER(src, buf, w, h);
     }
     return 0;
@@ -684,7 +684,7 @@ PIXEL load_pcc_file(char *name, int x, int y)
     FILE *f;
 
     if ((f = xvga_src_fopen(name)) == NULL) {
-        rc_error("%s(%d) : file <%s> could not open", "rcpcx.c", LINE(469, 500), name);
+        fatal_exit("%s(%d) : file <%s> could not open", "rcpcx.c", LINE(469, 500), name);
         return 1000;
     }
     fread(&header, 128, 1, f);
@@ -696,9 +696,9 @@ PIXEL load_pcc_file(char *name, int x, int y)
         width = header.xmax - header.xmin;
         depth = header.ymax - header.ymin + 1;
         if (x == -1)
-            x = (screen_w - width) / 2;
+            x = (scr_x_size - width) / 2;
         if (y == -1)
-            y = (screen_h - depth) / 2;
+            y = (scr_y_size - depth) / 2;
         image_bytes = header.bytes_per_line;
         UNPACK_PCC_FILE_SCREEN(f, x, y);
     }
@@ -715,13 +715,13 @@ PIXEL load_pcc_file(char *name, int x, int y)
 
 /* A register call (REKEN `save_pcx_file_`, no stack parameters read, `ret` with no byte count).
    The five pushes at 0x23c8c-0x23ca1 are Fastgraph's, right to left, so the source order is
-   fg_makepcx(0, screen_w - 1, 0, screen_h - 1, name) exactly as main.c's make_screenshot 0x1075a spells
+   fg_makepcx(0, scr_x_size - 1, 0, scr_y_size - 1, name) exactly as main.c's make_screenshot 0x1075a spells
    it, and `add esp,0x14` (20 bytes) says __cdecl. Its one caller is 0x1f139 (WINLIB, E8 scan). */
 int save_pcx_file(char *name)
 {
     if (mouse_on)
         set_bk_mouse();
-    fg_makepcx(0, screen_w - 1, 0, screen_h - 1, name);
+    fg_makepcx(0, scr_x_size - 1, 0, scr_y_size - 1, name);
     if (mouse_on)
         get_bk_mouse();
     return 0;
@@ -733,14 +733,14 @@ int save_pcx_file(char *name)
    sub esp,0x6c`, five pushed arguments and `add esp,0x14` at our call site); no E8 call to it. */
 int save_gif_file(char *name)
 {
-    fg_makegif(0, screen_w - 1, 0, screen_h - 1, name);
+    fg_makegif(0, scr_x_size - 1, 0, scr_y_size - 1, name);
     return 0;
 }
 
 /* 0x23ce4. One pixel of the screen buffer; buf is not read. */
 PIXEL get_pixel_xy(unsigned char *buf, int x, int y)
 {
-    return screen_buf[y * screen_w + x];
+    return xvga_screen[y * scr_x_size + x];
 }
 
 /* 0x23cfb. The run length at (x, y): equal pixels to the right, at most max and 63, at least 1.
@@ -750,7 +750,7 @@ int get_pakket(int x, int y, int max)
     PIXEL n = 0;
 
     if (x < width)
-        while (get_pixel_xy(screen_buf, x + n, y) == get_pixel_xy(screen_buf, x + n + 1, y)
+        while (get_pixel_xy(xvga_screen, x + n, y) == get_pixel_xy(xvga_screen, x + n + 1, y)
                && n < max && n < 63)
             n++;
     if (!n)
@@ -767,7 +767,7 @@ unsigned write_pcx_line(FILE *f, int y)
     unsigned char c;
 
     do {
-        c = get_pixel_xy(screen_buf, i, y);
+        c = get_pixel_xy(xvga_screen, i, y);
         if ((c & 0xc0) == 0xc0) {
             n = (PIXEL)get_pakket(i, y, image_bytes - i);
             cnt = n | 0xc0;
@@ -799,8 +799,8 @@ int special_save_pcx_file(char *name)
     FILE *f;
     PIXEL i;
 
-    width = screen_w;
-    depth = screen_h;
+    width = scr_x_size;
+    depth = scr_y_size;
     if ((f = fopen("p0.pcx", "rb")) == NULL)
         return 1000;
     fread(&header, 128, 1, f);

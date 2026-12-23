@@ -6,8 +6,8 @@
 
 /* ---- 0x1af83 ai_waypoint_action ------------------------------------------------------------
  * A computer racer has reached a waypoint. If that waypoint number is in its
- * script, run the scripted action (f4: 1 rocket aimed with aim_at_player, 2
- * drop the kind in f8, 3 boost, 4 wait); otherwise the random fallback
+ * script, run the scripted action (action: 1 rocket aimed with aim_at_player, 2
+ * drop the kind in arg, 3 boost, 4 wait); otherwise the random fallback
  * (discoveries.md): 10% drop a mine or bomb (kind 0 or 4, half each), else 10%
  * boost. Both script tables are empty in the EXE, so the fallback is all that
  * ever runs. The two racer branches are separate copies of the same switch over
@@ -16,8 +16,8 @@
  * -------------------------------------------------------------------------------------------- */
 
 /* MATCH (2026-12-04, QUEUE Q5). Three pieces of content were missing before (145 -> 64 rows):
- * the switch's sixth arm (f4 = 4, wait; both jump tables at 0x1af53/0x1af6b hold six entries),
- * racer 4's rocket arm reading script2's f8 (0x1b3bf, CONFIRMED by the fixup), and the fallback's
+ * the switch's sixth arm (action = 4, wait; both jump tables at 0x1af53/0x1af6b hold six entries),
+ * racer 4's rocket arm reading script2's arg (0x1b3bf, CONFIRMED by the fixup), and the fallback's
  * two literal spawn_dropped_object calls. The last 64 rows were one effect: the game gives i a
  * home in ECX and re-derives everything at the top of racer 2's rocket arm (0x1b196), so its arms
  * do not share values and its wait bodies do not merge. An unreferenced label at the start of
@@ -66,11 +66,11 @@ void ai_waypoint_action(int racer, int n)
         return;
     }
     if (racer == 2) {
-                switch (script2[rrrio.world][i].f4) {
+                switch (script2[rrrio.world][i].action) {
         case 2:
             if (stats[bodies[racer].stats].drops != 0
                 && stats[bodies[racer].stats].damage >= 0) {
-                spawn_dropped_object(racer, script2[rrrio.world][i].f8);
+                spawn_dropped_object(racer, script2[rrrio.world][i].arg);
                 play_fx(20, 0);
             }
             break;
@@ -79,7 +79,7 @@ void ai_waypoint_action(int racer, int n)
             if (stats[bodies[racer].stats].rockets != 0
                 && stats[bodies[racer].stats].damage >= 0) {
                 stats[bodies[racer].stats].heading = aim_at_player(racer,
-                    stats[bodies[script2[rrrio.world][i].f8].stats].heading);
+                    stats[bodies[script2[rrrio.world][i].arg].stats].heading);
                 fire_rocket(racer);
                 play_fx(20, 0);
             }
@@ -97,7 +97,7 @@ void ai_waypoint_action(int racer, int n)
             }
             break;
         case 4:
-            if (waypoint_index0 - 1 < script2[rrrio.world][i].f14) {
+            if (waypoint_index0 - 1 < script2[rrrio.world][i].player_waypoint) {
                 wait2 = 1;
                 bodies[racer].speed = 0;
                 stats[bodies[racer].stats].heading = aim_at_player(racer, 0);
@@ -107,11 +107,11 @@ void ai_waypoint_action(int racer, int n)
             break;
         }
     } else if (racer == 4) {
-                switch (script4[rrrio.world][i].f4) {
+                switch (script4[rrrio.world][i].action) {
         case 2:
             if (stats[bodies[racer].stats].drops != 0
                 && stats[bodies[racer].stats].damage >= 0) {
-                spawn_dropped_object(racer, script4[rrrio.world][i].f8);
+                spawn_dropped_object(racer, script4[rrrio.world][i].arg);
                 play_fx(20, 0);
             }
             break;
@@ -120,7 +120,7 @@ void ai_waypoint_action(int racer, int n)
             if (stats[bodies[racer].stats].rockets != 0
                 && stats[bodies[racer].stats].damage >= 0) {
                 stats[bodies[racer].stats].heading = aim_at_player(racer,
-                    stats[bodies[script2[rrrio.world][i].f8].stats].heading);
+                    stats[bodies[script2[rrrio.world][i].arg].stats].heading);
                 fire_rocket(racer);
                 play_fx(20, 0);
             }
@@ -138,7 +138,7 @@ void ai_waypoint_action(int racer, int n)
             }
             break;
         case 4:
-            if (waypoint_index0 - 1 < script4[rrrio.world][i].f14) {
+            if (waypoint_index0 - 1 < script4[rrrio.world][i].player_waypoint) {
                 wait4 = 1;
                 bodies[racer].speed = 0;
                 stats[bodies[racer].stats].heading = aim_at_player(racer, 0);

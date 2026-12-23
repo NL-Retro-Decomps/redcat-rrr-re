@@ -3,7 +3,7 @@
 
 #include "reken.h"
 
-extern int add_stereo_sound_fx(int sample, int vol, int pan, int f3, int f4);    /* 0x1d244, sndbuf.c */
+extern int add_stereo_sound_fx(int sample, int vol, int stereo, int left, int right);    /* 0x1d244, sndbuf.c */
 
 /* a number of the status: its place and value */
 struct item {

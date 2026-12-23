@@ -8,7 +8,7 @@
    copies of these functions, whose fixups land on them: _DATA _mouse_keys_restore, _read_keys_int9,
    _use_old_int9p, _installed (REKEN 0x46ff8-0x47004, RRR 0x600dc-0x600e8, the same order, 1, 1, 0,
    0 in the game's _DATA), _BSS _mouse_keys[256], _keys[256], _oldvect (REKEN 0x67530, 0x67930,
-   0x67d30; RRR 0x804c0, 0x808c0, 0x80cc0). So the array src/rrr.h calls `keystate` (0x804c0) is
+   0x67d30; RRR 0x804c0, 0x808c0, 0x80cc0). So the array at 0x804c0 is
    WINLIB's _mouse_keys: the keys the mouse (handle_mouse_), the buttons and the joystick press,
    which KEYISPRESSED clears on reading when _mouse_keys_restore is set; the interrupt's own make/
    break state is _keys (0x808c0), read only while _read_keys_int9 is set. */
@@ -21,7 +21,7 @@ int read_keys_int9 = 1;                      /* 0x600e0 */
 int use_old_int9p = 0;                       /* 0x600e4: chain to the BIOS handler too */
 static int installed = 0;                           /* 0x600e8 */
 
-int mouse_keys[256];                         /* 0x804c0 (src/rrr.h's keystate) */
+int mouse_keys[256];                         /* 0x804c0 */
 int keys[256];                               /* 0x808c0 */
 static void (__interrupt __far *oldvect)();         /* 0x80cc0 */
 
@@ -82,7 +82,7 @@ void __pascal UNINSTALLINT9(void)
     }
 }
 
-/* 0x26a9e. src/ calls it key_pressed (src/rrr.h). */
+/* 0x26a9e. src/ calls it KEYISPRESSED (src/rrr.h). */
 int __pascal KEYISPRESSED(short key)
 {
     if (key < 0 || key >= 256)

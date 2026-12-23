@@ -55,12 +55,12 @@ int load_overdracht(void)
     }
     overdracht.version = 3;
     overdracht.damage = 100;
-    overdracht.f08 = 0;
+    overdracht.unused08 = 0;
     overdracht.boosts = 5;
-    overdracht.f10 = 0;
+    overdracht.unused10 = 0;
     overdracht.rockets = 10;
-    overdracht.f18 = 0;
-    overdracht.f1c = 0;
+    overdracht.unused18 = 0;
+    overdracht.unused1c = 0;
     overdracht.fuel = 75;
     overdracht.stage = 0;
     overdracht.groep = 6;
@@ -85,14 +85,14 @@ int load_overdracht(void)
     overdracht.start_order[0] = 0;
     overdracht.start_order[1] = 2;
     overdracht.start_order[2] = 4;
-    overdracht.f208[0] = 0;
-    overdracht.f208[1] = 0;
-    overdracht.f208[2] = 0;
+    overdracht.waypoints[0] = 0;
+    overdracht.waypoints[1] = 0;
+    overdracht.waypoints[2] = 0;
     overdracht.points[0] = 0;
     overdracht.points[1] = 0;
     overdracht.points[2] = 0;
-    overdracht.f220 = 0;
-    overdracht.f224 = 0;
+    overdracht.joy_rocket = 0;
+    overdracht.joy_boost = 0;
     save_overdracht();
     return 0;
 }

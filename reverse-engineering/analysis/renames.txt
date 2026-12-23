@@ -1,0 +1,122 @@
+# Names changed on 2026-12-23, after all four programs matched. Older notes (QUEUE.md, src/nearmiss.txt, git log) use the left column.
+# Right column: the original name where REKEN's, RKLEUR's or topo's debug info gives it (see <prog>_names.txt); else ours.
+anim_bytes               mem_image_usage
+anim_err                 max_mem_image_ptr
+animset                  xvga_anims
+blaster_dmas             env_dma_strs
+blaster_irqs             env_irq_strs
+blaster_ports            env_add_strs
+cd_check                 locate_cd_rom
+debug_on                 debug_file_ok
+debug_printf             debugmsg
+delay_ms                 WAITMILLISEC
+dma_opts                 dma_channel_strs
+draw_frame               blt_char
+draw_tile                draw_bk_image
+fn_1c5e4                 set_dsp_vars
+fn_218e4                 file_path
+fn_25a9d                 init_animations
+font12_name              ascii_set12
+font20_name              ascii_set20
+frames                   xvga_mem_images
+has_arg                  check_arg_strs
+irq_opts                 irq_strs
+key_pressed              KEYISPRESSED
+keystate                 mouse_keys
+load_map                 load_xvga_map
+load_xvga_map_images     load_xvga_map_images_mem
+map                      xvga_map
+map_h                    map_y_size
+map_w                    map_x_size
+mem_images               anim_base
+mem_images_add_anim      ADD_ANIM_BASE
+mem_images_add_set       ADD_ARRAY_TO_ANIM_BASE
+mem_images_add_set_half  ADD_DEMI_ARRAY_TO_ANIM_BASE
+mem_images_count         anim_base_ptr
+mem_images_reset         RESET_ANIM_BASE
+mix_add_track            add_track_fx
+mix_stop_track           stop_track_fx
+mix_track_free           track_busyp
+movie_dir                CD_DIRECTORY
+num_objects              max_object_ptr
+num_sprites              max_sprite_ptr
+num_tracks               max_tracks
+objects                  xvga_objects
+open_file                cd_fopen
+port_opts                sb_address_strs
+rc_error                 fatal_exit
+sb_dmas                  dma_channels
+sb_irqs                  irq_nrs
+sb_ports                 sb_addresses
+screen_buf               xvga_screen
+screen_h                 scr_y_size
+screen_w                 scr_x_size
+snd_cfg_a                rwm_geluid
+snd_cfg_b                rwm_sbp
+snd_cfg_c                rwm_irq
+snd_cfg_d                rwm_dma
+snd_cfg_e                rwm_volume1
+snd_cfg_f                rwm_volume2
+snd_cfg_g                rwm_volume_setp
+sndbuf_play              play_sound_fx
+sound_on                 sound_ok
+sound_ready              sound_install_ok
+sprites                  xvga_sprites
+strbuf                   newfilename
+tile_to_xvga             compile_sprite
+user_exit                DO_USER_EXIT
+v55fc4                   player_bounced
+v55fc8                   rocket_fired
+v55fcc                   boost_used
+v55fe0                   player_drives
+v55fe4                   rocket_key
+v55fe8                   boost_key
+v55ff4                   bull_bounced
+v55ff8                   bull_drives
+v55ffc                   bull_brakes
+v56000                   bull_turns_right
+v56004                   bull_turns_left
+v56008                   bull_no_limiter
+v5600c                   bull_may_act
+v56018                   muis_drives
+v5601c                   muis_brakes
+v56020                   muis_turns_right
+v56024                   muis_turns_left
+v56028                   muis_no_limiter
+v5602c                   muis_may_act
+v5feba                   src_map
+v6cad0                   buffer1
+v6cb60                   buffer2
+v71918                   bull_puff_count
+v71ddc                   muis_puff_count
+v75174                   player_puff_count
+wav_handles              snd_fx2
+wav_names                snd_filenames
+
+# RRRMENU.EXE
+strbuf                   newfilename
+open_file                cd_fopen
+f45362                   unused_table
+f453de                   world_flip
+f45562                   next_on_first_run
+anim2                    bediening_knop
+anim3                    start_knop
+anim4                    start_wenk
+anim5                    muziek_uit
+anim6                    geluid_uit
+anim7                    geluid_aan
+anim8                    ongebruikt
+
+# struct fields and locals (offset, old field -> new field)
+rrrio / overdracht    f08, f10, f18, f1c -> unused08, unused10, unused18, unused1c; f208 -> waypoints; f220, f224 -> joy_rocket, joy_boost
+stats (per racer)     f24 -> action; f18 -> pickups22; f10, f14 -> unused10, unused14
+body                  f1c -> order_bias; f24 -> timer
+script                f4 -> action; f8 -> arg; f14 -> player_waypoint
+frame / memimage      f8, fa -> cx, cy
+animset, animstep     f2 -> used; f0 (delay in the menus' headers) -> mode
+automaton             f2 row, f4 notes, f8d tick, f91 speed, f95 tempo, f99 flags, f9d new_speed, fa1 break_row, fa5 jump_step,
+                      fad note_pitch, fb1 note_nr, fb5 effect_arg, fb9 loop_step, fbd loop_row, fc1 loop_count
+channel_s             0x10 pitch/pitchrow -> finetune; 0x18 pitch; 0x1c played_pitch; 0x20 note (audio.c, commands.c and player.c now agree)
+instrument (tracker)  f1d length_8, f21 loop_length_8, 0x27 pitch -> finetune, f2d loop_end (read.c's names)
+note / event          f2 param, f3 note, f4 period; read.c's sample -> effect
+locals                tmp1 -> impact (drive.c), sx (shadeobj2.c); c_, u_ -> copy; v_ -> bounce (drive.c, bull.c), nr (crashmuis.c); p_ -> objs

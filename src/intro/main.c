@@ -135,7 +135,7 @@ int check_track(int track)
 {
     if (sound_ok()) {
         if (track < 0 || track >= 4)
-            rc_error(" %s(%d) : track out of bounds %d (0..4)\n", "sndman.c", 162, track);
+            fatal_exit(" %s(%d) : track out of bounds %d (0..4)\n", "sndman.c", 162, track);
         if (last_choice_track[track] != -1 && track_busyp(track))
             return 0;
     }
@@ -148,9 +148,9 @@ int play_track(int track, int sample, int vol)
 {
     if (sound_ok()) {
         if (track < 0 || track >= 4)
-            rc_error(" %s(%d) : track out of bounds %d (0..4)\n", "sndman.c", 180, track);
+            fatal_exit(" %s(%d) : track out of bounds %d (0..4)\n", "sndman.c", 180, track);
         if (sample < 0 || sample >= 3)
-            rc_error(" %s(%d) : sample index out of bounds %d (0..%d)\n", "sndman.c", 183, sample, 2);
+            fatal_exit(" %s(%d) : sample index out of bounds %d (0..%d)\n", "sndman.c", 183, sample, 2);
         if (last_choice_track[track] != -1 && !check_track(track))
             return 0;
         last_choice_track[track] = sample;
@@ -200,7 +200,7 @@ int install_sound_manager(int argc, char **argv)
     debugmsg("sb:%x, irq:%d, dma:%d\n", port, irq, dma);
     err = set_dsp_vars(port, irq, dma);
     if (err)
-        rc_error("error setting soundblaster dsp variables {error=%d}", err);
+        fatal_exit("error setting soundblaster dsp variables {error=%d}", err);
     if (check_arg_strs("/STEREO", argc, argv))
         set_play_mode(1);
     else
@@ -210,7 +210,7 @@ int install_sound_manager(int argc, char **argv)
     max_tracks = 1;
     if (fast_snd_init(3, 3, snd_fx2, snd_filenames, 0)) {
         debugmsg("Fast init\n");
-        rc_error("Soundblaster initialisatie fout. Probeer andere instellingen!");
+        fatal_exit("Soundblaster initialisatie fout. Probeer andere instellingen!");
         exit(0);
     }
     debugmsg("Fast init\n");

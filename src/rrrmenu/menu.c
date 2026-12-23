@@ -7,26 +7,26 @@
 
 /* key = scancode: S start, R world, P report, B controls, G sound, E end, 3-8 groep */
 struct button  menu_buttons[13] = {                     /* 0x45244 */
-    { 1, 0, 5, 31, 1, 22, 105, 133, 216, 0, 0 },
-    { 1, 0, 5, 19, 1, 360, 162, 632, 418, 0, 0 },
-    { 1, 0, 5, 25, 1, 181, 103, 253, 224, 0, 0 },
-    { 1, 0, 5, 48, 1, 26, 268, 157, 431, 0, 0 },
-    { 1, 0, 5, 34, 1, 177, 301, 255, 425, 0, 0 },
-    { 1, 0, 5, 18, 1, 561, 436, 628, 464, 0, 0 },
-    { 1, 0, 5, 4, 1, 342, 108, 378, 144, 0, 0 },
-    { 1, 0, 5, 5, 1, 392, 108, 428, 144, 0, 0 },
-    { 1, 0, 5, 6, 1, 442, 108, 478, 144, 0, 0 },
-    { 1, 0, 5, 7, 1, 492, 108, 528, 144, 0, 0 },
-    { 1, 0, 5, 8, 1, 542, 108, 578, 144, 0, 0 },
-    { 1, 0, 5, 9, 1, 592, 108, 628, 144, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+    { 1, 5, 31, 1, 22, 105, 133, 216, 0 },
+    { 1, 5, 19, 1, 360, 162, 632, 418, 0 },
+    { 1, 5, 25, 1, 181, 103, 253, 224, 0 },
+    { 1, 5, 48, 1, 26, 268, 157, 431, 0 },
+    { 1, 5, 34, 1, 177, 301, 255, 425, 0 },
+    { 1, 5, 18, 1, 561, 436, 628, 464, 0 },
+    { 1, 5, 4, 1, 342, 108, 378, 144, 0 },
+    { 1, 5, 5, 1, 392, 108, 428, 144, 0 },
+    { 1, 5, 6, 1, 442, 108, 478, 144, 0 },
+    { 1, 5, 7, 1, 492, 108, 528, 144, 0 },
+    { 1, 5, 8, 1, 542, 108, 578, 144, 0 },
+    { 1, 5, 9, 1, 592, 108, 628, 144, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 };
-int            f45362[30] = {                           /* 0x45362: never used */
+int            unused_table[30] = {                     /* 0x45362: never used */
     1, 2, 0, 3, 0, 4, 0, 5, 6, 0, 7, 8, 9, 10, 0, 11,
     12, 0, 13, 14, 15, 0, 16, 17, 18, 19, 20, 21, 22, 23
 };
 int            key_no = 0;                              /* 0x453da: which key bediening_screen asks */
-int            f453de = 0;                              /* 0x453de: flips with the world, never read */
+int            world_flip = 0;                          /* 0x453de: flips with the world, never read */
 struct key {                                            /* 0x453e2 */
     int   code;                                         /* scancode */
     char *name;
@@ -48,7 +48,7 @@ int            menu_world = 0;                          /* 0x45552 */
 int            menu_geluid = 3;                         /* 0x45556: 0 off, 1 effects, 3 effects and music */
 int            menu_joystick = 0;                       /* 0x4555a */
 int            menu_groep = 0;                          /* 0x4555e: groep - 3 */
-int            f45562 = 0;
+int            next_on_first_run = 0;                  /* 0x45562: never set */
 int            text_colour = 0;                         /* 0x45566 */
 int            font_clear = 0;                          /* 0x4556a */
 struct {
@@ -59,8 +59,8 @@ int            world_som[6][4] = {                      /* 0x4558e: the kinds of
     { 1, 0, 1, 1 }, { 0, 1, 1, 1 }, { 1, 1, 1, 1 }
 };
 struct button  high_buttons[2] = {                      /* 0x455ee */
-    { 1, 0, 5, 28, 1, 0, 0, 639, 479, 0, 0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+    { 1, 5, 28, 1, 0, 0, 639, 479, 0 },
+    { 0, 0, 0, 0, 0, 0, 0, 0, 0 }
 };
 
 int     key_choice[6];                                  /* 0x5247c: indices into key_names */
@@ -74,9 +74,9 @@ void world_reset(void)
     overdracht.start_order[0] = 0;
     overdracht.start_order[1] = 2;
     overdracht.start_order[2] = 4;
-    overdracht.f208[0] = 0;
-    overdracht.f208[1] = 0;
-    overdracht.f208[2] = 0;
+    overdracht.waypoints[0] = 0;
+    overdracht.waypoints[1] = 0;
+    overdracht.waypoints[2] = 0;
     overdracht.points[0] = 0;
     overdracht.points[1] = 0;
     overdracht.points[2] = 0;
@@ -167,14 +167,14 @@ int menu_sound(int sample, int wait)
 
 void draw_groep_off(void)
 {
-    blt_char(screen_buf, xvga_mem_images[xvga_anims[1].steps[menu_groep].frame].img, menu_groep * 50 + 342, 108, 36, 36);
+    blt_char(xvga_screen, xvga_mem_images[xvga_anims[1].steps[menu_groep].frame].img, menu_groep * 50 + 342, 108, 36, 36);
 }
 
 /* ---- 0x10bfe -------------------------------------------------------------------------------- */
 
 void draw_groep_on(void)
 {
-    blt_char(screen_buf, xvga_mem_images[xvga_anims[0].steps[menu_groep].frame].img, menu_groep * 50 + 342, 108, 36, 36);
+    blt_char(xvga_screen, xvga_mem_images[xvga_anims[0].steps[menu_groep].frame].img, menu_groep * 50 + 342, 108, 36, 36);
 }
 
 /* ---- 0x10c18 -------------------------------------------------------------------------------- */
@@ -228,7 +228,7 @@ void draw_bediening(void)
     int n = xvga_anims[2].steps[menu_joystick ? 0 : xvga_anims[2].n - 1].frame;
     unsigned char *img = xvga_mem_images[n].img;
 
-    blt_char(screen_buf, img, 26, 270, xvga_mem_images[n].w, xvga_mem_images[n].h);
+    blt_char(xvga_screen, img, 26, 270, xvga_mem_images[n].w, xvga_mem_images[n].h);
 }
 
 /* ---- 0x10db8 -------------------------------------------------------------------------------- */
@@ -253,7 +253,7 @@ void draw_geluid(void)
     } else
         n = xvga_anims[7].steps[0].frame;
     img = xvga_mem_images[n].img;
-    blt_char(screen_buf, img, 176, 300, xvga_mem_images[n].w, xvga_mem_images[n].h);
+    blt_char(xvga_screen, img, 176, 300, xvga_mem_images[n].w, xvga_mem_images[n].h);
 }
 
 /* ---- 0x10e2d -------------------------------------------------------------------------------- */
@@ -303,7 +303,7 @@ void menu_init(int start)
     draw_groep_on();
     SET_MOUSE_ON();
     xvga_do_screen_update();
-    if ((!first_run || f45562) && overdracht.race_done) {
+    if ((!first_run || next_on_first_run) && overdracht.race_done) {
         if (peek_next_module(menu_world, menu_groep + 3) == -1) {
             menu_world = (menu_world + 1) % 6;
             overdracht.stage = 0;
@@ -347,7 +347,7 @@ void play_anim(int x, int y, int anim, int dir, int n)
     for (i = begin; i != end;) {
         f = xvga_anims[anim].steps[i].frame;
         img = xvga_mem_images[f].img;
-        blt_char(screen_buf, img, x, y, xvga_mem_images[f].w, xvga_mem_images[f].h);
+        blt_char(xvga_screen, img, x, y, xvga_mem_images[f].w, xvga_mem_images[f].h);
         xvga_do_screen_update();
         i += dir;
         WAITMILLISEC(1);
@@ -462,8 +462,8 @@ int bediening_screen(void)
             overdracht.joy[3] = -1;
             overdracht.joy[4] = -1;
             overdracht.joy[5] = -1;
-            overdracht.f220 = -1;
-            overdracht.f224 = -1;
+            overdracht.joy_rocket = -1;
+            overdracht.joy_boost = -1;
             menu_joystick = 0;
         } else {
             pixel_printf(201, 322, "Joystick is ingesteld!       ");
@@ -473,9 +473,9 @@ int bediening_screen(void)
             overdracht.joy[4] = right;
             overdracht.joy[5] = down;
             overdracht.joy[2] = cx;
-            overdracht.f220 = b1;
+            overdracht.joy_rocket = b1;
             overdracht.joy[3] = cy;
-            overdracht.f224 = b2;
+            overdracht.joy_boost = b2;
         }
     } else {
         load_pcx_file("menukey.pcx", 15);
@@ -665,7 +665,7 @@ int menu_loop(void)
             while (KEYISPRESSED(19))
                 ;
             menu_world = (menu_world + 1) % 6;
-            f453de ^= 1;
+            world_flip ^= 1;
             menu_sound(7, 0);
             draw_race_panel(1, 1);
         } else if (KEYISPRESSED(25)) {
@@ -767,7 +767,7 @@ int menu_loop(void)
     if (!start) {
         einde_film();
         SET_MOUSE_OFF();
-        buffer_play_smack(screen_buf, "EINDANI2.SMK", 2);
+        buffer_play_smack(xvga_screen, "EINDANI2.SMK", 2);
         WAITMILLISEC(1000);
     }
     return start;

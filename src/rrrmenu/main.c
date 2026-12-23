@@ -34,7 +34,7 @@ char          *irq_strs[5] = { "/IRQ:2", "/IRQ:3", "/IRQ:5", "/IRQ:7", "/IRQ:10"
 
 /* ---- _BSS ------------------------------------------------------------------------------------ */
 
-char    strbuf[200];                            /* 0x521c8 */
+char    newfilename[200];                            /* 0x521c8 */
 int     snd_fx2[11];                            /* 0x52440 */
 int     joystick1_ok, joystick2_ok;             /* 0x5246c, 0x52470 */
 short   rwm_volume2, rwm_volume1, rwm_volume_setp, rwm_geluid;    /* 0x52474 */
@@ -45,13 +45,13 @@ char    buffer1[144];                           /* 0x523b0 */
 
 char *make_filename(char *s)
 {
-    sprintf(strbuf, "%s", s);
-    return strbuf;
+    sprintf(newfilename, "%s", s);
+    return newfilename;
 }
 
 /* ---- 0x10029 -------------------------------------------------------------------------------- */
 
-FILE *open_file(char *name, char *mode)
+FILE *cd_fopen(char *name, char *mode)
 {
     return fopen(name, mode);
 }

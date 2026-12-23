@@ -12,7 +12,7 @@ int get_free_object(void)
     int i;
     if (free_objects != 0) {
         for (i = 6; i < 306; i++) {
-            if (objects[i].period == -1) {
+            if (xvga_objects[i].period == -1) {
                 free_objects--;
                 return i;
             }
@@ -27,8 +27,8 @@ void free_object(int n)
 {
     if (n >= 6 && n <= 306) {
         hide_object(n);
-        objects[n].frame = 0;
-        objects[n].period = -1;
+        xvga_objects[n].frame = 0;
+        xvga_objects[n].period = -1;
         free_objects++;
     }
 }
@@ -41,27 +41,27 @@ int spawn_puffs(int count, int racer, int kind)
 
 #line 72 "heap.c"
     if (count <= 0)
-        rc_error(" %s(%d) : illegal amount of objects requested (%d)\n", "heap.c", __LINE__, count);
+        fatal_exit(" %s(%d) : illegal amount of objects requested (%d)\n", "heap.c", __LINE__, count);
     while (count-- > 0) {
         n = get_free_object();
         if (n == -1)
             return -1;
-        objects[n].period = 2;
+        xvga_objects[n].period = 2;
         if (kind > 50) {
-            objects[n].anim = 7;
-            objects[n].callback = (void (*)(void))smoke_tick;
+            xvga_objects[n].anim = 7;
+            xvga_objects[n].callback = (void (*)(void))smoke_tick;
         } else {
-            objects[n].anim = 17;
-            objects[n].callback = (void (*)(void))explosion_tick;
+            xvga_objects[n].anim = 17;
+            xvga_objects[n].callback = (void (*)(void))explosion_tick;
         }
-        objects[n].frame = 0;
+        xvga_objects[n].frame = 0;
         bodies[n].x = ((rand() & 15) - 7 << 16) + bodies[racer].x;
         bodies[n].y = ((rand() & 15) - 7 << 16) + bodies[racer].y;
         bodies[n].z = ((rand() & 7) - 3 << 16) + bodies[racer].z;
         bodies[n].vx = 0;
         bodies[n].vy = 0;
         bodies[n].vz = 0;
-        bodies[n].f24 = 6;
+        bodies[n].timer = 6;
     }
     return 0;
 }
@@ -75,22 +75,22 @@ int explode_objects(int count, int racer)
 
 #line 108 "heap.c"
     if (count <= 0)
-        rc_error(" %s(%d) : illegal amount of objects requested (%d)\n", "heap.c", __LINE__, count);
+        fatal_exit(" %s(%d) : illegal amount of objects requested (%d)\n", "heap.c", __LINE__, count);
     while (count-- > 0) {
         n = get_free_object();
         if (n == -1)
             return -1;
-        objects[n].period = 1;
-        objects[n].callback = (void (*)(void))explosion_tick;
-        objects[n].anim = 17;
-        objects[n].frame = 0;
+        xvga_objects[n].period = 1;
+        xvga_objects[n].callback = (void (*)(void))explosion_tick;
+        xvga_objects[n].anim = 17;
+        xvga_objects[n].frame = 0;
         bodies[n].x = bodies[racer].x;
         bodies[n].y = bodies[racer].y;
         bodies[n].z = bodies[racer].z;
         bodies[n].vx = 0;
         bodies[n].vy = 0;
         bodies[n].vz = 0;
-        bodies[n].f24 = 18;
+        bodies[n].timer = 18;
         play_fx(1, abs((bodies[n].x >> 16) - (bodies[camera_racer].x >> 16))
                  + abs((bodies[n].y >> 16) - (bodies[camera_racer].y >> 16)));
     }
@@ -106,22 +106,22 @@ int spawn_trail(int count, int racer)
 
 #line 140 "heap.c"
     if (count <= 0)
-        rc_error(" %s(%d) : illegal amount of objects requested (%d)\n", "heap.c", __LINE__, count);
+        fatal_exit(" %s(%d) : illegal amount of objects requested (%d)\n", "heap.c", __LINE__, count);
     while (count-- > 0) {
         n = get_free_object();
         if (n == -1)
             return -1;
-        objects[n].period = 1;
-        objects[n].callback = (void (*)(void))trail_tick;
-        objects[n].anim = 3;
-        objects[n].frame = stats[bodies[racer].stats].heading;
+        xvga_objects[n].period = 1;
+        xvga_objects[n].callback = (void (*)(void))trail_tick;
+        xvga_objects[n].anim = 3;
+        xvga_objects[n].frame = stats[bodies[racer].stats].heading;
         bodies[n].x = bodies[racer].x;
         bodies[n].y = bodies[racer].y;
         bodies[n].z = bodies[racer].z;
         bodies[n].vx = 0;
         bodies[n].vy = 0;
         bodies[n].vz = bodies[racer].vz;
-        bodies[n].f24 = 6;
+        bodies[n].timer = 6;
     }
     return 0;
 }
@@ -136,10 +136,10 @@ int new_boost_pickup(int x, int y)
     n = get_free_object();
     if (n == -1)
         return -1;
-    objects[n].period = 2;
-    objects[n].callback = (void (*)(void))boost_pickup_tick;
-    objects[n].anim = 8;
-    objects[n].frame = rand() % animset[objects[n].anim].count;
+    xvga_objects[n].period = 2;
+    xvga_objects[n].callback = (void (*)(void))boost_pickup_tick;
+    xvga_objects[n].anim = 8;
+    xvga_objects[n].frame = rand() % xvga_anims[xvga_objects[n].anim].count;
     bodies[n].z = 0;
     bodies[n].vx = 0;
     bodies[n].vy = 0;
@@ -159,15 +159,15 @@ int new_cactus(int x, int y)
     n = get_free_object();
     if (n == -1)
         return -1;
-    objects[n].period = 1;
-    objects[n].callback = (void (*)(void))cactus_tick;
-    objects[n].anim = 12;
-    objects[n].frame = 0;
+    xvga_objects[n].period = 1;
+    xvga_objects[n].callback = (void (*)(void))cactus_tick;
+    xvga_objects[n].anim = 12;
+    xvga_objects[n].frame = 0;
     bodies[n].z = 0;
     bodies[n].vx = 0;
     bodies[n].vy = 0;
     bodies[n].vz = 0;
-    bodies[n].f24 = -1;
+    bodies[n].timer = -1;
     bodies[n].x = x + 0x100000;
     bodies[n].y = y - 0xa0000;
     return n;
@@ -183,10 +183,10 @@ int new_orb_pickup(int x, int y)
     n = get_free_object();
     if (n == -1)
         return -1;
-    objects[n].period = 2;
-    objects[n].callback = (void (*)(void))orb_pickup_tick;
-    objects[n].anim = 9;
-    objects[n].frame = rand() % animset[objects[n].anim].count;
+    xvga_objects[n].period = 2;
+    xvga_objects[n].callback = (void (*)(void))orb_pickup_tick;
+    xvga_objects[n].anim = 9;
+    xvga_objects[n].frame = rand() % xvga_anims[xvga_objects[n].anim].count;
     bodies[n].z = 0;
     bodies[n].vx = 0;
     bodies[n].vy = 0;
@@ -206,12 +206,12 @@ int new_mine(int x, int y)
     n = get_free_object();
     if (n == -1)
         return -1;
-    debug_printf("object %d created mijn \n", n);
-    objects[n].period = 3;
-    objects[n].callback = (void (*)(void))mine_tick;
-    objects[n].anim = 6;
-    objects[n].frame = rand() % animset[objects[n].anim].count;
-    bodies[n].f24 = 10;
+    debugmsg("object %d created mijn \n", n);
+    xvga_objects[n].period = 3;
+    xvga_objects[n].callback = (void (*)(void))mine_tick;
+    xvga_objects[n].anim = 6;
+    xvga_objects[n].frame = rand() % xvga_anims[xvga_objects[n].anim].count;
+    bodies[n].timer = 10;
     bodies[n].z = 0;
     bodies[n].vx = 0;
     bodies[n].vy = 0;
@@ -231,10 +231,10 @@ int new_sign(int x, int y, int anim)
     n = get_free_object();
     if (n == -1)
         return -1;
-    objects[n].period = 3;
-    objects[n].callback = (void (*)(void))sign_tick;
-    objects[n].anim = anim;
-    objects[n].frame = rand() % animset[objects[n].anim].count;
+    xvga_objects[n].period = 3;
+    xvga_objects[n].callback = (void (*)(void))sign_tick;
+    xvga_objects[n].anim = anim;
+    xvga_objects[n].frame = rand() % xvga_anims[xvga_objects[n].anim].count;
     bodies[n].z = 0;
     bodies[n].vx = 0;
     bodies[n].vy = 0;
@@ -254,17 +254,17 @@ int new_bomb(int x, int y)
     n = get_free_object();
     if (n == -1)
         return -1;
-    objects[n].period = 3;
-    objects[n].callback = (void (*)(void))bomb_tick;
-    objects[n].anim = 5;
-    objects[n].frame = rand() % animset[objects[n].anim].count;
+    xvga_objects[n].period = 3;
+    xvga_objects[n].callback = (void (*)(void))bomb_tick;
+    xvga_objects[n].anim = 5;
+    xvga_objects[n].frame = rand() % xvga_anims[xvga_objects[n].anim].count;
     bodies[n].z = 0;
     bodies[n].vx = 0;
     bodies[n].vy = 0;
     bodies[n].vz = 0;
     bodies[n].x = x;
     bodies[n].y = y;
-    bodies[n].f24 = (rand() & 0xff) + 100;
+    bodies[n].timer = (rand() & 0xff) + 100;
     return n;
 }
 
@@ -278,17 +278,17 @@ int fire_rocket(int racer)
     n = get_free_object();
     if (n == -1)
         return -1;
-    objects[n].period = 1;
-    objects[n].callback = (void (*)(void))rocket_tick;
-    objects[n].anim = 15;
-    objects[n].frame = stats[bodies[racer].stats].heading;
+    xvga_objects[n].period = 1;
+    xvga_objects[n].callback = (void (*)(void))rocket_tick;
+    xvga_objects[n].anim = 15;
+    xvga_objects[n].frame = stats[bodies[racer].stats].heading;
     bodies[n].stats = stats[bodies[racer].stats].heading;
     bodies[n].x = fixmul(0x190000, cos_tbl[stats[bodies[racer].stats].heading]) + bodies[racer].x;
     bodies[n].y = fixmul(0x190000, sin_tbl[stats[bodies[racer].stats].heading]) + bodies[racer].y;
     bodies[n].z = bodies[racer].z + 0x140000;
     bodies[n].vx = fixmul(0x190000, cos_tbl[stats[bodies[racer].stats].heading]);
     bodies[n].vy = fixmul(0x190000, sin_tbl[stats[bodies[racer].stats].heading]);
-    bodies[n].f24 = 100;
+    bodies[n].timer = 100;
     return n;
 }
 
@@ -308,21 +308,21 @@ int spawn_dropped_object(int racer, int kind)
     n = get_free_object();
     if (n == -1)
         return -1;
-    objects[n].period = 1;
+    xvga_objects[n].period = 1;
     if (kind == 2)
-        objects[n].callback = (void (*)(void))dropped2_tick;
+        xvga_objects[n].callback = (void (*)(void))dropped2_tick;
     else if (kind == 0)
-        objects[n].callback = (void (*)(void))dropped0_tick;
+        xvga_objects[n].callback = (void (*)(void))dropped0_tick;
     else
-        objects[n].callback = (void (*)(void))dropped4_tick;
-    objects[n].anim = 16;
-    objects[n].frame = stats[bodies[racer].stats].heading;
+        xvga_objects[n].callback = (void (*)(void))dropped4_tick;
+    xvga_objects[n].anim = 16;
+    xvga_objects[n].frame = stats[bodies[racer].stats].heading;
     bodies[n].stats = stats[bodies[racer].stats].heading;
     bodies[n].x = bodies[racer].x + fixmul(0x190000, cos_tbl[bodies[n].stats]);
     bodies[n].y = bodies[racer].y + fixmul(0x190000, sin_tbl[bodies[n].stats]);
     bodies[n].z = 0x280000;
     bodies[n].speed = 0x190000;
-    bodies[n].f24 = 150;
+    bodies[n].timer = 150;
     return n;
 }
 

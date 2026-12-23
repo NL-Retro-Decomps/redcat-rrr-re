@@ -2,7 +2,7 @@
 # Read by tools/disasm.py and tools/wc/objmatch.py. No debug info: REKEN.EXE's and RRR.EXE's names for the same code, ours
 # otherwise. Evidence in research/discoveries.md "The round".
 0x10010 make_filename
-0x10029 open_file
+0x10029 cd_fopen [was open_file until 2026-12-23]
 0x1002e cd_dir_exists
 0x10052 cd_dir_create
 0x10078 search_sound_string
@@ -82,7 +82,7 @@
 0x45d1c active_fm              # fm2.c
 0x45d20 active_cl              # fm2.c
 0x521c0 last_choice_track
-0x521c8 strbuf
+0x521c8 newfilename [was strbuf until 2026-12-23]
 0x52290 buffer2
 0x523b0 buffer1
 0x52440 snd_fx2
@@ -1067,12 +1067,12 @@
 0x5cf88 xvga_buffer_screen
 0x5cf8c mem_bk_ptr
 0x5cf90 map_x_size
-0x5cf94 screen_buf
+0x5cf94 xvga_screen          # [was screen_buf until 2026-12-23]
 0x5cf98 map_y_size
 0x5cf9c words
 0x5cf9e foto_nr
-0x5cfa2 screen_w
-0x5cfa6 screen_h
+0x5cfa2 scr_x_size           # [was screen_w until 2026-12-23]
+0x5cfa6 scr_y_size           # [was screen_h until 2026-12-23]
 0x5cfa8 max_sprite_ptr
 0x5cfac max_mem_bk_ptr
 0x5cfc8 cd_drive

@@ -43,7 +43,7 @@ typedef struct instrument {
 
 typedef struct event {
     unsigned char instrument;   /* 0x00: bit 4 of the first byte, high nibble of the third */
-    unsigned char sample;       /* 0x01: low nibble of the third */
+    unsigned char effect;       /* 0x01: the effect number, low nibble of the third */
     unsigned char param;        /* 0x02: the fourth byte */
     unsigned char note;         /* 0x03: find_note's index for the period */
     short         period;       /* 0x04 */
@@ -52,7 +52,7 @@ typedef struct event {
 typedef struct song_info {
     short numpat;             /* 0x00: checkgetc, and fill_song_info rejects 0 (0x3bb7b) */
     short maxpat;             /* 0x02: start -1, raised to the largest pattern number read */
-    short f4;                 /* 0x04, zeroed by new_song (0x3bce2), not read here */
+    short unused04;                 /* 0x04, zeroed by new_song (0x3bce2), not read here */
     unsigned char number[128];/* 0x06: the pattern table, one byte per order position */
     struct event *pattern;    /* 0x86: the pattern buffer, malloc((maxpat * 3) << 9) = 0x600 per
                                pattern; the reader steps it 0x100 events per pattern */
@@ -66,7 +66,7 @@ typedef struct song {
 
 extern long error;            /* 0x84ec8, REKEN's tracker.c _error */
 extern void debugmsg(const char *fmt, ...);   /* 0x1f063, WINLIB rctools.c */
-extern void rc_error(const char *fmt, ...);   /* 0x1be78 */
+extern void fatal_exit(const char *fmt, ...);   /* 0x1be78 */
 extern int  find_note(int pitch);             /* 0x35460, notes.c */
 
 /* One byte, with the error flag set on EOF (0x3b995 `mov dword [error],1`). The `push edx`/`pop edx`
@@ -206,7 +206,7 @@ static void fill_event(event *ev, FILE *f)
     b = checkgetc(f);
     c = checkgetc(f);
     d = checkgetc(f);
-    ev->sample = c & 0xf;
+    ev->effect = c & 0xf;
     ev->instrument = (c >> 4) | (a & 0x10);
     ev->param = d;
     ev->period = b | ((a & 0xf) << 8);
@@ -256,7 +256,7 @@ static song *new_song(void)
     s->title[0] = 0;
     s->info.numpat = 0;
     s->info.maxpat = -1;
-    s->info.f4 = 0;
+    s->info.unused04 = 0;
     s->info.pattern = 0;
     for (i = 0; i < 32; i++) {
         s->voice[i].finetune = 0;
@@ -323,7 +323,7 @@ static short check_signature(FILE *f)
    the pattern buffer is maxpat * 3 * 0x200 bytes (0x3bf2d `shl eax,2`, 0x3bf30 `sub eax,ebx`, 0x3bf32
    `shl eax,9`) with maxpat `movsx`ed from info+2; the pattern loop counts patterns in EBX and steps an
    EVENT POINTER (0x3bf62 `add edi,0x600` = 0x100 * 6), so `info.pattern` is an `event *` and one
-   pattern is 256 events. The error path closes the file, releases the song and calls rc_error with the
+   pattern is 256 events. The error path closes the file, releases the song and calls fatal_exit with the
    name (0x3bfc4 `push dword [esp+0x34]`, the parameter saved at 0x3be61 `push eax`); 0x3bfce pushes the
    block but EAX is reloaded from [esp+0x30] by the call at 0x3bfd1, so the block argument is dead code
    in the game. */
@@ -383,6 +383,6 @@ bad:
     fclose(f);
     release_song(s);
 #line 364 "read.c"
-    rc_error(" %s(%d) : errors while reading song %s\n", "read.c", __LINE__, name);
+    fatal_exit(" %s(%d) : errors while reading song %s\n", "read.c", __LINE__, name);
     return 0;
 }

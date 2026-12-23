@@ -9,7 +9,7 @@
 
 /* MATCH since 2026-12-16 (src/nearmiss.txt): locals for the sprite table, w, h and `ww - ox`. What follows is
    from before that. Differs: 51 rows, register homes only - and they do not move. Tile loop: the game keeps col in
-   ESI and px in ECX (ours the other way round, which costs `mov edx,ecx` before draw_tile); in the
+   ESI and px in ECX (ours the other way round, which costs `mov edx,ecx` before draw_bk_image); in the
    clip it holds &sprites[n] in EBP/EDI and spills cx, ox and x + w to slots; in the blit arms it
    spills ww and cx where we hold ox, oy and ww in registers. Matched on the way: the tile loops as
    do-while, tx/ty/sx/sy and the stack locals in the game's declaration order, mode 4 and 5 falling
@@ -19,8 +19,8 @@
    72 declaration-order swaps and shuffles (nothing: 51 rows, the levers' "declaration order acts
    only through ties"), pointer locals (&sprites[n], used everywhere or only in the clip: 167-268
    rows, the game re-materialises n << 4 per block), hoisted blit subexpressions (102-212), and nine
-   `#pragma aux draw_tile` forms (parm registers or narrower modify lists: 64-143). The pragma
-   probes also say the game's draw_tile call was plain push-based cdecl - no register parameters.
+   `#pragma aux draw_bk_image` forms (parm registers or narrower modify lists: 64-143). The pragma
+   probes also say the game's draw_bk_image call was plain push-based cdecl - no register parameters.
    Both sides have 263 instructions, frame 0x2c and 11 spill slots, so the frame is not the
    constraint; the game spends its three pushed registers on col/py/temps and we spend them on
    px/ox/oy, and no spelling shifts the tie (watcom-levers "9.5b frame and evaluation-order rules",
@@ -55,7 +55,7 @@ void MB_EXTRA_FAST_SCREEN_UPDATE(short dy, short dx)
     do {
         px = col = 0;           /* 29 -> 27 (decomp-permuter, in place) */
         do {
-            draw_tile(map[((tile_y + row) * map_w + (tile_x + col)) * 6], px, py);
+            draw_bk_image(xvga_map[((tile_y + row) * map_x_size + (tile_x + col)) * 6], px, py);
             col++;
             ox = -cx;           /* 32 -> 29 (decomp-permuter, in place): dead, ox is set again before every read */
             px += 32;
@@ -67,14 +67,14 @@ void MB_EXTRA_FAST_SCREEN_UPDATE(short dy, short dx)
     scroll_y = ty * 40;
     e = order_head;
     if (e < 0)
-        rc_error(" %s(%d) : illegal ordering.", "new2io.c", 71);
+        fatal_exit(" %s(%d) : illegal ordering.", "new2io.c", 71);
     do {
         n = order[e].sprite;
         e = order[e].next;
-        if (n < 0 || n > num_sprites)
-            rc_error(" %s(%d) : illegal sprite %d, order element %d.", "new2io.c", 80, n, e);
+        if (n < 0 || n > max_sprite_ptr)
+            fatal_exit(" %s(%d) : illegal sprite %d, order element %d.", "new2io.c", 80, n, e);
         {
-            struct sprite *base = sprites;
+            struct sprite *base = xvga_sprites;
 
             cx = base[n].x - scroll_x;
             if (cx < 0) {
@@ -87,9 +87,9 @@ void MB_EXTRA_FAST_SCREEN_UPDATE(short dy, short dx)
             } else
                 ox = 0;
         }
-        cy = sprites[n].y - scroll_y;
+        cy = xvga_sprites[n].y - scroll_y;
         if (cy < 0) {
-            int h = sprites[n].h;
+            int h = xvga_sprites[n].h;
 
             oy = -cy;
             if (oy >= h)
@@ -97,39 +97,39 @@ void MB_EXTRA_FAST_SCREEN_UPDATE(short dy, short dx)
             cy = 0;
         } else
             oy = 0;
-        if (scroll_y + (view_tiles_h + 1) * 40 > sprites[n].y + sprites[n].h)
-            hh = sprites[n].h;
+        if (scroll_y + (view_tiles_h + 1) * 40 > xvga_sprites[n].y + xvga_sprites[n].h)
+            hh = xvga_sprites[n].h;
         else
-            hh = scroll_y + (view_tiles_h + 1) * 40 - sprites[n].y;
+            hh = scroll_y + (view_tiles_h + 1) * 40 - xvga_sprites[n].y;
         /* 41 -> 32 (decomp-permuter, in place): scroll_x first here, while the ww line below keeps it last */
-        if (scroll_x + (view_tiles_w + 1) * 32 > sprites[n].x + sprites[n].w)
-            ww = sprites[n].w;
+        if (scroll_x + (view_tiles_w + 1) * 32 > xvga_sprites[n].x + xvga_sprites[n].w)
+            ww = xvga_sprites[n].w;
         else
-            ww = (view_tiles_w + 1) * 32 + scroll_x - sprites[n].x;
+            ww = (view_tiles_w + 1) * 32 + scroll_x - xvga_sprites[n].x;
         if (ww <= 0 || hh <= 0)
             continue;
-        switch (sprites[n].mode) {
+        switch (xvga_sprites[n].mode) {
         case 1:
         case 2: {
             int wv = ww - ox;
 
-            { int u_ = wv; wv = u_; }   /* compiles to nothing, but gives the game's registers: a stand-in */
-            BLT_SPRITE(screen_buf, sprites[n].img + ox + sprites[n].w * oy, cx, cy, wv, hh - oy,
-                        sprites[n].w - wv, screen_w);
+            { int copy = wv; wv = copy; }   /* compiles to nothing, but gives the game's registers: a stand-in */
+            BLT_SPRITE(xvga_screen, xvga_sprites[n].img + ox + xvga_sprites[n].w * oy, cx, cy, wv, hh - oy,
+                        xvga_sprites[n].w - wv, scr_x_size);
             break;
         }
         case 4:
-            TRANS_ASM(screen_buf, sprites[n].img + ox + sprites[n].w * oy, trans, cx, cy, ww - ox,
-                              hh - oy, sprites[n].w - (ww - ox), screen_w);
+            TRANS_ASM(xvga_screen, xvga_sprites[n].img + ox + xvga_sprites[n].w * oy, trans, cx, cy, ww - ox,
+                              hh - oy, xvga_sprites[n].w - (ww - ox), scr_x_size);
         case 5:
-            TRANS_ASM(screen_buf, sprites[n].img + ox + sprites[n].w * oy, trans, cx, cy, ww - ox,
-                              hh - oy, sprites[n].w - (ww - ox), screen_w);
+            TRANS_ASM(xvga_screen, xvga_sprites[n].img + ox + xvga_sprites[n].w * oy, trans, cx, cy, ww - ox,
+                              hh - oy, xvga_sprites[n].w - (ww - ox), scr_x_size);
         case 6:
-            TRANS_ASM(screen_buf, sprites[n].img + ox + sprites[n].w * oy, trans, cx, cy, ww - ox,
-                              hh - oy, sprites[n].w - (ww - ox), screen_w);
+            TRANS_ASM(xvga_screen, xvga_sprites[n].img + ox + xvga_sprites[n].w * oy, trans, cx, cy, ww - ox,
+                              hh - oy, xvga_sprites[n].w - (ww - ox), scr_x_size);
             break;
         default:
-            rc_error(" %s (%d) : unknown type %d sprite %d", "new2io.c", 165, sprites[n].mode, n);
+            fatal_exit(" %s (%d) : unknown type %d sprite %d", "new2io.c", 165, xvga_sprites[n].mode, n);
         }
     } while (e >= 0);
     scroll_x = sx;

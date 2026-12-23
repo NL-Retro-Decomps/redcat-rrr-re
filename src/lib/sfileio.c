@@ -38,7 +38,7 @@ extern int setvbuffersize(FILE *f, int size);
 #define NO_FILE(call) call
 #endif
 
-extern void rc_error(char *fmt, ...);         /* 0x1be78, WINLIB rctools.c */
+extern void fatal_exit(char *fmt, ...);         /* 0x1be78, WINLIB rctools.c */
 extern void debugmsg(const char *fmt, ...);   /* 0x1f063, WINLIB rctools.c */
 
 static long  file_begin_pos;    /* 0x7fca4 */
@@ -48,17 +48,17 @@ static short files;             /* 0x7fcb4 */
 int init_snd_fileio(char *res, char *data)
 {
     if (fileopened) {
-        NO_FILE(rc_error("%s(%d) : resource files already opened", "fileio.c", 18));
+        NO_FILE(fatal_exit("%s(%d) : resource files already opened", "fileio.c", 18));
         return 1000;
     }
     if ((snd_res_fp = fopen(res, "rb")) == NULL) {
-        NO_FILE(rc_error("%s(%d) : could not open <%s>", "fileio.c", 25, res));
+        NO_FILE(fatal_exit("%s(%d) : could not open <%s>", "fileio.c", 25, res));
         return 1000;
     }
     fileopened++;
     fread(&files, 2, 1, snd_res_fp);
     if ((snd_data_fp = fopen(data, "rb")) == NULL) {
-        NO_FILE(rc_error("%s(%d) : could not open <%s>", "fileio.c", 33, data));
+        NO_FILE(fatal_exit("%s(%d) : could not open <%s>", "fileio.c", 33, data));
         return 1000;
     }
     fileopened++;
@@ -77,14 +77,14 @@ int snd_src_fseek(FILE *fp, long offset, int whence)
     if (fp->_handle != snd_data_fp->_handle)
         return fseek(fp, offset, whence);
     if (!fp)     /* WCC drops the test, fp has just been used; the string (0x531ec) stays, as in fileio.c */
-        rc_error("%s(%d) : null ptr assignment !", "fileio.c", 50);
+        fatal_exit("%s(%d) : null ptr assignment !", "fileio.c", 50);
     pos = file_begin_pos + offset;
     switch (whence) {
     case SEEK_CUR:
         return fseek(fp, pos, SEEK_SET);
     case SEEK_SET:
         if (pos > file_end_pos || pos < file_begin_pos) {
-            rc_error("%s(%d) : fseeking past end or begin of file!", "fileio.c", 64);
+            fatal_exit("%s(%d) : fseeking past end or begin of file!", "fileio.c", 64);
             return 1001;
         }
         return fseek(fp, pos, SEEK_SET);
@@ -122,7 +122,7 @@ long snd_src_filelength(FILE *fp)
 {
 #ifndef REKEN
     if (!fileopened)
-        rc_error("%s(%d) : attempt at reading unopened file length", "fileio.c", 83);
+        fatal_exit("%s(%d) : attempt at reading unopened file length", "fileio.c", 83);
 #endif
     if (fp->_handle == snd_data_fp->_handle)
         return file_end_pos - file_begin_pos;
@@ -186,13 +186,13 @@ void exit_snd_fileio(void)
         fclose(snd_res_fp);
 #ifndef REKEN
     else
-        rc_error("%s(%d) : closing unopened file?");
+        fatal_exit("%s(%d) : closing unopened file?");
 #endif
     if (fileopened > 1)
         fclose(snd_data_fp);
 #ifndef REKEN
     else
-        rc_error("%s(%d) : closing unopened file?");
+        fatal_exit("%s(%d) : closing unopened file?");
 #endif
     fileopened = 0;
 }

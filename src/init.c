@@ -1,7 +1,7 @@
 /* init.c: the racers and bonus objects of a race: the object/body/stats setup (0x148db), the map
    cells' waypoint path (0x1517a) and the bonus objects in them (0x15597).
    CONFIRMED name: find_waypoints and find_bonus_objects pass __FILE__ "init.c" to check_waypoint_nr
-   (0x1b69d) and rc_error, with the game's own line numbers 398..557.
+   (0x1b69d) and fatal_exit, with the game's own line numbers 398..557.
    STRONGLY SUPPORTED boundary: the game shares one epilogue between find_waypoints and
    find_bonus_objects (find_bonus_objects' last jmp 0x15665 goes to find_waypoints' pop/ret at
    0x15565), and Watcom shares an epilogue only inside one object - so the two are one module
@@ -29,9 +29,9 @@
  * per-map table (0x57b18) indexed by map_no. get_obj_2_pos_direction gets EAX = body number,
  * EDX/EBX = the target x/y (open question 30).
  *
- * The player's stats block is written drops, top_speed, fuel, boosts, f10, vx, f14, vy, rockets,
- * vz, DAMAGE, f24 (finding 2 below): the game's bytes load and store the fields in that order,
- * and the scoreboard stomp from the trailing f24 store is what makes the damage test reload.
+ * The player's stats block is written drops, top_speed, fuel, boosts, unused10, vx, unused14, vy, rockets,
+ * vz, DAMAGE, action (finding 2 below): the game's bytes load and store the fields in that order,
+ * and the scoreboard stomp from the trailing action store is what makes the damage test reload.
  *
  * The player's fuel is computed into `i` (the loop counter, dead by then) BEFORE the drops store:
  * that puts the `rrrio.fuel << 16` product in EBX and the boosts load after it, as in the game
@@ -47,14 +47,14 @@
  *      ScoreMove/ScoreAssign record the register holding each cell, TryRegOp replaces the
  *      test's load with it - 1630 B). What stops the forwarding is a store to the SAME BASE
  *      after the damage store in source order: ScoreKillInfo/ScoreStomp (scinfo.c) frees every
- *      entry whose base symbol matches, so `stats[b].f24 = 0;` after the damage store kills
- *      the entry even though the scheduler puts f24 back at 0x14b4c in the bytes. The test
+ *      entry whose base symbol matches, so `stats[b].action = 0;` after the damage store kills
+ *      the entry even though the scheduler puts action back at 0x14b4c in the bytes. The test
  *      then reloads from memory, the game's `cmp [eax+0x28],0`. CONFIRMED by probe
  *      (.work/pi/iofwd v17: a same-base store after the damage store forces the reload;
  *      a call, a different-base store, volatile, labels and do-while do not). The original
- *      source may have had another statement there; f24 = 0 last is a stand-in whose bytes
+ *      source may have had another statement there; action = 0 last is a stand-in whose bytes
  *      are indistinguishable (SPECULATIVE which store the game wrote).
- *   Mutations: delete the f24 line = 1620 B (the test forwards, differs at +596); delete the
+ *   Mutations: delete the action line = 1620 B (the test forwards, differs at +596); delete the
  *   do-while = 1635 B, 2 rows at +1201 (MUIS). History of the 2-row hunt: nearmiss.txt.
  * -------------------------------------------------------------------------------------------- */
 
@@ -120,105 +120,105 @@ void init_objects(void)
     waypoint_index0 = 1;
     waypoint_index2 = 1;
     waypoint_index4 = 1;
-    objects[0].anim = 2;
-    objects[0].frame = 0;
-    objects[0].period = 1;
-    objects[0].callback = (void (*)(void))player_tick;
+    xvga_objects[0].anim = 2;
+    xvga_objects[0].frame = 0;
+    xvga_objects[0].period = 1;
+    xvga_objects[0].callback = (void (*)(void))player_tick;
     bodies[0].z = 0;
     bodies[0].speed = 0;
     bodies[0].stats = 0;
     stats[0].mass = 0x3c0000;
     stats[bodies[0].stats].heading = get_obj_2_pos_direction(0,
         waypoint0[waypoint_index0].x, waypoint0[waypoint_index0].y);
-    debug_printf("player_direction : %d wp: %d\n", stats[bodies[0].stats].heading,
+    debugmsg("player_direction : %d wp: %d\n", stats[bodies[0].stats].heading,
         waypoint_index0 + 1);
     i = rrrio.fuel << 0x10;
     stats[bodies[0].stats].drops = 0;
     stats[bodies[0].stats].top_speed = 0x100000;
     stats[bodies[0].stats].fuel = i;
     stats[bodies[0].stats].boosts = rrrio.boosts;
-    stats[bodies[0].stats].f10 = rrrio.f18;
+    stats[bodies[0].stats].unused10 = rrrio.unused18;
     bodies[0].vx = 0;
-    stats[bodies[0].stats].f14 = rrrio.f1c;
+    stats[bodies[0].stats].unused14 = rrrio.unused1c;
     bodies[0].vy = 0;
     stats[bodies[0].stats].rockets = rrrio.rockets;
     bodies[0].vz = 0;
     stats[bodies[0].stats].damage = rrrio.damage;
-    stats[bodies[0].stats].f24 = 0;
+    stats[bodies[0].stats].action = 0;
     if (stats[bodies[0].stats].damage <= 0 || stats[bodies[0].stats].fuel <= 0)
         crash0 = 1;
-    objects[2].anim = 0;
-    objects[2].frame = 0;
-    objects[2].period = 1;
-    objects[2].callback = (void (*)(void))bull_tick;
+    xvga_objects[2].anim = 0;
+    xvga_objects[2].frame = 0;
+    xvga_objects[2].period = 1;
+    xvga_objects[2].callback = (void (*)(void))bull_tick;
     bodies[2].z = 0;
     bodies[2].speed = 0;
     bodies[2].stats = 1;
     stats[1].fuel = 0x640000;
     stats[1].boosts = 3;
-    stats[1].f18 = 3;
+    stats[1].pickups22 = 3;
     stats[1].rockets = 3;
     stats[1].drops = 3;
     stats[1].mass = 0x5a0000;
     stats[bodies[2].stats].heading = get_obj_2_pos_direction(2,
         waypoint2[waypoint_index2].x, waypoint2[waypoint_index2].y);
-    stats[bodies[2].stats].f24 = 0;
+    stats[bodies[2].stats].action = 0;
     stats[bodies[2].stats].damage = 100;
     bodies[2].vx = 0;
     stats[bodies[2].stats].top_speed = racer_top_speeds[map_no];
     bodies[2].vy = 0;
     bodies[2].vz = 0;
-    objects[4].anim = 1;
-    objects[4].frame = 0;
-    objects[4].period = 1;
+    xvga_objects[4].anim = 1;
+    xvga_objects[4].frame = 0;
+    xvga_objects[4].period = 1;
     do { } while (0);
-    objects[4].callback = (void (*)(void))muis_tick;
+    xvga_objects[4].callback = (void (*)(void))muis_tick;
     bodies[4].z = 0;
     bodies[4].speed = 0;
     bodies[4].stats = 2;
     stats[2].fuel = 0x640000;
     stats[2].boosts = 3;
-    stats[2].f18 = 3;
+    stats[2].pickups22 = 3;
     stats[2].rockets = 3;
     stats[2].drops = 3;
     stats[2].mass = 0x3c0000;
     stats[bodies[4].stats].heading = get_obj_2_pos_direction(4,
         waypoint4[waypoint_index4].x, waypoint4[waypoint_index4].y);
-    stats[bodies[4].stats].f24 = 0;
+    stats[bodies[4].stats].action = 0;
     stats[bodies[4].stats].damage = 100;
     stats[bodies[4].stats].top_speed = racer_top_speeds[map_no];
     bodies[4].vx = 0;
     bodies[4].vy = 0;
     bodies[4].vz = 0;
-    objects[1].anim = 4;
-    objects[1].frame = 0;
-    objects[1].period = 1;
-    objects[1].callback = (void (*)(void))follower_tick;
+    xvga_objects[1].anim = 4;
+    xvga_objects[1].frame = 0;
+    xvga_objects[1].period = 1;
+    xvga_objects[1].callback = (void (*)(void))follower_tick;
     bodies[1].x = bodies[0].x;
     bodies[1].y = bodies[0].y;
     bodies[1].z = bodies[0].y;
     bodies[1].stats = -1;
-    objects[3].anim = 4;
-    objects[3].frame = 0;
-    objects[3].period = 1;
-    objects[3].callback = (void (*)(void))follower_tick;
+    xvga_objects[3].anim = 4;
+    xvga_objects[3].frame = 0;
+    xvga_objects[3].period = 1;
+    xvga_objects[3].callback = (void (*)(void))follower_tick;
     bodies[3].x = bodies[2].x;
     bodies[3].y = bodies[2].y;
     bodies[3].z = bodies[2].y;
     bodies[3].stats = -1;
-    objects[5].anim = 4;
-    objects[5].frame = 0;
-    objects[5].period = 1;
-    objects[5].callback = (void (*)(void))follower_tick;
+    xvga_objects[5].anim = 4;
+    xvga_objects[5].frame = 0;
+    xvga_objects[5].period = 1;
+    xvga_objects[5].callback = (void (*)(void))follower_tick;
     bodies[5].x = bodies[4].x;
     bodies[5].y = bodies[4].y;
     bodies[5].z = bodies[4].y;
     bodies[5].stats = -1;
     for (i = 6; i < 306; i++) {
-        objects[i].anim = 7;
-        objects[i].frame = 0;
-        objects[i].period = -1;
-        objects[i].callback = (void (*)(void))free_object_tick;
+        xvga_objects[i].anim = 7;
+        xvga_objects[i].frame = 0;
+        xvga_objects[i].period = -1;
+        xvga_objects[i].callback = (void (*)(void))free_object_tick;
         bodies[i].stats = -1;
         bodies[i].x = 0;
         bodies[i].y = 0;
@@ -233,21 +233,21 @@ void start_crash(int racer)
     switch (racer) {
     case 0:
         stats[bodies[racer].stats].top_speed -= 0x20000;
-        objects[racer].callback = (void (*)(void))player_crash_tick;
-        objects[racer].frame = 0;
-        objects[racer].anim = stats[bodies[racer].stats].heading + 22;
+        xvga_objects[racer].callback = (void (*)(void))player_crash_tick;
+        xvga_objects[racer].frame = 0;
+        xvga_objects[racer].anim = stats[bodies[racer].stats].heading + 22;
         break;
     case 2:
         stats[bodies[racer].stats].top_speed -= 0x20000;
-        objects[racer].callback = (void (*)(void))bull_crash_tick;
-        objects[racer].frame = 0;
-        objects[racer].anim = (stats[bodies[racer].stats].heading >> 1) + 54;
+        xvga_objects[racer].callback = (void (*)(void))bull_crash_tick;
+        xvga_objects[racer].frame = 0;
+        xvga_objects[racer].anim = (stats[bodies[racer].stats].heading >> 1) + 54;
         break;
     case 4:
         stats[bodies[racer].stats].top_speed -= 0x20000;
-        objects[racer].callback = (void (*)(void))muis_crash_tick;
-        objects[racer].frame = 0;
-        objects[racer].anim = (stats[bodies[racer].stats].heading >> 1) + 70;
+        xvga_objects[racer].callback = (void (*)(void))muis_crash_tick;
+        xvga_objects[racer].frame = 0;
+        xvga_objects[racer].anim = (stats[bodies[racer].stats].heading >> 1) + 70;
         break;
     }
 }
@@ -303,7 +303,7 @@ void draw_hud_counts(void)
  * The map's cells carry the computer racers' waypoint path: cell +2 = waypoint
  * number, +3 = which racer (1 RedCat, 2 Brutus, 4 Snitch; 3 = none). Each
  * racer's list is indexed by waypoint number and holds its centre in 16.16:
- * x = (i % map_w) * 32 + 16, y = (i / map_w) * 40 + 20 (Snitch: +16, as the
+ * x = (i % map_x_size) * 32 + 16, y = (i / map_x_size) * 40 + 20 (Snitch: +16, as the
  * port's log says). The lists are filled with -1 first, and afterwards every
  * number up to 150 must be used in order (an empty entry followed by a used
  * one is a hole -> "Missing waypoint", return -1). init.c lines 398..456.
@@ -343,55 +343,55 @@ int find_waypoints(void)
         waypoint2[i].y = -1;
         waypoint4[i].y = -1;
     }
-    for (i = 0; i < map_w * map_h; i++) {
-        w = *(unsigned short *)(map + i * 6 + 2);
+    for (i = 0; i < map_x_size * map_y_size; i++) {
+        w = *(unsigned short *)(xvga_map + i * 6 + 2);
         switch (w >> 8) {
         case 1:
-            waypoint0[check_waypoint_nr((w & 0xff), "init.c", 398)].x = ((i % map_w) * 0x20 + 0x10) << 16;
-            waypoint0[check_waypoint_nr((w & 0xff), "init.c", 399)].y = (i / map_w * 0x28 + 0x14) << 16;
-            debug_printf("REDCAT wayp.nr %d found at (%d,%d) in tile %d\n", (w & 0xff),
+            waypoint0[check_waypoint_nr((w & 0xff), "init.c", 398)].x = ((i % map_x_size) * 0x20 + 0x10) << 16;
+            waypoint0[check_waypoint_nr((w & 0xff), "init.c", 399)].y = (i / map_x_size * 0x28 + 0x14) << 16;
+            debugmsg("REDCAT wayp.nr %d found at (%d,%d) in tile %d\n", (w & 0xff),
                          (short)(waypoint0[(w & 0xff)].x >> 16), (short)(waypoint0[(w & 0xff)].y >> 16), i);
             waypoint_count0++;
             break;
         case 2:
-            waypoint2[check_waypoint_nr((w & 0xff), "init.c", 405)].x = ((i % map_w) * 0x20 + 0x10) << 16;
-            waypoint2[check_waypoint_nr((w & 0xff), "init.c", 406)].y = (i / map_w * 0x28 + 0x14) << 16;
-            debug_printf("BULL wayp.nr %d found at (%d,%d) in tile %d\n", (w & 0xff),
+            waypoint2[check_waypoint_nr((w & 0xff), "init.c", 405)].x = ((i % map_x_size) * 0x20 + 0x10) << 16;
+            waypoint2[check_waypoint_nr((w & 0xff), "init.c", 406)].y = (i / map_x_size * 0x28 + 0x14) << 16;
+            debugmsg("BULL wayp.nr %d found at (%d,%d) in tile %d\n", (w & 0xff),
                          (short)(waypoint2[(w & 0xff)].x >> 16), (short)(waypoint2[(w & 0xff)].y >> 16), i);
             waypoint_count2++;
             break;
         case 4:
-            waypoint4[check_waypoint_nr((w & 0xff), "init.c", 412)].x = ((i % map_w) * 0x20 + 0x10) << 16;
-            waypoint4[check_waypoint_nr((w & 0xff), "init.c", 413)].y = (i / map_w * 0x28 + 0x10) << 16;
-            debug_printf("MUIS wayp.nr %d found at (%d,%d) in tile %d\n", (w & 0xff),
+            waypoint4[check_waypoint_nr((w & 0xff), "init.c", 412)].x = ((i % map_x_size) * 0x20 + 0x10) << 16;
+            waypoint4[check_waypoint_nr((w & 0xff), "init.c", 413)].y = (i / map_x_size * 0x28 + 0x10) << 16;
+            debugmsg("MUIS wayp.nr %d found at (%d,%d) in tile %d\n", (w & 0xff),
                          (short)(waypoint4[(w & 0xff)].x >> 16), (short)(waypoint4[(w & 0xff)].y >> 16), i);
             waypoint_count4++;
             break;
         }
     }
-    debug_printf("%d waypoints found for REDCAT\n", waypoint_count0);
-    debug_printf("%d waypoints found for BULL\n", waypoint_count2);
-    debug_printf("%d waypoints found for MUIS\n", waypoint_count4);
+    debugmsg("%d waypoints found for REDCAT\n", waypoint_count0);
+    debugmsg("%d waypoints found for BULL\n", waypoint_count2);
+    debugmsg("%d waypoints found for MUIS\n", waypoint_count4);
     if (waypoint_count2 > 150 || waypoint_count4 > 150 || waypoint_count0 > 150)
-        rc_error("%s(%d): To many waypoints in map-file! RC:%d BULL:%d SNITCH:%d",
+        fatal_exit("%s(%d): To many waypoints in map-file! RC:%d BULL:%d SNITCH:%d",
                  "init.c", 425, waypoint_count0, waypoint_count2, waypoint_count4);
     if (waypoint_count2 <= 0 || waypoint_count4 <= 0 || waypoint_count0 <= 0)
-        rc_error("%s(%d): No waypoints in map-file for object: RC:%d BULL:%d SNITCH:%d",
+        fatal_exit("%s(%d): No waypoints in map-file for object: RC:%d BULL:%d SNITCH:%d",
                  "init.c", 429, waypoint_count0, waypoint_count2, waypoint_count4);
     for (i = 0; i < 149; i++) {
         if ((waypoint0[i].x == -1 || waypoint0[i].y == -1)
             && (waypoint0[i + 1].x != -1 || waypoint0[i + 1].y != -1)) {
-            rc_error("%s(%d) Missing waypoint for REDCAT: %d\n", "init.c", 436, i);
+            fatal_exit("%s(%d) Missing waypoint for REDCAT: %d\n", "init.c", 436, i);
             return -1;
         }
         if ((waypoint2[i].x == -1 || waypoint2[i].y == -1)
             && (waypoint2[i + 1].x != -1 || waypoint2[i + 1].y != -1)) {
-            rc_error("%s(%d) Missing waypoint for BULL: %d\n", "init.c", 442, i);
+            fatal_exit("%s(%d) Missing waypoint for BULL: %d\n", "init.c", 442, i);
             return -1;
         }
         if ((waypoint4[i].x == -1 || waypoint4[i].y == -1)
             && (waypoint4[i + 1].x != -1 || waypoint4[i + 1].y != -1)) {
-            rc_error("%s(%d) Missing waypoint for MUIS: %d\n", "init.c", 448, i);
+            fatal_exit("%s(%d) Missing waypoint for MUIS: %d\n", "init.c", 448, i);
             return -1;
         }
     }
@@ -403,7 +403,7 @@ int find_waypoints(void)
  * Every map cell (+4 = kind) of 10..19 gets its object: 10 bomb, 12 mine,
  * 13 boost pickup, 15/16 cactus, 18 finish sign (anim 11), 19 start sign
  * (anim 10); 11, 14 and 17 are nothing. Cell centre in 16.16: x = (i %
- * map_w) * 32 + 16, y = (i / map_w) * 40 + 20, and the object number goes
+ * map_x_size) * 32 + 16, y = (i / map_x_size) * 40 + 20, and the object number goes
  * back into cell byte +1. The three "boost object" messages are the
  * original's copy-paste (init.c lines 483..557). Kinds 11, 14 and 17 are in the
  * jump table (so the switch has ten arms) but do nothing: the game writes an
@@ -421,51 +421,51 @@ void find_bonus_objects(void)
 {
     int i, n;
 
-    for (i = 0; i < map_w * map_h; i++) {
+    for (i = 0; i < map_x_size * map_y_size; i++) {
         if (free_objects < 0)
-            rc_error("(%s):%d Number of free objects cannot be negative : %d", "init.c", 470, free_objects);
-        switch (map[i * 6 + 4]) {
+            fatal_exit("(%s):%d Number of free objects cannot be negative : %d", "init.c", 470, free_objects);
+        switch (xvga_map[i * 6 + 4]) {
         case 13:
-            n = new_boost_pickup(((i % map_w) * 0x20 + 0x10) << 16, (i / map_w * 0x28 + 0x14) << 16);
+            n = new_boost_pickup(((i % map_x_size) * 0x20 + 0x10) << 16, (i / map_x_size * 0x28 + 0x14) << 16);
             if (n == -1)
-                rc_error("(%s):%d Cannot initialise boost object.", "init.c", 483);
-            map[i * 6 + 1] = check_object_nr(n, "init.c", 485);
+                fatal_exit("(%s):%d Cannot initialise boost object.", "init.c", 483);
+            xvga_map[i * 6 + 1] = check_object_nr(n, "init.c", 485);
             break;
         case 12:
-            n = new_mine(((i % map_w) * 0x20 + 0x10) << 16, (i / map_w * 0x28 + 0x14) << 16);
+            n = new_mine(((i % map_x_size) * 0x20 + 0x10) << 16, (i / map_x_size * 0x28 + 0x14) << 16);
             if (n == -1)
-                rc_error("(%s):%d Cannot initialise boost object.", "init.c", 494);
-            map[i * 6 + 1] = check_object_nr(n, "init.c", 496);
+                fatal_exit("(%s):%d Cannot initialise boost object.", "init.c", 494);
+            xvga_map[i * 6 + 1] = check_object_nr(n, "init.c", 496);
             break;
         case 10:
-            n = new_bomb(((i % map_w) * 0x20 + 0x10) << 16, (i / map_w * 0x28 + 0x14) << 16);
+            n = new_bomb(((i % map_x_size) * 0x20 + 0x10) << 16, (i / map_x_size * 0x28 + 0x14) << 16);
             if (n == -1)
-                rc_error("(%s):%d Cannot initialise boost object.", "init.c", 506);
-            map[i * 6 + 1] = check_object_nr(n, "init.c", 508);
+                fatal_exit("(%s):%d Cannot initialise boost object.", "init.c", 506);
+            xvga_map[i * 6 + 1] = check_object_nr(n, "init.c", 508);
             break;
         case 19:
-            n = new_sign(((i % map_w) * 0x20 + 0x10) << 16, (i / map_w * 0x28 + 0x14) << 16, 10);
+            n = new_sign(((i % map_x_size) * 0x20 + 0x10) << 16, (i / map_x_size * 0x28 + 0x14) << 16, 10);
             if (n == -1)
-                rc_error("(%s):%d Cannot initialise startsign object.", "init.c", 518);
-            map[i * 6 + 1] = check_object_nr(n, "init.c", 521);
+                fatal_exit("(%s):%d Cannot initialise startsign object.", "init.c", 518);
+            xvga_map[i * 6 + 1] = check_object_nr(n, "init.c", 521);
             break;
         case 18:
-            n = new_sign(((i % map_w) * 0x20 + 0x10) << 16, (i / map_w * 0x28 + 0x14) << 16, 11);
+            n = new_sign(((i % map_x_size) * 0x20 + 0x10) << 16, (i / map_x_size * 0x28 + 0x14) << 16, 11);
             if (n == -1)
-                rc_error("(%s):%d Cannot initialise finish sign object.", "init.c", 531);
-            map[i * 6 + 1] = check_object_nr(n, "init.c", 533);
+                fatal_exit("(%s):%d Cannot initialise finish sign object.", "init.c", 531);
+            xvga_map[i * 6 + 1] = check_object_nr(n, "init.c", 533);
             break;
         case 15:
-            n = new_cactus(((i % map_w) * 0x20 + 0x10) << 16, (i / map_w * 0x28 + 0x14) << 16);
+            n = new_cactus(((i % map_x_size) * 0x20 + 0x10) << 16, (i / map_x_size * 0x28 + 0x14) << 16);
             if (n == -1)
-                rc_error("(%s):%d Cannot initialise cactus1 sign object.", "init.c", 543);
-            map[i * 6 + 1] = check_object_nr(n, "init.c", 545);
+                fatal_exit("(%s):%d Cannot initialise cactus1 sign object.", "init.c", 543);
+            xvga_map[i * 6 + 1] = check_object_nr(n, "init.c", 545);
             break;
         case 16:
-            n = new_cactus(((i % map_w) * 0x20 + 0x10) << 16, (i / map_w * 0x28 + 0x14) << 16);
+            n = new_cactus(((i % map_x_size) * 0x20 + 0x10) << 16, (i / map_x_size * 0x28 + 0x14) << 16);
             if (n == -1)
-                rc_error("(%s):%d Cannot initialise cactus2 sign object.", "init.c", 555);
-            map[i * 6 + 1] = check_object_nr(n, "init.c", 557);
+                fatal_exit("(%s):%d Cannot initialise cactus2 sign object.", "init.c", 555);
+            xvga_map[i * 6 + 1] = check_object_nr(n, "init.c", 557);
             break;
         default:
             break;
@@ -489,36 +489,36 @@ void race_end(int quit)
         else
             rrrio.fuel = (short)(stats[bodies[0].stats].fuel >> 16);
         rrrio.boosts = stats[bodies[0].stats].boosts;
-        rrrio.f18 = stats[bodies[0].stats].f10;
-        rrrio.f1c = stats[bodies[0].stats].f14;
+        rrrio.unused18 = stats[bodies[0].stats].unused10;
+        rrrio.unused1c = stats[bodies[0].stats].unused14;
         rrrio.rockets = stats[bodies[0].stats].rockets;
         if (stats[bodies[0].stats].damage < 0)
             rrrio.damage = 0;
         else
             rrrio.damage = stats[bodies[0].stats].damage;
-        rrrio.f208[0] = waypoint_index0;
-        rrrio.f208[1] = waypoint_index2;
-        rrrio.f208[2] = waypoint_index4;
+        rrrio.waypoints[0] = waypoint_index0;
+        rrrio.waypoints[1] = waypoint_index2;
+        rrrio.waypoints[2] = waypoint_index4;
         rrrio.race_done = 1;
         rrrio.start_order[0] = finish_order[0];
         rrrio.start_order[1] = finish_order[1];
         rrrio.start_order[2] = finish_order[2];
         if (finish_order[0] < 0 || finish_order[0] > 4) {
-            rc_error("%s(%d) : finishline not okay", "init.c", 603);
+            fatal_exit("%s(%d) : finishline not okay", "init.c", 603);
         } else {
             rrrio.points[finish_order[0] >> 1] += 3;
         }
         if (finish_order[1] < 0 || finish_order[1] > 4) {
-            rc_error("%s(%d) : finishline not okay", "init.c", 608);
+            fatal_exit("%s(%d) : finishline not okay", "init.c", 608);
         } else {
             rrrio.points[finish_order[1] >> 1] += 2;
         }
         if (finish_order[2] < 0 || finish_order[2] > 4) {
-            rc_error("%s(%d) : finishline not okay", "init.c", 613);
+            fatal_exit("%s(%d) : finishline not okay", "init.c", 613);
         } else {
             rrrio.points[finish_order[2] >> 1] += 1;
         }
-        debug_printf("rc:%d b:%d m:%d\n", waypoint_index0, waypoint_index2, waypoint_index4);
+        debugmsg("rc:%d b:%d m:%d\n", waypoint_index0, waypoint_index2, waypoint_index4);
         save_overdracht();
     }
 }
@@ -528,16 +528,16 @@ void race_end(int quit)
 
 void winner_film(int racer)
 {
-    mix_stop_track(0);
+    stop_track_fx(0);
     switch (racer) {
     case 0:
-        buffer_play_smack_sound_xy(screen_buf, 0, 0, screen_w, screen_h, "wredcat.smk", 42, 0, 33);
+        buffer_play_smack_sound_xy(xvga_screen, 0, 0, scr_x_size, scr_y_size, "wredcat.smk", 42, 0, 33);
         break;
     case 2:
-        buffer_play_smack_sound_xy(screen_buf, 0, 0, screen_w, screen_h, "wbrutus.smk", 42, 0, 33);
+        buffer_play_smack_sound_xy(xvga_screen, 0, 0, scr_x_size, scr_y_size, "wbrutus.smk", 42, 0, 33);
         break;
     case 4:
-        buffer_play_smack_sound_xy(screen_buf, 0, 0, screen_w, screen_h, "wsnitch.smk", 42, 0, 33);
+        buffer_play_smack_sound_xy(xvga_screen, 0, 0, scr_x_size, scr_y_size, "wsnitch.smk", 42, 0, 33);
         break;
     }
 }
@@ -557,42 +557,42 @@ void podium(int quit)
         case 0:
             switch (finish_order[1]) {
             case 2:
-                fn_2369f("rbs.pcx", 15);
+                load_pcx_file("rbs.pcx", 15);
                 break;
             case 4:
-                fn_2369f("rsb.pcx", 15);
+                load_pcx_file("rsb.pcx", 15);
                 break;
             }
             break;
         case 2:
             switch (finish_order[1]) {
             case 0:
-                fn_2369f("brs.pcx", 15);
+                load_pcx_file("brs.pcx", 15);
                 break;
             case 4:
-                fn_2369f("bsr.pcx", 15);
+                load_pcx_file("bsr.pcx", 15);
                 break;
             }
             break;
         case 4:
             switch (finish_order[1]) {
             case 0:
-                fn_2369f("srb.pcx", 15);
+                load_pcx_file("srb.pcx", 15);
                 break;
             case 2:
-                fn_2369f("sbr.pcx", 15);
+                load_pcx_file("sbr.pcx", 15);
                 break;
             }
             break;
         }
-        fn_246b5(font20_name);
-        fn_24942(0xff);
-        fn_24879(0xd0);
-        debug_printf(" Naam:%s\n", rrrio.names[0]);
+        SET_CURRENT_ASCII_SET(ascii_set20);
+        SET_ASCII_BK_COLOR(0xff);
+        SET_ASCII_FG_COLOR(0xd0);
+        debugmsg(" Naam:%s\n", rrrio.names[0]);
         pixel_printf(150, 20, "Punten Totaal voor %s", world_names[rrrio.world]);
         pixel_printf(200, 50, "%-15s    :    %3d", rrrio.names[0], rrrio.points[0]);
         pixel_printf(200, 70, "Brutus de Bulldog  :    %3d", rrrio.points[1]);
         pixel_printf(200, 90, "Max de Muis        :    %3d", rrrio.points[2]);
-        delay_ms(4000);
+        WAITMILLISEC(4000);
     }
 }

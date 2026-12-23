@@ -1,8 +1,10 @@
 /*
  * RRR.EXE's own C: the types, globals and prototypes every module of src/ shares.
  *
- * Names, types and struct layouts are this project's, with their evidence in
- * reverse-engineering/analysis/rrr_names.txt; the original's are not known.
+ * The library's names are the originals (debug info of Davilex's other titles); main.c's sound half uses
+ * the names REKEN.EXE has for the same functions and tables. The other names, the types and the struct
+ * layouts are this project's. Evidence:
+ * reverse-engineering/analysis/rrr_names.txt; older names: renames.txt there.
  */
 #ifndef RRR_H
 #define RRR_H
@@ -22,11 +24,11 @@
 struct rrrio {
     int  version;               /* 0x00: 3; anything else and load_overdracht writes the defaults */
     int  damage;                /* 0x04: 100 */
-    int  f08;                   /* 0x08: not set by the defaults */
+    int  unused08;                   /* 0x08: not set by the defaults */
     int  boosts;                /* 0x0c: 5 */
-    int  f10;
+    int  unused10;
     int  rockets;               /* 0x14: 10 */
-    int  f18, f1c;
+    int  unused18, unused1c;     /* 0x18: RRR.EXE only carries them through a race */
     int  fuel;                  /* 0x20: 75 */
     int  stage;                 /* 0x24: map column */
     int  groep;                 /* 0x28: 3..8 */
@@ -38,9 +40,9 @@ struct rrrio {
     char names[4][100];         /* 0x68: the pupil's name first */
     int  race_done;             /* 0x1f8 */
     int  start_order[3];        /* 0x1fc: 0, 2, 4 */
-    int  f208[3];
+    int  waypoints[3];          /* 0x208: how many each racer had reached */
     int  points[3];             /* 0x214 */
-    int  f220, f224;
+    int  joy_rocket, joy_boost; /* 0x220: joystick buttons (bit masks) */
 };
 
 /* an object slot, 16 bytes, 306 of them at [objects] (research/discoveries.md, DO_OBJECT_ANIM_CYCLE) */
@@ -61,7 +63,7 @@ struct sprite {
     short mode;                 /* +8: 1, 2 opaque; 4, 5, 6 translucent */
     short w;                    /* +0xa */
     short h;                    /* +0xc */
-    short fe;
+    short unused0e;
 };
 
 /* the 40-byte movement record per object at 0x6cbf0 (16.16 fixed point) */
@@ -69,71 +71,71 @@ struct body {
     int x, y, z;                /* +0x00 */
     int vx, vy, vz;             /* +0x0c */
     int speed;                  /* +0x18 */
-    int f1c;                    /* +0x1c */
+    int order_bias;             /* +0x1c: taken off the draw-order key (order.c) */
     int stats;                  /* +0x20 */
-    int f24;
+    int timer;                  /* +0x24: ticks left: fuse, lifetime or cooldown */
 };
 
 /* ---- functions not rebuilt yet --------------------------------------------------------------- */
 
 void hide_object(int n);
-void rc_error(char *fmt, ...);
-void debug_printf(char *fmt, ...);
+void fatal_exit(char *fmt, ...);
+void debugmsg(char *fmt, ...);
 short check_arg_strs(char *opt, short argc, char **argv);            /* 0x1bc7f, stdlib.c */
-int mix_track_free(int track);                                /* 0x1cd3f */
-int fn_1c5e4(short port, short irq, short dma);
-void fn_1c85b(int stereo);
+int track_busyp(int track);                                /* 0x1cd3f */
+int set_dsp_vars(short port, short irq, short dma);
+void set_play_mode(int stereo);
 /* 0x1d2a6 is literally `mov [0x5fe99], eax; ret`, so it clobbers only EAX, and `modify exact`
    (plain `modify` only adds to the default clobber set) lets install_sound_manager 0x1043a reuse the
    ECX/EBX/EDX it set for this call as fast_snd_init's arguments, which is what the game does at
    0x10624-0x10638. Watcom materialises arguments in reverse parm order, so the list is written back
    to front to land the game's EAX,ECX,EBX,EDX; the registers holding the values do not change.
    watcom-levers.md, open question 26. */
-#pragma aux fn_1d2a6 parm [edx][ebx][ecx][eax] modify exact [eax];
-void fn_1d2a6(int n, int *handles, char **names, int rate);
-void fn_1d2ac(int v);
-void fn_1d329(int v);
-void fn_1d3a6(int v);
-void fn_1d4a0(int v);
+#pragma aux set_mixer_frequency parm [edx][ebx][ecx][eax] modify exact [eax];
+void set_mixer_frequency(int n, int *handles, char **names, int rate);
+void mixer_voice_volume(int v);
+void mixer_master_volume(int v);
+void mixer_midi_volume(int v);
+void mixer_cd_volume(int v);
 int play_sound_fx(int track, int sample, unsigned char vol);  /* 0x1ec03, sndbuf.c; RRR's own code
                                                  calls it from main.c */
-void fn_1f579(void);
-void fn_1f5a0(void);
-int fast_snd_init(int a, int n, int *handles, char **names, int last);   /* 0x20b80 */
+void disable_vb(void);
+void enable_vb(void);
+int fast_snd_init(int nbuffs, int n, int *ids, char **names, int sample);   /* 0x20b80 */
 void __cdecl fg_makepcx(int x0, int x1, int y0, int y1, char *name);   /* 0x20d1f, Fastgraph */
 void goodbye(void);
 int install_sound_manager(short argc, char **argv);
-void fn_1f210(int a);
+void set_fg_mouse(int on);
 void locate_cd_rom(char *dir, char *name);                     /* 0x21815 */
-void fn_1f1fe(int a);
-void fn_1f204(int a);
-void fn_1f222(int h, int w);
-#pragma aux fn_1f222 parm routine [] modify [eax ecx edx];
-void fn_21af9(void);
-int file_path(void *p, char *name);   /* 0x218e4, WINLIB filepath.c; the definition is src/lib/filepath.c (char *file_path(char *, const char *)); the placeholder types here are kept: fn_22ab5 of main.c 373 takes its result as a FILE * */
-void fn_22ab5(int ind, int img);
-void fn_22ec9(int ind, int img);
-void fn_1f329(int a);
-void fn_2369f(char *name, int a);
+void set_fg_driver(int n);
+void set_fg_video_mode(int mode);
+void INIT_XVGA_LIB(int h, int w);
+#pragma aux INIT_XVGA_LIB parm routine [] modify [eax ecx edx];
+void init_smack(void);
+int file_path(void *p, char *name);   /* 0x218e4, WINLIB filepath.c; the definition is src/lib/filepath.c (char *file_path(char *, const char *)); the placeholder types here are kept: init_fileio of main.c 373 takes its result as a FILE * */
+void init_fileio(int ind, int img);
+void init_snd_fileio(int ind, int img);
+void xvga_clear_screen(int color);
+void load_pcx_file(char *name, int flags);
 void xvga_store_screen(void);
 short load_shade_tables(char *name);
 void init_trans_tables(void);
 int save_shade_tables(char *name);
-short fn_24a9a(char *name);
-void fn_246b5(char *name);
-#pragma aux fn_246b5 parm routine [] modify [eax ecx edx];
+short load_ascii_set(char *name);
+void SET_CURRENT_ASCII_SET(char *name);
+#pragma aux SET_CURRENT_ASCII_SET parm routine [] modify [eax ecx edx];
 void pixel_printf(int x, int y, char *fmt, ...);   /* 0x200b0: rctools.c, sprintf + rcascii */
-void fn_24879(int a);
-#pragma aux fn_24879 parm routine [] modify [eax ecx edx];
-void fn_24942(int a);
-#pragma aux fn_24942 parm routine [] modify [eax ecx edx];
+void SET_ASCII_FG_COLOR(int color);
+#pragma aux SET_ASCII_FG_COLOR parm routine [] modify [eax ecx edx];
+void SET_ASCII_BK_COLOR(int color);
+#pragma aux SET_ASCII_BK_COLOR parm routine [] modify [eax ecx edx];
 int load_overdracht(void);
 void save_overdracht(void);                    /* 0x1ab7f */
-short fn_1f83f(int n);
+short alloc_xvga_sprites(int n);
 short alloc_objects(int n);           /* 0x25bbd, WINLIB rcobj.c (was fn_25bbd) */
 int get_current_track(void);
-short load_map(char *name);
-short load_xvga_map_images(char *name);
+short load_xvga_map(char *name);
+short load_xvga_map_images_mem(char *name);
 int find_waypoints(void);
 int init_anims(void);
 int load_object_anims(void);
@@ -152,9 +154,9 @@ void center_camera(int racer);
 int ai_unstick(int racer);
 void find_bonus_objects(void);
 int first_track(void);
-int key_pressed(int scancode);
-#pragma aux key_pressed parm routine [] modify [eax ecx edx];
-void mix_stop_track(int track);
+int KEYISPRESSED(int scancode);
+#pragma aux KEYISPRESSED parm routine [] modify [eax ecx edx];
+void stop_track_fx(int track);
 void draw_hud_counts(void);
 int switch_anims(void);
 void DO_OBJECT_ANIM_CYCLE(void);
@@ -171,50 +173,49 @@ void DO_USER_EXIT(int code);
 void high_score(char *name, int points);
 void winner_film(int racer);
 void podium(int quit);
-void draw_tile(int tile, int x, int y);                       /* 0x1fa94 */
+void draw_bk_image(int tile, int x, int y);                       /* 0x1fa94 */
 void __cdecl BLT_SPRITE(void *dst, unsigned char *src, int x, int y, int w, int h, int skip, int pitch);
 void __cdecl TRANS_ASM(void *dst, unsigned char *src, unsigned char *trans, int x, int y, int w, int h, int skip, int pitch);
 void __cdecl fg_vbpaste(int x0, int x1, int y0, int y1, int sx, int sy);
-void draw_frame(void *dst, void *img, int x, int y, int w, int h);  /* 0x2425d */
-void delay_ms(int ms);
-#pragma aux delay_ms parm routine [] modify [eax ebx edx];   /* its own code: ECX kept */
+void blt_char(void *dst, void *img, int x, int y, int w, int h);  /* 0x2425d */
+void WAITMILLISEC(int ms);
+#pragma aux WAITMILLISEC parm routine [] modify [eax ebx edx];   /* its own code: ECX kept */
 
 /* ---- globals (addresses in rrr_names.txt) --------------------------------------------------- */
 
-extern char           movie_dir[];          /* 0x55e3a: "d:\\MOVIE" */
-extern char          *wav_names[34];        /* 0x55e58 */
-extern char          *blaster_ports[8];     /* 0x55ef5: "A210".."A280" */
-extern char          *blaster_irqs[5];      /* 0x55f1f: "I2".."I10" */
-extern char          *blaster_dmas[3];      /* 0x55f39: "D0", "D1", "D3" */
-extern short          snd_cfg_b;            /* 0x55f45 */
-extern short          snd_cfg_c;            /* 0x55f47 */
-extern short          snd_cfg_d;            /* 0x55f49 */
+extern char          *snd_filenames[34];        /* 0x55e58 */
+extern char          *env_add_strs[8];     /* 0x55ef5: "A210".."A280" */
+extern char          *env_irq_strs[5];      /* 0x55f1f: "I2".."I10" */
+extern char          *env_dma_strs[3];      /* 0x55f39: "D0", "D1", "D3" */
+extern short          rwm_sbp;            /* 0x55f45 */
+extern short          rwm_irq;            /* 0x55f47 */
+extern short          rwm_dma;            /* 0x55f49 */
 extern unsigned char  snd_volume;           /* 0x55ee0 */
-extern int            sound_ready;          /* 0x55ee1 */
-extern short          sb_ports[8];          /* 0x55ee5: 0x210..0x280 */
-extern short          sb_irqs[5];           /* 0x55f15: 2, 3, 5, 7, 10 */
-extern short          sb_dmas[3];           /* 0x55f33: 0, 1, 3 */
-extern char          *dma_opts[3];          /* 0x55f4b: "/DMA:0" .. */
-extern char          *port_opts[8];         /* 0x55f57: "/SBP:210" .. */
-extern char          *irq_opts[5];          /* 0x55f77: "/IRQ:2" .. */
+extern int            sound_install_ok;          /* 0x55ee1 */
+extern short          sb_addresses[8];          /* 0x55ee5: 0x210..0x280 */
+extern short          irq_nrs[5];           /* 0x55f15: 2, 3, 5, 7, 10 */
+extern short          dma_channels[3];           /* 0x55f33: 0, 1, 3 */
+extern char          *dma_channel_strs[3];          /* 0x55f4b: "/DMA:0" .. */
+extern char          *sb_address_strs[8];         /* 0x55f57: "/SBP:210" .. */
+extern char          *irq_strs[5];          /* 0x55f77: "/IRQ:2" .. */
 extern int            shot_no;              /* 0x55f8f */
-extern int            num_tracks;           /* 0x5fe67 */
+extern int            max_tracks;           /* 0x5fe67 */
 extern int            tracks[4];            /* 0x6c970: sample per track, -1 = none */
-extern short          screen_w;             /* 0x7f95e */
-extern short          screen_h;             /* 0x7f962 */
-extern char           font12_name[];        /* 0x55400: "ascii12.img" */
-extern char           font20_name[];        /* 0x5591d: "ascii20.img" */
+extern short          scr_x_size;             /* 0x7f95e */
+extern short          scr_y_size;             /* 0x7f962 */
+extern char           ascii_set12[];        /* 0x55400: "ascii12.img" */
+extern char           ascii_set20[];        /* 0x5591d: "ascii20.img" */
 extern char          *world_names[];        /* 0x57c18: the six world names, padded to 16 */
 extern char          *track_maps[];         /* 0x57a60: "track1a.map" .. */
 extern char          *track_imgs[];         /* 0x57abc: "track1.img" .. */
 extern int            view_size;
-extern short          v5feba;
-extern int            debug_on;             /* 0x5ff3c */
+extern short          src_map;
+extern int            debug_file_ok;             /* 0x5ff3c */
 extern int            view_tiles_w;
 extern int            view_tiles_h;
-extern long           anim_bytes;           /* 0x600d6 */
-extern char           v6cad0[];
-extern char           v6cb60[];
+extern long           mem_image_usage;           /* 0x600d6 */
+extern char           buffer1[];
+extern char           buffer2[];
 extern int            stereo;               /* 0x6fc50 */
 extern int            sound_enabled;        /* 0x6fc54 */
 extern int            music_on;             /* 0x6fc58 */
@@ -226,15 +227,15 @@ struct frame {                              /* 12 bytes: an anim frame image */
     void   *img;
     short   w;                                  /* +4 */
     short   h;                                  /* +6 */
-    short   f8, fa;
+    short   cx, cy;                             /* +8: its centre */
 };
 struct animstep {                           /* 4 bytes: one step of an animation */
-    short   f0;
+    short   mode;                               /* for sprite.mode (rcobj.c) */
     short   frame;                              /* +2: index into frames */
 };
 struct animset {                            /* 8 bytes per animation; 0x56 = the start lights */
     short   count;                              /* number of steps (spawners: random start frame) */
-    short   f2;
+    short   used;                               /* 1; 0 = free, -1 = end of a list */
     struct animstep *steps;                     /* +4 */
 };
 extern int            lights_done;          /* 0x55f8b */
@@ -245,22 +246,22 @@ extern int            camera_racer;         /* 0x55faf */
 extern int            finished0;            /* 0x55fbc: racer 0's finished flag */
 extern int            finished2;            /* 0x55ff0 */
 extern int            finished4;            /* 0x56014 */
-extern struct frame  *frames;               /* 0x600d0 */
-extern void          *screen_buf;           /* 0x7f954 */
-extern struct animset *animset;             /* 0x804bc */
+extern struct frame  *xvga_mem_images;               /* 0x600d0 */
+extern void          *xvga_screen;           /* 0x7f954 */
+extern struct animset *xvga_anims;             /* 0x804bc */
 struct order {                              /* 16 bytes: the draw-order list, 306 elements */
     int     key;                                /* +0: sort key, larger first */
     int     sprite;                             /* +4: -1 free, -2 taken but not linked */
     int     next;                               /* +8: -1 = end */
     int     prev;                               /* +0xc */
 };
-extern unsigned char *map;                  /* 0x5fec4: 6 bytes per cell, +0 tile */
+extern unsigned char *xvga_map;                  /* 0x5fec4: 6 bytes per cell, +0 tile */
 extern struct order   order[306];           /* 0x6fc6c */
 extern int            order_head;           /* 0x70f8c */
 extern unsigned char *trans;                /* 0x70f90 */
-extern unsigned       map_w;                /* 0x7f944: map size in cells */
-extern unsigned       map_h;                /* 0x7f948 */
-extern short          num_sprites;          /* 0x7f964 */
+extern unsigned       map_x_size;                /* 0x7f944: map size in cells */
+extern unsigned       map_y_size;                /* 0x7f948 */
+extern short          max_sprite_ptr;          /* 0x7f964 */
 extern int            turn_tbl[32][32];     /* 0x71de0: [target][current] -> next heading */
 extern int            merge_tbl[32][32];    /* 0x72de0 */
 extern int            cos_tbl[32];          /* 0x73de0 */
@@ -270,45 +271,46 @@ struct stats {                              /* 48 bytes per racer (discoveries.m
     int     mass;                             /* +0: 16.16, 60<<16 RedCat/Snitch, 90<<16 Brutus */
     int     heading;                            /* +4: 0..31 */
     int     fuel, boosts;
-    int     f10, f14, f18;
+    int     unused10, unused14;                 /* +0x10: only carried from and to rrrio */
+    int     pickups22;                          /* +0x18: objects of kind 22 picked up; never read */
     int     rockets;                            /* +0x1c */
-    int     drops; unsigned f24;                       /* +0x20: objects left to drop; f24 STRONGLY SUPPORTED unsigned: the game's tests on it are jbe/ja, and muis_crash_tick 0x1a63d switches on the field itself (32 -> 6 rows) */
+    int     drops; unsigned action;                       /* +0x20: objects left to drop; action (0 none, 3 boost) STRONGLY SUPPORTED unsigned: the game's tests on it are jbe/ja, and muis_crash_tick 0x1a63d switches on the field itself (32 -> 6 rows) */
     int     damage;                             /* +0x28 */
     int     top_speed;                          /* +0x2c */
 };
 extern struct stats   stats[];              /* 0x6fbc0 */
 extern int            key_forward, key_back;  /* 0x55fd0, 0x55fd4: keymap[5]/keymap[4] held, set by
                                            player_crash_tick 0x195a0 and read by player_tick */
-extern int            v55fe0;             /* 0x55fe0: a steering key is held this frame */
-extern int            v55fe4, v55fe8;     /* 0x55fe4, 0x55fe8: rocket/boost key held (keymap[0]/[1]) */
-extern int            v55fc4;             /* 0x55fc4: the player bounced off a racer last frame */
-extern int            v55fc8, v55fcc;     /* 0x55fc8: rocket fired since the key went down;
+extern int            player_drives;             /* 0x55fe0: a steering key is held this frame */
+extern int            rocket_key, boost_key;     /* 0x55fe4, 0x55fe8: rocket/boost key held (keymap[0]/[1]) */
+extern int            player_bounced;             /* 0x55fc4: the player bounced off a racer last frame */
+extern int            rocket_fired, boost_used;     /* 0x55fc8: rocket fired since the key went down;
                                            0x55fcc: boost applied since the key went down */
-extern int            v75174;             /* 0x75174: player throttle counter (0-4 per puff) */
+extern int            player_puff_count;             /* 0x75174: player throttle counter (0-4 per puff) */
 extern int            steer_tbl[3][3];    /* 0x56030: [forward/back/straight][left/right/straight]
                                            -> heading step, -1 = keep heading */
-extern int            v55ff4;             /* 0x55ff4: racer 2 bounced off a racer last frame */
-extern int            v55ff8, v55ffc, v56000, v56004, v56008, v5600c;
+extern int            bull_bounced;             /* 0x55ff4: racer 2 bounced off a racer last frame */
+extern int            bull_drives, bull_brakes, bull_turns_right, bull_turns_left, bull_no_limiter, bull_may_act;
                                         /* 0x55ff8-0x5600c: racer 2's tick state, read only by
                                            bull_tick 0x12826 and bull_crash_tick 0x19c8c */
-extern int            v56018, v5601c, v56020, v56024, v56028, v5602c;
+extern int            muis_drives, muis_brakes, muis_turns_right, muis_turns_left, muis_no_limiter, muis_may_act;
                                         /* 0x56018-0x5602c: racer 4's tick state, read only by
                                            muis_tick 0x130f8 and muis_crash_tick 0x1a42a */
-extern int            v71918, v71ddc;   /* 0x71918, 0x71ddc: racer 2/4's puff counter (spawn_puffs) */
+extern int            bull_puff_count, muis_puff_count;   /* 0x71918, 0x71ddc: racer 2/4's puff counter (spawn_puffs) */
 extern int            stuck2, stuck4;       /* 0x56070, 0x56074 */
 extern int            stage_table[][5];     /* 0x57b8c: map per [world][stage], 0 = no race */
-extern int            wav_handles[34];      /* 0x6c980 */
-extern char           strbuf[];             /* 0x6ca08 */
-extern short          snd_cfg_f;            /* 0x6fc60 */
-extern short          snd_cfg_e;            /* 0x6fc62 */
-extern short          snd_cfg_g;            /* 0x6fc64 */
-extern short          snd_cfg_a;            /* 0x6fc66 */
-extern struct sprite *sprites;              /* 0x5fec0 */
+extern int            snd_fx2[34];      /* 0x6c980 */
+extern char           newfilename[];             /* 0x6ca08 */
+extern short          rwm_volume2;            /* 0x6fc60 */
+extern short          rwm_volume1;            /* 0x6fc62 */
+extern short          rwm_volume_setp;            /* 0x6fc64 */
+extern short          rwm_geluid;            /* 0x6fc66 */
+extern struct sprite *xvga_sprites;              /* 0x5fec0 */
 extern int            free_objects;         /* 0x57a5c */
-extern short          num_objects;          /* 0x600c8 */
+extern short          max_object_ptr;          /* 0x600c8 */
 extern struct body    bodies[];             /* 0x6cbf0 */
 extern struct rrrio   rrrio;                /* 0x75178 */
-extern struct object *objects;              /* 0x804b8 */
+extern struct object *xvga_objects;              /* 0x804b8 */
 
 /* new2io.c */
 /* MB_EXTRA_FAST_SCREEN_UPDATE: above, with its pragma */
@@ -329,10 +331,10 @@ unsigned char lookup_color(unsigned char r, unsigned char g, unsigned char b);
 /* raceanim.c and the animation library it calls */
 extern int            anims_inited;         /* 0x57a58 */
 extern char           anim_list[];          /* 0x57798 */
-extern char           mem_images[];           /* 0x7552c */
+extern char           anim_base[];           /* 0x7552c */
 extern char           anim_img_path[];      /* 0x750ac */
 extern char           anim_ind_path[];      /* 0x74fe4 */
-extern short          anim_err;             /* 0x600d4 */
+extern short          max_mem_image_ptr;             /* 0x600d4 */
 extern char           object_anims[];
 extern char           rc_drive_anims[];
 extern char           bull_drive_anims[];
@@ -380,7 +382,7 @@ int load_muis_crash_anims_half(void);
 int free_muis_crash_anims_half(void);
 
 /* rrr.c, still unsplit */
-void hud_count(int a);
+void hud_count(int what);
 void draw_hud_counts(void);
 int free_object_tick(short n);
 int range_sign(int v, int lo, int hi);
@@ -392,7 +394,10 @@ int boost_pickup_tick(short n);
 int orb_pickup_tick(short n);
 struct script {                             /* 24 bytes: one waypoint action of a racer's script */
     int     key;                                /* waypoint number, -1 = end */
-    int     f4, f8, fc, f10, f14;
+    int     action;                             /* 0, -1 none; 1 rocket, 2 drop, 3 boost, 4 wait */
+    int     arg;                                /* the kind to drop, or the racer to aim at */
+    int     unused0c, unused10;
+    int     player_waypoint;                    /* action 4: wait until the player has reached it */
 };
 extern struct script  script2[][30];        /* 0x57c90: Brutus (racer 2), per world */
 extern struct script  script4[][30];        /* 0x5bd40: Snitch (racer 4) */
@@ -458,7 +463,7 @@ extern int            racer_top_speeds[];   /* 0x57b18: 16.16 top speed per map,
 void racer_bounce(int a, int b);
 int racer_contact(int a, int b);
 void set_keys(void);
-extern int            keystate[];           /* 0x804c0: 1 while a key (scancode) is down */
+extern int            mouse_keys[];           /* 0x804c0: 1 while a key (scancode) is down */
 int __cdecl fg_button(int n);
 int __cdecl fg_getxjoy(int n);
 int __cdecl fg_getyjoy(int n);

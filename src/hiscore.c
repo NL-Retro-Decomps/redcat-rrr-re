@@ -16,12 +16,12 @@ void high_score(char *name, int score)
     FILE *f;
 
     high_load();
-    debug_printf("Save score %d for %s\n", score, name);
+    debugmsg("Save score %d for %s\n", score, name);
     for (i = 0; i < 10; i++) {
         if (high[i].score < score) {
-            debug_printf("New place = %d\n", i);
+            debugmsg("New place = %d\n", i);
             for (j = 9; j > i; j--) {
-                debug_printf("%d to %d\n", j - 1, j);
+                debugmsg("%d to %d\n", j - 1, j);
                 strcpy(high[j].name, high[j - 1].name);
                 high[j].score = high[j - 1].score;
                 high[j].world = high[j - 1].world;

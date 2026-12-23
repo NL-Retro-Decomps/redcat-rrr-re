@@ -35,7 +35,7 @@ extern int setvbuffersize(FILE *f, int size);
 #define LINE(rrr, reken) rrr
 #endif
 
-extern void rc_error(char *fmt, ...);         /* 0x1be78, rctools.c */
+extern void fatal_exit(char *fmt, ...);         /* 0x1be78, rctools.c */
 extern void debugmsg(const char *fmt, ...);   /* 0x1f063, rctools.c */
 
 static long  file_begin_pos;    /* 0x7fc90 */
@@ -45,17 +45,17 @@ static short files;             /* 0x7fca0 */
 int init_fileio(char *res, char *data)
 {
     if (fileopened) {
-        rc_error("%s(%d) : resource files already opened", "fileio.c", 18);
+        fatal_exit("%s(%d) : resource files already opened", "fileio.c", 18);
         return 1000;
     }
     if ((res_fp = fopen(res, "rb")) == NULL) {
-        rc_error("%s(%d) : could not open <%s>", "fileio.c", 25, res);
+        fatal_exit("%s(%d) : could not open <%s>", "fileio.c", 25, res);
         return 1000;
     }
     fileopened++;
     fread(&files, 2, 1, res_fp);
     if ((data_fp = fopen(data, "rb")) == NULL) {
-        rc_error("%s(%d) : could not open <%s>", "fileio.c", 33, data);
+        fatal_exit("%s(%d) : could not open <%s>", "fileio.c", 33, data);
         return 1000;
     }
     fileopened++;
@@ -80,7 +80,7 @@ int xvga_src_fseek(FILE *fp, long offset, short whence)
         return fseek(fp, offset, whence);
     }
     if (!fp)     /* WCC drops the test, fp has just been used; the string stays */
-        rc_error("%s(%d) : null ptr assignment !", "fileio.c", 50);
+        fatal_exit("%s(%d) : null ptr assignment !", "fileio.c", 50);
     pos = file_begin_pos + offset;
     switch (whence) {
     case SEEK_CUR:
@@ -88,13 +88,13 @@ int xvga_src_fseek(FILE *fp, long offset, short whence)
     case SEEK_SET:
         if (pos > file_end_pos || pos < file_begin_pos) {
             pos = 65;   /* dead: WCC folds it into the call's argument, see above */
-            rc_error("%s(%d) : fseeking past end or begin of file!", "fileio.c", 65);
+            fatal_exit("%s(%d) : fseeking past end or begin of file!", "fileio.c", 65);
             return 1001;
         }
         return fseek(data_fp, pos, SEEK_SET);
     case SEEK_END:
         if (file_end_pos + offset > file_end_pos) {
-            rc_error("%s(%d) : fseeking past end file! (%d,%d,%d)", "fileio.c", 74, file_begin_pos, file_end_pos, offset);
+            fatal_exit("%s(%d) : fseeking past end file! (%d,%d,%d)", "fileio.c", 74, file_begin_pos, file_end_pos, offset);
             return 1001;
         }
         return fseek(data_fp, file_end_pos + offset, SEEK_SET);
@@ -113,14 +113,14 @@ int xvga_src_fseek(FILE *fp, long offset, short whence)
         return fseek(fp, offset, whence);
     *fp = *data_fp;
     if (!fp)
-        rc_error("%s(%d) : null ptr assignment !", "fileio.c", 50);
+        fatal_exit("%s(%d) : null ptr assignment !", "fileio.c", 50);
     pos = file_begin_pos + offset;
     switch (whence) {
     case SEEK_CUR:
         return fseek(fp, pos, SEEK_SET);
     case SEEK_SET:
         if (pos > file_end_pos || pos < file_begin_pos) {
-            rc_error("%s(%d) : fseeking past end or begin of file!", "fileio.c", 65);
+            fatal_exit("%s(%d) : fseeking past end or begin of file!", "fileio.c", 65);
             return 1001;
         }
         return fseek(fp, pos, SEEK_SET);
@@ -135,7 +135,7 @@ int xvga_src_fseek(FILE *fp, long offset, short whence)
 long xvga_src_filelength(FILE *fp)
 {
     if (!fileopened)
-        rc_error("%s(%d) : attempt at reading unopened file length", "fileio.c", LINE(90, 84));
+        fatal_exit("%s(%d) : attempt at reading unopened file length", "fileio.c", LINE(90, 84));
     if (fp->_handle == data_fp->_handle)
         return file_end_pos - file_begin_pos;
     return filelength(fp->_handle);
@@ -150,7 +150,7 @@ FILE *xvga_src_fopen(char *name)
 
 #ifdef REKEN
     if (!fileopened)
-        rc_error("%s(%d) : attempt at opening file from unopened resource file", "fileio.c", 104);
+        fatal_exit("%s(%d) : attempt at opening file from unopened resource file", "fileio.c", 104);
 #else
     if (!fileopened) {
         if ((f = fopen(name, "rb")) == NULL) {
@@ -220,10 +220,10 @@ void exit_fileio(void)
     if (fileopened > 0)
         fclose(res_fp);
     else
-        rc_error("%s(%d) : closing unopened file?");
+        fatal_exit("%s(%d) : closing unopened file?");
     if (fileopened > 1)
         fclose(data_fp);
     else
-        rc_error("%s(%d) : closing unopened file?");
+        fatal_exit("%s(%d) : closing unopened file?");
     fileopened = 0;
 }

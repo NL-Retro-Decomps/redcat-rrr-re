@@ -45,24 +45,24 @@ void joystick_to_keys(void)
         b = fg_button(1);
         x = fg_getxjoy(1);
         y = fg_getyjoy(1);
-        keystate[keymap[1]] = 0;
-        keystate[keymap[0]] = 0;
-        keystate[keymap[3]] = 0;
-        keystate[keymap[6]] = 0;
-        keystate[keymap[5]] = 0;
-        keystate[keymap[4]] = 0;
-        if (rrrio.f224 & b)
-            keystate[keymap[1]] = 1;
-        if (b & rrrio.f220)
-            keystate[keymap[0]] = 1;
+        mouse_keys[keymap[1]] = 0;
+        mouse_keys[keymap[0]] = 0;
+        mouse_keys[keymap[3]] = 0;
+        mouse_keys[keymap[6]] = 0;
+        mouse_keys[keymap[5]] = 0;
+        mouse_keys[keymap[4]] = 0;
+        if (rrrio.joy_boost & b)
+            mouse_keys[keymap[1]] = 1;
+        if (b & rrrio.joy_rocket)
+            mouse_keys[keymap[0]] = 1;
         if (x < joymap[2])
-            keystate[keymap[3]] = 1;
+            mouse_keys[keymap[3]] = 1;
         if (x > joymap[1])
-            keystate[keymap[6]] = 1;
+            mouse_keys[keymap[6]] = 1;
         if (y < joymap[3])
-            keystate[keymap[5]] = 1;
+            mouse_keys[keymap[5]] = 1;
         if (y > joymap[0])
-            keystate[keymap[4]] = 1;
+            mouse_keys[keymap[4]] = 1;
     }
 }
 
@@ -72,7 +72,7 @@ void joystick_to_keys(void)
 int check_object_nr(int n, char *file, int line)
 {
     if (n < 0 || n > 255)
-        rc_error(" %s(%d) : objectnr %d error\n", file, line, n);
+        fatal_exit(" %s(%d) : objectnr %d error\n", file, line, n);
     return n;
 }
 
@@ -81,6 +81,6 @@ int check_object_nr(int n, char *file, int line)
 int check_waypoint_nr(int n, char *file, int line)
 {
     if (n < 0 || n > 150)
-        rc_error(" %s(%d) : Waypointnr %d error\n", file, line, n);
+        fatal_exit(" %s(%d) : Waypointnr %d error\n", file, line, n);
     return n;
 }

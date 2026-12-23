@@ -39,7 +39,7 @@ typedef struct {
     u32  Width;           /* +0x04 */
     u32  Height;          /* +0x08 */
     u32  Frames;          /* +0x0c */
-    u32  f10[22];
+    u32  rest[22];        /* +0x10: fields of RAD's the wrapper leaves alone */
     u32  NewPalette;      /* +0x68 */
     unsigned char Palette[772];  /* +0x6c */
     u32  PalType;         /* +0x370 */
@@ -59,7 +59,7 @@ extern void __pascal SMACKNEXTFRAME(Smack *smk);                              /*
 extern u32  __pascal SMACKWAIT(Smack *smk);                                   /* 0x2ed30 */
 extern void __pascal SMACKCLOSE(Smack *smk);                                  /* 0x30550 */
 
-extern void rc_error(char *fmt, ...);                         /* 0x1be78 */
+extern void fatal_exit(char *fmt, ...);                         /* 0x1be78 */
 extern void debugmsg(char *fmt, ...);                         /* 0x1f063 */
 extern FILE *xvga_src_fopen(char *name);                      /* 0x22c71, fileio.c */
 extern short xvga_src_fseek(FILE *fp, long offset, short whence);  /* 0x22b58 */
@@ -145,7 +145,7 @@ void * __pascal RADMALLOC(int size)
 #endif
     }
     if (!p)
-        rc_error(" %s(%d) : not enough memory, start op met /NOSMACK of /MINIMUM.\n", "radmal.i",
+        fatal_exit(" %s(%d) : not enough memory, start op met /NOSMACK of /MINIMUM.\n", "radmal.i",
 #ifdef INTRO
                  61
 #else
@@ -183,7 +183,7 @@ u32 __cdecl radopen(char *name)
 u32 __cdecl radread(u32 handle, void *buf, u32 unused, u32 size, u32 *amt)
 {
     if (!smk_open_ok)
-        rc_error(" %s(%d) : smacker file not open yet");
+        fatal_exit(" %s(%d) : smacker file not open yet");
 #ifdef INTRO
     size = read(handle, buf, size);
 #else
@@ -247,7 +247,7 @@ void buffer_play_smack(char *buf, char *name, int flags)
     u32 i;
 
     if (!init_smacker_ok)
-        rc_error(" %s(%d) : smacker not initialized", "smacker.c", LINE(171, 156));
+        fatal_exit(" %s(%d) : smacker not initialized", "smacker.c", LINE(171, 156));
     if (smack_disabled)
         return;
 #ifdef INTRO
@@ -308,7 +308,7 @@ int get_buffer_play_smack(char *buf, char *name, int flags)
     u32 i;
 
     if (!init_smacker_ok)
-        rc_error(" %s(%d) : smacker not initialized", "smacker.c", LINE(245, 225));
+        fatal_exit(" %s(%d) : smacker not initialized", "smacker.c", LINE(245, 225));
     if (smack_disabled)
         return 0;
     if (mouse_on)
@@ -372,9 +372,9 @@ void set_smack_remap(int on)
 int open_smack(char *name)
 {
     if (!init_smacker_ok)
-        rc_error(" %s(%d) : smacker not initialized", "smacker.c", LINE(324, 304));
+        fatal_exit(" %s(%d) : smacker not initialized", "smacker.c", LINE(324, 304));
     if (smack_open_ok)
-        rc_error(" %s(%d) : please close other smack file first.", "smacker.c", LINE(327, 307));
+        fatal_exit(" %s(%d) : please close other smack file first.", "smacker.c", LINE(327, 307));
     if ((local_smk_ptr = SMACKOPEN(name, 0, 0)) == NULL)
         return 1000;
     smack_open_ok = 1;
@@ -388,9 +388,9 @@ int open_smack(char *name)
 void close_smack(void)
 {
     if (!init_smacker_ok)
-        rc_error(" %s(%d) : smacker not initialized", "smacker.c", LINE(344, 324));
+        fatal_exit(" %s(%d) : smacker not initialized", "smacker.c", LINE(344, 324));
     if (!smack_open_ok)
-        rc_error(" %s(%d) : smacke file not opened", "smacker.c", LINE(347, 327));
+        fatal_exit(" %s(%d) : smacke file not opened", "smacker.c", LINE(347, 327));
     SMACKCLOSE(local_smk_ptr);
     smack_open_ok = 0;
     smack_frame = 0;
@@ -400,9 +400,9 @@ void close_smack(void)
 u32 get_smack_max_frames(void)
 {
     if (!init_smacker_ok)
-        rc_error(" %s(%d) : smacker not initialized", "smacker.c", LINE(358, 338));
+        fatal_exit(" %s(%d) : smacker not initialized", "smacker.c", LINE(358, 338));
     if (!smack_open_ok)
-        rc_error(" %s(%d) : smack file not opened", "smacker.c", LINE(361, 341));
+        fatal_exit(" %s(%d) : smack file not opened", "smacker.c", LINE(361, 341));
     return local_smk_ptr->Frames;
 }
 
@@ -410,9 +410,9 @@ u32 get_smack_max_frames(void)
 int get_smack_framecount(void)
 {
     if (!init_smacker_ok)
-        rc_error(" %s(%d) : smacker not initialized", "smacker.c", LINE(370, 350));
+        fatal_exit(" %s(%d) : smacker not initialized", "smacker.c", LINE(370, 350));
     if (!smack_open_ok)
-        rc_error(" %s(%d) : smack file not opened", "smacker.c", LINE(373, 353));
+        fatal_exit(" %s(%d) : smack file not opened", "smacker.c", LINE(373, 353));
     return smack_frame;
 }
 
@@ -423,11 +423,11 @@ void buffer_play_smack_frames(char *buf, short flags, int n)
     int i;
 
     if (!init_smacker_ok)
-        rc_error(" %s(%d) : smacker not initialized", "smacker.c", LINE(385, 365));
+        fatal_exit(" %s(%d) : smacker not initialized", "smacker.c", LINE(385, 365));
     if (smack_disabled)
         return;
     if (!smack_open_ok)
-        rc_error(" %s(%d) : smack file not opened", "smacker.c", LINE(391, 371));
+        fatal_exit(" %s(%d) : smack file not opened", "smacker.c", LINE(391, 371));
     memset(black_pal, 0, 768);
     if (mouse_on)
         set_bk_mouse();
@@ -487,7 +487,7 @@ void buffer_play_smack_xy(char *buf, u32 left, u32 top, u32 pitch, u32 height, c
     u32 i;
 
     if (!init_smacker_ok)
-        rc_error(" %s(%d) : smacker not initialized", "smacker.c", LINE(464, 444));
+        fatal_exit(" %s(%d) : smacker not initialized", "smacker.c", LINE(464, 444));
     if (smack_disabled)
         return;
     if (mouse_on)
@@ -550,7 +550,7 @@ int buffer_play_smack_xy2(char *buf, u32 left, u32 top, u32 pitch, u32 height, c
     u32 i;
 
     if (!init_smacker_ok)
-        rc_error(" %s(%d) : smacker not initialized", "smacker.c", LINE(535, 515));
+        fatal_exit(" %s(%d) : smacker not initialized", "smacker.c", LINE(535, 515));
     if (smack_disabled)
         return 1;
     if (mouse_on)
@@ -624,7 +624,7 @@ void buffer_play_smack_sound_xy(char *buf, u32 left, u32 top, u32 pitch, u32 hei
     int i;
 
     if (!init_smacker_ok)
-        rc_error(" %s(%d) : smacker not initialized", "smacker.c", LINE(618, 598));
+        fatal_exit(" %s(%d) : smacker not initialized", "smacker.c", LINE(618, 598));
     if (smack_disabled)
         return;
     if (mouse_on)
@@ -703,7 +703,7 @@ void buffer_play_smack_sound_xy(char *buf, u32 left, u32 top, u32 pitch, u32 hei
                         if (KEYISPRESSED(0x3c))
                             break;
                         if (KEYISPRESSED(0x3b))
-                            rc_error("doei");
+                            fatal_exit("doei");
                     }
                     done = 1;
                 } else if (!(flags & 1))
@@ -753,7 +753,7 @@ int get_buffer_play_smack_xy(char *buf, u32 left, u32 top, u32 pitch, u32 height
     u32 i;
 
     if (!init_smacker_ok)
-        rc_error(" %s(%d) : smacker not initialized", "smacker.c", LINE(761, LAST));
+        fatal_exit(" %s(%d) : smacker not initialized", "smacker.c", LINE(761, LAST));
     if (smack_disabled)
         return 0;
     if (mouse_on)

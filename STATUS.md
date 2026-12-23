@@ -148,8 +148,8 @@ Short: where the project stands, and what is next. History is in git; no diary.
    `return 0` peephole; `muis_crash_tick`: `int v_ = n;` with 1 copy + `{ struct object *p_ = objects;
    p_[v_].frame = 2; }` in the `else` arm, 5 -> 0 fndiff rows); (2) both still differed by 1 byte
    (`je` displacement, masked by fndiff) because all four AI ticks (`bull_crash_tick`, `bull_tick`,
-   `muis_crash_tick`, `muis_tick`) nest their brake `if` (`v55ffc`/`v5601c`) INSIDE their throttle
-   `if` (`v55ff8`/`v56018`).
+   `muis_crash_tick`, `muis_tick`) nest their brake `if` (`bull_brakes`/`muis_brakes`) INSIDE their throttle
+   `if` (`bull_drives`/`muis_drives`).
 
 0. **2026-12-21: mod_init_tables 0x2a281 MATCH - baseline 512 -> 513.** src/lib/audio.c, 11 bytes,
    audio.c now 13 of 13 MATCH (no LAYOUT near misses left). Defining readjust_pitch before
@@ -199,7 +199,7 @@ Short: where the project stands, and what is next. History is in git; no diary.
    next OPEN near-miss line was load_button_pcc 0x2de85; it is now SKIP too - a typed-base 2 h job
    (load_button_pcc-20261215060303-swof) took 9 to best 10 (no improvement), with no permuter
    failures. load_index_button 0x2e006 MATCHed (baseline 487 -> 488, 556 bytes): the typed-base job
-   found the last row was the rc_error arg pair - the call passes `width, size`, not `depth, size`
+   found the last row was the fatal_exit arg pair - the call passes `width, size`, not `depth, size`
    - together with `(b->u.id * 4) - 2` for the seek and a code-invisible
    `malloc((float) (width * size))` that moves the remaining slot. The next OPEN near-miss line is
    SET_BUTTON 0x2e2af (10 rows). SET_BUTTON is now SKIP too: the typed-base 2 h job
@@ -371,9 +371,9 @@ Short: where the project stands, and what is next. History is in git; no diary.
    xvga_src_fseek/snd_src_fseek, g_fg_mouse_set, yn_message (src/nearmiss.txt). Gates: 466 MATCH =
    baseline, 0 WRONG, DATA 21917 = data.baseline.
    Then the library rows that were left (466 -> 473, DATA 21917 -> 22269): fatal_exit
-   (src's rc_error, topo's stdlib.c), mod_reset_ouput_buffer / do_nothing / mod_init_effects (REKEN's
+   (topo's stdlib.c), mod_reset_ouput_buffer / do_nothing / mod_init_effects (REKEN's
    SOUNDLIB; do_nothing's byte also made do_cut MATCH), get_cd_drive and locate_cd_rom (src's
-   cd_check; RKLEUR/topo/REKEN filepath.c). stdlib.c and filepath.c now have their _DATA in the C.
+   locate_cd_rom; RKLEUR/topo/REKEN filepath.c). stdlib.c and filepath.c now have their _DATA in the C.
    What rrr_libmap still calls `unknown` is clib (clock, __get_errno_ptr), labels inside written
    functions (mix_irq), and 1-20-byte alignment gaps: no Davilex library function is left unwritten.
    **Next:** RRR's own C.
@@ -449,7 +449,7 @@ Short: where the project stands, and what is next. History is in git; no diary.
    MOUSEPOS stores INT 33h CX through it; open-questions.md, partly resolved).
    2026-12-03: **`src/lib/int9v2.c` 6 of 6 MATCH** on the first compile, with its _DATA (16 B at
    0x600dc) identical and its _BSS at 0x804c0: the whole module, so a candidate to link as itself
-   (Q4). `keystate` 0x804c0 is WINLIB's `_mouse_keys` (rrr_names.txt). Gates **253** = baseline,
+   (Q4). `mouse_keys` 0x804c0 is WINLIB's `_mouse_keys` (rrr_names.txt). Gates **253** = baseline,
    0 WRONG, DATA **11631** = data.baseline; `src/lib/` 124 MATCH, 17 near misses.
    2026-12-03: **`src/lib/rcascii.c` 14 of 15 MATCH**; pixel_write_text_ 0x24dbe is LAYOUT (jumps into
    an out-of-scope function's epilogue). RAW_WN_SET carries a Davilex bug (side edges index with the
@@ -511,7 +511,7 @@ Short: where the project stands, and what is next. History is in git; no diary.
    original feed order there is not placement order, QUEUE Q4 note).
    QUEUE Q3 (data comparison) is READY FOR REVIEW: `src/check.sh`'s last line `DATA: 1946 of 5861
    data-segment bytes identical in place` = `src/data.baseline`; mutation: one character of order.c's
-   rc_error string -> 1834. Next is Q4 (first WLINK). Smacker hunt (2026-11-25): RRR's Smacker is
+   fatal_exit string -> 1834. Next is Q4 (first WLINK). Smacker hunt (2026-11-25): RRR's Smacker is
    2.1e-2.1j, its decompressor identical to the 2.1g SMACKW32.DLL; no DOS SDK found (discoveries).
    QUEUE Q2 (library map) is READY FOR REVIEW too. The library
    range 0x1B916-0x4142F is mapped in `reverse-engineering/analysis/rrr_libmap.tsv` (tools/libmap.py,
@@ -544,7 +544,7 @@ Short: where the project stands, and what is next. History is in git; no diary.
    question 36) and `follower_tick` 0x167aa holds 9 after 20 more spellings (the `frame = 32` store is
    already byte-identical; a named `int m = n;` costs 15). Both nearmiss lines now start `ON:`; counts
    unchanged at 128 of 147. 2026-11-28 overnight: `ground_check` 0x1889d is a **MATCH**: writing
-   `cy = (bodies[n].y >> 16) / 40;` again before the last cell lookup kills WCC's CSE of `cy * map_w`, so the
+   `cy = (bodies[n].y >> 16) / 40;` again before the last cell lookup kills WCC's CSE of `cy * map_x_size`, so the
    quotient survives the branch and each lookup multiplies it into its own register - the game's 584 bytes
    (GOTCHAS "Levers", open question 29 closed). 129 of 147 (87.8%), 0 WRONG, DATA 9677/9677, 16 near misses;
    the whole `src/map.c` 0x18886-0x1918c now MATCHes (the Q4 lead). Q6 round 1 walked `camera_follow` 0x138ed (19, the game's tx spill to [esp+8]) and `muis_tick` 0x130f8 (24, its tail movsx is the byte gap) on 2026-11-28; every Q6 line now carries `ON:` - the last two were `draw_view` 0x11526 (51: a local for `ww - ox` or for the clamp sums costs 80-235, so its slot stores are WCC's own spills) and `ai_waypoint_action` 0x1af83 (64: the extra read is `rrrio.world` 0x751a4, re-materialised by WCC). Eleven Q6 lines carry `ON2:` now - `follower_tick` 0x167aa (9), `bull_crash_tick` 0x19c8c (42), `draw_view` 0x11526 (51), and 2026-11-28 round 2 on `camera_ease_to` 0x13a78 (15: local types 17, `register` inert, a tx intermediate 45, splitting the view-size loads 35-61) and `camera_follow` 0x138ed (19: `volatile short tx` 64 and an address-taken tx 59 rule out its [esp+8] home as a source shape - WCC spilled an ordinary auto; every statement split costs, open question 36) - on top of `left_of` 0x1401d: 8 rows, an aux clobber list on the function itself is inert and no copy or mixed-assignment form moves its ESI/EAX mirror; `spawn_dropped_object`: floor 7, `k = kind` and no `break` in default hold 7 and the if/switch hybrids pay the mirror in the arms they route through), plus `dropped2_tick`, plus round 2 on 2026-11-28 of `hit_test` 0x1430e (5 rows - `register` on a local or a parameter is inert, same bytes and same slots, and declaring `h` last drops its slot into the temporary band) and `muis_crash_tick` 0x1a42a (6 rows - a `#pragma aux` clobber list does move that function's allocation, 12-158 rows, but never the finished4 arm's EAX/EDX); muis_tick 24 took its round 2 on 2026-11-28 (the reversed y difference `(z >> 16) - (y >> 16)` ties at 24 rows and does not buy the tail `movsx edx,dx`, a `-=` temp costs 89-111); Q6's next work is round 2 on its two remaining `ON:` lines (bull_tick 48, ai_waypoint_action 64). Earlier in

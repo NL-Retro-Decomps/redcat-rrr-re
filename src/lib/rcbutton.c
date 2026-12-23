@@ -14,7 +14,7 @@
    `push esi; push edi`, and it ends in `ret 8` (0x2de82) - MATCHING.md section 2's rule for pascal
    calls, leftmost parameter at the higher address, callee cleans up. The uppercase names in the
    SOUNDLIB modules (INIT_FXS 0x1cb00, ...) look like the same style.
-   CONFIRMED: several rc_error calls in this module bake the module name into the literal and pass
+   CONFIRMED: several fatal_exit calls in this module bake the module name into the literal and pass
    one argument fewer than the format asks for. '%s(%d) : filename too big :%d is max.rcbutton.c'
    (0x548cb) is called with three pushes only - fmt, 0x53 = 83, 0x14 = 20 (0x2de07-0x2de10) - and the
    caller cleans 0xc, so the leading %s reads past the argument list. Adding "rcbutton.c" to the C
@@ -26,7 +26,7 @@
    says. 0x2dd50 calls load_button_pcc, 0x2dd55 `add edx,ebx` (the counter, see below), 0x2dd57
    `test ax,ax`, 0x2dd5a `je 0x2dd0d` - a zero result continues quietly and a non-zero one prints
    "load mem buton #%d failed"; load_index_button's arm is the same (0x2dd6a-0x2dd73). So the C is
-   `r = load_button_pcc(); i += type; if (r) rc_error(...)`, and the increment between the call and
+   `r = load_button_pcc(); i += type; if (r) fatal_exit(...)`, and the increment between the call and
    the test is what lets the game keep the result in AX (declaring the local and testing it the other
    way round makes WCC spill it and duplicate the increment: 55 rows against 30).
    Status at 2026-12-05: all nine written, six MATCH. INIT_BUTTON_INDEX 0x2ddf0, free_active_buttons_
@@ -37,9 +37,9 @@
    the game's do. 2026-12-05: with load_button_pcc 0x2de85 written (its 148 bytes of messages are
    0x54930-0x549c4) the run sits in place.
    CONFIRMED: the button record's field roles - SET_BUTTON 0x2e2af passes +0x0a/+0x0c as x/y and
-   +0x0e-+0x0a / +0x10-+0x0c as w/h to draw_frame (so the x and y names below are exchanged), and handle_buttons_ 0x2e614 compares its two
+   +0x0e-+0x0a / +0x10-+0x0c as w/h to blt_char (so the x and y names below are exchanged), and handle_buttons_ 0x2e614 compares its two
    parameters against +0x0a..+0x0e (first parameter, EAX) and +0x0c..+0x10 (second, EDX) and writes
-   keystate[[+0x06]] = 1 and returns +0x06. So +0x06 is a key code, +0x08 the animation-table index,
+   mouse_keys[[+0x06]] = 1 and returns +0x06. So +0x06 is a key code, +0x08 the animation-table index,
    +0x0a y1, +0x0c x1, +0x0e y2, +0x10 x2.
    CONFIRMED: ferror() is Watcom's macro `(fp)->_flag & _SFERR` (H/STDIO.H 135, 252) and the FILE
    struct puts _flag at +0xc - every 'read/write error' call in this module is gated on
@@ -52,7 +52,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern void rc_error(char *fmt, ...);                    /* 0x1be78, rctools.c */
+extern void fatal_exit(char *fmt, ...);                    /* 0x1be78, rctools.c */
 extern FILE *xvga_src_fopen(char *name);                 /* 0x22c71, WINLIB fileio.c */
 extern void xvga_src_fclose(FILE *fp);                   /* 0x22e32, WINLIB fileio.c (src/lib/fileio.c) */
 extern void unpack_pcc_file_buffer(FILE *f, void *buf, int w);   /* 0x23607, WINLIB rcpcx.c */
@@ -74,7 +74,7 @@ typedef union { int all; short id; char *name; } button_id_u;   /* +0x00: init_m
 typedef struct {
     button_id_u u;  /* +0x00 */
     short  type;      /* +0x04: 0/1 memory, 2/3 indexed, 4 animation, 5 not shown */
-    short  key;       /* +0x06, handle_buttons_'s keystate index */
+    short  key;       /* +0x06, handle_buttons_'s mouse_keys index */
     short  anim;      /* +0x08, index into the animation's image table */
     short  y1;        /* +0x0a */
     short  x1;        /* +0x0c */
@@ -109,9 +109,9 @@ static char      store_file2[20];       /* 0x84dc4 */
 static short     max_current_buttons;   /* 0x84ddc */
 static short     xvgalib = 0;               /* 0x60a54 */
 
-extern int   keystate[];          /* 0x804c0, src/rrr.h: 1 while a key (scancode) is down */
-extern void *screen_buf;          /* 0x7f954, src/rrr.h */
-extern void  draw_frame(void *dst, void *img, int x, int y, int w, int h);  /* 0x2425d */
+extern int   mouse_keys[];          /* 0x804c0, src/rrr.h: 1 while a key (scancode) is down */
+extern void *xvga_screen;          /* 0x7f954, src/rrr.h */
+extern void  blt_char(void *dst, void *img, int x, int y, int w, int h);  /* 0x2425d */
 extern int   mouse_on;            /* 0x80cf8, REKEN mouse.c `_mouse_on` (src/lib/mouse.c) */
 extern void  set_bk_mouse(void);  /* 0x29790, hides the mouse sprite (src/lib/mouse.c) */
 extern void  get_bk_mouse(void);  /* 0x297c1, draws it again */
@@ -119,8 +119,8 @@ extern void  get_bk_mouse(void);  /* 0x297c1, draws it again */
 /* 0x804bc: 8-byte records, +0x04 a pointer to a table of dwords whose +0x02 word is an image index.
    0x600d0: 12-byte records, +0x00 the sample/address, +0x04 and +0x06 offsets. Both names and both
    layouts are SPECULATIVE apart from those fields, which 0x2dd86-0x2ddd3 reads exactly this way. */
-typedef struct { int a00; void *tab; } anim_rec;         /* 8 bytes */
-typedef struct { void *bits; short w04; short w06; void *a08; } img_rec;   /* 12 bytes (0x2dda3 imul 0xc) */
+typedef struct { short count, used; void *steps; } anim_rec;         /* 8 bytes */
+typedef struct { void *bits; short w, h, cx, cy; } img_rec;   /* 12 bytes (0x2dda3 imul 0xc) */
 extern anim_rec *xvga_anims;                             /* 0x804bc */
 extern img_rec  *xvga_mem_images;                        /* 0x600d0 */
 
@@ -137,7 +137,7 @@ int init_mem_button(button_s *b)
     short r, type;
 
     if (!b)
-        rc_error("%s(%d) : write to null button ptr", "rcbutton.c", 35);
+        fatal_exit("%s(%d) : write to null button ptr", "rcbutton.c", 35);
     while (b[i].u.all) {
         if (b[i].type == 0 || b[i].type == 5 || b[i].type == 3) {
             i++;
@@ -149,20 +149,20 @@ int init_mem_button(button_s *b)
             r = load_button_pcc(&b[i]);
             i += type;
             if (r)
-                rc_error("%s(%d) : load mem buton #%d failed.rcbutton.c", 50, i - 1);
+                fatal_exit("%s(%d) : load mem buton #%d failed.rcbutton.c", 50, i - 1);
             break;
         case 2:
             r = load_index_button(&b[i]);
             i++;
             if (r)
-                rc_error("%s(%d) : load index buton #%d failed.rcbutton.c", 59, i - 1);
+                fatal_exit("%s(%d) : load index buton #%d failed.rcbutton.c", 59, i - 1);
             break;
         case 4:
             {
-                short n = ((short *)xvga_anims[b[i].u.id].tab)[b[i].anim * 2 + 1];
+                short n = ((short *)xvga_anims[b[i].u.id].steps)[b[i].anim * 2 + 1];
                 b[i].bits = xvga_mem_images[n].bits;
-                b[i].y2 = b[i].y1 + xvga_mem_images[n].w04;
-                b[i].x2 = b[i].x1 + xvga_mem_images[n].w06;
+                b[i].y2 = b[i].y1 + xvga_mem_images[n].w;
+                b[i].x2 = b[i].x1 + xvga_mem_images[n].h;
             }
             i++;
             break;
@@ -190,9 +190,9 @@ void _pascal INIT_BUTTON_INDEX(char *filename, char *indexfilename)
     char *d;
 
     if (strlen(filename) > 20)
-        rc_error("%s(%d) : filename too big :%d is max.rcbutton.c", 83, 20);
+        fatal_exit("%s(%d) : filename too big :%d is max.rcbutton.c", 83, 20);
     if (strlen(indexfilename) > 20)
-        rc_error("%s(%d) : indexfilename too big :%d is max.rcbutton.c", 86, 20);
+        fatal_exit("%s(%d) : indexfilename too big :%d is max.rcbutton.c", 86, 20);
     d = indexfile;
     strcpy(d, indexfilename);
     d = imgfile;
@@ -218,9 +218,9 @@ short load_button_pcc(button_s *b)
     unsigned t;
 
     if (b == NULL)
-        rc_error("%s(%d) : write to null button ptr", "rcbutton.c", 102);
+        fatal_exit("%s(%d) : write to null button ptr", "rcbutton.c", 102);
     if ((f = xvga_src_fopen(b->u.name)) == NULL)
-        rc_error("%s(%d) : could not load file <%s> in rcs.img", "rcbutton.c", 108, b->u.name);
+        fatal_exit("%s(%d) : could not load file <%s> in rcs.img", "rcbutton.c", 108, b->u.name);
     fread(hdr, 0x80, 1, f);
     if (ferror(f)) {
         xvga_src_fclose(f);
@@ -240,14 +240,14 @@ short load_button_pcc(button_s *b)
     b->y2 = b->y1 + w;
     b->bits = malloc((w + 3) * (h + 3));
     if (b->bits == NULL)
-        rc_error("%s(%d) : memory overlfow error :%ld bytes", "rcbutton.c", 129, (w + 3) * (h + 3));
+        fatal_exit("%s(%d) : memory overlfow error :%ld bytes", "rcbutton.c", 129, (w + 3) * (h + 3));
     if (hdr[0] == 10 && hdr[1] == 5 && fseek(f, -769, SEEK_END) == 0) {
         if (fgetc(f) == 12) {
             fseek(f, 128, SEEK_SET);
             image_bytes = *(short *)&hdr[0x42];
             unpack_pcc_file_buffer(f, b->bits, w);
         } else
-            rc_error("%s(%d) : read/write error.", "rcbutton.c", 144, (w + 3) * (h + 3));
+            fatal_exit("%s(%d) : read/write error.", "rcbutton.c", 144, (w + 3) * (h + 3));
     }
     xvga_src_fclose(f);
     return 0;
@@ -273,36 +273,36 @@ short load_index_button(button_s *b)
     FILE  *img, *idx;
 
     if (!b)
-        rc_error("%s(%d) : write to null button ptr", "rcbutton.c", 168);
+        fatal_exit("%s(%d) : write to null button ptr", "rcbutton.c", 168);
     img = fopen(imgfile, "rb");
     if (!img)
-        rc_error("%s(%d) : could open img file <%s>", "rcbutton.c", 174, imgfile);
+        fatal_exit("%s(%d) : could open img file <%s>", "rcbutton.c", 174, imgfile);
     idx = fopen(indexfile, "rb");
     if (!idx)
-        rc_error("%s(%d) : could open img file <%s>", "rcbutton.c", 181, indexfile);
+        fatal_exit("%s(%d) : could open img file <%s>", "rcbutton.c", 181, indexfile);
     fread(&depth, 1, 2, idx);
     if (ferror(idx))
-        rc_error("%s(%d) : read/write error in indexfile <%s>", "rcbutton.c", 191, indexfile);
+        fatal_exit("%s(%d) : read/write error in indexfile <%s>", "rcbutton.c", 191, indexfile);
     fseek(idx, (b->u.id * 4) - 2, SEEK_SET);
     if (ferror(idx))
-        rc_error("%s(%d) : read/write error in indexfile <%s>", "rcbutton.c", 202, indexfile);
+        fatal_exit("%s(%d) : read/write error in indexfile <%s>", "rcbutton.c", 202, indexfile);
     fread(&where, 1, 4, idx);
     fseek(img, where, SEEK_SET);
     fread(&width, 1, 2, img);
     fread(&size, 1, 2, img);
     if (width * size <= 0)
-        rc_error("%s(%d) : size of button image is zero or negative", "rcbutton.c", 215);
+        fatal_exit("%s(%d) : size of button image is zero or negative", "rcbutton.c", 215);
     if (ferror(img))
-        rc_error("%s(%d) : read/write error in button", "rcbutton.c", 218);
+        fatal_exit("%s(%d) : read/write error in button", "rcbutton.c", 218);
     /* The float cast is a no-op in the code (WCC folds it back to the same imul) but it moves the
-       allocation: without it the rc_error slots below differ. The original text is not known. */
+       allocation: without it the fatal_exit slots below differ. The original text is not known. */
     b->bits = malloc((float) (width * size));
     if (!b->bits)
-        rc_error("%s(%d) : memory overflow error width %d , depth %d", "rcbutton.c", 223,
+        fatal_exit("%s(%d) : memory overflow error width %d , depth %d", "rcbutton.c", 223,
                  width, size);
     fread(b->bits, 1, width * size, img);
     if (ferror(img))
-        rc_error("%s(%d) : read/write error in imagefile <%s>", "rcbutton.c", 233, imgfile);
+        fatal_exit("%s(%d) : read/write error in imagefile <%s>", "rcbutton.c", 233, imgfile);
     b->x2 = b->x1 + size;
     b->y2 = b->y1 + width;
     fclose(img);
@@ -317,9 +317,9 @@ void free_active_buttons(void)
     short i;
 
     if (!current_buttons)
-        rc_error("%s(%d) : attempt to free empty button buffer", 258, "rcbutton.c");
+        fatal_exit("%s(%d) : attempt to free empty button buffer", 258, "rcbutton.c");
     if (!max_current_buttons)
-        rc_error("%s(%d) : attempt to free empty button buffer", 261, "rcbutton.c");
+        fatal_exit("%s(%d) : attempt to free empty button buffer", 261, "rcbutton.c");
     for (i = 0; i < max_current_buttons; i++) {
         if (current_buttons[i].type == 1) {
             free(current_buttons[i].bits);
@@ -328,25 +328,25 @@ void free_active_buttons(void)
     }
 }
 
-/* 0x2e2af. One button to the screen buffer. Its four corner fields are what draw_frame gets:
-   (x1, y1) = +0x0c/+0x0a and (w, h) = (+0x10-+0x0c, +0x0e-+0x0a), pushed as draw_frame's fifth and
+/* 0x2e2af. One button to the screen buffer. Its four corner fields are what blt_char gets:
+   (x1, y1) = +0x0c/+0x0a and (w, h) = (+0x10-+0x0c, +0x0e-+0x0a), pushed as blt_char's fifth and
    sixth arguments (0x2e343, 0x2e34a) with dst/img/x/y in EAX/EDX/ECX/EBX. A type-4 button re-looks
    up its image here, three times through xvga_mem_images (0x2e2d7, 0x2e2e3, 0x2e2f6) rather than
    through one pointer. */
 void _pascal SET_BUTTON(button_s *b)
 {
     if (b->type == 4) {
-        int n = ((short *)xvga_anims[b->u.id].tab)[b->anim * 2 + 1];
+        int n = ((short *)xvga_anims[b->u.id].steps)[b->anim * 2 + 1];
 
         b->bits = xvga_mem_images[n].bits;
-        b->y2 = b->y1 + xvga_mem_images[n].w04;
-        b->x2 = b->x1 + xvga_mem_images[n].w06;
+        b->y2 = b->y1 + xvga_mem_images[n].w;
+        b->x2 = b->x1 + xvga_mem_images[n].h;
     }
     if (!b->bits)
-        rc_error("%s(%d) : attempting to read NULL button to screen", "rcbutton.c", 284);
+        fatal_exit("%s(%d) : attempting to read NULL button to screen", "rcbutton.c", 284);
     if (mouse_on)
         set_bk_mouse();
-    draw_frame(screen_buf, b->bits, b->y1, b->x1, b->y2 - b->y1, b->x2 - b->x1);
+    blt_char(xvga_screen, b->bits, b->y1, b->x1, b->y2 - b->y1, b->x2 - b->x1);
     if (mouse_on)
         get_bk_mouse();
 }
@@ -372,15 +372,15 @@ void activate_xvga_buttons(button_s *b)
     if (!b) {
         max_current_buttons = 0;
         current_buttons = b;
-        rc_error("%s(%d) : attempting to activate NULL buttons", "rcbutton.c", 325);
+        fatal_exit("%s(%d) : attempting to activate NULL buttons", "rcbutton.c", 325);
     } else {
         while (b[n].u.id) {
             n++;
             if (n > 90)
-                rc_error("%s(%d) : passed internal safety barrier", "rcbutton.c", 333);
+                fatal_exit("%s(%d) : passed internal safety barrier", "rcbutton.c", 333);
         }
         if (n < 0)
-            rc_error("%s(%d) : impossible value", "rcbutton.c", 339);
+            fatal_exit("%s(%d) : impossible value", "rcbutton.c", 339);
         current_buttons = b;
         max_current_buttons = n;
     }
@@ -406,10 +406,10 @@ void _pascal ACTIVATE_BUTTONS(button_s *b)
         while (b[i].u.id) {
             i++;
             if (i > 90)
-                rc_error("%s(%d) : passed internal safety barrier", "rcbutton.c", 369);
+                fatal_exit("%s(%d) : passed internal safety barrier", "rcbutton.c", 369);
         }
         if (i <= 0)
-            rc_error("%s(%d) : impossible value", "rcbutton.c", 375);
+            fatal_exit("%s(%d) : impossible value", "rcbutton.c", 375);
         max_current_buttons = i;
     }
     current_buttons = b;
@@ -434,13 +434,13 @@ int show_active_buttons(void)
     for (i = 0; i < max_current_buttons; i++) {
         if (current_buttons[i].type == 0) {
             if (load_button_pcc(&current_buttons[i]))
-                rc_error("%s(%d) : read/write error for button <%d>", "rcbutton.c", 402, i);
+                fatal_exit("%s(%d) : read/write error for button <%d>", "rcbutton.c", 402, i);
             SET_BUTTON(&current_buttons[i]);
             free(current_buttons[i].bits);
             current_buttons[i].bits = 0;
         } else if (current_buttons[i].type == 3) {
             if (load_index_button(&current_buttons[i]))
-                rc_error("%s(%d) : read/write error for button <%d>", "rcbutton.c", 414, i);
+                fatal_exit("%s(%d) : read/write error for button <%d>", "rcbutton.c", 414, i);
             SET_BUTTON(&current_buttons[i]);
             free(current_buttons[i].bits);
             current_buttons[i].bits = 0;
@@ -463,7 +463,7 @@ short handle_buttons(short y, short x)
     for (i = 0; i < max_current_buttons; i++) {
         if (y >= current_buttons[i].y1 && y <= current_buttons[i].y2 &&
             x >= current_buttons[i].x1 && x <= current_buttons[i].x2) {
-            keystate[current_buttons[i].key] = 1;
+            mouse_keys[current_buttons[i].key] = 1;
             return current_buttons[i].key;
         }
     }

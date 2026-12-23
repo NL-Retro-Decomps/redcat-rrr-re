@@ -23,28 +23,28 @@
 typedef struct pattern {
     short n;                    /* 0x00 number of steps */
     short limit;                /* 0x02 compared against b[i] */
-    short f4;                   /* 0x04 */
+    short unused04;             /* 0x04 */
     unsigned char b[128];       /* 0x06 per-step sample number */
     long base;                  /* 0x86 sample-table address, + 1536 * b[i] picks the entry */
 } pattern;
 
 typedef struct automaton {
     short step;                 /* 0x00 current step */
-    short f2;                   /* 0x02 */
-    long f4;                    /* 0x04 sample address for the current step */
+    short row;                  /* 0x02 */
+    long notes;                 /* 0x04 sample address for the current step */
     pattern *pattern;           /* 0x08 */
     unsigned char repeat[129];  /* 0x0C one flag per step (+1: repeat[n] is set) */
-    long f8d;                   /* 0x8D */
-    long f91;                   /* 0x91 set to 6 by init_automaton */
-    long f95;                   /* 0x95 set to 0x7d by init_automaton */
-    long f99;                   /* 0x99 */
-    long f9d;                   /* 0x9D next_tick: a speed request (< 0x20 a tick length, else f95) */
-    long fa1;                   /* 0xA1 next_tick: f2 after advance_pattern (flag 2) */
-    long fa5;                   /* 0xA5 next_tick: the step to jump to (flag 4) */
+    long tick;                  /* 0x8D */
+    long speed;                 /* 0x91 set to 6 by init_automaton */
+    long tempo;                 /* 0x95 set to 0x7d by init_automaton */
+    long flags;                 /* 0x99 */
+    long new_speed;             /* 0x9D next_tick: a speed request (< 0x20 a tick length, else tempo) */
+    long break_row;             /* 0xA1 next_tick: row after advance_pattern (flag 2) */
+    long jump_step;             /* 0xA5 next_tick: the step to jump to (flag 4) */
     long pad[4];                /* 0xA9-0xB5, not touched here */
-    long fb9;                   /* 0xB9 */
-    long fbd;                   /* 0xBD */
-    long fc1;                   /* 0xC1 */
+    long loop_step;             /* 0xB9 */
+    long loop_row;              /* 0xBD */
+    long loop_count;            /* 0xC1 */
 } automaton;
 
 long errorvalue;   /* 0x84df4, REKEN's automato.c _errorvalue */
@@ -77,7 +77,7 @@ static void set_pattern(automaton *a)
             error = 6;
             return;
         }
-        a->f4 = a->pattern->base + b * 1536;
+        a->notes = a->pattern->base + b * 1536;
     }
 }
 
@@ -103,16 +103,16 @@ static void reset_repeats(automaton *a)
 void init_automaton(automaton *a, char *data)
 {
     a->step = 0;
-    a->fb9 = 0;
-    a->fbd = 0;
-    a->fc1 = 0;
+    a->loop_step = 0;
+    a->loop_row = 0;
+    a->loop_count = 0;
     a->pattern = (pattern *)(data + 0x635);
     reset_repeats(a);
-    a->f2 = 0;
-    a->f8d = 0;
-    a->f91 = 6;
-    a->f95 = 0x7d;
-    a->f99 = 0;
+    a->row = 0;
+    a->tick = 0;
+    a->speed = 6;
+    a->tempo = 0x7d;
+    a->flags = 0;
     error = 0;
     set_pattern(a);
 }
@@ -135,41 +135,41 @@ static void advance_pattern(automaton *a)
         reset_repeats(a);
     }
     set_pattern(a);
-    a->f2 = 0;
+    a->row = 0;
 }
 
 /* 0x35614. next_tick (CONFIRMED: RKLEUR's automato.c `next_tick_`, 257 bytes byte-identical; REKEN's
-   copy differs). One tick of the automaton: a pending speed request in f9d (flag 1) sets f95 or the
-   tick length f91; when the tick counter f8d reaches f91 it restarts and the flags in f99 pick the
-   step - 8 jump to fb9 (clearing the repeats between), 4 jump to fa5, 2 advance and take fa1, else
-   count f2 up to 0x40 and advance - then f99 is cleared. Flag 8's and 2's f2 stores share one
+   copy differs). One tick of the automaton: a pending speed request in new_speed (flag 1) sets tempo or
+   speed, the ticks per row; when the counter tick reaches speed it restarts and the bits of flags pick the
+   step - 8 jump to loop_step (clearing the repeats between), 4 jump to jump_step, 2 advance and take break_row, else
+   count row up to 0x40 and advance - then flags is cleared. Flag 8's and 2's row stores share one
    `mov [ecx+2],dx` (0x356b4). */
 void next_tick(automaton *a)
 {
-    if ((a->f99 & 1) && a->f9d != 0) {
-        if (a->f9d >= 0x20)
-            a->f95 = a->f9d;
-        else if (a->f9d != 0) {
-            a->f91 = a->f9d;
-            a->f95 = 0x7d;
+    if ((a->flags & 1) && a->new_speed != 0) {
+        if (a->new_speed >= 0x20)
+            a->tempo = a->new_speed;
+        else if (a->new_speed != 0) {
+            a->speed = a->new_speed;
+            a->tempo = 0x7d;
         }
     }
-    if (++a->f8d >= a->f91) {
-        a->f8d = 0;
-        if (a->f99 & 8) {
-            clear_repeats(a, a->fb9, a->step);
-            a->step = a->fb9;
+    if (++a->tick >= a->speed) {
+        a->tick = 0;
+        if (a->flags & 8) {
+            clear_repeats(a, a->loop_step, a->step);
+            a->step = a->loop_step;
             set_pattern(a);
-            a->f2 = a->fbd;
-        } else if (a->f99 & 4) {
-            a->step = a->fa5;
+            a->row = a->loop_row;
+        } else if (a->flags & 4) {
+            a->step = a->jump_step;
             set_pattern(a);
-            a->f2 = 0;
-        } else if (a->f99 & 2) {
+            a->row = 0;
+        } else if (a->flags & 2) {
             advance_pattern(a);
-            a->f2 = a->fa1;
-        } else if (++a->f2 >= 0x40)
+            a->row = a->break_row;
+        } else if (++a->row >= 0x40)
             advance_pattern(a);
-        a->f99 = 0;
+        a->flags = 0;
     }
 }

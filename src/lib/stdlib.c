@@ -1,9 +1,9 @@
 /* stdlib.c - Davilex WINLIB (C:\PROTMOD\WINLIB\mgl2\fg2\stdlib.c): the argument scan and the
-   mem_images list (the RC images to page in/out for a set of animations). Six `winlib` rows in
+   anim_base list (the RC images to page in/out for a set of animations). Six `winlib` rows in
    rrr_libmap.tsv, 0x1bc7f-0x1be41 in RRR.EXE, the same bytes as REKEN's copy; names from REKEN's
    debug info (it writes the register calls with WCC's trailing `_`, so the C names have none).
    Also do_exit_proc 0x1be41 (2026-12-05: REKEN's copy differs, Stedentocht's topo.exe has it byte for
-   byte and names it). Also fatal_exit 0x1be78 (src's rc_error; topo names it), and the
+   byte and names it). Also fatal_exit 0x1be78 (topo names it), and the
    module's _DATA with RRR's two extra string pointers.
    The upper-case entries are __pascal (arguments pushed left to right, the callee pops them:
    ADD_ARRAY_TO_ANIM_BASE 0x1bd71 `ret 8`, its two parameters read at [esp+0x10]/[esp+0x14] after
@@ -18,7 +18,7 @@
    `_reset_anim_base_ok`, `_anim_base`). STRONGLY SUPPORTED mapping onto RRR's addresses: REKEN
    names exactly three globals for stdlib.c and RRR's stdlib.c code touches exactly three, the count
    at 0x5fe00, the ready flag at 0x5fe04 and the list at 0x7552c (rrr_names.txt names the last two
-   mem_images_count and mem_images). */
+   mem_images_count and anim_base). */
 int  anim_base_ptr = 0;           /* 0x5fe00 */
 static char reset_anim_base_ok = 0;      /* 0x5fe04 */
 /* INTRO.EXE has REKEN.EXE's version, one line shorter above this. */
@@ -37,7 +37,7 @@ char *fatal_heading = "Het programma kon niet verder gaan vanwege de volgende fo
 #endif
 int  anim_base[10000];          /* 0x7552c */
 
-extern void rc_error(char *fmt, ...);     /* 0x1be78 = fatal_exit below */
+extern void fatal_exit(char *fmt, ...);     /* 0x1be78 = fatal_exit below */
 
 /* The guard and the argument order are the game's: 0x1bc88 `test dx,dx; je` the shared epilogue,
    and 0x1bc97/0x1bc99 put the option in EDX and argv[i] in EAX, so the option is stricmp's second
@@ -68,8 +68,8 @@ void __pascal RESET_ANIM_BASE(void)
    frames and a pointer at +4 to them (ADD_ARRAY_TO_ANIM_BASE 0x1bd82 sizes the struct at 8 bytes),
    and each frame is 4 bytes with the RC image number as a short at +2 (0x1bd0d `mov cx,
    [eax+ecx*4+2]`). The other two slots are named by their position only. SPECULATIVE names. */
-typedef struct { short f0; short image; } anim_frame;
-typedef struct { short nframes; short f2; anim_frame *frames; } anim;
+typedef struct { short mode; short image; } anim_frame;
+typedef struct { short nframes; short used; anim_frame *frames; } anim;
 
 void __pascal ADD_ANIM_BASE(anim *a)
 {
@@ -78,14 +78,14 @@ void __pascal ADD_ANIM_BASE(anim *a)
     short image;
 
     if (!reset_anim_base_ok)
-        rc_error(" %s(%d) : anim base not properly reset.", "stdlib.c", LINE(69));
+        fatal_exit(" %s(%d) : anim base not properly reset.", "stdlib.c", LINE(69));
     for (i = 0; i < a->nframes; i++) {
         image = a->frames[i].image;
         for (j = 0; j < anim_base_ptr; j++)
             if (anim_base[j] == image)
                 goto seen;
         if (anim_base_ptr + 1 >= 10000)
-            rc_error(" %s(%d) : too many mem_images ", "stdlib.c", LINE(81));
+            fatal_exit(" %s(%d) : too many mem_images ", "stdlib.c", LINE(81));
         anim_base[anim_base_ptr++] = image;
     seen:;
     }
@@ -169,7 +169,7 @@ void do_exit_proc(void)
 }
 
 /* 0x1be78, fatal_exit_ (topo's stdlib.c names it, after do_exit_proc_; src's callers call it
-   rc_error). Shuts everything down as do_exit_proc does, prints the message to the console and to
+   fatal_exit). Shuts everything down as do_exit_proc does, prints the message to the console and to
    DEBUG.TXT (forcing the log on) and exits with -1. */
 extern int  debug_file_ok;                  /* 0x5ff3c, rctools.c */
 extern void debugmsg(char *fmt, ...);       /* 0x1f063, rctools.c */

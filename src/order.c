@@ -60,7 +60,7 @@ int add_to_order(int sprite, int key)
     e = order_head;
     n = get_free_order();
     if (n < 0)
-        rc_error(" %s(%d) : illegal free order element", "order.c", 71);
+        fatal_exit(" %s(%d) : illegal free order element", "order.c", 71);
     if (e != -1) {
         for (e = order_head; e >= 0; e = order[e].next) {
             if (key > order[e].key) {
@@ -109,10 +109,10 @@ int determine_object_order(void)
     reset_order();
     for (i = 0; i < 306; i++)
         if (!add_to_order(i, (1000 - (bodies[i].x >> 16)) * 10 + (bodies[i].y >> 16) * -1000
-                          + (bodies[i].z >> 16) * -1 - bodies[i].f1c))
-            rc_error(" %s(%d) : illegal add_to_order", "order.c", 135);
+                          + (bodies[i].z >> 16) * -1 - bodies[i].order_bias))
+            fatal_exit(" %s(%d) : illegal add_to_order", "order.c", 135);
     for (i = 0; i < 306; i++)
         if (!in_order(i))
-            rc_error(" %s(%d) : illegal order, %d missing", "order.c", 141, i);
+            fatal_exit(" %s(%d) : illegal order, %d missing", "order.c", 141, i);
     return 0;
 }
