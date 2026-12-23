@@ -2187,3 +2187,15 @@ CONFIRMED by `src/reken/check.sh` unless marked (handleform is 4 rows off, its b
 - An entry field is 40 bytes: type, x, y, maxlen, text[20], int *result; 20 of them at 0x5c10c, free when x is -1.
 - handleform leaves -1 in the result for Stop (S), -2 for Help (H), else the number. It ends with Enter or O.
 - Tab goes to the next field, Backspace or T takes a digit off. Entering a number too long or empty plays sample 2.
+
+## REKEN.EXE's logic.c and module1.c, from the matched source (2026-12-23)
+
+CONFIRMED by `src/reken/check.sh` (all functions, fixups and data):
+
+- currentgroep is 0, 1, 2 for groep 6, 7, 8 and 3, 4, 5 for groep 3, 4, 5; every per-groep table has that order.
+- Prizes (currentbonus): 0 = 5 boosts, 1 = 5 rockets, 2 = damage to 100, 3 = damage + 30, 4, 5, 6 = 5, 10, 15 fuel. Limits:
+  99 boosts and rockets, 100 damage (100 = whole), 150 fuel. bepaalprijs draws from bonustable; from bonustable2 when fuel
+  is under 60 or the car is damaged. At damage 0 the prize is always the whole car. bonustable1 is not used.
+- "Handig rekenen" asks 8 sums. The kinds per currentgroep are in m1operatortabel (0 x, 1 :, 2 +, 3 -).
+- In module 1's subtractions for groep 6, 7 and 8 the original moves the second number off the round number; the same
+  term for the first number is multiplied by 0 (`rand()` is called twice for nothing, 0x118b6 and 0x1198d).

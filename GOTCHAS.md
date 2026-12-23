@@ -493,7 +493,9 @@ the game go in `research/discoveries.md`); delete an entry when it stops being t
   before the epilogue; with the constant it knows EAX already holds -1 and jumps past it, as the
   game does (the heap.c spawners 0x180d3-0x18502, 2 bytes per function).
 
-- **A function's entry block can move next to its caller.** In one object Watcom placed
+- **A function's entry block can move next to its caller.** (REKEN: showbenzine's entry is at 0x18dad, right after
+  handlestatus, and its body at 0x18c78, its place in the source: code without a name before a function, reached by jumps from
+  later ones, is such a body, not a second copy.) In one object Watcom placed
   hud_count's first 54 bytes (the switch compares) straight after draw_hud_counts, which tail-calls it,
   and the rest at its own place: the jumps then reach 2 KB away. Compiled in an object of its own
   it matched. A near miss whose first jump goes far outside the function means a caller earlier

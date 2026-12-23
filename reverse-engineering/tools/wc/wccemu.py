@@ -405,8 +405,10 @@ def prepare(src, workdir):
     os.makedirs(workdir, exist_ok=True)
     mod = os.path.splitext(os.path.basename(src))[0].upper()
     open(os.path.join(workdir, mod + '.C'), 'w').write(open(src).read())
-    open(os.path.join(workdir, 'RRR.H'), 'w').write(open(os.path.join(ROOT, 'src/rrr.h')).read())
-    for f in (mod + '.C', 'RRR.H'):        # a fixed time: the object records the files' dates
+    heads = {'RRR.H': 'src/rrr.h', 'REKEN.H': 'src/reken/reken.h'}
+    for h, f in heads.items():
+        open(os.path.join(workdir, h), 'w').write(open(os.path.join(ROOT, f)).read())
+    for f in (mod + '.C', *heads):        # a fixed time: the object records the files' dates
         os.utime(os.path.join(workdir, f), (820497600, 820497600))
     if not os.path.exists(os.path.join(workdir, 'H')):
         os.symlink(H_DIR, os.path.join(workdir, 'H'))

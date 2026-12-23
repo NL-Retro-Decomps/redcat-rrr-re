@@ -130,7 +130,7 @@ def run(src, fn, force, work):
 
 
 def rows(obj, func):
-    out = subprocess.run([regswap.PY, os.path.join(HERE, 'fndiff.py'), 'rrr', obj, func + '_'],
+    out = subprocess.run([regswap.PY, os.path.join(HERE, 'fndiff.py'), regswap.program(obj), obj, func + '_'],
                          capture_output=True, text=True).stdout
     m = re.search(r', (\d+) instruction diffs', out)
     return (int(m.group(1)) if m else 9999), out
