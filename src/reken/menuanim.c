@@ -204,7 +204,7 @@ struct anim anims[60] = {
     { 20, 1, smallbenzine10 }, { 20, 1, largebenzine10 }, { 20, 1, smallbenzine15 },
     { 20, 1, largebenzine15 }, { 1, 1, titelhelp }, { -1, -1, NULL }
 };
-int init_anims_ok = 0;                  /* 0x467ec */
+static int init_anims_ok = 0;                  /* 0x467ec */
 
 /* ---- _BSS ------------------------------------------------------------------------------------ */
 

@@ -5,7 +5,7 @@
 
 /* ---- _DATA 0x45060-0x453fb ------------------------------------------------------------------- */
 
-struct button m1_buttons[] = {          /* 0x45060 */
+static struct button m1_buttons[] = {          /* 0x45060 */
     { 1, 0, 5, 0x0b, 1, 413, 416, 469, 472 },   /* the digits: 0 */
     { 1, 0, 5, 0x02, 1,  17, 351,  73, 407 },   /* 1 */
     { 1, 0, 5, 0x03, 1, 105, 351, 161, 407 },
@@ -98,9 +98,9 @@ int m1operatortabel[6][4] = {           /* 0x4539c */
 
 /* ---- _BSS, not laid out here ----------------------------------------------------------------- */
 
-extern char m1string[200];              /* 0x5371c: the sum */
-extern int  m1antwoord;                 /* 0x537e4: its answer */
-extern int  m1goed;                     /* 0x537e8: good answers */
+char m1string[200];              /* 0x5371c: the sum */
+int  m1antwoord;                 /* 0x537e4: its answer */
+int  m1goed;                     /* 0x537e8: good answers */
 
 /* ---- 0x110e2 -------------------------------------------------------------------------------- */
 

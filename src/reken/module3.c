@@ -5,7 +5,7 @@
 
 /* ---- _DATA 0x4550c-0x457cb ------------------------------------------------------------------- */
 
-struct button m3_buttons[] = {          /* 0x4550c */
+static struct button m3_buttons[] = {          /* 0x4550c */
     { 1, 0, 5, 0x39, 1 },                       /* the cards (space); initmodule3 sets the area */
     { 1, 0, 5, 0x23, 1, 564, 3, 632, 33 },      /* H: help */
     { 1, 0, 5, 0x1f, 1,  10, 6,  78, 35 },      /* S: stop */
@@ -73,23 +73,23 @@ struct kaartje {
     int  soort;                         /* +0x36: 0 = sum, 1 = answer, -1 = gone */
 };
 
-extern int  backup_selectedyposkaartjes[2];    /* 0x53c88 */
-extern int  kaartjestabel[100];                /* 0x53c90: the places that have no card yet */
-extern int  backup_selectedxposkaartjes[2];    /* 0x53e20 */
-extern char backup_sommen3[100][100];          /* 0x53e28 */
-extern int  backup_somantwoord3[100];          /* 0x56538 */
-extern int  getal3[4];                         /* 0x566c8 */
-extern int  backup_selectedkaartjes[2];        /* 0x566d8 */
-extern int  somantwoord3[100];                 /* 0x566e0 */
-extern int  selectedyposkaartjes[2];           /* 0x56870 */
-extern char sommen3[100][100];                 /* 0x56878 */
-extern int  selectedxposkaartjes[2];           /* 0x58f88 */
-extern int  selectedkaartjes[2];               /* 0x58f90: the turned cards, -1 = none */
-extern struct kaartje memory[100];             /* 0x58f98 */
-extern struct kaartje backup_memory[100];      /* 0x5a640 */
-extern int  kaartjesover;                      /* 0x5bce8: number of places in kaartjestabel */
-extern int  m3goed;                            /* 0x5bcec */
-extern int  m3omgekeerd;                       /* 0x5bcf0: pairs turned */
+int  m3omgekeerd;                       /* 0x5bcf0: pairs turned */
+int  m3goed;                            /* 0x5bcec */
+int  kaartjesover;                      /* 0x5bce8: number of places in kaartjestabel */
+struct kaartje backup_memory[100];      /* 0x5a640 */
+struct kaartje memory[100];             /* 0x58f98 */
+int  selectedkaartjes[2];               /* 0x58f90: the turned cards, -1 = none */
+int  selectedxposkaartjes[2];           /* 0x58f88 */
+char sommen3[100][100];                 /* 0x56878 */
+int  selectedyposkaartjes[2];           /* 0x56870 */
+int  somantwoord3[100];                 /* 0x566e0 */
+int  backup_selectedkaartjes[2];        /* 0x566d8 */
+int  getal3[4];                         /* 0x566c8 */
+int  backup_somantwoord3[100];          /* 0x56538 */
+char backup_sommen3[100][100];          /* 0x53e28 */
+int  backup_selectedxposkaartjes[2];    /* 0x53e20 */
+int  kaartjestabel[100];                /* 0x53c90: the places that have no card yet */
+int  backup_selectedyposkaartjes[2];    /* 0x53c88 */
 
 /* the screen position of the card in column x, row y */
 #define KAARTX(x)   (kaartfirstxpos + (x) * (kaartbreedte + xspacekaarten))

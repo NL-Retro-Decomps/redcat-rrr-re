@@ -2241,3 +2241,19 @@ tried in the running game:
 - A second game, handleinvulspel (all numbers and given operators in one sum), is complete but never runs: nothing writes
   currentspeltype (0x45c34). It cannot have worked either: it waits for selectedoperator, which it never sets.
 - calcnewvalue (0x157df) is never called; its division multiplies.
+
+## How REKEN.EXE was linked (2026-12-23)
+
+CONFIRMED by a byte-identical file (`tools/link/linkreken.sh`, 348706 of 348706, debug info included):
+
+- Linker options: `debug all`, `option stack=50000`, module name `reken`, OS name `DOS/4G`. The 10.6 WLINK reproduces the
+  file; whether the original one was 10.5's is not known (that one crashes under Wine).
+- The DOS starter is Watcom 10.5's WSTUB.EXE (RRR.EXE has 10.6's), but the C library is 10.6's: 160 modules fitted with
+  it, 149 with 10.5's, and then the file differs.
+- The debug info lists 200 modules in link order, their ranges and 1,550 symbols, statics too. All 7,587 fixups are in that
+  order. Two modules are called fileio.c (WINLIB's and SOUNDLIB's).
+- Variables nothing in our source used: op (768 bytes) and screen in main.c, m2string, m4string (100 each), username in
+  somdata.c (253 to 255 bytes). Their types are guesses; the sizes are measured.
+- main.c defines last_choice_track and snd_fx2 right before search_sound_string, the first function that uses them: of the
+  places tried, only that one gives the game's order. It fits an included "sndman.c" that starts there (LIKELY, see
+  main.c's comment).

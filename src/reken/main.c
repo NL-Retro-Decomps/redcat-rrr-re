@@ -11,7 +11,7 @@ char           set1[1309] = "ascii20.img";              /* 0x43dac */
 char           set2[1309] = "ascii12.img";              /* 0x442c9 */
 char           set3[1309] = "ascii30.img";              /* 0x447e6 */
 
-char           CD_DIRECTORY[30] = "d:\\MOVIE";          /* 0x44d03 */
+static char           CD_DIRECTORY[30] = "d:\\MOVIE";          /* 0x44d03 */
 char          *snd_filenames[100] = {                   /* 0x44d21 */
     "click.wav", "fuel.wav", "fout1.wav", "fouttun1.wav", "doing.wav", "noise.wav", "whizz.wav", "knoppr.wav",
     "roll.wav", "yiha.wav", "rc3.wav", "rc4.wav", "rc5.wav", "rc6.wav", "rc7.wav", "rc8.wav",
@@ -44,15 +44,15 @@ char          *irq_strs[5] = { "/IRQ:2", "/IRQ:3", "/IRQ:5", "/IRQ:7", "/IRQ:10"
 
 /* ---- _BSS 0x52e60-0x534f3, not laid out here yet ---------------------------------------------- */
 
-extern int     last_choice_track[4];                    /* 0x52e60 */
-extern int     snd_fx2[100];                            /* 0x52e70 */
-extern char    newfilename[200];                        /* 0x53000 */
-static char    buffer2[144];                            /* 0x533c8 */
-static char    buffer1[144];                            /* 0x53458 */
-extern short   rwm_volume2;                             /* 0x534ec */
-extern short   rwm_volume1;                             /* 0x534ee */
-extern short   rwm_volume_setp;                         /* 0x534f0 */
-extern short   rwm_geluid;                              /* 0x534f2 */
+static char    newfilename[200];                        /* 0x53000 */
+char    op[768];                                /* 0x530c8: not used here; the type is a guess, the size is not */
+char    buffer2[144];                            /* 0x533c8 */
+char    buffer1[144];                            /* 0x53458 */
+char   *screen;                                 /* 0x534e8: not used here */
+short   rwm_volume2;                             /* 0x534ec */
+short   rwm_volume1;                             /* 0x534ee */
+short   rwm_volume_setp;                         /* 0x534f0 */
+short   rwm_geluid;                              /* 0x534f2 */
 
 /* ---- 0x10010 -------------------------------------------------------------------------------- */
 
@@ -87,6 +87,9 @@ void cd_dir_create(void)
 }
 
 /* ---- 0x10078 -------------------------------------------------------------------------------- */
+
+int     last_choice_track[4];                    /* 0x52e60 */
+int     snd_fx2[100];                            /* 0x52e70 */
 
 int search_sound_string(char *name)
 {

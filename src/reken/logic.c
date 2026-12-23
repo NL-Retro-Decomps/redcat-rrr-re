@@ -74,7 +74,7 @@ unsigned char bonustable2[16] = { 3, 6, 3, 5, 3, 6, 6, 6, 1, 3, 5, 3, 3, 5, 6, 3
 
 /* ---- _BSS, not laid out here ----------------------------------------------------------------- */
 
-extern char spelernaam[];               /* 0x5c5bc */
+char spelernaam[200];               /* 0x5c5bc */
 
 /* 0x18c17 */
 void showdamage(struct item *s)

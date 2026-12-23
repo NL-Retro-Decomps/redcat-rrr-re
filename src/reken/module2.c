@@ -5,7 +5,7 @@
 
 /* ---- _DATA 0x453fc-0x4550b ------------------------------------------------------------------- */
 
-struct button m2_buttons[] = {          /* 0x453fc: initmodule2 sets x1 and x2 of the boxes */
+static struct button m2_buttons[] = {          /* 0x453fc: initmodule2 sets x1 and x2 of the boxes */
     { 1, 0, 5, 0x02, 1,  61, 207, 403, 248 },   /* 1, 2, 3: the boxes */
     { 1, 0, 5, 0x03, 1,  61, 296, 403, 337 },
     { 1, 0, 5, 0x04, 1,  61, 384, 403, 425 },
@@ -33,15 +33,16 @@ unsigned char operatortabel[6 * 5 * 3] = {      /* 0x454b0 */
 
 /* ---- _BSS, not laid out here ----------------------------------------------------------------- */
 
-extern char sommen[10][100];            /* 0x537ec: [0] = the right one */
-extern int  getal[4];                   /* 0x53bd4 */
-extern int  somantwoord[10];            /* 0x53be4 */
-extern int  oldm2antwoord;              /* 0x53c70: never set, so always 0 */
-extern int  m2button1xpos;              /* 0x53c74 */
-extern int  m2goed;                     /* 0x53c78 */
-extern int  m2button3xpos;              /* 0x53c7c */
-extern int  m2antwoord;                 /* 0x53c80: the box with the right sum */
-extern int  m2button2xpos;              /* 0x53c84 */
+char sommen[10][100];            /* 0x537ec: [0] = the right one */
+int  getal[4];                   /* 0x53bd4 */
+int  somantwoord[10];            /* 0x53be4 */
+char m2string[100];                    /* 0x53c0c: never used */
+int  oldm2antwoord;              /* 0x53c70: never set, so always 0 */
+int  m2button1xpos;              /* 0x53c74 */
+int  m2goed;                     /* 0x53c78 */
+int  m2button3xpos;              /* 0x53c7c */
+int  m2antwoord;                 /* 0x53c80: the box with the right sum */
+int  m2button2xpos;              /* 0x53c84 */
 
 /* 0x11fcc */
 void m2drawgamebuttons(void)

@@ -1,0 +1,11 @@
+debug all
+format os2 le
+option osname='DOS/4G'
+option stub=WSTUB105.EXE
+option stack=50000
+option quiet, map, nodefaultlibs
+name REKEN.EXE
+option modname=reken
+@FILES.LNK
+segment type code preload
+segment type data preload
