@@ -149,10 +149,9 @@ The tools need Python 3 with `capstone`, and some `unicorn`.
 
 ## Status
 
-The game's round is playable from the intro to the high scores. Not ported
-yet: the winner's film after a world's last race (the podium stands in), the
-closing film, the menu's joystick set-up and the mouse pointer in the
-exercises. The unanswered questions are in `research/open-questions.md`.
+The game's round is playable from the intro to the closing film. Not ported
+yet: the menu's joystick set-up and the error sound of the Grote
+getallenspel. The unanswered questions are in `research/open-questions.md`.
 
 ## License
 

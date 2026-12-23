@@ -83,7 +83,7 @@ pixels right of and below its top left; a Memory card at the top left), and is
 gone, with the mouse not read, while a prize, a verdict, Help or an animation
 runs. The race and the films have no pointer.
 
-Not ported yet: the menu's joystick set-up.
+Not ported yet: the menu's joystick set-up and the error sound of module 4.
 
 ### Frame rate
 
