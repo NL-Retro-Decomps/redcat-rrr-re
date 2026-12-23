@@ -31,6 +31,11 @@ measures DADDR); a _BSS given an address needs a `--dseg _BSS@ADDR:BSS` block, w
 first 4-byte boundary after the last placed _BSS, where STACK starts. OUTDIR/FILES.LNK gets the
 `file` directives in link order.
 
+`--cseg ADDR@BEFORE` gives the code from ADDR to the end a segment of its own and feeds it ahead of whatever
+holds code address BEFORE. A module whose code is not in _TEXT lands behind all of _TEXT, but its fixups come
+where the linker read it (INTRO.EXE: Smacker's unsmack.ASM at 0x2f900; its segment is
+_UNSTEXT in the SDK's library).
+
 `--lib LIB` lets WLINK's undefined externals be resolved: an OMF module lists every external it
 *MIGHT* use, and WLINK demands a definition even for the dead entries (Fastgraph 4.03's ASM modules
 list DATA.ASM globals they never call). Such a name gets a public at the address of its defining
@@ -299,7 +304,7 @@ class RealObj:
 def main():
     exe, out = sys.argv[1], sys.argv[2]
     os.makedirs(out, exist_ok=True)
-    objs, libs, dsegs = [], [], []
+    objs, libs, dsegs, cseg = [], [], [], None
     for i, a in enumerate(sys.argv):
         if a == '--obj':
             p, _, at = sys.argv[i + 1].rpartition('@')
@@ -308,6 +313,8 @@ def main():
             objs.append(RealObj(p, int(at, 16), {k: int(v, 16) for k, v in dat.items()}))
         elif a == '--lib':
             libs.append(sys.argv[i + 1])
+        elif a == '--cseg':
+            cseg = tuple(int(x, 16) for x in sys.argv[i + 1].split('@'))
         elif a == '--dseg':
             nm, _, at = sys.argv[i + 1].rpartition('@')
             at, _, cls2 = at.partition(':')          # NAME@ADDR[-LEN][:CLASS], or NAME:CLASS@ADDR
@@ -357,10 +364,18 @@ def main():
         if o.addr > a:
             pieces.append((a, o.addr))
         a = o.addr + o.size
-    if a < cend:
+    if cseg and a > cseg[0]:
+        raise SystemExit('--cseg %x: a real object reaches %#x' % (cseg[0], a))
+    if cseg:
+        pieces += [(a, cseg[0])] * (a < cseg[0]) + [(cseg[0], cend)]
+    elif a < cend:
         pieces.append((a, cend))
     order = [('piece', p) for p in pieces] + [('obj', o) for o in objs]
     order.sort(key=lambda t: t[1][0] if t[0] == 'piece' else t[1].addr)
+    if cseg:
+        late = order.pop()
+        order.insert(next(i for i, (k, x) in enumerate(order)
+                          if (x[1] if k == 'piece' else x.addr + x.size) > cseg[1]), late)
 
     # the data object as one SEGDEF per segment-name block (--dseg NAME@ADDR[-LEN][:CLASS]; the block
     # runs to the next block's address unless a length ends it there and leaves the rest to WLINK's
@@ -660,12 +675,14 @@ def main():
     for n, (kind, x) in enumerate(order):
         if kind == 'obj':                          # copied next to the blobs: WLINK runs there under Wine
             fn = 'O_%x.OBJ' % x.addr
+            if fn in files:                        # a module without code shares the next one's address
+                fn = 'O_%x_%d.OBJ' % (x.addr, n)
             open(os.path.join(out, fn), 'wb').write(x.image())
             files.append(fn)
         else:
             lo, hi = x
             ob = Obj('codeblob_%x' % lo)
-            text = ob.segdef('_TEXT', 'CODE', hi - lo)
+            text = ob.segdef('_TEXT' if not cseg or lo != cseg[0] else '_UNSTEXT', 'CODE', hi - lo)
             if not n:
                 # WLINK lays the data runs out in the order it first hears their names, so the first
                 # object names the runs ahead of XI in the game's order, empty and byte-aligned (no

@@ -37,7 +37,8 @@ import libmatch as L                            # noqa: E402
 from libobj import info_bytes, raw_modules      # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-EXE = os.path.join(ROOT, '.work', 'iso', 'RRR.EXE')
+PROG = os.environ.get('LINKPROG', 'RRR')        # the program all the placement tools look in: RRR, INTRO
+EXE = os.path.join(ROOT, '.work', 'iso', PROG + '.EXE')
 
 
 def game_image(objnum):

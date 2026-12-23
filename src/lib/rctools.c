@@ -33,7 +33,7 @@
    no debugmsg for the tile count, no xvga_init_ok, and the printf functions test mouse_on themselves. */
 #ifdef REKEN
 #define TOP(rrr, reken) reken   /* the same line in INTRO.EXE */
-#ifdef INTRO                    /* INTRO.EXE has REKEN.EXE's version, six lines shorter after XVGA_LIB_USE */
+#ifdef INTRO                    /* INTRO.EXE has REKEN.EXE's version, without get_fg_mouse, which is six lines */
 #define LINE(rrr, reken) ((reken) - 6)
 #else
 #define LINE(rrr, reken) reken
@@ -49,6 +49,11 @@
 #define NO_SCREEN "startup memory allocation : not enough memory free\n"
 #define MOUSE_OFF() TMP_SET_MOUSE_OFF()
 #define MOUSE_ON() TMP_SET_MOUSE_ON()
+#endif
+
+#ifdef INTRO                                /* declared this early, they give INTRO.EXE's order in _BSS */
+char *xvga_buffer_screen;
+char *xvga_screen;
 #endif
 
 /* The compiled tile routines compile_sprite_ writes: `mov dword [edi+off], imm32` runs and a ret,
@@ -107,9 +112,13 @@ short max_sprite_ptr;                       /* 0x7f964, src/'s num_sprites */
 short image_bitmap_size;                    /* 0x7f966, unused */
 short max_mem_bk_ptr;                       /* 0x7f968 */
 short max_image_ptr;                        /* 0x7f96a, unused */
+#ifndef INTRO
 char *xvga_buffer_screen;                   /* 0x7f94c */
+#endif
 mem_bk_rec *mem_bk_ptr;                     /* 0x7f950 */
+#ifndef INTRO
 char *xvga_screen;                          /* 0x7f954, src/'s screen_buf */
+#endif
 int map_x_size;                             /* 0x7f944, src/'s map_w */
 int map_y_size;                             /* 0x7f948, src/'s map_h */
 extern void __pascal G_WRITE_WORD(char *s);                   /* 0x250b6, rcascii.c */
@@ -275,10 +284,12 @@ void set_fg_mouse(int v)
     fg_enable_mouse = v;
 }
 
+#ifndef INTRO
 int get_fg_mouse(void)
 {
     return fg_enable_mouse;
 }
+#endif
 
 #ifndef REKEN
 int check_init_xvga_lib(void)

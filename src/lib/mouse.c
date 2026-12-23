@@ -39,6 +39,9 @@
    transposes. Whether a click on a button in the game misses is not tested (open-questions.md). */
 
 #include <stdlib.h>
+#ifdef INTRO               /* INTRO.EXE has REKEN.EXE's version, with another order in _BSS: one header more, */
+#include <string.h>        /* and xvga_mx and xvga_my further down (which header is SPECULATIVE) */
+#endif
 
 extern void rc_error(char *fmt, ...);                         /* 0x1be78, rctools.c */
 extern void blt_char(void *dst, void *img, int x, int y, int w, int h);  /* 0x2425d, rcascii.c */
@@ -83,7 +86,7 @@ extern short     max_mem_image_ptr;   /* 0x600d4, rcimgret.c */
 
 extern short screen_w, screen_h;            /* 0x7f95e, 0x7f962 */
 static rcs_mouse_s rcs_mouse;               /* 0x80cd0 */
-#ifdef REKEN
+#if defined(REKEN) && !defined(INTRO)
 int   xvga_mx, xvga_my;
 #endif
 #ifndef REKEN
@@ -115,6 +118,9 @@ static int   button1 = 0;                   /* 0x60424 */
 static int   button2 = 0;                   /* 0x60428 */
 #ifndef REKEN
 static int   mouse_alloc_buffer_size = 20000;   /* 0x6042c */
+#endif
+#ifdef INTRO
+int   xvga_mx, xvga_my;
 #endif
 static short ms_set = 0;                    /* 0x60430 */
 static int   init_mouse_ok = 0;             /* 0x60432 */

@@ -41,6 +41,10 @@ extern void xvga_restore_screen(void);      /* 0x1f367, rctools.c */
 extern void set_bk_mouse(void);             /* 0x29790, mouse.c */
 extern void get_bk_mouse(void);             /* 0x297c1, mouse.c */
 
+#ifdef INTRO      /* INTRO.EXE has REKEN.EXE's version, with another order in _BSS: some 15 names more between */
+static int   gcx; /* gcx and gcy (this header has them; which one it was is SPECULATIVE) */
+#include <io.h>
+#endif
 /* One window style of wn_sorts: tile numbers into ascii_set. */
 typedef struct {
     short corner[4];  /* +0x00: top left, top right, bottom left, bottom right */
@@ -73,7 +77,11 @@ typedef struct {
 } ascii_set_hdr;
 
 extern short screen_w, screen_h;            /* 0x7f95e, 0x7f962 (REKEN _scr_x_size/_scr_y_size) */
+#ifdef INTRO
+static int   gcy;
+#else
 static int   gcx, gcy;                      /* 0x80494, 0x80498: text cursor, in characters */
+#endif
 static int   pixel_offx, pixel_offy;        /* 0x8049c, 0x804a0 */
 extern char *screen_buf;                    /* 0x7f954 (REKEN _xvga_screen) */
 extern char *xvga_buffer_screen;            /* 0x7f94c, rctools.c */
