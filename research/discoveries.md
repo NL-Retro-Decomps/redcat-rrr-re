@@ -2225,3 +2225,19 @@ CONFIRMED by `src/reken/check.sh` (all 20 functions, fixups and data):
   in the program is the read at 0x13575). It is 0, so after the help the right sum is always in the top box. From the code; not
   yet tried in the running game.
 - Original slip in a debug text: genereerminussomm2 (0x1277f) prints getal[1] as "getal 0".
+
+## REKEN.EXE's module4.c, the "24 spel", from the matched source (2026-12-23)
+
+CONFIRMED by `src/reken/check.sh` (all 17 functions, fixups and data); the consequences follow from the code and have not been
+tried in the running game:
+
+- Make the answer (at most 50) from three (groep 4, 5) or four numbers, two at a time; eight rounds. Groep 3 uses groep 4's
+  tables, but with four numbers. x and : have a button only for groep 6, 7 and 8 (the : area stays active for the others).
+- Original bug: m4goed (0x5c094) is set to 0 at 0x17c6e and saved at 0x17e07, and nothing raises it. Module 4 so always
+  saves 0 good sums, however many are right.
+- Original bug: undo (Backspace) of a finished step only works with the sound on (0x16ba9 tests geluid with stap == 0).
+- Original bug: "start again" (0x16ad8) does not reset sompos and undopos; only a new sum does (0x17c91). LIKELY: more than
+  four steps in one sum then write past m4sommen[4], over operatorselected, m4goed and getallenleft.
+- A second game, handleinvulspel (all numbers and given operators in one sum), is complete but never runs: nothing writes
+  currentspeltype (0x45c34). It cannot have worked either: it waits for selectedoperator, which it never sets.
+- calcnewvalue (0x157df) is never called; its division multiplies.

@@ -187,7 +187,10 @@ void draweditblocks(int active)
    the one `old` for both the digit loops and Tab are needed: a variable each gives 1,547 bytes.
    Tried (2026-12-23): `old = pos` at every place before the call, 5 spellings of the increment, 9
    conventions and prototypes for pixel_printf. Taking the address of pos does put the load right, but
-   then pos gets another stack slot in all of about 500 declaration orders (55 rows or more). */
+   then pos gets another stack slot in all of about 500 declaration orders (55 rows or more).
+   Also no help: `int pos[1]` (still 4 rows, in 4 of 330 orders); 288 impossible tests around the call
+   (4 rows or more); pos[1] or &pos with a hidden use of the address: the load is right, but the
+   length is not (53 rows or more in 312 orders). */
 void handleform(void)
 {
     int i;

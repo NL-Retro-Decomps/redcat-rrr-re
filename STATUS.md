@@ -22,7 +22,8 @@ Short: where the project stands, and what is next. History is in git; no diary.
    12942.** logic.c: the local AI wrote 18 functions, 11 of them matching (QUEUE.md Q8); the rest and the data here. Check: `src/reken/check.sh |
    grep -c 'MATCH at'` = 83, 0 WRONG, 0 DISAGREES. Only near miss: handleform (invoer.c).
    Then module3.c (18 of 18, the memory game): 101 of 139, data 13707 of 13707.
-   Then module2.c (20 of 20, choose a sum): 121 of 139, data 14250 of 14250. Next: module4.c, the last module (17 functions).
+   Then module2.c (20 of 20, choose a sum): 121 of 139, data 14250 of 14250.
+   Then module4.c (17 of 17, "24 spel"): 138 of 139, data 15558 of 15558. All modules are written; left: handleform.
 
 0. **2026-12-23: REKEN's invoer.c written: 8 of 9 MATCH - baseline 43 -> 51 of 139, data 10607 of 10607.** Near miss:
    `handleform` 0x1847e, 4 rows (its comment has the cause and what was tried). Check: `src/reken/check.sh | grep -c 'MATCH
