@@ -751,6 +751,9 @@ segments disagree in place (every later string sits 0x1f bytes early in ours).
 
 ## player_crash_tick 0x19497 (2026-12-19): exact register target found; C instruction stream complete
 
+**ANSWERED 2026-12-23: MATCH** (`src/tick.c`). The missing input was `switch (f)` with an empty second case instead of
+`if (f <= 0)` (the "f +1" delta below). The notes below are history.
+
 `src/tick.c` stays 38 fndiff rows (2038 B vs game 2037; frame 0x10, slots go/want/m/vv at
 [esp]/[esp+4]/[esp+8]/[esp+0xc]; nmrefs 165/165). It is the cast/tmp2/tmp3/ks tricks text, not the
 original spelling. The 39 -> 38 step wraps the anim walk in

@@ -198,6 +198,17 @@ commit as the code that adds a MATCH, and only after `src/check.sh` shows the co
 
 Levers seen so far (add to this list when one produces a MATCH):
 
+- **An empty switch case is a use of the switched value.** [generic] `x <= 0` on an unsigned value
+  (`test; ja` / `cmp 0; jbe`) is suspect: nobody writes it, and `switch (x) { case 0: ... break; case 3:
+  break; }` gives the same instructions. The empty case leaves no code but counts as one more use of x, so
+  x moves in the allocator. A switch with only `case 0` is not the same: it gives `jne`. `player_crash_tick`
+  0x19497: 96 rows with the `if`, 0 with the switch, and the stand-ins elsewhere in the function all came
+  out (MATCH 2026-12-23). A sibling switch on the same field nearby is the hint. grind does it in one edit
+  (`ifswitch`).
+- **When stand-ins pile up, go back to the natural text.** [generic] The 34-row text had five of them and no
+  way down; the natural text scored 96 and was one edit from 0. Compare allocator decisions (`givereg.py`)
+  with a forced target instead of rows: they named the value (`f`, savings +1) that the source had to explain.
+
 - **Separate the two halves of a register swap: allocation order, then instruction order.** [generic]
   `player_tick` 0x11eb5 (7 -> 4 -> 0, MATCH 2026-12-22). fndiff masks addresses, so a row like
   `sub eax,ebx` vs `sub ebx,eax` hides which operand is loaded first. Read the fixups. A block-local
