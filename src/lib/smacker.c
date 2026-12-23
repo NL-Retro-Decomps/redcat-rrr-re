@@ -79,7 +79,7 @@ extern int  check_mouse_installed(void);                      /* 0x29a02, mouse.
 extern void __pascal INIT_MOUSE_SYSTEM(void);                 /* 0x29a08, mouse.c */
 
 /* smacker.c's _DATA, 0x6004c-0x6006c (RKLEUR 2:0x08198, 0x20 bytes, same order). */
-int   radmalloc_old = 0;          /* 0x6004c */
+int   radmalloc_old = LINE(0, 1); /* 0x6004c */
 int   init_smacker_ok = 0;        /* 0x60050 */
 int   smack_disabled = 0;         /* 0x60054 */
 FILE *temp_fp = NULL;             /* 0x60058 */

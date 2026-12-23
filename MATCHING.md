@@ -162,6 +162,10 @@ src/lib/rcpcx.c:load_pcc_file`. A src/lib/ file compiles there with -dREKEN. Run
 REKEN.EXE, by another way: modcarve.py cuts the game into its own 200 modules, which its debug info names. It compares
 sizes, bytes, fixup sites and the symbols with their order, and says per module why an object does not fit.
 
+**The link of INTRO.EXE.** `src/intro/check.sh && reverse-engineering/tools/link/linkintro.sh` (about 5 s), by address as RRR.EXE's.
+`#ifdef INTRO` in src/lib/ goes on top of REKEN's version (-dREKEN -dINTRO). The placement tools (dataobj, dataplace, srcplace,
+libplace) look in the program named by `LINKPROG` (default RRR); introlibs.args was made with them.
+
 **The link.** `src/check.sh && reverse-engineering/tools/link/linkall.sh` (5 s) links all of `src/` and
 the library modules of `tools/link/libs.args` with WLINK and compares the file with RRR.EXE; the score is
 its `LINK:` line. Run it after any change to `src/`: it sees what a per-function MATCH cannot. [generic]
@@ -650,6 +654,10 @@ cos_sin_init_frames.txt`, 2026-11-27).
 - [generic] **_BSS order goes per block of 25 symbols.** Prototypes, externs, variables, typedefs and function locals count,
   parameters do not. Later blocks come first; inside a block a hash of the name decides. So an extra header or prototype
   moves variables: vary the includes and the place of the declarations (mouse.c, fileio.c needs <malloc.h> for RRR).
+- [generic] **Another _BSS order in another version of a module:** search over (number of names added before, place of one
+  declaration); 400 builds take under a minute. Then look for a standard header that gives that number (INTRO's mouse.c, rcascii.c).
+- [generic] **All bytes right but fixup records in another order** tells when the linker read a module. A module out of address order
+  has a code segment of its own (blob.py `--cseg`); a data blob in the wrong place is an unidentified library module.
 - [generic] **The return type moves registers inside the function.** REKEN's load_pcc_file kept its temporaries out of EAX and
   was 2 bytes longer than ours. The constants returned (`mov eax,1000`, `xor eax,eax`) look the same for int and short,
   but with `short` the return value takes EAX later: 13 rows -> 0. Try int, short and char returns before any search,

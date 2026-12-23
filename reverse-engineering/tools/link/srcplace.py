@@ -19,8 +19,10 @@ L = D.L
 
 
 # Segments that no fixup reaches. TRACKER's _BSS is the unused `error`; the modules around it in the link order
-# leave exactly its 4 bytes free: hook387's _BSS ends at 0x84ec8, inirmsel's starts at 0x84ecc.
-UNREACHED = {'TRACKER.OBJ': {'_BSS': 0x84ec8}}
+# leave exactly its 4 bytes free: hook387's _BSS ends at 0x84ec8, inirmsel's starts at 0x84ecc. In INTRO.EXE it is
+# where read.c's fixups for `error` go.
+UNREACHED = {'RRR': {'TRACKER.OBJ': {'_BSS': 0x84ec8}},
+             'INTRO': {'TRACKER.OBJ': {'_BSS': 0x5f890}}}.get(D.PROG, {})
 
 
 def text_of(path):

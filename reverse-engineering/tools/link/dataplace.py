@@ -33,7 +33,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 import leparse                           # noqa: E402
 import libmatch as L                     # noqa: E402
 from libobj import info                  # noqa: E402
-from dataobj import game_image, search   # noqa: E402
+from dataobj import PROG, game_image, search   # noqa: E402
 
 
 def le_targets():

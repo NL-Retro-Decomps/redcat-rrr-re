@@ -20,7 +20,8 @@ sys.path.insert(0, HERE)
 from libobj import info, raw_modules  # noqa: E402
 
 PY = os.path.join(os.path.dirname(ROOT), '.work', 'venv', 'bin', 'python')
-LIB_START = 0x1B916
+PROG = os.environ.get('LINKPROG', 'RRR')
+LIB_START = {'RRR': 0x1B916}.get(PROG, 0x10736)
 
 
 def main():
@@ -28,7 +29,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     args, taken = [], set()
     for lib in libs:
-        res = subprocess.run([PY, os.path.join(ROOT, 'tools', 'wc', 'libmatch.py'), '-l', 'rrr', lib],
+        res = subprocess.run([PY, os.path.join(ROOT, 'tools', 'wc', 'libmatch.py'), '-l', PROG.lower(), lib],
                              capture_output=True, text=True).stdout
         hits = {}
         for line in res.splitlines():

@@ -2324,5 +2324,17 @@ CONFIRMED by `src/intro/check.sh` (12 of 12 functions, data 790 of 790):
   smacker.c is older. All three are behind `#ifdef INTRO` in src/lib/ (compile with -dREKEN -dINTRO).
 - INTRO's smacker.c: radread reads from the DOS handle, no debugmsg calls, and radopen does not set smk_fp, which the two
   seek callbacks use.
-- Every function of 13 bytes and more in src/lib/'s modules that INTRO has is found in it byte for byte. The shorter ones cannot
-  be searched for; a link of the whole file will check them.
+
+## INTRO.EXE rebuilds byte for byte (2026-12-23)
+
+CONFIRMED by `reverse-engineering/tools/link/linkintro.sh`: 273829 of 273829 file bytes, 6356 of 6356 fixups. 28 of our modules
+and 123 library modules are linked as real objects (102704 code bytes). The other 42752 come from the game: Smacker
+(about 29000), the 387 emulator (12840), Watcom's start-up module cstrt386 and padding.
+
+- Starter: 10.5's WSTUB.EXE, as REKEN.EXE; linker and libraries 10.6. No debug info.
+- rctools.c has no get_fg_mouse. That is why the lines after it are six lower than in REKEN.EXE.
+- smacker.c starts with radmalloc_old = 1 (0 in RRR.EXE), so RADMALLOC takes the path that stops the program when memory runs out.
+- rctools.c, mouse.c and rcascii.c have another order in _BSS. Our declarations give that order; which headers and
+  prototypes the original had is not known.
+- unsmack.ASM is the last code in the file, but its fixups come before those of modules in front of it: its code is in a
+  segment of its own. The SDK's SMACK.LIB in .work/dl/dm/smk3 has that segment, _UNSTEXT (STRONGLY SUPPORTED for INTRO's).
