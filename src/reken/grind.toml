@@ -1,0 +1,24 @@
+# grind for REKEN.EXE (the one in the project's root is RRR.EXE's). From the project's root:
+#   .work/venv/bin/grind --project src/reken submit --hours 24 src/reken/invoer.c:handleform
+# src/lib/ sources compile here as REKEN.EXE's version (-dREKEN), as linkreken.sh does.
+[target]
+format = "le"
+image = "../../.work/le/reken"
+names = "../../reverse-engineering/analysis/reken_names.txt"
+
+[compiler]
+id = "watcom-10.5"
+path = "../../.work/watcom/dos/C/WATCOM"
+options = ["-bt=dos", "-3r", "-s", "-ox", "-dREKEN"]
+headers = ["reken.h"]
+
+[grind]
+work = "../../.work/perm-reken"
+permuter = "../../.work/ext-permuter"
+
+[remote]
+hub = "https://grindmachine.retrodecomps.nl"
+
+[volunteers]
+allow = true
+name = "redcat-rrr-re"

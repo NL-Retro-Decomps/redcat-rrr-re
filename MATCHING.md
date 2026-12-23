@@ -155,6 +155,9 @@ matched ones are missing: the bases agree only once the module is complete in ad
 
 `_TEXT DISAGREES` within one object means its functions are not one contiguous run of the game's code.
 
+**grind for REKEN.EXE.** `src/reken/grind.toml` is its configuration: `.work/venv/bin/grind --project src/reken submit
+src/reken/invoer.c:handleform`, or a src/lib/ file, which compiles there with -dREKEN. Runs are in `.work/perm-reken/`.
+
 **The link of REKEN.EXE.** `src/reken/check.sh && reverse-engineering/tools/link/linkreken.sh` (about 5 s) does the same for
 REKEN.EXE, by another way: modcarve.py cuts the game into its own 200 modules, which its debug info names. It compares
 sizes, bytes, fixup sites and the symbols with their order, and says per module why an object does not fit.
