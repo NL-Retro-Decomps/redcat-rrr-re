@@ -615,6 +615,13 @@ cos_sin_init_frames.txt`, 2026-11-27).
   `sar edx, 0x10; movsx ebp, dx`. Keep the game-faithful spelling in the search set even when
   it looks worse.
 
+- [generic] **Pascal library calls clobber EBX and ECX.** A caller that spills a flag to the stack while EBX or ECX look free
+  is calling a `__pascal` (upper-case, undecorated) function: declare it so before trying anything else (REKEN gfx.c: 4
+  functions).
+- [generic] **Search the locals' declaration order together with which fields go through a local.** REKEN's
+  restorecenter_teken_frame: 41 rows as first written, 0 with `prev, img, cy, w, mouse, h, f` and only `cy` in a local
+  (560 random picks of order and locals, 42 s, 6 compiles at a time).
+
 ## 6. A near miss is not a proof: `nmrefs.py`
 
 A matching function proves the C means what the game's code does. A near miss does not: fndiff

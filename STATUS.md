@@ -18,6 +18,10 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-23: REKEN's gfx.c (5 functions) and menuanim.c (3) complete - baseline 27 -> 35 of 139, data 9930 of 9930.**
+   Check: `src/reken/check.sh | grep -c 'MATCH at'` = 35, 0 WRONG. Mutations that fail it: `SET_MOUSE_ON/OFF` without
+   `__pascal`, `w++` in restorebackground. Next: somdata.c (8 functions, 1,317 B), invoer.c (9), logic.c (21), module1-4.
+
 0. **2026-12-23: REKEN.EXE started: `src/reken/`, main.c (19 functions) and infio.c (8) complete - 27 of 139, data
    6921 of 6921.** Check: `src/reken/check.sh | grep -c 'MATCH at'` = 27 = `src/reken/matched.baseline`, 0 WRONG. Its debug
    info names every public function and global (`reken_names.txt`). `tools/rekenmatch.py` measures what our source
