@@ -155,6 +155,10 @@ matched ones are missing: the bases agree only once the module is complete in ad
 
 `_TEXT DISAGREES` within one object means its functions are not one contiguous run of the game's code.
 
+**The link of REKEN.EXE.** `src/reken/check.sh && reverse-engineering/tools/link/linkreken.sh` (about 5 s) does the same for
+REKEN.EXE, by another way: modcarve.py cuts the game into its own 200 modules, which its debug info names. It compares
+sizes, bytes, fixup sites and the symbols with their order, and says per module why an object does not fit.
+
 **The link.** `src/check.sh && reverse-engineering/tools/link/linkall.sh` (5 s) links all of `src/` and
 the library modules of `tools/link/libs.args` with WLINK and compares the file with RRR.EXE; the score is
 its `LINK:` line. Run it after any change to `src/`: it sees what a per-function MATCH cannot. [generic]
@@ -628,6 +632,13 @@ cos_sin_init_frames.txt`, 2026-11-27).
 - [generic] **`givereg.py` and `regswap.py` also take src/reken/*.c** (the program follows from the included header).
   Read which conflict takes the register first: in genereerminussom the table index took EBX because `getal[0]` was
   assigned too late to conflict with it.
+- [generic] **The order of global variables in _BSS** (Open Watcom `cc/c/csym.c`, FreeSym/SymBucket/GetSymList; 10.5 behaves the
+  same): first by size class - multiples of 8, then of 4, even, 2, odd, 1 byte; inside a class per block of symbol numbers,
+  names declared LATER first; inside a block by a hash of the name. So a variable that sits too early or late was declared
+  elsewhere in the file (`start` in somdata.c, `snd_fx2` in main.c: right before the first function that uses them), and
+  one in the wrong class has another size (`username` is not 256 bytes). Initialised variables keep their declaration order.
+- [generic] **`extern` hides an unchecked variable.** Declare every _BSS variable where the game defines it, unused ones too;
+  the debug info's list gives names, order and which are `static`. linkreken.sh compares all of that.
 - [generic] **Which constant gets a register in a loop is a count.** With two constants used equally often Watcom keeps the
   first one it meets. One more use of the other, even in an impossible test that leaves no code, turns the choice
   (showgetalleninvulspel: 41 -> 182). A dead use can also hide behind the switch or in a removed `default`.

@@ -166,7 +166,7 @@ void fatal_exit(char *fmt, ...);
 void debugmsg(char *fmt, ...);
 void __pascal DO_USER_EXIT(int code);
 void RESET_ANIM_BASE(void);
-#pragma aux RESET_ANIM_BASE modify [eax ebx ecx edx];
+#pragma aux RESET_ANIM_BASE "*" modify [eax ebx ecx edx];
 void __pascal ADD_ARRAY_TO_ANIM_BASE(struct anim *anims, int *list);
 void __pascal ADD_DEMI_ARRAY_TO_ANIM_BASE(struct anim *anims, int *list);
 extern int anim_base[];                 /* 0x5c814, stdlib.c */

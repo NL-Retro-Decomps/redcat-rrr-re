@@ -80,20 +80,21 @@ struct som {
     char used;                          /* +0x32 */
 };
 
-extern struct undo undobuffer[40];      /* 0x5bcf4 */
-extern int  selectedpos[4];             /* 0x5bf74: where the chosen numbers came from */
-extern int  selectedgetal[4];           /* 0x5bf84: the chosen numbers, -1 = none */
-extern int  m4getallen[4];              /* 0x5bf94: the numbers left, -1 = used */
-extern int  selectm4getallen[4];        /* 0x5bfa4: the ones on the screen */
-extern int  oldm4getallen[4];           /* 0x5bfb4: the numbers at the start */
-extern struct som m4sommen[4];          /* 0x5bfc4: the sums made so far */
-extern unsigned char operatorselected[4];       /* 0x5c090: the operators of the computer's sum */
-extern int  m4goed;                     /* 0x5c094: never raised */
-extern int  getallenleft;               /* 0x5c098 */
-extern int  oldgetal;                   /* 0x5c09c: the sum so far while making one */
-extern int  m4antwoord;                 /* 0x5c104 */
-extern unsigned char getalnr;           /* 0x5c108 */
-extern unsigned char opnr;              /* 0x5c109 */
+unsigned char opnr;              /* 0x5c109 */
+unsigned char getalnr;           /* 0x5c108 */
+int  oldm4getallen[4];           /* 0x5bfb4: the numbers at the start */
+int  m4antwoord;                 /* 0x5c104 */
+char m4string[100];                  /* 0x5c0a0: never used */
+int  oldgetal;                   /* 0x5c09c: the sum so far while making one */
+int  getallenleft;               /* 0x5c098 */
+int  m4goed;                     /* 0x5c094: never raised */
+unsigned char operatorselected[4];       /* 0x5c090: the operators of the computer's sum */
+struct som m4sommen[4];          /* 0x5bfc4: the sums made so far */
+int  m4getallen[4];              /* 0x5bf94: the numbers left, -1 = used */
+int  selectm4getallen[4];        /* 0x5bfa4: the ones on the screen */
+int  selectedgetal[4];           /* 0x5bf84: the chosen numbers, -1 = none */
+int  selectedpos[4];             /* 0x5bf74: where the chosen numbers came from */
+struct undo undobuffer[40];      /* 0x5bcf4 */
 
 /* text s, centred: one of the numbers, the answer, the sum under way */
 #define PRINT_GETAL(y, f, s)    buffer_printf(xvga_screen, scr_x_size, scr_y_size, \

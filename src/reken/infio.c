@@ -6,7 +6,7 @@
 #include "reken.h"
 
 /* 0x44f5c: the map per [world][stage], 0 = no race */
-int tracks[6][5] = {
+static int tracks[6][5] = {
     {  1,  2,  0,  3,  0 }, {  4,  0,  5,  6,  0 }, {  7,  8,  9, 10,  0 },
     { 11, 12,  0, 13, 14 }, { 15,  0, 16, 17, 18 }, { 19, 20, 21, 22, 23 }
 };
@@ -24,12 +24,14 @@ char *racenames[6] = {
 };
 
 /* 0x45000: which exercise modules are on, per [world][module - 1] */
-int som_tabel[6][4] = {
+static int som_tabel[6][4] = {
     { 1, 0, 1, 0 }, { 0, 1, 1, 0 }, { 1, 1, 1, 0 },
     { 1, 0, 1, 1 }, { 0, 1, 1, 1 }, { 1, 1, 1, 1 }
 };
 
 /* ---- 0x10a92 -------------------------------------------------------------------------------- */
+
+struct overdracht overdracht;           /* 0x534f4 */
 
 void save_overdracht(void)
 {

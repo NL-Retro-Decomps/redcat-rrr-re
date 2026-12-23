@@ -18,18 +18,18 @@ struct som {
 
 /* ---- _DATA 0x46cbc-0x46dca ------------------------------------------------------------------- */
 
-char        filename[255] = "";         /* 0x46cbc */
-int         number = -1;                /* 0x46dbb: the file's number */
-struct som *somdata = NULL;             /* 0x46dbf */
-int         aantal = 0;                 /* 0x46dc3: records in somdata */
-int         mod = 0;                    /* 0x46dc7: get_first_perc's module */
+static char        filename[255] = "";         /* 0x46cbc */
+static int         number = -1;                /* 0x46dbb: the file's number */
+static struct som *somdata = NULL;             /* 0x46dbf */
+static int         aantal = 0;                 /* 0x46dc3: records in somdata */
+static int         mod = 0;                    /* 0x46dc7: get_first_perc's module */
 
 /* ---- _BSS, not laid out here ----------------------------------------------------------------- */
 
-extern int       start;                 /* 0x5c684: where get_next_perc goes on */
-extern time_t    tijd;                  /* 0x5c688 */
-extern char      datumstr[100];         /* 0x5c68c */
-extern struct tm datum;                 /* 0x5c6f0 */
+time_t    tijd;                  /* 0x5c688 */
+char      datumstr[100];         /* 0x5c68c */
+struct tm datum;                 /* 0x5c6f0 */
+char      username[255];              /* 0x5c714: never used; 253, 254 or 255 bytes (not a multiple of 4) */
 
 /* ---- 0x19cb6 -------------------------------------------------------------------------------- */
 
@@ -149,6 +149,8 @@ int somdata_perc(int module)
 }
 
 /* ---- 0x1a0c0 -------------------------------------------------------------------------------- */
+
+static int       start;                 /* 0x5c684: where get_next_perc goes on */
 
 int get_first_perc(int module)
 {

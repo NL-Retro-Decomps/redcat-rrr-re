@@ -71,7 +71,8 @@ Prefer small experiments that distinguish competing hypotheses.
 count in `src/matched.baseline` only goes up and is raised in the same commit
 as the code; near misses go in `src/nearmiss.txt`. Regenerate `PROGRESS.md`
 and `docs/RRRPROGRESS.*` with `reverse-engineering/tools/progress.py` when the
-count changes. Commit after each finished function.
+count changes. Commit after each finished function. After a change run the links too:
+`linkall.sh` (RRR.EXE) and `linkreken.sh` (REKEN.EXE), both in `reverse-engineering/tools/link/`.
 
 ## Running the original
 
