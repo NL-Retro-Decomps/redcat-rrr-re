@@ -2137,3 +2137,6 @@ All CONFIRMED by `tools/link/linkall.sh` (byte-identical RRR.EXE with these in, 
 - map.c's data starts with `track_maps`, `track_imgs` and `racer_top_speeds` (0x57a60-0x57b73) and its CONST with their
   file names (0x51858). Which module owns `racer_top_speeds` is LIKELY only: the seam to hud.c's five ints links the same.
 - rcbutton.c and rcpcx.c each have an `image_bytes` of their own (0x84dd8, 0x80040), so at least one is not a public.
+- CONFIRMED: BLT_SPRITE and TRANS_ASM rebuild byte for byte from assembly. Their assembler was not WASM as run here (10.6,
+  default options): it takes the `reg, r/m` encoding and pads short forward jumps with 4 NOPs. LIKELY MASM or TASM.
+  Their code starts on dword boundaries (0x17d92 is 2 padding bytes), as a `segment dword` does.

@@ -171,6 +171,12 @@ starts with `" error\n"` in the game; init.c's has two bytes `"@"` ahead of ours
 **The rule:** the MATCH count only goes up. `src/matched.baseline` holds it; raise it in the same
 commit as the code that adds a MATCH, and only after `src/check.sh` shows the count one higher.
 
+**Assembly.** `src/*.asm` is Davilex's hand-written assembly, one file per original module, built by
+`tools/wc/wasm.sh` (WASM 10.6) and compared like the C. WASM is not the assembler they used: theirs
+encodes `op reg, reg` as "reg, r/m" and leaves four NOPs after a short forward jump. `src/asmenc.inc` has
+macros for both (ADD_, SUB_, MOV_, JE_, JLE_). Write the plain instruction first and use a macro only where
+the bytes ask for it. [generic]
+
 ## 5. Matching one function
 
 1. **Write the C** in its module's file (or `src/rrr.c`) at its address order (address order, types and externs first).
@@ -645,8 +651,8 @@ code, not the name.
 - The module boundaries inside 0x10010-0x1B915, then one source file per original module.
 - Davilex's libraries (`src/lib/`, QUEUE Q7), then REKEN, RRRMENU and INTRO.
 - The whole-program link: since 2026-12-23 every `src/` module and 143 library modules link into a
-  byte-identical `RRR.EXE` (section 4, "The link"). 48,435 code bytes still come from the game itself:
-  Smacker, emu387, doscalls/cpy.asm, BLT_SPRITE, TRANS_ASM and a few clib pieces.
+  byte-identical `RRR.EXE` (section 4, "The link"). 48,223 code bytes still come from the game itself:
+  Smacker, emu387, doscalls/cpy.asm and a few clib pieces.
 
 ## 9. Other Watcom matching projects (read 2026-12-11)
 

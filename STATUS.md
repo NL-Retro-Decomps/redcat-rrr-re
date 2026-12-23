@@ -18,6 +18,11 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-23: BLT_SPRITE 0x11bb4 and TRANS_ASM 0x17d94 written as assembly - baseline 526 -> 528, 147 of 147: the
+   game's own code is complete.** `src/cpy732.asm`, `src/trans.asm` (topo's module names), WASM, `src/asmenc.inc`. Check:
+   `src/check.sh 2>&1 | grep -c ' MATCH at'` = 528; `linkall.sh` = 52 src/ modules, 419179 of 419179. Mutation that fails
+   both: a plain `je` for one `JE_`. Next: doscalls.asm and cpy.asm (0x2a8a1-0x2b4a6), the last Davilex code not in src/.
+
 0. **2026-12-23: all 50 `src/` modules link into a byte-identical RRR.EXE - baseline 520 -> 526, data 22269 ->
    23769 of 23769 (100%).** `src/check.sh && reverse-engineering/tools/link/linkall.sh` -> `50 src/ modules, 143
    library modules`, `LINK: 419179 of 419179` (before: 8 src/ modules). 153,325 of the 201,760 code bytes come from

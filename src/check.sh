@@ -1,21 +1,26 @@
 #!/bin/sh
 # Compile each module of src/ (src/*.c, sharing src/rrr.h, and the Davilex library modules in src/lib/*.c) with the game's compiler and options
-# (Watcom C/C++ 10.5, -3r -s -ox; MATCHING.md) into .work/src/<MODULE>.OBJ, and compare every function
+# (Watcom C/C++ 10.5, -3r -s -ox; MATCHING.md), and src/*.asm with WASM, into .work/src/<MODULE>.OBJ, and compare every function
 # with RRR.EXE (addresses from reverse-engineering/analysis/rrr_names.txt by name), then the fixup
 # targets, then each object's data segments against the game's data object, one object at a time.
 #   src/check.sh [-v]  (-v: also the differing bytes)
 set -eu
 cd "$(dirname "$0")/.."
-w=.work/src; mkdir -p $w; rm -f $w/*.OBJ $w/*.obj $w/*.C $w/*.H
-cp src/rrr.h $w/RRR.H
+w=.work/src; mkdir -p $w; rm -f $w/*.OBJ $w/*.obj $w/*.C $w/*.H $w/*.ASM $w/*.INC
+cp src/rrr.h $w/RRR.H; cp src/asmenc.inc $w/ASMENC.INC
 for f in src/*.c src/lib/*.c; do
     m=$(basename "$f" .c | tr a-z A-Z)
     cp "$f" $w/$m.C
     reverse-engineering/tools/wc/wcc.sh $w $m.C -bt=dos -3r -s -ox -fo=$m.OBJ | grep -iE 'error|warning' | grep -v ' 0 warnings, 0 errors' || true
     [ -f $w/$m.OBJ ] || { echo "src/check.sh: no object for $f (see $w/WCC.OUT)"; exit 1; }
 done
-for f in src/*.c src/lib/*.c; do
-    m=$(basename "$f" .c | tr a-z A-Z)
+for f in src/*.asm; do                             # the two hand-written blits, Watcom's WASM
+    m=$(basename "$f" .asm | tr a-z A-Z)
+    cp "$f" $w/$m.ASM
+    reverse-engineering/tools/wc/wasm.sh $w $m.ASM || { echo "src/check.sh: no object for $f (see $w/WASM.OUT)"; exit 1; }
+done
+for f in src/*.c src/lib/*.c src/*.asm; do
+    m=$(basename "${f%.*}" | tr a-z A-Z)
     if [ "${1:-}" = -v ]; then .work/venv/bin/python reverse-engineering/tools/wc/objmatch.py rrr $w/$m.OBJ
     else .work/venv/bin/python reverse-engineering/tools/wc/objmatch.py rrr $w/$m.OBJ | grep -v '^      '; fi
 done | tee $w/check.out

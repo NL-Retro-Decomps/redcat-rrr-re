@@ -65,7 +65,7 @@ Prefer small experiments that distinguish competing hypotheses.
 
 ## Matching decompilation
 
-`src/` (`rrr.h`, one `.c` per known module, `rrr.c` for the rest) is RRR.EXE's own C, rebuilt to the same bytes with Watcom C/C++
+`src/` (`rrr.h`, one `.c` per known module, `rrr.c` for the rest, two `.asm`) is RRR.EXE's own code, rebuilt to the same bytes with Watcom C/C++
 10.5 (`-3r -s -ox`, under Wine; `reverse-engineering/watcom.md`). Follow
 `MATCHING.md`: `src/check.sh` compiles and compares every function; the MATCH
 count in `src/matched.baseline` only goes up and is raised in the same commit
