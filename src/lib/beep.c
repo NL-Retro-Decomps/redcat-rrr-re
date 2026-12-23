@@ -1,8 +1,13 @@
 /* beep.c - Davilex WINLIB (C:\PROTMOD\WINLIB\mgl2\fg2\beep.c), PC-speaker tones and a clock() wait.
-   0x26af5-0x26c17 in RRR.EXE, the same bytes as REKEN's copy; names from REKEN's debug info.
+   0x26af5-0x26c1a in RRR.EXE, the same bytes as REKEN's copy; names from REKEN's debug info.
    The upper-case entries are __pascal: arguments pushed left to right, the callee pops them. */
 #include <conio.h>
 #include <time.h>
+
+int geluid_toggle = 2;                  /* REKEN 0x46fec; nothing in either program's code uses these four */
+short sound_counter = 0;
+short sound_installed = 1;
+static int sound_system_set = 0;
 
 int __pascal CALCNOTEFREQ(short oct, short nt)
 {
@@ -27,7 +32,7 @@ void __pascal SPEAKERON(void)
     outp(0x61, inp(0x61) | 3);
 }
 
-void __pascal SETLATCH(unsigned char v)
+static void __pascal SETLATCH(unsigned char v)
 {
     outp(0x43, v);
 }
@@ -65,4 +70,16 @@ void __pascal WAITMILLISEC(int ms)
     t += clock() * 100;
     while (clock() * 100 < t)
         ;
+}
+
+/* One `xor eax,eax; ret` for both (0x26c17): WCC merges equal functions, and the debug info gives the
+   two names the same address. */
+int init_sound_system(void)
+{
+    return 0;
+}
+
+int exit_sound_system(void)
+{
+    return 0;
 }

@@ -56,7 +56,11 @@ extern void rc_error(char *fmt, ...);                    /* 0x1be78, rctools.c *
 extern FILE *xvga_src_fopen(char *name);                 /* 0x22c71, WINLIB fileio.c */
 extern void xvga_src_fclose(FILE *fp);                   /* 0x22e32, WINLIB fileio.c (src/lib/fileio.c) */
 extern void unpack_pcc_file_buffer(FILE *f, void *buf, int w);   /* 0x23607, WINLIB rcpcx.c */
+#ifdef REKEN
+extern short image_bytes;    /* 0x67030: rcpcx.c's here */
+#else
 static int image_bytes;      /* 0x84dd8, RKLEUR's rcbutton.c `_image_bytes`; rcpcx.c has its own at 0x80040 */
+#endif
 extern char *file_path(char *path, const char *name);    /* 0x218e4, WINLIB filepath.c */
 
 /* A button record. CONFIRMED from init_mem_button_: the records are 0x16 bytes (0x2dd10
@@ -95,15 +99,15 @@ short load_index_button(button_s *b);                    /* 0x2e006, below */
    flag that gates installing 'xvgalib.img'/'xvgalib.ind': ACTIVATE_BUTTONS runs INIT_BUTTON_INDEX
    and clears it when set, 0x2e4bf/0x2e4cb, activate_xvga_buttons_ sets it when clear, 0x2e382/0x2e3e0).
    The addresses are ours, from the loads and stores below. */
-extern char      indexfile[20];          /* 0x84d84 */
-extern char      imgfile[20];            /* 0x84d98 */
-extern char      indexfile[20];         /* 0x84d84 */
-extern char      imgfile[20];           /* 0x84d98 */
-extern button_s *current_buttons;       /* 0x84dac */
-extern char      store_file1[20];       /* 0x84db0 */
-extern char      store_file2[20];       /* 0x84dc4 */
-extern short     max_current_buttons;   /* 0x84ddc */
-extern short     xvgalib;               /* 0x60a54 */
+#ifdef REKEN
+static char      indexfile[20];          /* 0x84d84 */
+static char      imgfile[20];            /* 0x84d98 */
+#endif
+static button_s *current_buttons;       /* 0x84dac */
+static char      store_file1[20];       /* 0x84db0 */
+static char      store_file2[20];       /* 0x84dc4 */
+static short     max_current_buttons;   /* 0x84ddc */
+static short     xvgalib = 0;               /* 0x60a54 */
 
 extern int   keystate[];          /* 0x804c0, src/rrr.h: 1 while a key (scancode) is down */
 extern void *screen_buf;          /* 0x7f954, src/rrr.h */
@@ -166,6 +170,13 @@ int init_mem_button(button_s *b)
     }
     return i == 0 ? 0x1f40 : 0;
 }
+
+/* RRR.EXE has these two ahead of the others: there they were declared further down, about here (MATCHING.md,
+   "The order of global variables in _BSS"). */
+#ifndef REKEN
+static char      indexfile[20];          /* 0x84d84 */
+static char      imgfile[20];            /* 0x84d98 */
+#endif
 
 /* 0x2ddf0. Both names are checked against 0x14 = 20 characters (`repne scasb` at 0x2ddfd and 0x2de21,
    WCC's strlen) and copied into two 20-byte buffers, 0x84d98 for the button file and 0x84d84 for the

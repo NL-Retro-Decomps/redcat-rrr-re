@@ -6,14 +6,31 @@
    CONFIRMED: the function names from RKLEUR's rcascii.c (same order, and the bytes of most rows equal
    apart from fixups); the globals from REKEN's copies (reverse-engineering/tools/slotmap.py) and
    RKLEUR's. RRR's _DATA run (0x60078, 0x4c bytes) has RKLEUR's order and sizes, not REKEN's (8 bytes
-   fewer before _wn_sorts there), and is defined here; the BSS globals stay extern.
+   fewer before _wn_sorts there). The data is defined here; the places of the declarations and one extra header give
+   _BSS the game's order in both games.
    Status 2026-12-05: 34 of 34 MATCH. pixel_write_text_ (LAYOUT 2026-12-03) matched once
    write_buffer_text_xysize_, whose epilogue it shares, was written. */
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <conio.h>
 
+/* REKEN.EXE has an older version: no clipping, sets of 135 characters of which only 32-126 change colour, and other
+   line numbers. */
+#ifdef REKEN
+#define LINE(rrr, reken) reken
+#define N_CHARS 135
+#else
+#define LINE(rrr, reken) rrr
+#define N_CHARS 255
+#endif
+
+int   xvga_ascii_ysize;              /* 0x804a4 */
+int   current_screen_height;         /* 0x804a8, in tiles */
+int   current_screen_width;          /* 0x804ac */
+int   xvga_ascii_xsize;              /* 0x804b0 */
+short ascii_bk_color, ascii_fg_color;      /* 0x804b4, 0x804b6 */
 extern void rc_error(char *fmt, ...);                       /* 0x1be78 */
 extern FILE *xvga_src_fopen(char *name);                    /* 0x22c71, fileio.c */
 extern void __cdecl trans_cpy(char *dst, char *src, int w, int h, int skip, int pitch);  /* 0x32c78, cpy.asm */
@@ -56,32 +73,31 @@ typedef struct {
 } ascii_set_hdr;
 
 extern short screen_w, screen_h;            /* 0x7f95e, 0x7f962 (REKEN _scr_x_size/_scr_y_size) */
+static int   gcx, gcy;                      /* 0x80494, 0x80498: text cursor, in characters */
+static int   pixel_offx, pixel_offy;        /* 0x8049c, 0x804a0 */
 extern char *screen_buf;                    /* 0x7f954 (REKEN _xvga_screen) */
 extern char *xvga_buffer_screen;            /* 0x7f94c, rctools.c */
-extern int   clip_tx, clip_ty, clip_bx, clip_by;  /* 0x80484-0x80490 */
-extern short ascii_bk_color, ascii_fg_color;      /* 0x804b4, 0x804b6 */
 extern int   mouse_on;                      /* 0x80cf8 */
 /* rcascii.c's _DATA, 0x60078-0x600c4 (RKLEUR's 2:0x081bc, 0x4c bytes, same order). */
 short ascii_y_offset = 0;                   /* 0x60078 */
+char *ascii_set[256];                /* 0x80044 */
+char  empty_char[64];                /* 0x80444 */
 short current_ascii_set_set = 0;            /* 0x6007a */
 ascii_set_hdr *xvga_current_set_ptr = NULL; /* 0x6007c */
+#ifndef REKEN
 int   clipping_on = 0;                      /* 0x60080 */
 int   clip_limit_set = 0;                   /* 0x60084 */
+#endif
 wn_sort wn_sorts[2] = {                     /* 0x60088 */
     {{15, 16, 17, 18}, {19, 19}, {20, 20}, {21, 21}, {22, 22}, {23, 23, 23}},
     {{24, 25, 26, 27}, {28, 29}, {30, 31}, {127, 128}, {129, 130}, {131, 132, 133}}
 };
-extern char *ascii_set[256];                /* 0x80044 */
-extern char  empty_char[64];                /* 0x80444 */
-extern int   gcx, gcy;                      /* 0x80494, 0x80498: text cursor, in characters */
-extern int   pixel_offx, pixel_offy;        /* 0x8049c, 0x804a0 */
-extern int   xvga_ascii_ysize;              /* 0x804a4 */
-extern int   current_screen_height;         /* 0x804a8, in tiles */
-extern int   current_screen_width;          /* 0x804ac */
-extern int   xvga_ascii_xsize;              /* 0x804b0 */
 
 void blt_char(char *dst, char *img, int x, int y, int xs, int ys);
 
+#ifndef REKEN
+int   clip_tx, clip_ty, clip_bx, clip_by;   /* 0x80484-0x80490 */
+#endif
 /* 0x23efe */
 short get_ascii_fg_color(void)
 {
@@ -94,6 +110,7 @@ short get_ascii_bk_color(void)
     return ascii_bk_color;
 }
 
+#ifndef REKEN
 /* 0x23f0c */
 void get_clipping_limit(int *tx, int *ty, int *bx, int *by)
 {
@@ -134,6 +151,7 @@ int get_clipping_toggle(void)
 {
     return clipping_on;
 }
+#endif
 
 /* 0x23fff. A rectangle of the background buffer back onto the screen buffer and the display;
    lines 154-175 are the game's. */
@@ -141,6 +159,7 @@ void restore_blt_char(int x, int y, int xs, int ys)
 {
     int offset = x + y * screen_w;
 
+#ifndef REKEN
     if (clipping_on) {
         if (x + xs < clip_tx || x > clip_bx || y + ys < clip_ty || y > clip_by)
             return;
@@ -163,22 +182,23 @@ void restore_blt_char(int x, int y, int xs, int ys)
         fg_vbpaste(x, x + xs - 1, y, y + ys - 1, x, y + ys - 1);
         return;
     }
+#endif
     if (ys <= 0)
-        rc_error(" %s(%d) : negative y size %d\n", "rcascii.c", 154, ys);
+        rc_error(" %s(%d) : negative y size %d\n", "rcascii.c", LINE(154, 57), ys);
     if (xs <= 0)
-        rc_error(" %s(%d) : negative x size %d\n", "rcascii.c", 157, xs);
+        rc_error(" %s(%d) : negative x size %d\n", "rcascii.c", LINE(157, 60), xs);
     if (x < 0)
-        rc_error(" %s(%d) : negative x coord %d\n", "rcascii.c", 160, x);
+        rc_error(" %s(%d) : negative x coord %d\n", "rcascii.c", LINE(160, 63), x);
     if (x > screen_w)
-        rc_error(" %s(%d) : x coord overflow %d\n", "rcascii.c", 163, x);
+        rc_error(" %s(%d) : x coord overflow %d\n", "rcascii.c", LINE(163, 66), x);
     if (x + xs > screen_w)
-        rc_error(" %s(%d) : x + xs coord overflow %d\n", "rcascii.c", 166, x + xs);
+        rc_error(" %s(%d) : x + xs coord overflow %d\n", "rcascii.c", LINE(166, 69), x + xs);
     if (y + ys > screen_h)
-        rc_error(" %s(%d) : y + ys  coord overflow %d\n", "rcascii.c", 169, y + ys);
+        rc_error(" %s(%d) : y + ys  coord overflow %d\n", "rcascii.c", LINE(169, 72), y + ys);
     if (y > screen_h)
-        rc_error(" %s(%d) : y coord overflow %d\n", "rcascii.c", 172, y);
+        rc_error(" %s(%d) : y coord overflow %d\n", "rcascii.c", LINE(172, 75), y);
     if (y < 0)
-        rc_error(" %s(%d) : negative y coord %d\n", "rcascii.c", 175, y);
+        rc_error(" %s(%d) : negative y coord %d\n", "rcascii.c", LINE(175, 78), y);
     trans_cpy(screen_buf + offset, xvga_buffer_screen + offset, xs, ys, screen_w - xs, screen_w);
     fg_vbpaste(x, x + xs - 1, y, y + ys - 1, x, y + ys - 1);
 }
@@ -195,9 +215,12 @@ void set_screen(char *src)
 void blt_char(char *dst, char *img, int x, int y, int xs, int ys)
 {
     int offset = x + y * screen_w;
+#ifndef REKEN
     int skip;
     int d;
+#endif
 
+#ifndef REKEN
     if (clipping_on) {
         skip = 0;
         if (x + xs < clip_tx || x > clip_bx || y + ys < clip_ty || y > clip_by)
@@ -235,20 +258,21 @@ void blt_char(char *dst, char *img, int x, int y, int xs, int ys)
         fg_vbpaste(x, x + xs - 1, y, y + ys - 1, x, y + ys - 1);
         return;
     }
+#endif
     if (ys <= 0)
-        rc_error(" %s(%d) : negative y size %d\n", "rcascii.c", 269, ys);
+        rc_error(" %s(%d) : negative y size %d\n", "rcascii.c", LINE(269, 108), ys);
     if (xs <= 0)
-        rc_error(" %s(%d) : negative x size %d\n", "rcascii.c", 272, xs);
+        rc_error(" %s(%d) : negative x size %d\n", "rcascii.c", LINE(272, 111), xs);
     if (x < 0)
-        rc_error(" %s(%d) : negative x coord %d\n", "rcascii.c", 275, x);
+        rc_error(" %s(%d) : negative x coord %d\n", "rcascii.c", LINE(275, 114), x);
     if (x >= screen_w)
-        rc_error(" %s(%d) : x coord overflow %d\n", "rcascii.c", 278, x);
+        rc_error(" %s(%d) : x coord overflow %d\n", "rcascii.c", LINE(278, 117), x);
     if (x + xs > screen_w)
-        rc_error(" %s(%d) : x + xs coord overflow %d\n", "rcascii.c", 281, x + xs);
+        rc_error(" %s(%d) : x + xs coord overflow %d\n", "rcascii.c", LINE(281, 120), x + xs);
     if (y + ys > screen_h)
-        rc_error(" %s(%d) : y + ys  coord overflow %d\n", "rcascii.c", 284, y + ys);
+        rc_error(" %s(%d) : y + ys  coord overflow %d\n", "rcascii.c", LINE(284, 123), y + ys);
     if (y < 0)
-        rc_error(" %s(%d) : negative y coord %d\n", "rcascii.c", 287, y);
+        rc_error(" %s(%d) : negative y coord %d\n", "rcascii.c", LINE(287, 126), y);
     trans_cpy(dst + offset, img, xs, ys, 0, screen_w);
     fg_vbpaste(x, x + xs - 1, y, y + ys - 1, x, y + ys - 1);
 }
@@ -257,9 +281,12 @@ void blt_char(char *dst, char *img, int x, int y, int xs, int ys)
 void buffer_blt_char(char *dst, char *img, int x, int y, int xs, int ys)
 {
     int offset = x + y * screen_w;
+#ifndef REKEN
     int skip;
     int d;
+#endif
 
+#ifndef REKEN
     if (clipping_on) {
         skip = 0;
         if (x + xs < clip_tx || x > clip_bx || y + ys < clip_ty || y > clip_by)
@@ -296,20 +323,21 @@ void buffer_blt_char(char *dst, char *img, int x, int y, int xs, int ys)
         trans_cpy(dst + offset, img, xs, ys, skip, screen_w);
         return;
     }
+#endif
     if (ys <= 0)
-        rc_error(" %s(%d) : negative y size %d\n", "rcascii.c", 375, ys);
+        rc_error(" %s(%d) : negative y size %d\n", "rcascii.c", LINE(375, 149), ys);
     if (xs <= 0)
-        rc_error(" %s(%d) : negative x size %d\n", "rcascii.c", 378, xs);
+        rc_error(" %s(%d) : negative x size %d\n", "rcascii.c", LINE(378, 152), xs);
     if (x < 0)
-        rc_error(" %s(%d) : negative x coord %d\n", "rcascii.c", 381, x);
+        rc_error(" %s(%d) : negative x coord %d\n", "rcascii.c", LINE(381, 155), x);
     if (x >= screen_w)
-        rc_error(" %s(%d) : x coord overflow %d\n", "rcascii.c", 384, x);
+        rc_error(" %s(%d) : x coord overflow %d\n", "rcascii.c", LINE(384, 158), x);
     if (x + xs > screen_w)
-        rc_error(" %s(%d) : x + xs coord overflow %d\n", "rcascii.c", 387, x + xs);
+        rc_error(" %s(%d) : x + xs coord overflow %d\n", "rcascii.c", LINE(387, 161), x + xs);
     if (y + ys > screen_h)
-        rc_error(" %s(%d) : y + ys  coord overflow %d\n", "rcascii.c", 390, y + ys);
+        rc_error(" %s(%d) : y + ys  coord overflow %d\n", "rcascii.c", LINE(390, 164), y + ys);
     if (y < 0)
-        rc_error(" %s(%d) : negative y coord %d\n", "rcascii.c", 393, y);
+        rc_error(" %s(%d) : negative y coord %d\n", "rcascii.c", LINE(393, 167), y);
     trans_cpy(dst + offset, img, xs, ys, 0, screen_w);
 }
 
@@ -332,19 +360,19 @@ void __pascal SET_CURRENT_ASCII_SET(ascii_set_hdr *set)
         xvga_current_set_ptr->bk = ascii_bk_color;
     }
     if (!set)
-        rc_error("%s(%d) : trying to set NULL pointer ascii sets won't get you anywhere", "rcascii.c", 430);
-    for (i = 0; i < 255; i++) {
+        rc_error("%s(%d) : trying to set NULL pointer ascii sets won't get you anywhere", "rcascii.c", LINE(430, 203));
+    for (i = 0; i < N_CHARS; i++) {
         if (!set->used[i])
             ascii_set[i] = NULL;
         else {
             if (!set->img[i])
-                rc_error("%s(%d) : this value should not be NULL, ascii %d", "rcascii.c", 441, i);
+                rc_error("%s(%d) : this value should not be NULL, ascii %d", "rcascii.c", LINE(441, 214), i);
             n++;
             ascii_set[i] = set->img[i];
         }
     }
     if (!n)
-        rc_error("%s(%d) : ascii set appears to have no (allocated) characters", "rcascii.c", 450);
+        rc_error("%s(%d) : ascii set appears to have no (allocated) characters", "rcascii.c", LINE(450, 223));
     xvga_current_set_ptr = set;
     xvga_ascii_xsize = set->xsize;
     xvga_ascii_ysize = set->ysize;
@@ -361,8 +389,8 @@ short allocate_ascii_set(ascii_set_hdr *set)
     short i;
 
     if (!set)
-        rc_error("%s(%d) : trying to allocate a NULL pointer ascii sets won't get you anywhere", "rcascii.c", 473);
-    for (i = 0; i < 255; i++)
+        rc_error("%s(%d) : trying to allocate a NULL pointer ascii sets won't get you anywhere", "rcascii.c", LINE(473, 246));
+    for (i = 0; i < N_CHARS; i++)
         if (set->used[i])
             if ((set->img[i] = malloc(set->xsize * set->ysize)) == NULL)
                 return 2000;
@@ -379,8 +407,8 @@ void __pascal SET_ASCII_FG_COLOR(short c)
     if (ascii_fg_color < 0 || ascii_fg_color == c)
         return;
     if (c < 0 || c >= 255)
-        rc_error("%s(%d) : trying to set the fore ground color to impossible values is no good %d", "rcascii.c", 501, c);
-    for (i = 0; i < 255; i++)
+        rc_error("%s(%d) : trying to set the fore ground color to impossible values is no good %d", "rcascii.c", LINE(501, 274), c);
+    for (i = LINE(0, 32); i < LINE(255, 127); i++)
         if (xvga_current_set_ptr->used[i])
             for (y = 0; y < xvga_ascii_ysize; y++)
                 for (x = 0; x < xvga_ascii_xsize; x++) {
@@ -402,8 +430,8 @@ void __pascal SET_ASCII_BK_COLOR(short c)
     if (ascii_bk_color < 0 || ascii_bk_color == c)
         return;
     if (c < 0 || c > 255)
-        rc_error("%s(%d) : trying to set the background color to impossible values is no good %d", "rcascii.c", 532, c);
-    for (i = 0; i < 255; i++)
+        rc_error("%s(%d) : trying to set the background color to impossible values is no good %d", "rcascii.c", LINE(532, 305), c);
+    for (i = LINE(0, 32); i < LINE(255, 127); i++)
         if (xvga_current_set_ptr->used[i])
             for (y = 0; y < xvga_ascii_ysize; y++)
                 for (x = 0; x < xvga_ascii_xsize; x++) {
@@ -423,8 +451,8 @@ void __pascal SET_ASCII_COLOR(short from, short to)
     int x, y;
 
     if (to < 0 || to > 255)
-        rc_error("%s(%d) : trying to set the fore ground color to impossible values is no good %d", "rcascii.c", 570, to);
-    for (i = 0; i < 255; i++)
+        rc_error("%s(%d) : trying to set the fore ground color to impossible values is no good %d", "rcascii.c", LINE(570, 343), to);
+    for (i = LINE(0, 32); i < LINE(255, 127); i++)
         if (xvga_current_set_ptr->used[i])
             for (y = 0; y < xvga_ascii_ysize; y++)
                 for (x = 0; x < xvga_ascii_xsize; x++) {
@@ -441,7 +469,7 @@ short load_ascii_set(ascii_set_hdr *set)
     FILE *f;
 
     if ((f = xvga_src_fopen(set->name)) == NULL) {
-        rc_error("%s(%d) : could not open <%s>.", "rcascii.c", 598, set->name);
+        rc_error("%s(%d) : could not open <%s>.", "rcascii.c", LINE(598, 371), set->name);
         return 1000;
     }
     memset(set->used, 0, 256);
@@ -451,22 +479,22 @@ short load_ascii_set(ascii_set_hdr *set)
     fread(&set->fg, 1, 2, f);
     fread(&set->bk, 1, 2, f);
     if (ferror(f))
-        rc_error("%s(%d) : read/write error for <%s>.", "rcascii.c", 612, set->name);
+        rc_error("%s(%d) : read/write error for <%s>.", "rcascii.c", LINE(612, 385), set->name);
     if (set->xsize < 0 || set->xsize > 100)
-        rc_error("%s(%d) : ascii X size out of bounds <%s>.", "rcascii.c", 615, set->name);
+        rc_error("%s(%d) : ascii X size out of bounds <%s>.", "rcascii.c", LINE(615, 388), set->name);
     if (set->ysize < 0 || set->ysize > 100)
-        rc_error("%s(%d) : ascii Y size out of bounds <%s>.", "rcascii.c", 618, set->name);
+        rc_error("%s(%d) : ascii Y size out of bounds <%s>.", "rcascii.c", LINE(618, 391), set->name);
     if (allocate_ascii_set(set)) {
-        rc_error("%s(%d) : memory overflow for <%s>.", "rcascii.c", 624, set->name);
+        rc_error("%s(%d) : memory overflow for <%s>.", "rcascii.c", LINE(624, 397), set->name);
         return 2000;
     }
-    for (i = 0; i < 255; i++) {
+    for (i = 0; i < N_CHARS; i++) {
         if (!set->used[i])
             fread(buf, set->xsize * set->ysize, 1, f);
         else {
             fread(set->img[i], set->xsize * set->ysize, 1, f);
             if (ferror(f)) {
-                rc_error("%s(%d) : read/write error for <%s>.", "rcascii.c", 637, set->name);
+                rc_error("%s(%d) : read/write error for <%s>.", "rcascii.c", LINE(637, 410), set->name);
                 return 1001;
             }
         }
@@ -705,7 +733,7 @@ void __pascal G_CLEAR_STONE_SLOT(short x1, short y1, short x2, short y2)
 void __pascal G_SET_TEXTPOSITION(short x, short y)
 {
     if (!current_ascii_set_set)
-        rc_error(" %s(%d) : no current ascii set.", "rcascii.c", 954);
+        rc_error(" %s(%d) : no current ascii set.", "rcascii.c", LINE(954, 727));
     gcx = x;
     gcy = y;
 }
@@ -714,7 +742,7 @@ void __pascal G_SET_TEXTPOSITION(short x, short y)
 void pixel_set_textposition(short x, short y)
 {
     if (!current_ascii_set_set)
-        rc_error(" %s(%d) : no current ascii set.", "rcascii.c", 964);
+        rc_error(" %s(%d) : no current ascii set.", "rcascii.c", LINE(964, 737));
     gcx = x / xvga_ascii_xsize;
     gcy = y / xvga_ascii_ysize;
     pixel_offx = x % xvga_ascii_xsize;

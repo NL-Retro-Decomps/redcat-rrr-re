@@ -18,6 +18,11 @@ from dataobj import game_image           # noqa: E402
 L = D.L
 
 
+# Segments that no fixup reaches. TRACKER's _BSS is the unused `error`; the modules around it in the link order
+# leave exactly its 4 bytes free: hook387's _BSS ends at 0x84ec8, inirmsel's starts at 0x84ecc.
+UNREACHED = {'TRACKER.OBJ': {'_BSS': 0x84ec8}}
+
+
 def text_of(path):
     segs, _, _ = D.info(path)
     (_, recs), = list(L.modules(open(path, 'rb').read()))
@@ -58,6 +63,9 @@ def main():
         except SystemExit as e:
             print('%-14s NO    %#x: %s' % (nm, at, e), file=sys.stderr)
             continue
+        for n, v in UNREACHED.get(nm, {}).items():
+            if n in want:
+                addrs.setdefault(n, v)
         if len(addrs) != len(want):
             print('%-14s NO    %#x: no address for %s' % (nm, at, ', '.join(
                 '%s (%s)' % (n, how[n]) for n in want if n not in addrs)), file=sys.stderr)

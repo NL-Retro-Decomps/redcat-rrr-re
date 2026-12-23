@@ -1,9 +1,8 @@
 /* tracker.c - Davilex SOUNDLIB (C:\PROTMOD\SOUNDLIB\wc32\mod\tracker.c): starting a MOD tune.
    rrr_libmap.tsv's `soundlib` rows for this module in RRR.EXE: play_mod_v2 0x3a2fa-0x3a406 (268 B)
    and play_mod 0x3a406-0x3a511 (267 B); both byte-equal REKEN's copy (evidence reken). Those are the
-   only two rows: REKEN's debug info also lists end_all_ (1:0x21099) and stop_mod_ (1:0x212b5) in this
-   module, but RRR's code at 0x3a2ab-0x3a2f5 and 0x3a511-0x3a56d is `unknown`/`clib`/`startup` in
-   rrr_libmap.tsv, so those two functions are not in RRR.EXE and are not in this file.
+   only two rows, but RRR.EXE has the module's other two as well: end_all (REKEN 1:0x21099) at 0x3a2f5 and
+   stop_mod (1:0x212b5) at 0x3a511.
    REKEN writes every function name with a trailing `_`: Watcom register calls, arguments in
    EAX, EDX, EBX, ECX (MATCHING.md section 2). The two functions are the same body with two
    differences the bytes fix: play_mod_v2 adds its second parameter to the buffer size before
@@ -25,8 +24,9 @@
    sampling rate (SPECULATIVE name: the pair stays a placeholder). */
 
 extern int    rwm_sb_init_ok;   /* 0x5ff70, easy.c */
-extern void  *song;             /* 0x6c374, REKEN's tracker.c _song */
-extern int    opened;           /* 0x6c378, REKEN's tracker.c _opened */
+static void *song = 0;          /* 0x6c374, REKEN's tracker.c _song */
+static int opened = 0;          /* 0x6c378, REKEN's tracker.c _opened */
+int error;                      /* REKEN 0x6be04; unused */
 extern short  mod_stereo;       /* 0x60442, REKEN's audio.c _mod_stereo */
 
 extern void *mod_read_song(char *name, int load);   /* 0x3be5c, read.c; its own code tests BX (0x3be8d) */
@@ -38,11 +38,19 @@ extern int   mod_get_snd_buffer_size(void);         /* 0x2b6fa, player.c */
    register call, and `modify exact [eax]` is what lets the buffer size stay in EDX across this one
    (0x3a4ca `mov edx,eax`, 0x3a4dd/0x3a3d1 `add edx,edx` after the call) - the same shape src/rrr.h
    uses for the getter's twin 0x1d2a6. */
-#pragma aux fn_2a23b modify exact [eax];
-extern void *fn_2a23b(void);                        /* 0x2a23b, audio.c's buffer getter */
+#pragma aux mod_get_buffer_ptr modify exact [eax];
+extern void *mod_get_buffer_ptr(void);              /* 0x2a23b, audio.c's buffer getter */
 extern void  register_mod(void *buf, int size, unsigned char track, unsigned char stereo);  /* 0x1cc00, dma6.c */
 extern void  mod_poll_song(int n);                  /* 0x2b6b8, player.c */
 void debug_printf(char *fmt, ...);                  /* 0x1f063, WINLIB rctools.c (debugmsg in REKEN) */
+
+extern void close_audio(void);        /* 0x2a6a2, SOUNDLIB audio.c */
+
+/* 0x3a2f5: `jmp close_audio` */
+void end_all(void)
+{
+    close_audio();
+}
 
 /* MATCH since 2026-12-16 (src/nearmiss.txt). What follows is from when it had 11 rows. CONFIRMED by the bytes: the second
    parameter is `int`, not `short` - the game copies it raw (`mov ebx,edx` 0x3a2fd, no movsx) and adds
@@ -84,7 +92,7 @@ long play_mod_v2(char *name, int extra)
     mod_play_song(song, speed);
     size = 0;
     size += mod_get_snd_buffer_size();
-    buf = fn_2a23b();
+    buf = mod_get_buffer_ptr();
     if (mod_stereo)
         size *= 2;
     debug_printf("Play BUffer size = %d\n", size);
@@ -130,7 +138,7 @@ long play_mod(char *name)
     mod_play_song(song, speed1);
     size1 = 0;
     size1 += mod_get_snd_buffer_size();
-    buf1 = fn_2a23b();
+    buf1 = mod_get_buffer_ptr();
     if (mod_stereo)
         size1 = twice = size1 * 2;
     debug_printf("Play BUffer size = %d\n", size1);
@@ -140,7 +148,6 @@ long play_mod(char *name)
 }
 
 extern void release_song(void *s);    /* 0x3bd28, SOUNDLIB read.c */
-extern void close_audio(void);        /* 0x2a6a2, SOUNDLIB audio.c */
 
 /* 0x3a511. stop_mod (CONFIRMED: RKLEUR's and topo's tracker.c `stop_mod_`, 24 bytes byte-identical).
    Its early return jumps to play_mod's `ret` (0x3a518 `je 0x3a510`) and its last call is a `jmp`, so

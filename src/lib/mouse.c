@@ -12,9 +12,8 @@
    EXIT_MOUSE_SYSTEM 0x29b84 (a lone `ret`). All of them are below, so the module is complete; only
    handle_mouse_ is REKEN's version rather than RKLEUR's.
 
-   The module's data globals are declared extern here and named in rrr_names.txt, not defined:
-   RRR's layout of them is not REKEN's (below), so a definition here could not sit where the game's
-   does until the variant functions are written too.
+   The module's data is defined here. The places of the declarations matter: they give _BSS the game's order in both
+   games (MATCHING.md, "_BSS order goes per block").
 
    CONFIRMED: the names of the globals, from REKEN's identical code. REKEN's handle_mouse_ 0x1fd91
    has the same bytes as RRR's 0x29bb9 apart from fixups, and each of its fixups lands on a REKEN
@@ -46,6 +45,7 @@ extern void blt_char(void *dst, void *img, int x, int y, int w, int h);  /* 0x24
 extern int  get_clipping_toggle(void);                        /* 0x23ff9, rcascii.c */
 extern void debugmsg(const char *fmt, ...);                   /* 0x1f063, rctools.c */
 extern int __cdecl fg_mousepos(int *x, int *y, int *buttons); /* 0x33d82, MOUSEPOS.ASM */
+int   mouse_on;                             /* 0x80cf8 */
 extern int __cdecl fg_mouseini(void);                         /* 0x33e09, MOUSEINI.ASM */
 extern void __cdecl fg_mouselim(int minx, int maxx, int miny, int maxy);  /* 0x34c01, MOUSELIM.ASM */
 extern void __cdecl fg_mousemov(int x, int y);                /* 0x34c8f, MOUSEMOV.ASM */
@@ -82,24 +82,42 @@ extern memimage *xvga_mem_images;     /* 0x600d0, rcimgret.c */
 extern short     max_mem_image_ptr;   /* 0x600d4, rcimgret.c */
 
 extern short screen_w, screen_h;            /* 0x7f95e, 0x7f962 */
+static rcs_mouse_s rcs_mouse;               /* 0x80cd0 */
+#ifdef REKEN
+int   xvga_mx, xvga_my;
+#endif
+#ifndef REKEN
+static char *mouse_bk_buffer;               /* 0x80cf4 */
+#endif
 extern char *screen_buf;                    /* 0x7f954 */
 extern int   keystate[];                    /* 0x804c0 */
-extern short mouse_anim_set;                /* 0x6040c */
-extern int   xvga_mx, xvga_my;              /* 0x6040e, 0x60412 */
-extern short xvga_old_mouse;                /* 0x60416 */
-extern int   hotspotx, hotspoty;            /* 0x60418, 0x6041c */
-extern int   mouse_anim_allowedp;           /* 0x60420 */
-extern int   button1, button2;              /* 0x60424, 0x60428 */
-extern int   mouse_alloc_buffer_size;       /* 0x6042c */
-extern short ms_set;                        /* 0x60430 */
-extern int   init_mouse_ok;                 /* 0x60432 */
-extern rcs_mouse_s rcs_mouse;               /* 0x80cd0 */
-extern char *mouse_bk_buffer;               /* 0x80cf4 */
-extern int   mouse_on;                      /* 0x80cf8 */
-extern short old_ms_image_ysize;            /* 0x80cfc */
-extern short ms_image_xsize;                /* 0x80cfe */
-extern short ms_image_ysize;                /* 0x80d00 */
-extern short old_ms_image_xsize;            /* 0x80d02 */
+/* REKEN.EXE has an older version: no clipping toggle, a fixed 12000 bytes for the background, ms_set as a flag
+   and not a count, and other line numbers. */
+#ifdef REKEN
+#define LINE(rrr, reken) reken
+#else
+#define LINE(rrr, reken) rrr
+#endif
+
+static short mouse_anim_set = 0;            /* 0x6040c */
+#ifndef REKEN
+int   xvga_mx = 0, xvga_my = 0;             /* 0x6040e, 0x60412 */
+#endif
+static short old_ms_image_ysize;            /* 0x80cfc */
+static short ms_image_xsize;                /* 0x80cfe */
+static short ms_image_ysize;                /* 0x80d00 */
+static short old_ms_image_xsize;            /* 0x80d02 */
+static short xvga_old_mouse = 0;            /* 0x60416 */
+static int   hotspotx = 10;                 /* 0x60418 */
+static int   hotspoty = 10;                 /* 0x6041c */
+static int   mouse_anim_allowedp = LINE(0, 1);  /* 0x60420 */
+static int   button1 = 0;                   /* 0x60424 */
+static int   button2 = 0;                   /* 0x60428 */
+#ifndef REKEN
+static int   mouse_alloc_buffer_size = 20000;   /* 0x6042c */
+#endif
+static short ms_set = 0;                    /* 0x60430 */
+static int   init_mouse_ok = 0;             /* 0x60432 */
 
 /* 0x2935f. A w x h block from src to a packed dst; gap is what src skips after each row. */
 void rev_blt_char(char *src, char *dst, int w, int h, int gap)
@@ -131,7 +149,10 @@ void xvga_get_mouse_pos(int *x, int *y)
     int buttons;
 
     fg_mousepos(x, y, &buttons);
-    if (!get_clipping_toggle()) {
+#ifndef REKEN
+    if (!get_clipping_toggle())
+#endif
+    {
         if (*x + ms_image_xsize > screen_w)
             *x = screen_w - ms_image_xsize;
         if (*y + ms_image_ysize > screen_h)
@@ -143,11 +164,14 @@ void xvga_get_mouse_pos(int *x, int *y)
 void set_mouse_anim_frame(int frame)
 {
     if (frame < 0 || frame >= xvga_anims[rcs_mouse.anim].count)
-        rc_error(" %s(%d) : illegal frame nr for mouse %d (max %d), current animation %d\n", "mouse.c", 121,
+        rc_error(" %s(%d) : illegal frame nr for mouse %d (max %d), current animation %d\n", "mouse.c", LINE(121, 116),
                  frame, xvga_anims[rcs_mouse.anim].count, rcs_mouse.anim);
     rcs_mouse.frame = frame;
 }
 
+#ifdef REKEN
+static char *mouse_bk_buffer;               /* 0x80cf4 */
+#endif
 /* 0x2948e, 0x29494, 0x2949a. */
 void set_mouse_anim_status(int on)
 {
@@ -173,8 +197,8 @@ void g_bk_mouse_get(int x, int y)
             x = screen_w - old_ms_image_xsize;
         if (x < 0)
             x = 0;
-        if (y > screen_h - old_ms_image_ysize)
-            y = screen_h - old_ms_image_ysize;
+        if (y > LINE(screen_h, screen_w) - old_ms_image_ysize)
+            y = LINE(screen_h, screen_w) - old_ms_image_ysize;
         if (y < 0)
             y = 0;
         rev_blt_char(screen_buf + y * screen_w + x, mouse_bk_buffer, old_ms_image_xsize,
@@ -190,8 +214,8 @@ void g_bk_mouse_set(short x, short y)
             x = screen_w - old_ms_image_xsize;
         if (x < 0)
             x = 0;
-        if (y > screen_h - old_ms_image_ysize)
-            y = screen_h - old_ms_image_ysize;
+        if (y > LINE(screen_h, screen_w) - old_ms_image_ysize)
+            y = LINE(screen_h, screen_w) - old_ms_image_ysize;
         if (y < 0)
             y = 0;
         blt_char(screen_buf, mouse_bk_buffer, x, y, old_ms_image_xsize, old_ms_image_ysize);
@@ -207,6 +231,7 @@ void g_bk_mouse_set(short x, short y)
    in image and emits no load, but the extra definition is what puts the anim1 index in EDX for
    the mode-1 arm (without it 13 rows, all in that arm's movsx/shl/add vs lea). The original
    text is not known. */
+#ifndef REKEN
 void g_fg_mouse_set(short x, short y)
 {
     int image;
@@ -269,13 +294,58 @@ void g_fg_mouse_set(short x, short y)
     g_bk_mouse_get(x, y);
     blt_char(screen_buf, xvga_mem_images[image].img, x, y, ms_image_xsize, ms_image_ysize);
 }
+#else
+/* REKEN 0x1f7b6. The old size is the one just drawn, and the y limit is taken from the screen's width: a slip,
+   harmless as long as the mouse driver keeps y on the screen. */
+void g_fg_mouse_set(short x, short y)
+{
+    short image;
+
+    if (mouse_anim_set) {
+        switch (rcs_mouse.mode) {
+        case 0:
+            image = xvga_anims[rcs_mouse.anim].steps[rcs_mouse.frame].image;
+            if (mouse_anim_allowedp)
+                rcs_mouse.frame = (rcs_mouse.frame + 1) % xvga_anims[rcs_mouse.anim].count;
+            break;
+        case 1:
+            image = xvga_anims[rcs_mouse.anim1].steps[rcs_mouse.frame1].image;
+            if (mouse_anim_allowedp)
+                rcs_mouse.frame1 = (rcs_mouse.frame1 + 1) % xvga_anims[rcs_mouse.anim1].count;
+            break;
+        case 2:
+            image = xvga_anims[rcs_mouse.anim2].steps[rcs_mouse.frame2].image;
+            if (mouse_anim_allowedp)
+                rcs_mouse.frame2 = (rcs_mouse.frame2 + 1) % xvga_anims[rcs_mouse.anim2].count;
+            break;
+        }
+        ms_image_xsize = xvga_mem_images[image].w;
+        ms_image_ysize = xvga_mem_images[image].h;
+        if (x > screen_w - ms_image_xsize)
+            x = screen_w - ms_image_xsize;
+        if (x < 0)
+            x = 0;
+        if (y > screen_w - ms_image_ysize)
+            y = screen_w - ms_image_ysize;
+        if (y < 0)
+            y = 0;
+        blt_char(screen_buf, xvga_mem_images[image].img, x, y, ms_image_xsize, ms_image_ysize);
+        old_ms_image_xsize = xvga_mem_images[image].w;
+        old_ms_image_ysize = xvga_mem_images[image].h;
+    }
+}
+#endif
 
 /* 0x29790. Restore the background under the drawn cursor; ms_set counts the hides. */
 void set_bk_mouse(void)
 {
     if (mouse_anim_set && rcs_mouse.shown) {
         g_bk_mouse_set(rcs_mouse.x, rcs_mouse.y);
+#ifdef REKEN
+        ms_set = 0;
+#else
         ms_set++;
+#endif
     }
 }
 
@@ -286,9 +356,16 @@ void get_bk_mouse(void)
         rcs_mouse.x = xvga_mx;
         rcs_mouse.y = xvga_my;
         g_bk_mouse_get(xvga_mx, xvga_my);
+#ifdef REKEN
+        if (ms_set == 0) {
+            ms_set = 1;
+            g_fg_mouse_set(xvga_mx, xvga_my);
+        }
+#else
         ms_set--;
         if (ms_set <= 0)
             g_fg_mouse_set(xvga_mx, xvga_my);
+#endif
     }
 }
 
@@ -333,22 +410,27 @@ void _pascal SET_MOUSE_ANIM(short anim)
     short image;
 
     if (anim < 0 || anim >= max_anim_ptr)
-        rc_error(" %s(%d) : illegal animation for mouse %d (max %d), current animation %d\n", "mouse.c", 369,
+        rc_error(" %s(%d) : illegal animation for mouse %d (max %d), current animation %d\n", "mouse.c", LINE(369, 356),
                  anim, max_anim_ptr);
     rcs_mouse.anim = anim;
     rcs_mouse.frame = 0;
     image = xvga_anims[anim].steps[0].image;
     if (image < 0 || image >= max_mem_image_ptr)
-        rc_error("%s(%d) : image %d used, is out side bounds (%d).\n", "mouse.c", 376, image, max_mem_image_ptr);
+        rc_error("%s(%d) : image %d used, is out side bounds (%d).\n", "mouse.c", LINE(376, 363), image, max_mem_image_ptr);
     if (xvga_mem_images[image].img == 0)
-        rc_error("%s(%d) : mouse image (%d) is trying to dereference a NULL pointer.\n", "mouse.c", 379, image);
-    if (!mouse_anim_set) {
+        rc_error("%s(%d) : mouse image (%d) is trying to dereference a NULL pointer.\n", "mouse.c", LINE(379, 366), image);
+#ifndef REKEN
+    if (!mouse_anim_set)
+#endif
+    {
         ms_image_xsize = xvga_mem_images[image].w;
         ms_image_ysize = xvga_mem_images[image].h;
         old_ms_image_xsize = xvga_mem_images[image].w;
         old_ms_image_ysize = xvga_mem_images[image].h;
         mouse_anim_set = 1;
+#ifndef REKEN
         g_bk_mouse_get(xvga_mx, xvga_my);
+#endif
     }
 }
 
@@ -385,10 +467,10 @@ int check_mouse_installed(void)
 void _pascal INIT_MOUSE_SYSTEM(void)
 {
     if (fg_mouseini() < 0) {
-        debugmsg(" %s(%d) : mouse driver NOT found\n", "mouse.c", 432);
+        debugmsg(" %s(%d) : mouse driver NOT found\n", "mouse.c", LINE(432, 411));
         return;
     }
-    debugmsg(" %s(%d) : mouse driver installed\n", "mouse.c", 436);
+    debugmsg(" %s(%d) : mouse driver installed\n", "mouse.c", LINE(436, 415));
     rcs_mouse.shown = 1;
     rcs_mouse.on = 1;
     xvga_old_mouse = 1;
@@ -399,16 +481,17 @@ void _pascal INIT_MOUSE_SYSTEM(void)
     fg_mousemov(screen_w / 2, screen_h / 2);
     xvga_get_mouse_pos(&xvga_mx, &xvga_my);
     if (!init_mouse_ok) {
-        if ((mouse_bk_buffer = malloc(mouse_alloc_buffer_size)) == NULL)
-            rc_error(" %s(%d) : mouse buffer allocation failed.", "mouse.c", 453);
+        if ((mouse_bk_buffer = malloc(LINE(mouse_alloc_buffer_size, 12000))) == NULL)
+            rc_error(" %s(%d) : mouse buffer allocation failed.", "mouse.c", LINE(453, 432));
     }
     rcs_mouse.x = xvga_mx;
     rcs_mouse.y = xvga_my;
     init_mouse_ok = 1;
     mouse_on = rcs_mouse.on;
-    debugmsg(" %s(%d) : mouse driver init ok\n", "mouse.c", 462);
+    debugmsg(" %s(%d) : mouse driver init ok\n", "mouse.c", LINE(462, 441));
 }
 
+#ifndef REKEN
 /* 0x29b42. Line 473 is the game's. */
 void set_mouse_alloc_buffer_size(int n)
 {
@@ -419,6 +502,7 @@ void set_mouse_alloc_buffer_size(int n)
             rc_error(" %s(%d) : mouse buffer allocation failed.", "mouse.c", 473);
     }
 }
+#endif
 
 /* 0x29b84. */
 void _pascal EXIT_MOUSE_SYSTEM(void)
@@ -431,6 +515,9 @@ void update_mouse_cursor(void)
     g_bk_mouse_set(rcs_mouse.x, rcs_mouse.y);
     rcs_mouse.x = xvga_mx;
     rcs_mouse.y = xvga_my;
+#ifdef REKEN
+    g_bk_mouse_get(xvga_mx, xvga_my);
+#endif
     g_fg_mouse_set(xvga_mx, xvga_my);
 }
 

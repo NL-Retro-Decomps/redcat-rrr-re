@@ -11,85 +11,121 @@
 #include <stdio.h>
 #include <string.h>
 #include <io.h>
+#ifndef REKEN                   /* only for the symbol count: it gives RRR.EXE's _BSS order */
+#include <malloc.h>
+#endif
 
-/* The module's globals. The original names are the same as WINLIB fileio.c's (`_fileopened`,
-   `_file_begin_pos`, `_file_end_pos`, `_files`: statics of each module) plus `_snd_res_fp` and
-   `_snd_data_fp`, in that order (RKLEUR/topo debug info); the C names here carry a snd_ prefix so the
-   names file can tell the two modules' apart. RRR: the word at 0x60070 and the run at 0x7fca4, in the
-   same roles as WINLIB's (CONFIRMED by use). */
-extern short snd_fileopened;        /* 0x60070 */
-extern long  snd_file_begin_pos;    /* 0x7fca4 */
-extern long  snd_file_end_pos;      /* 0x7fca8 */
-extern FILE *snd_res_fp;            /* 0x7fcac */
-extern FILE *snd_data_fp;           /* 0x7fcb0 */
-extern short snd_files;             /* 0x7fcb4 */
+#ifdef REKEN
+#define snd_res_fp res_fp
+#define snd_data_fp data_fp
+#endif
+
+static FILE *snd_data_fp;       /* 0x7fcb0 */
+static FILE *snd_res_fp;        /* 0x7fcac */
+/* The module's globals, under the names of the debug info; statics of each module, so the same names as WINLIB
+   fileio.c's do not clash. RRR: the word at 0x60070 and the run at 0x7fca4 (CONFIRMED by use). In REKEN.EXE's
+   older version the last two FILE pointers have no snd_ in front. */
+static short fileopened = 0;    /* 0x60070 */
+
+/* The older version also has no messages when a file does not open, a big buffer for the data file, a seek that
+   copies the FILE as WINLIB's does there, and no opening from disk without a resource file. */
+#ifdef REKEN
+#define LINE(rrr, reken) reken
+#define NO_FILE(call) ((void)0)
+extern int setvbuffersize(FILE *f, int size);
+#else
+#define LINE(rrr, reken) rrr
+#define NO_FILE(call) call
+#endif
 
 extern void rc_error(char *fmt, ...);         /* 0x1be78, WINLIB rctools.c */
 extern void debugmsg(const char *fmt, ...);   /* 0x1f063, WINLIB rctools.c */
 
+static long  file_begin_pos;    /* 0x7fca4 */
+static long  file_end_pos;      /* 0x7fca8 */
+static short files;             /* 0x7fcb4 */
 /* 0x22ec9. */
 int init_snd_fileio(char *res, char *data)
 {
-    if (snd_fileopened) {
-        rc_error("%s(%d) : resource files already opened", "fileio.c", 18);
+    if (fileopened) {
+        NO_FILE(rc_error("%s(%d) : resource files already opened", "fileio.c", 18));
         return 1000;
     }
     if ((snd_res_fp = fopen(res, "rb")) == NULL) {
-        rc_error("%s(%d) : could not open <%s>", "fileio.c", 25, res);
+        NO_FILE(rc_error("%s(%d) : could not open <%s>", "fileio.c", 25, res));
         return 1000;
     }
-    snd_fileopened++;
-    fread(&snd_files, 2, 1, snd_res_fp);
+    fileopened++;
+    fread(&files, 2, 1, snd_res_fp);
     if ((snd_data_fp = fopen(data, "rb")) == NULL) {
-        rc_error("%s(%d) : could not open <%s>", "fileio.c", 33, data);
+        NO_FILE(rc_error("%s(%d) : could not open <%s>", "fileio.c", 33, data));
         return 1000;
     }
-    snd_fileopened++;
+    fileopened++;
+#ifdef REKEN
+    setvbuffersize(snd_data_fp, 0x8000);
+#endif
     return 0;
 }
 
 /* 0x22f6c. */
+#ifndef REKEN
 int snd_src_fseek(FILE *fp, long offset, int whence)
 {
     long pos;
-    FILE *d;
 
-    /* the copies compile to nothing; five of them (not four) give the game's registers. A stand-in. */
-    d = snd_data_fp;
-    { FILE *u_ = d; d = u_; }
-    { FILE *u_ = d; d = u_; }
-    { FILE *u_ = d; d = u_; }
-    { FILE *u_ = d; d = u_; }
-    { FILE *u_ = d; d = u_; }
-
-    if (fp->_handle != d->_handle)
+    if (fp->_handle != snd_data_fp->_handle)
         return fseek(fp, offset, whence);
-    /* the literal (0x531ec) has no reference in the game: a statement that left no code. This unused
-       local is a stand-in, as in fileio.c. */
-    { char *msg; msg = "%s(%d) : null ptr assignment !"; }
-    pos = snd_file_begin_pos + offset;
+    if (!fp)     /* WCC drops the test, fp has just been used; the string (0x531ec) stays, as in fileio.c */
+        rc_error("%s(%d) : null ptr assignment !", "fileio.c", 50);
+    pos = file_begin_pos + offset;
     switch (whence) {
     case SEEK_CUR:
         return fseek(fp, pos, SEEK_SET);
     case SEEK_SET:
-        if (pos > snd_file_end_pos || pos < snd_file_begin_pos) {
+        if (pos > file_end_pos || pos < file_begin_pos) {
             rc_error("%s(%d) : fseeking past end or begin of file!", "fileio.c", 64);
             return 1001;
         }
         return fseek(fp, pos, SEEK_SET);
     case SEEK_END:
-        return fseek(fp, offset + snd_file_end_pos, SEEK_SET);
+        return fseek(fp, offset + file_end_pos, SEEK_SET);
     }
     return 0;
 }
+#else
+/* REKEN 0x211b7 */
+int snd_src_fseek(FILE *fp, long offset, short whence)
+{
+    long pos;
+
+    if (fp->_handle != snd_data_fp->_handle)
+        return fseek(fp, offset, whence);
+    *fp = *snd_data_fp;
+    pos = file_begin_pos + offset;
+    switch (whence) {
+    case SEEK_CUR:
+        return fseek(fp, pos, SEEK_SET);
+    case SEEK_SET:
+        if (pos > file_end_pos || pos < file_begin_pos)
+            return 1001;
+        return fseek(fp, pos, SEEK_SET);
+    case SEEK_END:
+        return fseek(fp, file_end_pos + offset, SEEK_SET);
+    }
+    return 0;
+}
+#endif
 
 /* 0x22fea. */
 long snd_src_filelength(FILE *fp)
 {
-    if (!snd_fileopened)
+#ifndef REKEN
+    if (!fileopened)
         rc_error("%s(%d) : attempt at reading unopened file length", "fileio.c", 83);
+#endif
     if (fp->_handle == snd_data_fp->_handle)
-        return snd_file_end_pos - snd_file_begin_pos;
+        return file_end_pos - file_begin_pos;
     return filelength(fp->_handle);
 }
 
@@ -100,7 +136,8 @@ FILE *snd_src_fopen(char *name)
     short i;
     FILE *f;
 
-    if (!snd_fileopened) {
+#ifndef REKEN
+    if (!fileopened) {
         if ((f = fopen(name, "rb+")) == NULL) {
             debugmsg(" %s(%d)  : file open failed [%s]\n", "fileio.c", 107, name);
             return NULL;
@@ -108,29 +145,30 @@ FILE *snd_src_fopen(char *name)
         debugmsg(" %s(%d)  : file open succeeded [%s]\n", "fileio.c", 110, name);
         return f;
     }
+#endif
     rewind(snd_res_fp);
-    fread(&snd_files, 2, 1, snd_res_fp);
-    for (i = 0; i < snd_files; i++) {
+    fread(&files, 2, 1, snd_res_fp);
+    for (i = 0; i < files; i++) {
         fread(entry, 20, 1, snd_res_fp);
-        fread(&snd_file_begin_pos, 1, 4, snd_res_fp);
+        fread(&file_begin_pos, 1, 4, snd_res_fp);
         if (stricmp(entry, name) == 0) {
-            if (i < snd_files - 1) {
+            if (i < files - 1) {
                 fread(entry, 20, 1, snd_res_fp);
-                fread(&snd_file_end_pos, 1, 4, snd_res_fp);
+                fread(&file_end_pos, 1, 4, snd_res_fp);
             } else
-                snd_file_end_pos = filelength(snd_data_fp->_handle);
+                file_end_pos = filelength(snd_data_fp->_handle);
             break;
         }
     }
-    if (i == snd_files) {
+    if (i == files) {
         if ((f = fopen(name, "rb+")) == NULL) {
-            debugmsg(" %s(%d)  : file open failed [%s]\n", "fileio.c", 136, name);
+            debugmsg(" %s(%d)  : file open failed [%s]\n", "fileio.c", LINE(136, 129), name);
             return NULL;
         }
-        debugmsg(" %s(%d)  : file open succeeded [%s]\n", "fileio.c", 139, name);
+        debugmsg(" %s(%d)  : file open succeeded [%s]\n", "fileio.c", LINE(139, 132), name);
         return f;
     }
-    fseek(snd_data_fp, snd_file_begin_pos, SEEK_SET);
+    fseek(snd_data_fp, file_begin_pos, SEEK_SET);
     return snd_data_fp;
 }
 
@@ -144,13 +182,17 @@ void snd_src_fclose(FILE *fp)
 /* 0x231d7. */
 void exit_snd_fileio(void)
 {
-    if (snd_fileopened > 0)
+    if (fileopened > 0)
         fclose(snd_res_fp);
+#ifndef REKEN
     else
         rc_error("%s(%d) : closing unopened file?");
-    if (snd_fileopened > 1)
+#endif
+    if (fileopened > 1)
         fclose(snd_data_fp);
+#ifndef REKEN
     else
         rc_error("%s(%d) : closing unopened file?");
-    snd_fileopened = 0;
+#endif
+    fileopened = 0;
 }
