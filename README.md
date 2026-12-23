@@ -32,21 +32,25 @@ Nothing here changes or redistributes the original files.
 
 ## Matching decompilation
 
-<a href="https://nl-retro-decomps.github.io/redcat-rrr-re/RRRPROGRESS.HTML"><img src="docs/RRRPROGRESS.SVG" width="40%" alt="RRR.EXE: the share of the race program's own C functions that compile to the original's bytes"></a>
-<a href="https://nl-retro-decomps.github.io/redcat-rrr-re/RRRLIBPROGRESS.HTML"><img src="docs/RRRLIBPROGRESS.SVG" width="40%" alt="Davilex libraries: the share of RRR.EXE's SOUNDLIB and WINLIB functions that compile to the original's bytes"></a>
+<a href="https://nl-retro-decomps.github.io/redcat-rrr-re/RRRPROGRESS.HTML"><img src="docs/RRRPROGRESS.SVG" width="32%" alt="RRR.EXE: the share of the race program's own C functions that compile to the original's bytes"></a>
+<a href="https://nl-retro-decomps.github.io/redcat-rrr-re/REKENPROGRESS.HTML"><img src="docs/REKENPROGRESS.SVG" width="32%" alt="REKEN.EXE: the share of the arithmetic part's own C functions that compile to the original's bytes"></a>
+<a href="https://nl-retro-decomps.github.io/redcat-rrr-re/RRRLIBPROGRESS.HTML"><img src="docs/RRRLIBPROGRESS.SVG" width="32%" alt="Davilex libraries: the share of RRR.EXE's SOUNDLIB and WINLIB functions that compile to the original's bytes"></a>
 
 <!-- progress -->
 **147 of the 147 functions known in the game's own code** (C and two assembly blits) build to the original's exact bytes (100.0%),
 and 397 of the 397 Davilex library functions known (100.0%, 0 near misses in `src/lib/`). 134,469 of the 201,760 bytes of
 RRR.EXE's code after `BEGTEXT` (66.6%) are rebuilt or identified as Watcom library code. Measured
-at commit `57fdd19` by `reverse-engineering/tools/progress.py`.
+at commit `239551b` by `reverse-engineering/tools/progress.py`.
+
+Of `REKEN.EXE`, the arithmetic part, **27 of the 139 functions** in its own modules are done (19.4%; 3,528 of 41,419 bytes).
 <!-- /progress -->
 
 Next to the port, the original's C is being rebuilt function by function so
 that it compiles to the same bytes, with the game's own compiler: Watcom
 C/C++ 10.5, `wcc386 -3r -s -ox`, under Wine. It starts with `RRR.EXE`, the
 race. [`docs/RRRPROGRESS.HTML`](https://nl-retro-decomps.github.io/redcat-rrr-re/RRRPROGRESS.HTML) lists every function of the game's own C,
-and [`docs/RRRLIBPROGRESS.HTML`](https://nl-retro-decomps.github.io/redcat-rrr-re/RRRLIBPROGRESS.HTML) every Davilex library function:
+and [`docs/RRRLIBPROGRESS.HTML`](https://nl-retro-decomps.github.io/redcat-rrr-re/RRRLIBPROGRESS.HTML) every Davilex library function
+(and [`docs/REKENPROGRESS.HTML`](https://nl-retro-decomps.github.io/redcat-rrr-re/REKENPROGRESS.HTML) those of `REKEN.EXE`, the exercises, started later):
 search it, filter it by status or subsystem, and click a near miss to see its
 instruction diff against the game. [`PROGRESS.md`](PROGRESS.md) has the same
 numbers as tables. `reverse-engineering/tools/progress.py` writes them all
@@ -57,6 +61,7 @@ lending your cores or by sending near misses to decomp-permuter, see [`GRIND.md`
 
 ```sh
 src/check.sh                                          # compile src/*.c (one object per module), compare every function
+src/reken/check.sh                                    # the same for REKEN.EXE's own modules
 .work/venv/bin/python reverse-engineering/tools/progress.py   # rewrite PROGRESS.md and docs/RRRPROGRESS.*
 ```
 

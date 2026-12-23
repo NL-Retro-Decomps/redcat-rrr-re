@@ -123,6 +123,12 @@ game's own C. vbatch.py, psweep.py, inplace.py, splitprobe.py and mkscratch.sh f
   `docs/RRRLIBPROGRESS.SVG`: written by
   `reverse-engineering/tools/progress.py` from a fresh build, never by hand.
 
+**REKEN.EXE** has its own directory, `src/reken/` (`reken.h`, one `.c` per module of its debug info), check
+(`src/reken/check.sh`, baselines beside it) and names file (`reken_names.txt`, the original's names). It builds in a new folder
+under `.work/reken/` each time and deletes nothing, so old `run.*` folders pile up there. `tools/rekenmatch.py [-v]` lists every
+function of REKEN with the function of ours that has the same bytes. Its library modules are partly other builds than
+RRR's: compare before assuming a `src/lib/` function fits.
+
 ## 4. The check: `src/check.sh`
 
 **One file per original module.** `src/rrr.h` holds the shared types, globals and prototypes;

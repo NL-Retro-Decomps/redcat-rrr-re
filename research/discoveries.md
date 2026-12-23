@@ -2147,3 +2147,18 @@ All CONFIRMED by `tools/link/linkall.sh` (byte-identical RRR.EXE with these in, 
   for hz <= 18 the divisor is 0 and the old BIOS handler is never chained to.
 - CONFIRMED (one case): in RRR.EXE's fixup table doscalls.asm's only forward absolute reference, 0x2b3b3 (`mov ebx, offset
   timer`), comes before 0x2b399-0x2b3a8. LIKELY the mark of a one-pass assembler, like the NOPs.
+
+## REKEN.EXE's main.c and infio.c, from the matched source (2026-12-23)
+
+CONFIRMED by `src/reken/check.sh` (27 functions, all fixup targets and 6,921 data bytes) unless marked:
+
+- main.c 0x10010-0x10a91, infio.c 0x10a92-0x10dd7, built with RRR's compiler and options (`-3r -s -ox`).
+- SB.INS holds seven shorts, which REKEN's debug info names: rwm_geluid, rwm_sbp, rwm_irq, rwm_dma, rwm_volume1,
+  rwm_volume2, rwm_volume_setp. RRR's snd_cfg_a..g are read in the same order.
+- The sound manager opens 2 tracks and 100 samples (RRR: 4 and 34).
+- load_overdracht also clears field +0x08, and unlike RRR's leaves race_done as the file has it.
+- setsrand seeds rand() with the clock's seconds only (tm_sec): at most 60 or so different exercise sequences for a
+  given groep and module. RRR seeds with time().
+- /G3../G8 and /M1../M4 choose groep and module; currentgroep holds groep 6, 7, 8 as 0, 1, 2.
+- LIKELY: RRR's tracks/module tables, world names and functions carry the original names tracks, som_tabel, somnaam,
+  racenames, do_get_next_module as in REKEN's infio.c.
