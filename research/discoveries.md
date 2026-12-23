@@ -2212,3 +2212,16 @@ CONFIRMED by `src/reken/check.sh` (all 18 functions, fixups and data):
   three entries of the two-entry selected* arrays, so it also overwrites kaartjestabel[0], somantwoord3[0] and the start of
   backup_sommen3[0]. From the code this looks harmless (LIKELY): those are restored or no longer used after dealing.
 - wisallekaartjes (0x13c68) is never called.
+
+## REKEN.EXE's module2.c, choose a sum, from the matched source (2026-12-23)
+
+CONFIRMED by `src/reken/check.sh` (all 20 functions, fixups and data):
+
+- Three boxes with a sum, eight rounds. Groep 3, 4 and 5 see an answer and choose the sum that fits; groep 6, 7 and 8 see the
+  same answer behind all three sums and choose the one that is right. The kinds of the sums come from operatortabel, five
+  choices per currentgroep.
+- Sum 0 is always the right one; showsommenopboxen puts it in box m2antwoord (rand() % 3).
+- Original bug: after the help m2antwoord is restored from oldm2antwoord (0x53c70), which nothing writes (its only reference
+  in the program is the read at 0x13575). It is 0, so after the help the right sum is always in the top box. From the code; not
+  yet tried in the running game.
+- Original slip in a debug text: genereerminussomm2 (0x1277f) prints getal[1] as "getal 0".
