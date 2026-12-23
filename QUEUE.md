@@ -18,6 +18,27 @@ Rules for the agent:
 
 ## Items
 
+- [ ] **Q8 REKEN.EXE's logic.c, smallest functions first (for the local AI)**
+  Report: the human asked for work a local AI can do (2026-12-23). Someone else does invoer.c at the same time.
+  Accept: `src/reken/logic.c` holds the 18 functions below in address order, each MATCH in `src/reken/check.sh` or with a
+  `/* differs: N rows, what was tried */` comment above it; `src/reken/check.sh | grep -cE 'WRONG|DISAGREES'` = 0; no
+  function that matched before stops matching.
+  - Order of work: `handlebuttonup` 0x19862 (19 B), `centerystring` 0x1953f (28), `handlebuttondown` 0x19842 (32),
+    `handlestatus` 0x18d8a (35), `resetstatus` 0x19875 (82); then `centerxstring` 0x194e7 (88), `showbenzine` 0x18dad (94),
+    `playanim` 0x18e0b (116), `foutantwoord` 0x19471 (118), `showtitel` 0x19af7 (128), `savestatus` 0x199cf (129); then
+    `showstatus` 0x18d03 (135), `showsommenleft` 0x1955b (136), `showhelpmode` 0x19b77 (141), `playintrosamples` 0x19a50
+    (167), `playsample` 0x19c04 (178), `showdamage` 0x18c17 (236), `loadstatus` 0x198c7 (264).
+  - Not in this item: `drawmainbuttons` 0x195e3, `bepaalprijs` 0x18e7f, `goedantwoord` 0x1910f.
+  - Where: an own branch in an own worktree (`git worktree add <dir> -b reken-logic`, then in it `ln -s <this repo>/.work .work`).
+    Change only `src/reken/logic.c`; put prototypes and externs it needs at its top, not in `reken.h`. Do not run
+    `src/check.sh` or `progress.py` there: they write into the shared `.work/src`. Do not commit the `.work` link.
+  - Per function: `.work/venv/bin/python reverse-engineering/tools/disasm.py reken 0xADDR --func`, write the C, run
+    `src/reken/check.sh`, and for a miss `.work/venv/bin/python reverse-engineering/tools/wc/fndiff.py reken
+    $(cat .work/reken/latest)/LOGIC.OBJ NAME_` (names end in `_`, except `__pascal` ones). Commit after each MATCH.
+  - Names and addresses of every function and global: `reverse-engineering/analysis/reken_names.txt`. Examples of finished
+    modules: `src/reken/gfx.c`, `src/reken/somdata.c`. Levers: MATCHING.md section 5.
+  - Stop on a function after 20 spellings or an hour, write what was tried in its comment, take the next one.
+
 - [x] **Q1 Matching: RRR.EXE's own C**
   Report: the human asked for a matching decompilation in wacky-re's structure (2026-11-22).
   Accept: every function in 0x10010-0x1B915 is in `src/` (its module's file or `src/rrr.c`), in address order, and `src/check.sh`
