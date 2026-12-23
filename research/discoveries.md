@@ -2199,3 +2199,16 @@ CONFIRMED by `src/reken/check.sh` (all functions, fixups and data):
 - "Handig rekenen" asks 8 sums. The kinds per currentgroep are in m1operatortabel (0 x, 1 :, 2 +, 3 -).
 - In module 1's subtractions for groep 6, 7 and 8 the original moves the second number off the round number; the same
   term for the first number is multiplied by 0 (`rand()` is called twice for nothing, 0x118b6 and 0x1198d).
+
+## REKEN.EXE's module3.c, the memory game, from the matched source (2026-12-23)
+
+CONFIRMED by `src/reken/check.sh` (all 18 functions, fixups and data):
+
+- Every sum is on one card (soort 0) and its answer on another (soort 1). The first card turned must be a sum, the second an
+  answer; any other click only pushes the card in and out. Two equal answers count as a pair, whatever the sum.
+- Cards per currentgroep (kaartentab, columns x rows): groep 6 4x5, 7 and 8 5x6, 3 3x4, 4 4x4, 5 4x5.
+- The score saved is m3goed of m3omgekeerd: good pairs of pairs turned. A new prize is drawn after every good pair.
+- The help puts the game aside and plays with its own cards (2 + 3, 4 + 4, 8). Original bug: backupmemory (0x14543) copies
+  three entries of the two-entry selected* arrays, so it also overwrites kaartjestabel[0], somantwoord3[0] and the start of
+  backup_sommen3[0]. From the code this looks harmless (LIKELY): those are restored or no longer used after dealing.
+- wisallekaartjes (0x13c68) is never called.

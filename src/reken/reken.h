@@ -86,7 +86,7 @@ int  check_track(int track);
 int  play_track(int track, int sample, int vol);
 int  sound_ok(void);
 
-extern char set2[], set3[];             /* 0x442c9, 0x447e6: ascii sets */
+extern char set1[], set2[], set3[];     /* 0x43dac, 0x442c9, 0x447e6: ascii sets */
 
 /* infio.c */
 extern struct overdracht overdracht;    /* 0x534f4 */
@@ -177,6 +177,7 @@ extern unsigned char *xvga_screen;      /* 0x66c38, rctools.c */
 extern unsigned char *xvga_buffer_screen;   /* 0x66c2c */
 extern short scr_x_size;                /* 0x66c46 */
 extern short scr_y_size;                /* 0x66c4a */
+extern int xvga_my, xvga_mx;            /* 0x66c7c, 0x66c80: the mouse */
 extern int mouse_on;                    /* 0x66c84, mouse.c */
 void __pascal SET_MOUSE_ON(void);
 void __pascal SET_MOUSE_OFF(void);
