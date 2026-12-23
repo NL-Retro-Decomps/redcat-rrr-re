@@ -2282,6 +2282,8 @@ CONFIRMED by `linkall.sh` and `linkreken.sh` (both files identical with these ob
 - rcascii.c: REKEN has no clipping at all. A character set has 135 characters (RRR 255) and changing a colour touches
   only 32-126.
 - rcpcx.c: REKEN can also unpack a PCX from memory (bgetc, read_pcx_line_buffer, unpack_chunk_buffer, load_pcx_chunk,
-  load_pcc_buffer_buffer); RRR.EXE has none of these. Not linked yet: two of its 29 functions differ in registers.
+  load_pcc_buffer_buffer); RRR.EXE has none of these. All 29 functions fit. load_pcc_file and
+  load_pcc_file_buffer2 return a 16-bit type in REKEN (short and unsigned short give the same bytes, int does not) and an
+  int in RRR.EXE (short does not match there).
 - STRONGLY SUPPORTED: the "null ptr assignment !" string without a reference in both fseek functions is a check on fp
   that WCC drops. With `if (!fp)` in the source, RRR's snd_src_fseek matches without any stand-in.

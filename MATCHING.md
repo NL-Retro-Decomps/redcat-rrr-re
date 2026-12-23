@@ -650,6 +650,10 @@ cos_sin_init_frames.txt`, 2026-11-27).
 - [generic] **_BSS order goes per block of 25 symbols.** Prototypes, externs, variables, typedefs and function locals count,
   parameters do not. Later blocks come first; inside a block a hash of the name decides. So an extra header or prototype
   moves variables: vary the includes and the place of the declarations (mouse.c, fileio.c needs <malloc.h> for RRR).
+- [generic] **The return type moves registers inside the function.** REKEN's load_pcc_file kept its temporaries out of EAX and
+  was 2 bytes longer than ours. The constants returned (`mov eax,1000`, `xor eax,eax`) look the same for int and short,
+  but with `short` the return value takes EAX later: 13 rows -> 0. Try int, short and char returns before any search,
+  above all when callers do not use the result or neighbouring functions use shorts. About 3,000 body variants missed it.
 - [generic] **Two versions of one library module:** put the difference behind `#ifdef REKEN` in src/lib/. src/check.sh compiles
   the file without it for RRR.EXE, linkreken.sh with -dREKEN. Both links have to stay identical.
 - [generic] **`extern` hides an unchecked variable.** Declare every _BSS variable where the game defines it, unused ones too;

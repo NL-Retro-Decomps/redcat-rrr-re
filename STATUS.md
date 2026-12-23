@@ -26,8 +26,8 @@ Short: where the project stands, and what is next. History is in git; no diary.
    Then module4.c (17 of 17, "24 spel"): 138 of 139, data 15558 of 15558. Then handleform (invoer.c): **139 of 139,
    all of REKEN.EXE's own code.**
    **The whole REKEN.EXE links: `src/reken/check.sh && reverse-engineering/tools/link/linkreken.sh` = 348706 of 348706
-   bytes, debug info included,** with 196 of its 200 modules as real objects. RRR.EXE's data is 29730 of 29730. Open:
-   rcpcx.c (load_pcc_file_buffer2 and load_pcc_file, see its head comment), cstrt386, emu387 and
+   bytes, debug info included,** with 197 of its 200 modules as real objects. RRR.EXE's data is 29730 of 29730.
+   rcpcx.c fits both games (its last two functions return a short in REKEN). Open: cstrt386, emu387 and
    the empty seg386. A version difference goes behind `#ifdef REKEN` in src/lib/, which linkreken.sh compiles with
    -dREKEN. OUTDIR/carve.log has the reason for each.
 
