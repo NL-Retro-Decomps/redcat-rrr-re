@@ -83,6 +83,30 @@ pixels right of and below its top left; a Memory card at the top left), and is
 gone, with the mouse not read, while a prize, a verdict, Help or an animation
 runs. The race and the films have no pointer.
 
+### From the original source
+
+The port is being rebuilt on the original's own source (`src/`), program by program. Done so far: REKEN.EXE, the exercises. It is a
+program of its own next to `redcat`, which still uses the hand-written `src/reken.c` and `src/reken_screen.c`:
+
+```sh
+<build dir>/reken --save <dir for saves> <game data dir> [G3..G8] [M1..M4]
+```
+
+`src/reken/` and `src/lib/` are compiled as they are, on a stand-in for what they expect:
+
+| file | what |
+|---|---|
+| `orig/watcom.h` | Watcom C and DOS, put in front of every original file |
+| `orig/dospc.c` | the PC: clock, keyboard and Sound Blaster at their ports and interrupts, the mouse and Fastgraph |
+| `orig/dosfile.c` | files (read from the save and game folders, written to the save folder) and C library functions |
+| `orig/asm.c` | the assembly routines in C |
+
+The original keyboard handler and sound mixer run unchanged. Where `src/` leans on Watcom's habits it has an `#ifdef PORT`; the original
+build does not see it, and `src/check.sh` and `src/reken/check.sh` keep it so.
+
+`--test "wait:3000 key:0x1c click:100:200 shot:a.ppm quit"` plays without window or sound in simulated time (`orig/dospc.c`), and
+`reken_gen` prints the sums for `tools/check_reken.py`.
+
 Not ported yet: the menu's joystick set-up and the error sound of module 4.
 
 ### Frame rate

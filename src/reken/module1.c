@@ -102,6 +102,20 @@ char m1string[200];              /* 0x5371c: the sum */
 int  m1antwoord;                 /* 0x537e4: its answer */
 int  m1goed;                     /* 0x537e8: good answers */
 
+/* The sums below draw two or three random numbers in one expression. C leaves the order open, and it
+   decides which sum comes out; these fix the one Watcom's code has: EERST_L draws its left operand
+   first, EERST_R and MIN_R (a - b) their right one. Checked by port/tools/check_reken.py. */
+#ifdef PORT
+static int trek, trek2;
+#define EERST_L(a, b)   (trek = (a), trek * (b))
+#define EERST_R(a, b)   (trek = (b), (a) * trek)
+#define MIN_R(a, b)     (trek2 = (b), (a) - trek2)
+#else
+#define EERST_L(a, b)   (a) * (b)
+#define EERST_R(a, b)   (a) * (b)
+#define MIN_R(a, b)     (a) - (b)
+#endif
+
 /* ---- 0x110e2 -------------------------------------------------------------------------------- */
 
 void m1drawgamebuttons(void)
@@ -151,8 +165,8 @@ void genereeroptelsom(unsigned char soort)
     case 2:
         switch (rand() % 2) {
         case 0:
-            getal[0] = getrand(m1optellen[soort].van, m1optellen[soort].tot) * maaltab[rand() % m1optellen[soort].n];
-            getal[2] = getrand(m1optellen[soort].van, m1optellen[soort].tot) * maaltab[rand() % m1optellen[soort].n];
+            getal[0] = EERST_R(getrand(m1optellen[soort].van, m1optellen[soort].tot), maaltab[rand() % m1optellen[soort].n]);
+            getal[2] = EERST_R(getrand(m1optellen[soort].van, m1optellen[soort].tot), maaltab[rand() % m1optellen[soort].n]);
             getal[3] = getal[0] - (rand() % (getal[0] - 5) + 2);
             getal[0] = abs(getal[3] - getal[0]);
             getal[1] = getal[2] - (rand() % (getal[2] - 5) + 2);
@@ -174,7 +188,7 @@ void genereeroptelsom(unsigned char soort)
             m1antwoord = getal[0] + getal[1] + getal[2] + getal[3];
             break;
         case 1:
-            getal[0] = maaltab[rand() % m1optellen[soort + 1].n] * getrand(m1optellen[soort + 1].van, m1optellen[soort + 1].tot);
+            getal[0] = EERST_L(maaltab[rand() % m1optellen[soort + 1].n], getrand(m1optellen[soort + 1].van, m1optellen[soort + 1].tot));
             getal[1] = getal[0] - (rand() % (getal[0] - 5) + 2);
             getal[3] = abs(getal[0] - getal[1]);
             sprintf(m1string, "%d + %d = ", getal[3], getal[1]);
@@ -201,19 +215,19 @@ void genereermaalsom(unsigned char soort)
         break;
     case 0:
         getal[0] = maalrandomtabel[rand() % 20];
-        getal[1] = maaltab[rand() % m1maal[soort].n] * getrand(m1maal[soort].van2, m1maal[soort].tot2);
+        getal[1] = EERST_L(maaltab[rand() % m1maal[soort].n], getrand(m1maal[soort].van2, m1maal[soort].tot2));
         sprintf(m1string, "%d x %d = ", getal[0], getal[1]);
         m1antwoord = getal[0] * getal[1];
         break;
     case 1:
         getal[0] = getrand(m1maal[soort].van1, m1maal[soort].tot1) + getrand(m1maal[soort].van1, m1maal[soort].tot1);
-        getal[1] = maaltab[rand() % m1maal[soort].n] * getrand(m1maal[soort].van2, m1maal[soort].tot2);
+        getal[1] = EERST_L(maaltab[rand() % m1maal[soort].n], getrand(m1maal[soort].van2, m1maal[soort].tot2));
         sprintf(m1string, "%d x %d = ", getal[0], getal[1]);
         m1antwoord = getal[0] * getal[1];
         break;
     case 2:
         getal[0] = getrand(m1maal[soort].van1, m1maal[soort].tot1) + getrand(m1maal[soort].van1, m1maal[soort].tot1);
-        getal[1] = maaltab[rand() % m1maal[soort].n] * getrand(m1maal[soort].van2, m1maal[soort].tot2);
+        getal[1] = EERST_L(maaltab[rand() % m1maal[soort].n], getrand(m1maal[soort].van2, m1maal[soort].tot2));
         sprintf(m1string, "%d x %d = ", getal[0], getal[1]);
         m1antwoord = getal[0] * getal[1];
         break;
@@ -244,7 +258,7 @@ void genereerdeelsom(unsigned char soort)
     case 1:
     case 2:
         a = getrand(m1delen[soort].van1, m1delen[soort].tot1);
-        b = getrand(m1delen[soort].van2, m1delen[soort].tot2) * maaltabdelen[rand() % m1delen[soort].n + 1];
+        b = EERST_R(getrand(m1delen[soort].van2, m1delen[soort].tot2), maaltabdelen[rand() % m1delen[soort].n + 1]);
         c = a * b;
         sprintf(m1string, "%d : %d = ", c, b);
         m1antwoord = c / b;
@@ -275,8 +289,8 @@ void genereerminussom(unsigned char soort)
         }
         break;
     case 0:
-        getal[0] = maaltabminus[rand() % m1minus[soort].n] * getrand(m1minus[soort].van1, m1minus[soort].tot1);
-        getal[1] = getrand(m1minus[soort].van2, m1minus[soort].tot2) * maaltabminus[rand() % m1minus[soort].n];
+        getal[0] = EERST_L(maaltabminus[rand() % m1minus[soort].n], getrand(m1minus[soort].van1, m1minus[soort].tot1));
+        getal[1] = EERST_R(getrand(m1minus[soort].van2, m1minus[soort].tot2), maaltabminus[rand() % m1minus[soort].n]);
         if (getal[0] == getal[1]) getal[1] += 5;
         if (getal[0] > getal[1]) {
             sprintf(m1string, "%d - %d = ", getal[0], getal[1]);
@@ -287,8 +301,10 @@ void genereerminussom(unsigned char soort)
         }
         break;
     case 1:
-        getal[0] = maaltabminus[rand() % m1minus[soort].n] * getrand(m1minus[soort].van1, m1minus[soort].tot1) - rand() % m1minus[soort].rest * plusmintab[rand() % 2] * 0;
-        getal[1] = getrand(m1minus[soort].van2, m1minus[soort].tot2) * maaltabminus[rand() % m1minus[soort].n] - rand() % m1minus[soort].rest * plusmintab[rand() % 2] * (rand() % 2);
+        getal[0] = MIN_R(EERST_L(maaltabminus[rand() % m1minus[soort].n], getrand(m1minus[soort].van1, m1minus[soort].tot1)),
+                         EERST_L(rand() % m1minus[soort].rest, plusmintab[rand() % 2]) * 0);
+        getal[1] = MIN_R(EERST_R(getrand(m1minus[soort].van2, m1minus[soort].tot2), maaltabminus[rand() % m1minus[soort].n]),
+                         EERST_L(EERST_L(rand() % m1minus[soort].rest, plusmintab[rand() % 2]), rand() % 2));
         if (getal[0] == getal[1]) getal[1] -= 5;
         if (getal[0] > getal[1]) {
             sprintf(m1string, "%d - %d = ", getal[0], getal[1]);
@@ -299,8 +315,10 @@ void genereerminussom(unsigned char soort)
         }
         break;
     case 2:
-        getal[0] = maaltabminus[rand() % m1minus[soort].n + 1] * getrand(m1minus[soort].van1, m1minus[soort].tot1) - rand() % m1minus[soort].rest * plusmintab[rand() % 2] * 0;
-        getal[1] = getrand(m1minus[soort].van2, m1minus[soort].tot2) * maaltabminus[rand() % m1minus[soort].n] - rand() % m1minus[soort].rest * plusmintab[rand() % 2];
+        getal[0] = MIN_R(EERST_L(maaltabminus[rand() % m1minus[soort].n + 1], getrand(m1minus[soort].van1, m1minus[soort].tot1)),
+                         EERST_L(rand() % m1minus[soort].rest, plusmintab[rand() % 2]) * 0);
+        getal[1] = MIN_R(EERST_R(getrand(m1minus[soort].van2, m1minus[soort].tot2), maaltabminus[rand() % m1minus[soort].n]),
+                         EERST_L(rand() % m1minus[soort].rest, plusmintab[rand() % 2]));
         if (getal[0] == getal[1]) getal[1] -= 5;
         if (getal[0] > getal[1]) {
             sprintf(m1string, "%d - %d = ", getal[0], getal[1]);

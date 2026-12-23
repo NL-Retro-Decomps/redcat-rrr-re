@@ -157,6 +157,9 @@ void rwm_do_getal_deelsomm2(int *g0, int *g1, int antwoord, int marge)
     if (tot > m2somoplossing[currentgroep].tot)
         tot = m2somoplossing[currentgroep].tot;
     bereik = tot - van;
+#ifdef PORT     /* the original divides by zero on an empty range and hangs on one with only antwoord */
+    if (!(bereik == 0 || (abs(bereik) == 1 && van == antwoord)))
+#endif
     for (i = 0; i < 4000; i++) {
         do
             q = van + rand() % bereik;

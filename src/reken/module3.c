@@ -375,7 +375,12 @@ void backupmemory(void)
     }
     for (i = 0; i < 100; i++)
         strcpy(backup_sommen3[i], sommen3[i]);
-    for (i = 0; i < 3; i++) {
+#ifdef PORT
+#define SELECTED 2
+#else
+#define SELECTED 3
+#endif
+    for (i = 0; i < SELECTED; i++) {
         backup_selectedkaartjes[i] = selectedkaartjes[i];
         backup_selectedxposkaartjes[i] = selectedxposkaartjes[i];
         backup_selectedyposkaartjes[i] = selectedyposkaartjes[i];
@@ -496,6 +501,9 @@ void handlemodule3(void)
         if (KEYISPRESSED(0x39)) {
             x = (xvga_mx - kaartfirstxpos) / (kaartbreedte + xspacekaarten);
             y = (xvga_my - kaartfirstypos) / (kaarthoogte + yspacekaarten);
+#ifdef PORT     /* below the last row the original takes a card that is not there, and stops with a fatal error */
+            if (x < kaartjesonrow && y < kaartjesoncol)
+#endif
             if (KAARTX(x) + kaartbreedte > xvga_mx && KAARTY(y) + kaarthoogte > xvga_my) {
                 if (selectedkaartjes[0] == -1 && memory[y * kaartjesonrow + x].soort != -1) {
                     if (memory[y * kaartjesonrow + x].soort == 0) {

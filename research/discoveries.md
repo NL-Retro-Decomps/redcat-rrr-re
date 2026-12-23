@@ -2391,3 +2391,19 @@ code, ours otherwise.
 - CONFIRMED: `key_wait` (0x10add) accepts 46 keys (table 0x453e2) and refuses a key already chosen; Esc gives the control screen up.
 - `{ ... }` initialisers of automatic arrays have their template in the code segment, before the module's first function (naam.c,
   0x12ff1 and 0x130f0); string literals copied with strcpy have it in CONST.
+
+## Mistakes in REKEN.EXE itself, found by running its source on a modern PC (2026-12-23)
+
+Found with the address sanitizer and random play on the port's build of `src/reken/` (`port/orig/`). CONFIRMED in the code, which
+matches byte for byte; what each does in the 1996 game has not been tried in DOSBox. The port guards all four (`#ifdef PORT`).
+
+- `backupmemory` (0x14492, module 3's help) copies three of the two selected cards (`i < 3`), so it reads and writes the variables behind.
+- `playmodule4help` (0x171ea) and `handle24spel` call `restorebackground(8, 168, 204, 467)`: 467 rows from row 168, so it writes some
+  99,000 bytes past the screen buffer. LIKELY 467 was meant as the bottom row.
+- `handlemodule3` (0x14967) does not check that a click is on a row of cards. Below the last row (seen in groep 3) it takes a
+  card that is not there and `restorecenter_teken_frame` ends the program: "rcascii.c(164) : y + ys coord overflow".
+- `rwm_do_getal_deelsomm2` (0x123cf) divides by zero when the range of answers is empty (known since the port's generator test).
+
+[generic] What a Watcom source leans on that a modern compiler does not give: the order in which operands are evaluated (two rand()
+calls in one expression: 8 of 24 sum generators differed without a crash), an argument left in its register for a function declared
+without one (`track_busyp()`), a dword written into a short, one global reached through its neighbour, sizes written as numbers.

@@ -33,6 +33,10 @@ void restorebackground(int x, int y, int w, int h)
     unsigned char *src = xvga_buffer_screen + y * scr_x_size + x;
     int i, j;
 
+#ifdef PORT     /* module 4 asks for 467 rows from row 168 (its help): the original writes past the screen */
+    if (y + h > scr_y_size)
+        h = scr_y_size - y;
+#endif
     for (i = 0; i < h; i++) {
         for (j = 0; j < w + 1; j++)
             *dst++ = *src++;
