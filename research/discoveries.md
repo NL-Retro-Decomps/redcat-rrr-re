@@ -2395,15 +2395,35 @@ code, ours otherwise.
 ## Mistakes in REKEN.EXE itself, found by running its source on a modern PC (2026-12-23)
 
 Found with the address sanitizer and random play on the port's build of `src/reken/` (`port/orig/`). CONFIRMED in the code, which
-matches byte for byte; what each does in the 1996 game has not been tried in DOSBox. The port guards all four (`#ifdef PORT`).
+matches byte for byte; what was tried in DOSBox-X is said below. The port guards all four (`#ifdef PORT`).
 
 - `backupmemory` (0x14492, module 3's help) copies three of the two selected cards (`i < 3`), so it reads and writes the variables behind.
 - `playmodule4help` (0x171ea) and `handle24spel` call `restorebackground(8, 168, 204, 467)`: 467 rows from row 168, so it writes some
   99,000 bytes past the screen buffer. LIKELY 467 was meant as the bottom row.
+  In DOSBox-X (groep 7) nothing visible comes of it: the help ends and the round goes on.
 - `handlemodule3` (0x14967) does not check that a click is on a row of cards. Below the last row (seen in groep 3) it takes a
-  card that is not there and `restorecenter_teken_frame` ends the program: "rcascii.c(164) : y + ys coord overflow".
+  card that is not there and `restorecenter_teken_frame` ends the program: "rcascii.c(164) : y + ys coord overflow". CONFIRMED in DOSBox-X (groep 3, space with the pointer at y 445): "fatale fout:
+  rcascii.c(164) : y + ys coord overflow 485", back at the DOS prompt.
 - `rwm_do_getal_deelsomm2` (0x123cf) divides by zero when the range of answers is empty (known since the port's generator test).
 
 [generic] What a Watcom source leans on that a modern compiler does not give: the order in which operands are evaluated (two rand()
 calls in one expression: 8 of 24 sum generators differed without a crash), an argument left in its register for a function declared
 without one (`track_busyp()`), a dword written into a short, one global reached through its neighbour, sizes written as numbers.
+
+## The original source's port against REKEN.EXE in DOSBox-X (2026-12-24)
+
+CONFIRMED by playing both with the same keys and mouse and comparing screens at 6 bits a colour: every still screen compared is the
+same in all 307,200 pixels, in all four modules, with the help of modules 1, 2 and 4, and RRRIO.INF is the same file. A whole round (module 2, groep 5) also
+wrote the same .SMD. The one difference seen was
+a turning prize caught a frame apart.
+
+- `setsrand` (0x1082d) seeds rand() with the seconds of the clock only: there are 60 different rounds for a groep and module. CONFIRMED
+- Pace, in ticks of 0x46c with the back buffer polled: a frame every tick, a unit of a prize every four. The port does the same as long as
+  a full-screen copy costs less than a tick (10 and 20 ms measured); at 60 ms its animations take twice as long. CONFIRMED
+- Enter during a round of Memory ends the module (`handlemodule3`, scan code 0x1c). CONFIRMED in DOSBox-X.
+- The port's sound, recorded with SDL's disk driver: each sound's samples come out exactly as in REKENSND.IMG, (s + 128) / 2 for the
+  two-track mix, unbroken. The original's recording has gaps of the emulator's own, so there only the first sounds and their order were compared.
+
+[generic] Comparing a port with the original in an emulator: find the original's random seed by trying the port's (here 60) against the first
+screen; take the times of the keys from the emulated clock, not from the wall (a screenshot costs time); let a test clock's waits add up from
+where they were due, or slow drawing hides itself. Xvfb needs `-noreset`, or the first program after another has left cannot connect.

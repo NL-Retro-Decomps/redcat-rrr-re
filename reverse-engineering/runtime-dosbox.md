@@ -80,6 +80,8 @@ What works (session 6, RRRMENU's paw followed it; position read from
    `xdotool click 1`. In small steps one X pixel moved the pointer about
    2 game pixels across and 1 down; larger steps are accelerated.
 
+Hold Ctrl with `xdotool keydown Control_L`, `key F10`, `keyup Control_L`: with `key ctrl+F10` DOS keeps seeing Ctrl down (2026-12-24).
+
 Save states made under the default config don't carry the driver, so
 take the route from a fresh start.
 
