@@ -20,7 +20,7 @@ for f in src/rrrmenu/*.c src/lib/form/*.c; do
     [ -f "$w/$m.OBJ" ] || { echo "src/rrrmenu/check.sh: no object for $f (see $w/WCC.OUT)"; exit 1; }
 done
 # library modules shared with the other games, in RRRMENU's own version (-dRRRMENU)
-own_lib="src/lib/smacker.c"
+own_lib="src/lib/smacker.c src/lib/mouse.c"
 for f in $own_lib; do
     m=$(basename "$f" .c | tr a-z A-Z)
     cp "$f" "$w/$m.C"

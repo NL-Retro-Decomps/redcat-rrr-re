@@ -53,6 +53,9 @@ extern int __cdecl fg_mouseini(void);                         /* 0x33e09, MOUSEI
 extern void __cdecl fg_mouselim(int minx, int maxx, int miny, int maxy);  /* 0x34c01, MOUSELIM.ASM */
 extern void __cdecl fg_mousemov(int x, int y);                /* 0x34c8f, MOUSEMOV.ASM */
 extern short handle_buttons(short y, short x);                /* 0x2e614, src/lib/rcbutton.c */
+#ifdef RRRMENU
+extern int   handle_fm_slots(short x, short y);               /* 0x21470, src/lib/form/fm2.c */
+#endif
 void g_bk_mouse_get(int x, int y);
 void g_bk_mouse_set(short x, short y);
 void g_fg_mouse_set(short x, short y);
@@ -531,8 +534,9 @@ void update_mouse_cursor(void)
    presses key 1 (Esc). CONFIRMED (MATCH): the game tests handle_buttons' result with `test ax,ax;
    jne E; jge E; jmp E` (0x29c5a-0x29c61), three branches to one epilogue. Only a source with two
    redundant tests gives it: `k != 0` (or `k`) then `k < 0`; `k > 0` first gives `jg` (1 row), a plain
-   `return handle_buttons(...)` 8 rows (.work/pi/mouse/v.py, v2.py). What the source meant by them
-   is not known. */
+   `return handle_buttons(...)` 8 rows (.work/pi/mouse/v.py, v2.py). RRRMENU.EXE
+   shows where the second test comes from: there handle_fm_slots is called between the two (a click on a field of a form).
+   STRONGLY SUPPORTED: the other games' copy is this function without that call. */
 short handle_mouse(void)
 {
     int x, y, buttons;
@@ -548,8 +552,14 @@ short handle_mouse(void)
         if (buttons & 1) {
             k = handle_buttons(xvga_mx + hotspotx, xvga_my + hotspoty);
             if (k != 0) return k;
+#ifdef RRRMENU             /* a click on a field of a form: -(field + 1). RRR and REKEN lack the form library, but keep the test */
+            k = handle_fm_slots(xvga_mx + hotspotx, xvga_my + hotspoty);
+            if (k < 0) return k;
+            return 0;
+#else
             if (k < 0) return k;
             return k;
+#endif
         }
         if (buttons & 2) {
             keystate[1] = 1;
