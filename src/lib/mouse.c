@@ -33,7 +33,7 @@
    CONFIRMED: _xvga_mx is the column. handle_mouse_ passes &_xvga_mx as the first argument of
    xvga_get_mouse_pos_ (0x29bf5), which hands it to Fastgraph MOUSEPOS.ASM 0x33d82 as its first
    pointer, and MOUSEPOS stores INT 33h function 3's CX - the column - through that pointer
-   (0x33d91-0x33dee); xvga_get_mouse_pos_ clamps it against screen_w (0x29405). So handle_mouse_
+   (0x33d91-0x33dee); xvga_get_mouse_pos_ clamps it against scr_x_size (0x29405). So handle_mouse_
    calls handle_buttons_ with (x + hotspotx, y + hotspoty), while handle_buttons_ compares its first
    parameter with the record fields SET_BUTTON draws as rows (src/lib/rcbutton.c): one of the two
    transposes. Whether a click on a button in the game misses is not tested (open-questions.md). */
@@ -43,7 +43,7 @@
 #include <string.h>        /* and xvga_mx and xvga_my further down (which header is SPECULATIVE) */
 #endif
 
-extern void rc_error(char *fmt, ...);                         /* 0x1be78, rctools.c */
+extern void fatal_exit(char *fmt, ...);                         /* 0x1be78, rctools.c */
 extern void blt_char(void *dst, void *img, int x, int y, int w, int h);  /* 0x2425d, rcascii.c */
 extern int  get_clipping_toggle(void);                        /* 0x23ff9, rcascii.c */
 extern void debugmsg(const char *fmt, ...);                   /* 0x1f063, rctools.c */
@@ -87,7 +87,7 @@ extern short     max_anim_ptr;        /* 0x600ca, rcobj.c */
 extern memimage *xvga_mem_images;     /* 0x600d0, rcimgret.c */
 extern short     max_mem_image_ptr;   /* 0x600d4, rcimgret.c */
 
-extern short screen_w, screen_h;            /* 0x7f95e, 0x7f962 */
+extern short scr_x_size, scr_y_size;            /* 0x7f95e, 0x7f962 */
 static rcs_mouse_s rcs_mouse;               /* 0x80cd0 */
 #if defined(REKEN) && !defined(INTRO)
 int   xvga_mx, xvga_my;
@@ -95,8 +95,8 @@ int   xvga_mx, xvga_my;
 #ifndef REKEN
 static char *mouse_bk_buffer;               /* 0x80cf4 */
 #endif
-extern char *screen_buf;                    /* 0x7f954 */
-extern int   keystate[];                    /* 0x804c0 */
+extern char *xvga_screen;                    /* 0x7f954 */
+extern int   mouse_keys[];                    /* 0x804c0 */
 /* REKEN.EXE has an older version: no clipping toggle, a fixed 12000 bytes for the background, ms_set as a flag
    and not a count, and other line numbers. */
 #ifdef REKEN
@@ -162,10 +162,10 @@ void xvga_get_mouse_pos(int *x, int *y)
     if (!get_clipping_toggle())
 #endif
     {
-        if (*x + ms_image_xsize > screen_w)
-            *x = screen_w - ms_image_xsize;
-        if (*y + ms_image_ysize > screen_h)
-            *y = screen_h - ms_image_ysize;
+        if (*x + ms_image_xsize > scr_x_size)
+            *x = scr_x_size - ms_image_xsize;
+        if (*y + ms_image_ysize > scr_y_size)
+            *y = scr_y_size - ms_image_ysize;
     }
 }
 
@@ -173,7 +173,7 @@ void xvga_get_mouse_pos(int *x, int *y)
 void set_mouse_anim_frame(int frame)
 {
     if (frame < 0 || frame >= xvga_anims[rcs_mouse.anim].count)
-        rc_error(" %s(%d) : illegal frame nr for mouse %d (max %d), current animation %d\n", "mouse.c", LINE(121, 116),
+        fatal_exit(" %s(%d) : illegal frame nr for mouse %d (max %d), current animation %d\n", "mouse.c", LINE(121, 116),
                  frame, xvga_anims[rcs_mouse.anim].count, rcs_mouse.anim);
     rcs_mouse.frame = frame;
 }
@@ -202,16 +202,16 @@ void set_mouse_hotspot(int x, int y)
 void g_bk_mouse_get(int x, int y)
 {
     if (mouse_anim_set) {
-        if (x > screen_w - old_ms_image_xsize)
-            x = screen_w - old_ms_image_xsize;
+        if (x > scr_x_size - old_ms_image_xsize)
+            x = scr_x_size - old_ms_image_xsize;
         if (x < 0)
             x = 0;
-        if (y > LINE(screen_h, screen_w) - old_ms_image_ysize)
-            y = LINE(screen_h, screen_w) - old_ms_image_ysize;
+        if (y > LINE(scr_y_size, scr_x_size) - old_ms_image_ysize)
+            y = LINE(scr_y_size, scr_x_size) - old_ms_image_ysize;
         if (y < 0)
             y = 0;
-        rev_blt_char(screen_buf + y * screen_w + x, mouse_bk_buffer, old_ms_image_xsize,
-                     old_ms_image_ysize, screen_w - old_ms_image_xsize);
+        rev_blt_char(xvga_screen + y * scr_x_size + x, mouse_bk_buffer, old_ms_image_xsize,
+                     old_ms_image_ysize, scr_x_size - old_ms_image_xsize);
     }
 }
 
@@ -219,15 +219,15 @@ void g_bk_mouse_get(int x, int y)
 void g_bk_mouse_set(short x, short y)
 {
     if (mouse_anim_set) {
-        if (x > screen_w - old_ms_image_xsize)
-            x = screen_w - old_ms_image_xsize;
+        if (x > scr_x_size - old_ms_image_xsize)
+            x = scr_x_size - old_ms_image_xsize;
         if (x < 0)
             x = 0;
-        if (y > LINE(screen_h, screen_w) - old_ms_image_ysize)
-            y = LINE(screen_h, screen_w) - old_ms_image_ysize;
+        if (y > LINE(scr_y_size, scr_x_size) - old_ms_image_ysize)
+            y = LINE(scr_y_size, scr_x_size) - old_ms_image_ysize;
         if (y < 0)
             y = 0;
-        blt_char(screen_buf, mouse_bk_buffer, x, y, old_ms_image_xsize, old_ms_image_ysize);
+        blt_char(xvga_screen, mouse_bk_buffer, x, y, old_ms_image_xsize, old_ms_image_ysize);
     }
 }
 
@@ -281,17 +281,17 @@ void g_fg_mouse_set(short x, short y)
     ms_image_ysize = xvga_mem_images[image].h;
     if (!get_clipping_toggle())
     {
-        if (x > (screen_w - ms_image_xsize))
+        if (x > (scr_x_size - ms_image_xsize))
         {
-            x = screen_w - ms_image_xsize;
+            x = scr_x_size - ms_image_xsize;
         }
         if (x < 0)
         {
             x = 0;
         }
-        if (y > (screen_h - ms_image_ysize))
+        if (y > (scr_y_size - ms_image_ysize))
         {
-            y = screen_h - ms_image_ysize;
+            y = scr_y_size - ms_image_ysize;
         }
         if (y < 0)
         {
@@ -301,7 +301,7 @@ void g_fg_mouse_set(short x, short y)
     old_ms_image_xsize = xvga_mem_images[image].w;
     old_ms_image_ysize = xvga_mem_images[image].h;
     g_bk_mouse_get(x, y);
-    blt_char(screen_buf, xvga_mem_images[image].img, x, y, ms_image_xsize, ms_image_ysize);
+    blt_char(xvga_screen, xvga_mem_images[image].img, x, y, ms_image_xsize, ms_image_ysize);
 }
 #else
 /* REKEN 0x1f7b6. The old size is the one just drawn, and the y limit is taken from the screen's width: a slip,
@@ -330,15 +330,15 @@ void g_fg_mouse_set(short x, short y)
         }
         ms_image_xsize = xvga_mem_images[image].w;
         ms_image_ysize = xvga_mem_images[image].h;
-        if (x > screen_w - ms_image_xsize)
-            x = screen_w - ms_image_xsize;
+        if (x > scr_x_size - ms_image_xsize)
+            x = scr_x_size - ms_image_xsize;
         if (x < 0)
             x = 0;
-        if (y > screen_w - ms_image_ysize)
-            y = screen_w - ms_image_ysize;
+        if (y > scr_x_size - ms_image_ysize)
+            y = scr_x_size - ms_image_ysize;
         if (y < 0)
             y = 0;
-        blt_char(screen_buf, xvga_mem_images[image].img, x, y, ms_image_xsize, ms_image_ysize);
+        blt_char(xvga_screen, xvga_mem_images[image].img, x, y, ms_image_xsize, ms_image_ysize);
         old_ms_image_xsize = xvga_mem_images[image].w;
         old_ms_image_ysize = xvga_mem_images[image].h;
     }
@@ -419,15 +419,15 @@ void _pascal SET_MOUSE_ANIM(short anim)
     short image;
 
     if (anim < 0 || anim >= max_anim_ptr)
-        rc_error(" %s(%d) : illegal animation for mouse %d (max %d), current animation %d\n", "mouse.c", LINE(369, 356),
+        fatal_exit(" %s(%d) : illegal animation for mouse %d (max %d), current animation %d\n", "mouse.c", LINE(369, 356),
                  anim, max_anim_ptr);
     rcs_mouse.anim = anim;
     rcs_mouse.frame = 0;
     image = xvga_anims[anim].steps[0].image;
     if (image < 0 || image >= max_mem_image_ptr)
-        rc_error("%s(%d) : image %d used, is out side bounds (%d).\n", "mouse.c", LINE(376, 363), image, max_mem_image_ptr);
+        fatal_exit("%s(%d) : image %d used, is out side bounds (%d).\n", "mouse.c", LINE(376, 363), image, max_mem_image_ptr);
     if (xvga_mem_images[image].img == 0)
-        rc_error("%s(%d) : mouse image (%d) is trying to dereference a NULL pointer.\n", "mouse.c", LINE(379, 366), image);
+        fatal_exit("%s(%d) : mouse image (%d) is trying to dereference a NULL pointer.\n", "mouse.c", LINE(379, 366), image);
 #ifndef REKEN
     if (!mouse_anim_set)
 #endif
@@ -486,12 +486,12 @@ void _pascal INIT_MOUSE_SYSTEM(void)
     rcs_mouse.f08 = 0;
     rcs_mouse.f0a = 0;
     rcs_mouse.mode = 0;
-    fg_mouselim(0, screen_w - 1, 0, screen_h - 1);
-    fg_mousemov(screen_w / 2, screen_h / 2);
+    fg_mouselim(0, scr_x_size - 1, 0, scr_y_size - 1);
+    fg_mousemov(scr_x_size / 2, scr_y_size / 2);
     xvga_get_mouse_pos(&xvga_mx, &xvga_my);
     if (!init_mouse_ok) {
         if ((mouse_bk_buffer = malloc(LINE(mouse_alloc_buffer_size, 12000))) == NULL)
-            rc_error(" %s(%d) : mouse buffer allocation failed.", "mouse.c", LINE(453, 432));
+            fatal_exit(" %s(%d) : mouse buffer allocation failed.", "mouse.c", LINE(453, 432));
     }
     rcs_mouse.x = xvga_mx;
     rcs_mouse.y = xvga_my;
@@ -508,7 +508,7 @@ void set_mouse_alloc_buffer_size(int n)
     if (init_mouse_ok) {
         free(mouse_bk_buffer);
         if ((mouse_bk_buffer = malloc(mouse_alloc_buffer_size)) == NULL)
-            rc_error(" %s(%d) : mouse buffer allocation failed.", "mouse.c", 473);
+            fatal_exit(" %s(%d) : mouse buffer allocation failed.", "mouse.c", 473);
     }
 }
 #endif
@@ -544,7 +544,7 @@ short handle_mouse(void)
 
     if (rcs_mouse.on && mouse_anim_set) {
         if (!init_mouse_ok)
-            rc_error("can't handle uninitialised mouse");
+            fatal_exit("can't handle uninitialised mouse");
         xvga_get_mouse_pos(&xvga_mx, &xvga_my);
         if (rcs_mouse.x != xvga_mx || rcs_mouse.y != xvga_my)
             update_mouse_cursor();
@@ -562,7 +562,7 @@ short handle_mouse(void)
 #endif
         }
         if (buttons & 2) {
-            keystate[1] = 1;
+            mouse_keys[1] = 1;
             return 1;
         }
     }

@@ -167,14 +167,14 @@ int menu_sound(int sample, int wait)
 
 void draw_groep_off(void)
 {
-    blt_char(screen_buf, xvga_mem_images[xvga_anims[1].steps[menu_groep].frame].img, menu_groep * 50 + 342, 108, 36, 36);
+    blt_char(xvga_screen, xvga_mem_images[xvga_anims[1].steps[menu_groep].frame].img, menu_groep * 50 + 342, 108, 36, 36);
 }
 
 /* ---- 0x10bfe -------------------------------------------------------------------------------- */
 
 void draw_groep_on(void)
 {
-    blt_char(screen_buf, xvga_mem_images[xvga_anims[0].steps[menu_groep].frame].img, menu_groep * 50 + 342, 108, 36, 36);
+    blt_char(xvga_screen, xvga_mem_images[xvga_anims[0].steps[menu_groep].frame].img, menu_groep * 50 + 342, 108, 36, 36);
 }
 
 /* ---- 0x10c18 -------------------------------------------------------------------------------- */
@@ -228,7 +228,7 @@ void draw_bediening(void)
     int n = xvga_anims[2].steps[menu_joystick ? 0 : xvga_anims[2].n - 1].frame;
     unsigned char *img = xvga_mem_images[n].img;
 
-    blt_char(screen_buf, img, 26, 270, xvga_mem_images[n].w, xvga_mem_images[n].h);
+    blt_char(xvga_screen, img, 26, 270, xvga_mem_images[n].w, xvga_mem_images[n].h);
 }
 
 /* ---- 0x10db8 -------------------------------------------------------------------------------- */
@@ -253,7 +253,7 @@ void draw_geluid(void)
     } else
         n = xvga_anims[7].steps[0].frame;
     img = xvga_mem_images[n].img;
-    blt_char(screen_buf, img, 176, 300, xvga_mem_images[n].w, xvga_mem_images[n].h);
+    blt_char(xvga_screen, img, 176, 300, xvga_mem_images[n].w, xvga_mem_images[n].h);
 }
 
 /* ---- 0x10e2d -------------------------------------------------------------------------------- */
@@ -347,7 +347,7 @@ void play_anim(int x, int y, int anim, int dir, int n)
     for (i = begin; i != end;) {
         f = xvga_anims[anim].steps[i].frame;
         img = xvga_mem_images[f].img;
-        blt_char(screen_buf, img, x, y, xvga_mem_images[f].w, xvga_mem_images[f].h);
+        blt_char(xvga_screen, img, x, y, xvga_mem_images[f].w, xvga_mem_images[f].h);
         xvga_do_screen_update();
         i += dir;
         WAITMILLISEC(1);
@@ -767,7 +767,7 @@ int menu_loop(void)
     if (!start) {
         einde_film();
         SET_MOUSE_OFF();
-        buffer_play_smack(screen_buf, "EINDANI2.SMK", 2);
+        buffer_play_smack(xvga_screen, "EINDANI2.SMK", 2);
         WAITMILLISEC(1000);
     }
     return start;

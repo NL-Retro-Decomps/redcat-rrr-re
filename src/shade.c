@@ -34,7 +34,7 @@ void init_trans_tables(void)
 
     trans = malloc(0xffff);
     if (!trans)
-        rc_error("not enough memory for transparenct sprites, choos lower speed level");
+        fatal_exit("not enough memory for transparenct sprites, choos lower speed level");
     for (a = 0; a < 255; a++) {
         for (b = 0; b < 255; b++) {
             if (b == a) {
@@ -78,7 +78,7 @@ short load_shade_tables(char *name)
         return 1000;
     trans = malloc(0xffff);
     if (!trans)
-        rc_error(" %s(%d) : not enough memory for transparent sprites", "shade.c", 90);
+        fatal_exit(" %s(%d) : not enough memory for transparent sprites", "shade.c", 90);
     for (a = 0; a < 255; a++)
         for (b = 0; b < 255; b++)
             fread(&trans[a * 256 + b], 1, 1, f);

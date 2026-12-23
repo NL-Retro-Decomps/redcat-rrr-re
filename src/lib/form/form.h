@@ -46,8 +46,8 @@ typedef struct { char *img; short w, h, cx, cy; } image_s;
 
 extern anim_s  *xvga_anims;
 extern image_s *xvga_mem_images;
-extern char    *screen_buf;
-extern short    screen_w, screen_h;
+extern char    *xvga_screen;
+extern short    scr_x_size, scr_y_size;
 extern int      xvga_ascii_xsize, xvga_ascii_ysize;
 extern int      current_screen_width, current_screen_height;    /* in characters */
 extern int      mouse_keys[256], keys[256];                     /* int9v2.c */

@@ -30,7 +30,7 @@ typedef struct {
    RRR's addresses: REKEN's rcimgret.c data run is 2:0x6fdc, 0xc bytes, holding the four at 0x6fdc,
    0x6fe0, 0x6fe2, 0x6fe6 - dword, word, dword, word - and RRR's code touches exactly 0x600d0 (dword),
    0x600d4 (word), 0x600d6 and 0x600da (word), the same sizes in the same order. src/rrr.h names the
-   first three frames, anim_err and anim_bytes. */
+   first three frames, max_mem_image_ptr and mem_image_usage. */
 frame *xvga_mem_images = 0;         /* 0x600d0 */
 short  max_mem_image_ptr = -1;      /* 0x600d4 */
 long   mem_image_usage = 0;         /* 0x600d6 */
@@ -46,7 +46,7 @@ short  alloc_mem_images_ok = 0;     /* 0x600da */
 #define NO_MEMORY "not enough memory free for image allocation"
 #endif
 
-extern void rc_error(char *fmt, ...);   /* 0x1be78, WINLIB rctools.c: rc_error(fmt, file, line, ...) */
+extern void fatal_exit(char *fmt, ...);   /* 0x1be78, WINLIB rctools.c: fatal_exit(fmt, file, line, ...) */
 extern void debugmsg(const char *fmt, ...);   /* 0x1f063, WINLIB rctools.c */
 
 /* EAX = the number of records to set up. The count is stored in the global before malloc runs
@@ -61,7 +61,7 @@ short alloc_mem_images(short n)
     max_mem_image_ptr = n;
     xvga_mem_images = malloc(n * 12);
     if (!xvga_mem_images)
-        rc_error("%s(%d) :\n\t\t" NO_MEMORY ".\n", "rcimgret.c", 32);
+        fatal_exit("%s(%d) :\n\t\t" NO_MEMORY ".\n", "rcimgret.c", 32);
     for (i = 0; i < max_mem_image_ptr; i++)
         xvga_mem_images[i].img = 0;
     alloc_mem_images_ok = 1;
@@ -114,7 +114,7 @@ int scan_ahead(int *list, int n)
        (5 rows) where the `for` gives 0x263fa `jmp test` and the cmp/jge at 0x26434 (2 rows) */
     for ( ; *p >= 0; ) {
         if (*p >= max_mem_image_ptr)
-            rc_error("%s(%d) : out of array bounds %d (max:%d), array item :%d",
+            fatal_exit("%s(%d) : out of array bounds %d (max:%d), array item :%d",
                      "rcimgret.c", 93, *p, max_mem_image_ptr, i);
         if (prev == *p - 1 || prev == -255) {
             i++;
@@ -147,37 +147,37 @@ short use_mem_images(char *img, char *ind, int *list)
     int *p;
 
     if ((fi = fopen(img, "rb")) == NULL)
-        rc_error("%s(%d) : unable to open file <%s>", "rcimgret.c", 246, img);
+        fatal_exit("%s(%d) : unable to open file <%s>", "rcimgret.c", 246, img);
     if ((fx = fopen(ind, "rb")) == NULL)
-        rc_error("%s(%d) : unable to open file <%s>", "rcimgret.c", 253, ind);
+        fatal_exit("%s(%d) : unable to open file <%s>", "rcimgret.c", 253, ind);
     mem_image_usage = 0;
     n = 0;
     index = a + b;
     for (p = list; *p >= 0; p++) {
         if (*p >= max_mem_image_ptr)
-            rc_error("%s(%d) : out of array bounds %d (max:%d), array item :%d", "rcimgret.c", 267, *p, max_mem_image_ptr, n);
+            fatal_exit("%s(%d) : out of array bounds %d (max:%d), array item :%d", "rcimgret.c", 267, *p, max_mem_image_ptr, n);
         fseek(fx, (*p - 1) * 4 + 2, SEEK_SET);
         if (ferror(fx))
-            rc_error("%s(%d) : index file seek error (probably wrong index %d)", "rcimgret.c", 273, list[image]);
+            fatal_exit("%s(%d) : index file seek error (probably wrong index %d)", "rcimgret.c", 273, list[image]);
         fread(&offset, 1, 4, fx);
         if (ferror(fx))
-            rc_error("%s(%d) : read/write error in <%s>", "rcimgret.c", 279, ind);
+            fatal_exit("%s(%d) : read/write error in <%s>", "rcimgret.c", 279, ind);
         fseek(fi, offset, SEEK_SET);
         if (ferror(fi))
-            rc_error("%s(%d) : read/write error in <%s>", "rcimgret.c", 291, img);
+            fatal_exit("%s(%d) : read/write error in <%s>", "rcimgret.c", 291, img);
         image = *p;
         fread(&xvga_mem_images[image].w, 1, 2, fi);
         fread(&xvga_mem_images[image].h, 1, 2, fi);
         fread(&xvga_mem_images[image].f8, 1, 2, fi);
         fread(&xvga_mem_images[image].fa, 1, 2, fi);
         if (xvga_mem_images[image].w < 0)
-            rc_error("%s(%d) : xsize of image %d irrelevant (use index %d)", "rcimgret.c", 312, image, index);
+            fatal_exit("%s(%d) : xsize of image %d irrelevant (use index %d)", "rcimgret.c", 312, image, index);
         if (xvga_mem_images[image].h < 0)
-            rc_error("%s(%d) : ysize of image %d irrelevant (use index %d)", "rcimgret.c", 315, image, index);
+            fatal_exit("%s(%d) : ysize of image %d irrelevant (use index %d)", "rcimgret.c", 315, image, index);
         size = xvga_mem_images[image].w * xvga_mem_images[image].h;
         mem_image_usage += size;
         if ((xvga_mem_images[image].img = malloc(size)) == NULL)
-            rc_error("%s(%d) :\n\t\t" NO_MEMORY " %d, info %d xsize : %d, ysize : %d.\n", "rcimgret.c", 322,
+            fatal_exit("%s(%d) :\n\t\t" NO_MEMORY " %d, info %d xsize : %d, ysize : %d.\n", "rcimgret.c", 322,
                      size, image, xvga_mem_images[image].w, xvga_mem_images[image].h);
         n++;
         fread(xvga_mem_images[image].img, 1, size, fi);
@@ -204,9 +204,9 @@ short use_mem_images(char *img, char *ind, int *list)
     int j;
 
     if ((fi = fopen(img, "rb")) == NULL)
-        rc_error("%s(%d) : unable to open file <%s>", "rcimgret.c", 124, img);
+        fatal_exit("%s(%d) : unable to open file <%s>", "rcimgret.c", 124, img);
     if ((fx = fopen(ind, "rb")) == NULL)
-        rc_error("%s(%d) : unable to open file <%s>", "rcimgret.c", 131, ind);
+        fatal_exit("%s(%d) : unable to open file <%s>", "rcimgret.c", 131, ind);
     mem_image_usage = 0;
     setvbuffersize(fi, 0x4000);
     for (n = 0; list[n] >= 0; n++)
@@ -214,30 +214,30 @@ short use_mem_images(char *img, char *ind, int *list)
     qsort(list, n, 4, mc_compare);
     for (i = 0; list[i] >= 0; i++) {
         if (list[i] >= max_mem_image_ptr)
-            rc_error("%s(%d) : out of array bounds %d (max:%d), array item :%d", "rcimgret.c", 149, list[i], max_mem_image_ptr, i);
+            fatal_exit("%s(%d) : out of array bounds %d (max:%d), array item :%d", "rcimgret.c", 149, list[i], max_mem_image_ptr, i);
         start = i;
         i = scan_ahead(list, i);
         count = i - start + 1;
         fseek(fx, (list[start] - 1) * 4 + 2, SEEK_SET);
         if (ferror(fx))
-            rc_error("%s(%d) : index file seek error (probably wrong index %d)", "rcimgret.c", 160, list[image]);
+            fatal_exit("%s(%d) : index file seek error (probably wrong index %d)", "rcimgret.c", 160, list[image]);
         fread(&offset, 1, 4, fx);
         if (ferror(fx))
-            rc_error("%s(%d) : read/write error in <%s>", "rcimgret.c", 166, ind);
+            fatal_exit("%s(%d) : read/write error in <%s>", "rcimgret.c", 166, ind);
         fseek(fi, offset, SEEK_SET);
         if (ferror(fi))
-            rc_error("%s(%d) : read/write error in <%s>", "rcimgret.c", 177, img);
+            fatal_exit("%s(%d) : read/write error in <%s>", "rcimgret.c", 177, img);
         for (j = 0; j < count; j++) {
             image = list[start + j];
             fread(&xvga_mem_images[image].w, 4, 2, fi);
             if (xvga_mem_images[image].w < 0)
-                rc_error("%s(%d) : xsize of image %d irrelevant (use index %d)", "rcimgret.c", 192, image, start + j);
+                fatal_exit("%s(%d) : xsize of image %d irrelevant (use index %d)", "rcimgret.c", 192, image, start + j);
             if (xvga_mem_images[image].h < 0)
-                rc_error("%s(%d) : ysize of image %d irrelevant (use index %d)", "rcimgret.c", 195, image, start + j);
+                fatal_exit("%s(%d) : ysize of image %d irrelevant (use index %d)", "rcimgret.c", 195, image, start + j);
             size = xvga_mem_images[image].w * xvga_mem_images[image].h;
             mem_image_usage += size;
             if ((xvga_mem_images[image].img = malloc(size)) == NULL)
-                rc_error("%s(%d) :\n\t\t" NO_MEMORY " %d, info %d xsize : %d, ysize : %d.\n", "rcimgret.c", 202,
+                fatal_exit("%s(%d) :\n\t\t" NO_MEMORY " %d, info %d xsize : %d, ysize : %d.\n", "rcimgret.c", 202,
                          size, image, xvga_mem_images[image].w, xvga_mem_images[image].h);
             fread(xvga_mem_images[image].img, 1, size, fi);
         }
@@ -257,7 +257,7 @@ short disable_mem_images(int *list)
 
     for (i = 0; list[i] >= 0; i++) {
         if (i >= max_mem_image_ptr)
-            rc_error("%s(%d) : disable_mem_images array %d is out of array bounds (%d=max).", "rcimgret.c", L(346), i, max_mem_image_ptr);
+            fatal_exit("%s(%d) : disable_mem_images array %d is out of array bounds (%d=max).", "rcimgret.c", L(346), i, max_mem_image_ptr);
         if (xvga_mem_images[list[i]].img) {
             free(xvga_mem_images[list[i]].img);
             xvga_mem_images[list[i]].img = 0;
@@ -277,15 +277,15 @@ short init_mem_images(char *name, short load)
     int size;
 
     if ((f = fopen(name, "rb")) == NULL)
-        rc_error("%s(%d) : file <%s> could not be opened", "rcimgret.c", L(368), name);
+        fatal_exit("%s(%d) : file <%s> could not be opened", "rcimgret.c", L(368), name);
     rewind(f);
     fread(&max_mem_image_ptr, 1, 2, f);
     max_mem_image_ptr++;
     debugmsg("%s maxmemimages = %d\n", name, max_mem_image_ptr);
     if (max_mem_image_ptr <= 0)
-        rc_error("%s(%d) : max_mem_image_ptr has impossible value %d", "rcimgret.c", L(380), max_mem_image_ptr);
+        fatal_exit("%s(%d) : max_mem_image_ptr has impossible value %d", "rcimgret.c", L(380), max_mem_image_ptr);
     if (alloc_mem_images(max_mem_image_ptr))
-        rc_error("%s(%d) : mem image allocation failed", "rcimgret.c", L(387));
+        fatal_exit("%s(%d) : mem image allocation failed", "rcimgret.c", L(387));
     if (load) {
         for (i = 0; i < max_mem_image_ptr; i++) {
             fread(&xvga_mem_images[i].w, 1, 2, f);
@@ -294,10 +294,10 @@ short init_mem_images(char *name, short load)
             fread(&xvga_mem_images[i].fa, 1, 2, f);
             size = xvga_mem_images[i].w * xvga_mem_images[i].h;
             if ((xvga_mem_images[i].img = malloc(size)) == NULL)
-                rc_error("%s(%d) : mem image allocation failed", "rcimgret.c", L(403));
+                fatal_exit("%s(%d) : mem image allocation failed", "rcimgret.c", L(403));
             fread(xvga_mem_images[i].img, 1, size, f);
             if (ferror(f))
-                rc_error("%s(%d) : read/write error", "rcimgret.c", L(411));
+                fatal_exit("%s(%d) : read/write error", "rcimgret.c", L(411));
         }
     } else {
         for (i = 0; i < max_mem_image_ptr; i++)

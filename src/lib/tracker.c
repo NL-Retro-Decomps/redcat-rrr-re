@@ -30,7 +30,7 @@ int error;                      /* REKEN 0x6be04; unused */
 extern short  mod_stereo;       /* 0x60442, REKEN's audio.c _mod_stereo */
 
 extern void *mod_read_song(char *name, int load);   /* 0x3be5c, read.c; its own code tests BX (0x3be8d) */
-extern int   fn_1d2a0(void);                       /* 0x1d2a0, the rate getter */
+extern int   get_mixer_frequency(void);                       /* 0x1d2a0, the rate getter */
 extern void  mod_init_player(int freq);             /* 0x2b52b, player.c */
 extern void  mod_play_song(void *s, int speed);     /* 0x2b70f, player.c */
 extern int   mod_get_snd_buffer_size(void);         /* 0x2b6fa, player.c */
@@ -42,7 +42,7 @@ extern int   mod_get_snd_buffer_size(void);         /* 0x2b6fa, player.c */
 extern void *mod_get_buffer_ptr(void);              /* 0x2a23b, audio.c's buffer getter */
 extern void  register_mod(void *buf, int size, unsigned char track, unsigned char stereo);  /* 0x1cc00, dma6.c */
 extern void  mod_poll_song(int n);                  /* 0x2b6b8, player.c */
-void debug_printf(char *fmt, ...);                  /* 0x1f063, WINLIB rctools.c (debugmsg in REKEN) */
+void debugmsg(char *fmt, ...);                  /* 0x1f063, WINLIB rctools.c (debugmsg in REKEN) */
 
 extern void close_audio(void);        /* 0x2a6a2, SOUNDLIB audio.c */
 
@@ -64,7 +64,7 @@ void end_all(void)
    assignments swapped (22 rows) and the getter taking the size in EDX (22 rows); `size *= 2`,
    `size = size * 2`, `size <<= 1`, `if (mod_stereo != 0)`, `(unsigned char)mod_stereo` at the call;
    `short`/`char`/`int` load and a literal 1 at the call; a K&R `extern void *mod_read_song();`;
-   `#pragma aux ... modify exact [eax]` on mod_get_snd_buffer_size, mod_play_song, fn_1d2a0,
+   `#pragma aux ... modify exact [eax]` on mod_get_snd_buffer_size, mod_play_song, get_mixer_frequency,
    mod_poll_song and all of them together. `int extra` + `size += extra;` and the same with an
    `int off = extra;` local tie at 11 rows; the shorter one is in the file. */
 long play_mod_v2(char *name, int extra)
@@ -79,23 +79,23 @@ long play_mod_v2(char *name, int extra)
     song = mod_read_song(name, (short)load);
     if (!song)
         return 1000;
-    debug_printf("mod player init start\n");
+    debugmsg("mod player init start\n");
     opened = 1;
     if (!mod_stereo) {
-        mod_init_player(fn_1d2a0() / 2);
-        debug_printf("MOD MONO :mod player frequency: %d\n", fn_1d2a0() / 2);
+        mod_init_player(get_mixer_frequency() / 2);
+        debugmsg("MOD MONO :mod player frequency: %d\n", get_mixer_frequency() / 2);
     } else {
-        mod_init_player(fn_1d2a0() / 2);
-        debug_printf("MOD STEREO : mod player frequency: %d\n", fn_1d2a0());
+        mod_init_player(get_mixer_frequency() / 2);
+        debugmsg("MOD STEREO : mod player frequency: %d\n", get_mixer_frequency());
     }
-    debug_printf("init mod player succeeded\n");
+    debugmsg("init mod player succeeded\n");
     mod_play_song(song, speed);
     size = 0;
     size += mod_get_snd_buffer_size();
     buf = mod_get_buffer_ptr();
     if (mod_stereo)
         size *= 2;
-    debug_printf("Play BUffer size = %d\n", size);
+    debugmsg("Play BUffer size = %d\n", size);
     size += extra;
     register_mod(buf, size, 64, mod_stereo);
     mod_poll_song(1);
@@ -125,23 +125,23 @@ long play_mod(char *name)
     song = mod_read_song(name, (short)load1);
     if (!song)
         return 1000;
-    debug_printf("mod player init start\n");
+    debugmsg("mod player init start\n");
     opened = 1;
     if (!mod_stereo) {
-        mod_init_player(fn_1d2a0() / 2);
-        debug_printf("MOD MONO :mod player frequency: %d\n", fn_1d2a0() / 2);
+        mod_init_player(get_mixer_frequency() / 2);
+        debugmsg("MOD MONO :mod player frequency: %d\n", get_mixer_frequency() / 2);
     } else {
-        mod_init_player(fn_1d2a0() / 2);
-        debug_printf("MOD STEREO : mod player frequency: %d\n", fn_1d2a0());
+        mod_init_player(get_mixer_frequency() / 2);
+        debugmsg("MOD STEREO : mod player frequency: %d\n", get_mixer_frequency());
     }
-    debug_printf("init mod player succeeded\n");
+    debugmsg("init mod player succeeded\n");
     mod_play_song(song, speed1);
     size1 = 0;
     size1 += mod_get_snd_buffer_size();
     buf1 = mod_get_buffer_ptr();
     if (mod_stereo)
         size1 = twice = size1 * 2;
-    debug_printf("Play BUffer size = %d\n", size1);
+    debugmsg("Play BUffer size = %d\n", size1);
     register_mod(buf1, size1, 64, mod_stereo);
     mod_poll_song(1);
     return 0;

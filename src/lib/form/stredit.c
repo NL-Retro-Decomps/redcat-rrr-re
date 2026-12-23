@@ -107,7 +107,7 @@ void __pascal G_FILL_GAP(int x, int y, int n, int c)
     gcy = y;
     while (--n != -1) {
         if (ascii_set[c])
-            blt_char(screen_buf, ascii_set[c], gcx * xvga_ascii_xsize, top, xvga_ascii_xsize, xvga_ascii_ysize);
+            blt_char(xvga_screen, ascii_set[c], gcx * xvga_ascii_xsize, top, xvga_ascii_xsize, xvga_ascii_ysize);
         gcx++;
     }
 }

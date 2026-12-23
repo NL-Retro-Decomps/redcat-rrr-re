@@ -182,7 +182,7 @@ extern struct anim *xvga_anims;
 extern struct frame *xvga_mem_images;
 extern short max_mem_image_ptr;
 extern unsigned char *xvga_screen;
-extern unsigned char *screen_buf;
+extern unsigned char *xvga_screen;
 extern short scr_x_size;
 extern short scr_y_size;
 extern int xvga_my, xvga_mx;

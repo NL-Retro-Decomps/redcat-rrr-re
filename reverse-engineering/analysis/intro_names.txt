@@ -22,7 +22,7 @@
 0x10e3c fwrite
 0x10ffc check_arg_strs
 0x11194 DO_USER_EXIT
-0x111e3 rc_error
+0x111e3 fatal_exit           # [was rc_error until 2026-12-23]
 0x112f5 set_dsp_vars
 0x1156c set_play_mode
 0x11a50 track_busyp

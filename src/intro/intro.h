@@ -11,7 +11,7 @@ extern char *xvga_screen;               /* 0x5a3d4, rctools.c */
 extern short scr_x_size;                /* 0x5a3de */
 extern short scr_y_size;                /* 0x5a3e2 */
 short check_arg_strs(char *s, short argc, char **argv);
-void rc_error(char *fmt, ...);
+void fatal_exit(char *fmt, ...);
 void debugmsg(char *fmt, ...);
 void __pascal DO_USER_EXIT(int code);
 int  track_busyp(int track);

@@ -185,7 +185,7 @@ fm_s *alloc_cl(char *title, field_s *fields, button_s *buttons)
     fm->wn->w = w;
     fm->wn->h = h;
     if (buttons) {
-        d = (screen_w - buttons[nb - 1].y2) / 2;
+        d = (scr_x_size - buttons[nb - 1].y2) / 2;
         for (j = 0; j < nb; j++) {
             buttons[j].y1 = buttons[j].y1 + d;
             buttons[j].y2 = buttons[j].y2 + d;

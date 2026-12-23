@@ -240,7 +240,7 @@ fm_s *alloc_fm(char *title, field_s *fields, button_s *buttons)
     fm->wn->w = w;
     fm->wn->h = h;
     if (buttons) {
-        d = ((b = buttons[nb - 1].y2, c = b, b = c, a = screen_w) - b) / 2;
+        d = ((b = buttons[nb - 1].y2, c = b, b = c, a = scr_x_size) - b) / 2;
         for (j = 0; j < nb; j++) {
             buttons[j].y1 = buttons[j].y1 + d;
             buttons[j].y2 = buttons[j].y2 + d;
@@ -382,9 +382,9 @@ void __pascal SET_FIELD_IMAGE(field_s *f, int active)
     c = xvga_anims[f->anim].n - 1;
     n = s[n].frame;
     last = s[c].frame;
-    blt_char(screen_buf, xvga_mem_images[n].img, f->x, f->y, xvga_mem_images[n].w, xvga_mem_images[n].h);
+    blt_char(xvga_screen, xvga_mem_images[n].img, f->x, f->y, xvga_mem_images[n].w, xvga_mem_images[n].h);
     if (active)
-        blt_char(screen_buf, xvga_mem_images[last].img, f->x, f->y, xvga_mem_images[last].w, xvga_mem_images[last].h);
+        blt_char(xvga_screen, xvga_mem_images[last].img, f->x, f->y, xvga_mem_images[last].w, xvga_mem_images[last].h);
 }
 
 /* 0x2174d */

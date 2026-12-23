@@ -3,14 +3,14 @@
    `xor eax,eax; add esp,0xc; pop x6; ret`) - 2030 of 2037 bytes becomes 2036 of 2037. Whether the
    three normal ticks really are three objects is open (their game epilogues differ anyway, so
    non-sharing alone proves nothing - see the note in src/bull.c). Module name is a placeholder: no
-   rc_error or debug_printf call, so no string block. */
+   fatal_exit or debugmsg call, so no string block. */
 
 #include "rrr.h"
 
 /* ---- 0x130f8 -------------------------------------------------------------------------------- */
 
 /* Snitch driving normally. Roughly three fifths of this is muis_crash_tick 0x1a42a below - the
-   waypoint/ai_unstick/get_obj_2_pos_direction block, the v56018-v5602c tick state, the f24/want pair,
+   waypoint/ai_unstick/get_obj_2_pos_direction block, the muis_drives-muis_may_act tick state, the f24/want pair,
    the throttle/brake/turn handling and the z/friction tail - and the rest is what only the living
    have: the damage and fuel test at the head that sets crash4 and hands the racer over to the crash
    tick, the drive sound (play_fx 7 with the distance to RedCat as its volume), puffs whose kind is
@@ -41,10 +41,10 @@ int muis_tick(short n)
     unsigned want;
 
     bodies[n].f1c = 0;
-    sprites[objects[n].sprite].mode = 1;
+    xvga_sprites[xvga_objects[n].sprite].mode = 1;
     go = 0;
     m = 0x1f;
-    if (objects[n].period == -1)
+    if (xvga_objects[n].period == -1)
         return 0;
     if (stats[bodies[n].stats].damage < 0) {
         crash4 = 1;
@@ -71,25 +71,25 @@ int muis_tick(short n)
                         turn_tbl[h][stats[bodies[n].stats].heading];
             }
             if (!finished4)
-                v56018 = 1;
+                muis_drives = 1;
             else
-                v56018 = 0;
+                muis_drives = 0;
         }
     }
-    if (v56018 || v5601c)
-        v56028 = 1;
+    if (muis_drives || muis_brakes)
+        muis_no_limiter = 1;
     if (!finished4 && !wait4) {
         f = stats[bodies[n].stats].f24;
         switch (f) {
         case 0:
-            if (v5602c && stats[bodies[n].stats].boosts
+            if (muis_may_act && stats[bodies[n].stats].boosts
                     && bodies[n].speed < 0x1a0000) {
                 go = 1;
                 want = 3;
             }
             break;
         case 3:
-            if (!v5602c || bodies[n].speed < 0x1a0000) {
+            if (!muis_may_act || bodies[n].speed < 0x1a0000) {
                 go = 1;
                 want = 0;
             }
@@ -110,36 +110,36 @@ int muis_tick(short n)
         } else {
             f = stats[bodies[n].stats].f24;
             if (f <= 0) {
-                if (v56018) {
+                if (muis_drives) {
                     if (bodies[n].speed < stats[bodies[n].stats].top_speed) {
                         if (bodies[n].speed < 0x20000) {
                             int dx = abs((bodies[n].x >> 16) - (bodies[0].x >> 16));
 
                             play_fx(7, dx + abs((bodies[n].y >> 16) - (bodies[0].y >> 16)));
                         }
-                        v71ddc++;
+                        muis_puff_count++;
                         bodies[n].speed += d;
-                        if (v71ddc > 3) {
+                        if (muis_puff_count > 3) {
                             spawn_puffs(1, 4, stats[bodies[n].stats].damage);
-                            v71ddc = 0;
+                            muis_puff_count = 0;
                         }
                     }
-                    if (v5601c) {
+                    if (muis_brakes) {
                         if (bodies[n].speed > -0x40000)
                             bodies[n].speed -= d;
                     }
                 }
-                if (v56024)
+                if (muis_turns_left)
                     stats[bodies[n].stats].heading =
                         (stats[bodies[n].stats].heading + 1) & m;
-                if (v56020)
+                if (muis_turns_right)
                     stats[bodies[n].stats].heading =
                         (stats[bodies[n].stats].heading + m) & m;
             }
         }
     } else if (wait4)
         ai_waypoint_action(n, waypoint_index4 - 1);
-    if (!v56028 || bodies[n].speed > stats[bodies[n].stats].top_speed) {
+    if (!muis_no_limiter || bodies[n].speed > stats[bodies[n].stats].top_speed) {
         bodies[n].speed = fixmul(bodies[n].speed, 0xf851);
         if (bodies[n].speed < 0x3333)
             bodies[n].speed = 0;
@@ -187,13 +187,13 @@ int muis_tick(short n)
             h = 0x60;
     } else
         h = 0;
-    objects[n].frame = stats[bodies[n].stats].heading + h;
-    k = animset[objects[n].anim].steps[objects[n].frame].frame;
+    xvga_objects[n].frame = stats[bodies[n].stats].heading + h;
+    k = xvga_anims[xvga_objects[n].anim].steps[xvga_objects[n].frame].frame;
     { short c_ = k; k = c_; }
-    objects[n].x = (short)(bodies[n].x >> 16) - frames[k].f8 - 16;
+    xvga_objects[n].x = (short)(bodies[n].x >> 16) - xvga_mem_images[k].f8 - 16;
     {
         int ty = bodies[n].y >> 16, c_;
-        objects[n].y = (short)(ty - (y = bodies[n].z >> 16, c_ = y, y = c_)) - frames[k].fa;
+        xvga_objects[n].y = (short)(ty - (y = bodies[n].z >> 16, c_ = y, y = c_)) - xvga_mem_images[k].fa;
     }
     return 0;
 }

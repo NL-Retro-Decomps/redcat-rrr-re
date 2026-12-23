@@ -66,7 +66,7 @@ typedef struct song {
 
 extern long error;            /* 0x84ec8, REKEN's tracker.c _error */
 extern void debugmsg(const char *fmt, ...);   /* 0x1f063, WINLIB rctools.c */
-extern void rc_error(const char *fmt, ...);   /* 0x1be78 */
+extern void fatal_exit(const char *fmt, ...);   /* 0x1be78 */
 extern int  find_note(int pitch);             /* 0x35460, notes.c */
 
 /* One byte, with the error flag set on EOF (0x3b995 `mov dword [error],1`). The `push edx`/`pop edx`
@@ -323,7 +323,7 @@ static short check_signature(FILE *f)
    the pattern buffer is maxpat * 3 * 0x200 bytes (0x3bf2d `shl eax,2`, 0x3bf30 `sub eax,ebx`, 0x3bf32
    `shl eax,9`) with maxpat `movsx`ed from info+2; the pattern loop counts patterns in EBX and steps an
    EVENT POINTER (0x3bf62 `add edi,0x600` = 0x100 * 6), so `info.pattern` is an `event *` and one
-   pattern is 256 events. The error path closes the file, releases the song and calls rc_error with the
+   pattern is 256 events. The error path closes the file, releases the song and calls fatal_exit with the
    name (0x3bfc4 `push dword [esp+0x34]`, the parameter saved at 0x3be61 `push eax`); 0x3bfce pushes the
    block but EAX is reloaded from [esp+0x30] by the call at 0x3bfd1, so the block argument is dead code
    in the game. */
@@ -383,6 +383,6 @@ bad:
     fclose(f);
     release_song(s);
 #line 364 "read.c"
-    rc_error(" %s(%d) : errors while reading song %s\n", "read.c", __LINE__, name);
+    fatal_exit(" %s(%d) : errors while reading song %s\n", "read.c", __LINE__, name);
     return 0;
 }

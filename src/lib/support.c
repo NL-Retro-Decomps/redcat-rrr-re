@@ -33,7 +33,7 @@ static short  lowmemselect[256];/* 0x848f4, read through movsx (0x2a853) so sign
 extern void *__cdecl AllocLowMem(unsigned long size, short *sel);   /* 0x2a8a4 */
 extern void  __cdecl FreeLowMem(int sel);                           /* 0x2a8db */
 
-extern void debug_printf(char *fmt, ...);   /* 0x1f063, WINLIB rctools.c (debugmsg in REKEN) */
+extern void debugmsg(char *fmt, ...);   /* 0x1f063, WINLIB rctools.c (debugmsg in REKEN) */
 
 void *realalloc(unsigned long size);        /* below, 0x2a78b: floadlow needs it first */
 
@@ -121,10 +121,10 @@ int setvbuffersize(FILE *fp, int size)
     if (vbuffer_allowedp) {
         char *buf = realalloc(size);
         if (!buf) {
-            debug_printf("failed to alloc size %d\n", size);
+            debugmsg("failed to alloc size %d\n", size);
             return 2000;
         }
-        debug_printf("setting vbuffer to size %d\n", size);
+        debugmsg("setting vbuffer to size %d\n", size);
         setvbuf(fp, buf, _IOFBF, size);
     }
     return 0;

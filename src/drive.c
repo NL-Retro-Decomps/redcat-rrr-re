@@ -41,16 +41,16 @@ int player_tick(short n)
     key_back = 0;
     key_right = 0;
     key_left = 0;
-    v55fe0 = 0;
-    v55fe4 = 0;
+    player_drives = 0;
+    rocket_key = 0;
     bodies[n].f1c = 0;
-    v55fe8 = 0;
-    sprites[objects[n].sprite].mode = 1;
+    boost_key = 0;
+    xvga_sprites[xvga_objects[n].sprite].mode = 1;
     m = 0x1f;
     h = 1;
     vv = 1;
     go = 0;
-    if (objects[n].period == -1)
+    if (xvga_objects[n].period == -1)
         return 0;
     if (stats[bodies[n].stats].damage < 0) {
         crash0 = 1;
@@ -62,15 +62,15 @@ int player_tick(short n)
     }
     d = fixdiv(0x1e0000, stats[bodies[n].stats].mass);
     if (lights_done) {
-        key_forward = key_pressed(keymap[5]);
-        key_back = key_pressed(keymap[4]);
-        key_right = key_pressed(keymap[6]);
-        key_left = key_pressed(keymap[3]);
-        v55fe8 = key_pressed(keymap[1]);
-        v55fe4 = key_pressed(keymap[0]);
+        key_forward = KEYISPRESSED(keymap[5]);
+        key_back = KEYISPRESSED(keymap[4]);
+        key_right = KEYISPRESSED(keymap[6]);
+        key_left = KEYISPRESSED(keymap[3]);
+        boost_key = KEYISPRESSED(keymap[1]);
+        rocket_key = KEYISPRESSED(keymap[0]);
     }
     if (key_forward || key_back || key_left || key_right)
-        v55fe0 = 1;
+        player_drives = 1;
     if (abs((bodies[0].x >> 16) - (waypoint0[waypoint_index0].x >> 16))
             + abs((bodies[0].y >> 16) - (waypoint0[waypoint_index0].y >> 16)) < 0x78) {
         if (!finished0 && waypoint_count0 - 1 > waypoint_index0)
@@ -90,9 +90,9 @@ int player_tick(short n)
     } else if (!finished0) {
         f = stats[bodies[n].stats].f24;
         if (f <= 0) {
-            if (v55fe4) {
-                if (!v55fc8) {
-                    v55fc8 = 1;
+            if (rocket_key) {
+                if (!rocket_fired) {
+                    rocket_fired = 1;
                     if (stats[bodies[n].stats].rockets) {
                         fire_rocket(n);
                         stats[bodies[n].stats].rockets--;
@@ -100,11 +100,11 @@ int player_tick(short n)
                     }
                 }
             } else
-                v55fc8 = 0;
-            if (v55fe8) {
-                if (!v55fcc) {
+                rocket_fired = 0;
+            if (boost_key) {
+                if (!boost_used) {
                     if (bodies[n].z < 0x280000) {
-                        v55fcc = 1;
+                        boost_used = 1;
                         if (stats[bodies[n].stats].boosts) {
                             bodies[n].speed += d << 4;
                             bodies[n].vz += d << 6;
@@ -114,8 +114,8 @@ int player_tick(short n)
                     }
                 }
             } else
-                v55fcc = 0;
-            if (v55fe0) {
+                boost_used = 0;
+            if (player_drives) {
                 if (bodies[n].speed <= stats[bodies[n].stats].top_speed) {
                     if (bodies[n].speed < 0x3333)
                         play_fx(15, 0);
@@ -148,7 +148,7 @@ int player_tick(short n)
                 h = h & m;
                 stats[bodies[n].stats].heading = h;
             }
-            if (!v55fe0 || bodies[n].speed > stats[bodies[n].stats].top_speed) {
+            if (!player_drives || bodies[n].speed > stats[bodies[n].stats].top_speed) {
                 bodies[n].speed = fixmul(bodies[n].speed, 0xf851);
                 if (bodies[n].speed < 0x3333)
                     bodies[n].speed = 0;
@@ -183,23 +183,23 @@ int player_tick(short n)
     bodies[n].x += bodies[n].vx;
     bodies[n].y += bodies[n].vy;
     if (racer_contact(n, 4)) {
-        if (!v55fc4) {
+        if (!player_bounced) {
             racer_bounce(n, 4);
             play_fx(13, (short)(abs(bodies[n].speed) >> 16) * 10);
             if (rand() % 100 >= 10)
                 play_fx(4, 0);
-            v55fc4 = 1;
+            player_bounced = 1;
         }
     } else if (racer_contact(n, 2)) {
-        if (!v55fc4) {
+        if (!player_bounced) {
             racer_bounce(n, 2);
             play_fx(13, (short)(tmp1 = abs(bodies[n].speed) >> 16) * 10);
             if (rand() % 100 >= 20)
                 play_fx(4, 0);
-            v55fc4 = 1;
+            player_bounced = 1;
         }
     } else
-        v55fc4 = 0;
+        player_bounced = 0;
     cell_checks(n);
     if (bodies[n].x > 0x18e00000)
         bodies[n].x = 0x18e00000;
@@ -221,19 +221,19 @@ int player_tick(short n)
             hz = 0x60;
     } else
         hz = 0;
-    objects[n].frame = stats[bodies[n].stats].heading + hz;
+    xvga_objects[n].frame = stats[bodies[n].stats].heading + hz;
     {
-        int an = objects[n].anim;
-        struct animset *set = animset;
-        int fr = objects[n].frame;
+        int an = xvga_objects[n].anim;
+        struct animset *set = xvga_anims;
+        int fr = xvga_objects[n].frame;
         struct animstep *steps = set[an].steps;
         k = steps[fr].frame;
     }
-    objects[n].x = (short)(bodies[n].x >> 16) - frames[k].f8 - 16;
+    xvga_objects[n].x = (short)(bodies[n].x >> 16) - xvga_mem_images[k].f8 - 16;
     {
         int dy, c_;
-        objects[n].y = (short)(dy = (bodies[n].y >> 16) - (bodies[n].z >> 16), c_ = dy, dy = c_)
-                       - frames[k].fa;
+        xvga_objects[n].y = (short)(dy = (bodies[n].y >> 16) - (bodies[n].z >> 16), c_ = dy, dy = c_)
+                       - xvga_mem_images[k].fa;
     }
     return 0;
 }

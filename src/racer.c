@@ -55,9 +55,9 @@ int racer_contact(int a, int b)
 
 int on_screen(int x, int y)
 {
-    if (x < 40 || x >= screen_w - 40)
+    if (x < 40 || x >= scr_x_size - 40)
         return 0;
-    if (y < 40 || y >= screen_h - 40)
+    if (y < 40 || y >= scr_y_size - 40)
         return 0;
     return 1;
 }
@@ -119,7 +119,7 @@ int hit_test(int a, int b, int size)
     yl = bodies[a].y - x;
     yh = bodies[a].y + x;
     h = stats[bodies[b].stats].heading;
-    if (objects[a].period == -1 || objects[b].period == -1)
+    if (xvga_objects[a].period == -1 || xvga_objects[b].period == -1)
         return 0;
     fx = fixmul(0x1e0000, cos_tbl[h]);
     fy = fixmul(0x1e0000, sin_tbl[h]);

@@ -1,6 +1,6 @@
 /* crashbull.c: bull_crash_tick 0x19c8c, Brutus' wreck driving. Its own object because the game
    gives each crash tick its own epilogue (see the note in src/tick.c). Module name is a
-   placeholder: no rc_error or debug_printf call, so no string block and no __FILE__ to read it
+   placeholder: no fatal_exit or debugmsg call, so no string block and no __FILE__ to read it
    from. */
 
 #include "rrr.h"
@@ -18,7 +18,7 @@
    the same. What took it from 128 to 42 (2026-11-26, .work/probe/bcx), each behaviour-neutral:
    `go = 0;` first, so the game's `xor ebp, ebp` holds go in EBP and serves the f1c store (the
    other crash ticks keep it third); the racer_contact test with its true arm first (the game's
-   `je` to `v55ff4 = 0`); both tail coordinates `(short)` (the game's `sar; movsx`); the f24
+   `je` to `bull_bounced = 0`); both tail coordinates `(short)` (the game's `sar; movsx`); the f24
    field tested directly in the `go == 0` arm, `waypoint_index2 < waypoint_count2 - 1`,
    `-0x140000 < bodies[n].vz`, and one declaration per line in this order. Short x alone costs
    60+ rows: it pays only with the other spellings and a fresh declaration sweep. Left: the
@@ -49,7 +49,7 @@
    choice - moving the assignment past the `period == -1` return costs 126 rows, into the
    `!finished2 && !wait2` block 103, and inlining `fixdiv(0x1e0000, ...)` at its three uses 130 - and
    merging `want` into `f` costs 92, `m` into its uses 104, reversing the tail declarations 37 and
-   caching v71918 in a local 174, while `int want`, `int f`, the merged else guard and the De Morgan
+   caching bull_puff_count in a local 174, while `int want`, `int f`, the merged else guard and the De Morgan
    speed guard print byte-identical code. Same tie class as open question 36 (WCC's allocator, not its scheduler).
    src/nearmiss.txt. */
 int bull_crash_tick(short n)
@@ -65,9 +65,9 @@ int bull_crash_tick(short n)
 
     go = 0;
     bodies[n].f1c = 0;
-    sprites[objects[n].sprite].mode = 1;
+    xvga_sprites[xvga_objects[n].sprite].mode = 1;
     m = 0x1f;
-    if (objects[n].period == -1)
+    if (xvga_objects[n].period == -1)
         return 0;
     d = fixdiv(0x1e0000, stats[bodies[n].stats].mass);
     if (lights_done) {
@@ -87,27 +87,27 @@ int bull_crash_tick(short n)
                         turn_tbl[h][stats[bodies[n].stats].heading];
             }
             if (!finished2)
-                v55ff8 = 1;
+                bull_drives = 1;
             else {
-                v55ff8 = 0;
-                objects[n].frame = 2;
+                bull_drives = 0;
+                xvga_objects[n].frame = 2;
             }
         }
     }
-    if (v55ff8 || v55ffc)
-        v56008 = 1;
+    if (bull_drives || bull_brakes)
+        bull_no_limiter = 1;
     if (!finished2 && !wait2) {
         f = stats[bodies[n].stats].f24;
         switch (f) {
         case 0:
-            if (v5600c && stats[bodies[n].stats].boosts
+            if (bull_may_act && stats[bodies[n].stats].boosts
                     && bodies[n].speed < 0x190000) {
                 go = 1;
                 want = 3;
             }
             break;
         case 3:
-            if (!v5600c || bodies[n].speed < 0x190000) {
+            if (!bull_may_act || bodies[n].speed < 0x190000) {
                 go = 1;
                 want = 0;
             }
@@ -127,23 +127,23 @@ int bull_crash_tick(short n)
         } else {
             switch (stats[bodies[n].stats].f24) {
             case 0:
-                if (v55ff8) {
+                if (bull_drives) {
                     if (bodies[n].speed < stats[bodies[n].stats].top_speed) {
-                        v71918++;
+                        bull_puff_count++;
                         bodies[n].speed += d;
-                        if (v71918 > 3) {
+                        if (bull_puff_count > 3) {
                             spawn_puffs(1, 2, 100);
-                            v71918 = 0;
+                            bull_puff_count = 0;
                         }
                     }
-                    if (v55ffc) {
+                    if (bull_brakes) {
                         if (bodies[n].speed > -0x40000)
                             bodies[n].speed -= d;
                     }
                 }
-                if (v56004)
+                if (bull_turns_left)
                     stats[bodies[n].stats].heading = (stats[bodies[n].stats].heading + 1) & m;
-                if (v56000)
+                if (bull_turns_right)
                     stats[bodies[n].stats].heading = (stats[bodies[n].stats].heading + m) & m;
                 break;
             case 3:
@@ -152,7 +152,7 @@ int bull_crash_tick(short n)
         }
     } else if (wait2)
         ai_waypoint_action(n, waypoint_index2 - 1);
-    if (!v56008 || bodies[n].speed > stats[bodies[n].stats].top_speed) {
+    if (!bull_no_limiter || bodies[n].speed > stats[bodies[n].stats].top_speed) {
         bodies[n].speed = fixmul(bodies[n].speed, 0xf851);
         if (bodies[n].speed < 0x3333)
             bodies[n].speed = 0;
@@ -164,7 +164,7 @@ int bull_crash_tick(short n)
         bodies[n].vx = 0;
         bodies[n].vy = 0;
         bodies[n].speed = 0;
-        objects[n].frame = 2;
+        xvga_objects[n].frame = 2;
     }
     bodies[n].z += bodies[n].vz;
     if (-0x140000 < bodies[n].vz)
@@ -184,12 +184,12 @@ int bull_crash_tick(short n)
     bodies[n].x += bodies[n].vx;
     bodies[n].y += bodies[n].vy;
     if (racer_contact(n, 4)) {
-        if (!v55ff4) {
+        if (!bull_bounced) {
             racer_bounce(n, 4);
-            v55ff4 = 1;
+            bull_bounced = 1;
         }
     } else
-        v55ff4 = 0;
+        bull_bounced = 0;
     cell_checks(n);
     if (bodies[n].x > 0x18e00000)
         bodies[n].x = 0x18e00000;
@@ -199,9 +199,9 @@ int bull_crash_tick(short n)
         bodies[n].y = 0x1f180000;
     else if (bodies[n].y < 0)
         bodies[n].y = 0;
-    objects[n].anim = (stats[bodies[n].stats].heading >> 1) + 0x36;
-    k = animset[objects[n].anim].steps[objects[n].frame].frame;
-    objects[n].x = (short)(bodies[n].x >> 16) - frames[k].f8 - 16;
-    objects[n].y = (short)((bodies[n].y >> 16) - (bodies[n].z >> 16)) - frames[k].fa;
+    xvga_objects[n].anim = (stats[bodies[n].stats].heading >> 1) + 0x36;
+    k = xvga_anims[xvga_objects[n].anim].steps[xvga_objects[n].frame].frame;
+    xvga_objects[n].x = (short)(bodies[n].x >> 16) - xvga_mem_images[k].f8 - 16;
+    xvga_objects[n].y = (short)((bodies[n].y >> 16) - (bodies[n].z >> 16)) - xvga_mem_images[k].fa;
     return 0;
 }

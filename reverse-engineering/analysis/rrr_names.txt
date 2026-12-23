@@ -6,18 +6,12 @@
 0x1ae44 get_current_track      # CONFIRMED: table 0x57b8c[group][stage] - 1 [renamed from stage_map_index 2026-12-05: STRONGLY SUPPORTED by similarity, REKEN infio.c get_current_track, same instruction sequence, 35 B both; tools/simnames.py, analysis/rrr_simnames.txt]
 0x1ae67 last_track        # CONFIRMED: scans the 0x57b8c row from the stage itself for a race, 1 if it reaches column 4: in effect stage == 4 [renamed from stage_is_last 2026-12-05: STRONGLY SUPPORTED by similarity, REKEN infio.c last_track, same instruction sequence, 62 B both; tools/simnames.py, analysis/rrr_simnames.txt]
 0x1bb27 fopen                # CONFIRMED: CLIB3R.LIB 10.5 module fopen found byte for byte (libnames.py)
-0x1be78 rc_error             # STRONGLY SUPPORTED: every '%s(%d) : ...' failure goes here
 0x1c0d1 fread                # CONFIRMED: CLIB3R.LIB 10.5 module fread found byte for byte (libnames.py)
-0x1f063 debug_printf         # LIKELY: progress messages ('Map and images loaded ok.\n')
 0x1fa1b tile_to_xvga         # LIKELY: (src, dst, w=32, h=40) per tileset tile
-0x1fad6 load_xvga_map_images # CONFIRMED: named in its own error string (rctools.c line 0x2f7)
-0x1fc4c load_map             # STRONGLY SUPPORTED: 'Kaart bestand kon niet geopend worden.' (rctools.c)
 0x22c71 xvga_src_fopen       # STRONGLY SUPPORTED: named in load_xvga_map_images' error string
 0x22e32 xvga_src_fclose      # LIKELY: fileio.c, logs 'closing copying..'; not clib fclose, which is 0x1c2ac (libmatch) [renamed from fileio_close 2026-12-05: CONFIRMED by topo debug info D:\doslib\fileio.c, 71 bytes byte-identical (tools/modmatch.py)]
 0x2325c rand                 # CONFIRMED: CLIB3R.LIB 10.5 module rand found byte for byte; result % 22 picks a random map
 0x111e8 main                 # CONFIRMED: called by the C start-up (0x32d13) with argc, argv; calls init_game, then the frame loop until Esc/S; returns 0x2b
-0x26a9e key_pressed          # CONFIRMED: (scancode on stack, ret 4) -> key state array 0x804c0
-0x26beb delay_ms             # LIKELY: start lights wait 0x5dc/1000/500 between lamps
 0x138ed camera_follow        # CONFIRMED: scroll [0x7f984],[0x7f980] eases 1/16 toward racer + 128 px lead
 0x11526 MB_EXTRA_FAST_SCREEN_UPDATE            # LIKELY: args scroll_y%40, scroll_x%32 (sub-tile offsets) [renamed from draw_view 2026-12-05: STRONGLY SUPPORTED by similarity, topo new2io.c MB_EXTRA_FAST_SCREEN_UPDATE, sequence 0.82, same strings, 1030 vs 1081 B, same module; tools/simnames.py, analysis/rrr_simnames.txt]
 0x11b0e determine_object_order      # STRONGLY SUPPORTED: order.c 'illegal add to order', 0x132 objects [renamed from sort_draw_order 2026-12-05: STRONGLY SUPPORTED by similarity, topo order.c determine_object_order, sequence 0.94, same strings; tools/simnames.py, analysis/rrr_simnames.txt]
@@ -87,18 +81,13 @@
 0x103d1 play_fx              # CONFIRMED: first free of tracks 1..3, vol from 1500/distance (unused by the mixer)
 0x1043a install_sound_manager           # CONFIRMED: /NOSOUND /NS, BLASTER, 4 tracks, 34 samples at 11025 Hz, /VMIN.. /VMAX [renamed from sound_init 2026-12-05: STRONGLY SUPPORTED by similarity, topo main.c install_sound_manager, sequence 0.98, same strings, 782 vs 794 B; tools/simnames.py, analysis/rrr_simnames.txt]
 0x17faa explode_objects      # CONFIRMED: (count, at): explosions at an object, explo_m.wav each
-0x1cd3f mix_track_free       # CONFIRMED: irq7.c track table 0x7f16c (0x12 bytes) +0 free flag
 0x1cd62 mix_add_track        # CONFIRMED: data, size, vol (+0xe), stereo flag (+0xf)
-0x1ce02 mix_stop_track       # CONFIRMED
 0x1db94 mix_irq              # STRONGLY SUPPORTED: Sound Blaster IRQ mixer: sum of tracks / tracks
 0x1ec03 sndbuf_play          # CONFIRMED: sndbuf.c: loads the sample if not cached, then mix_add_track
 # globals
 0x57b8c stage_table          # CONFIRMED: int [world][5]; stage_map_index, stage_is_last
-0x5fec0 sprites              # LIKELY: pointer to 16-byte sprite slots ([0x5fec0]+8 sprite mode, discoveries)
-0x600c8 num_objects          # LIKELY: short, clear_objects' loop bound over the object slots
 0x6cbf0 bodies               # CONFIRMED: 40-byte movement records per object (discoveries)
 0x75178 rrrio                # CONFIRMED: RRRIO.INF block, 0x228 bytes (file-formats.md)
-0x804b8 objects              # CONFIRMED: pointer to the 16-byte object slots (objects_tick)
 0x57a5c free_objects         # STRONGLY SUPPORTED: alloc_object takes one (when non-zero), free_object gives one back
 0x261a9 hide_object          # SPECULATIVE: rcobj.c library; free_object calls it with the slot number before freeing it [renamed from fn_261a9 2026-12-05: CONFIRMED by RKLEUR debug info C:\PROTMOD\WINLIB\mgl2\fg2\rcobj.c, 374 bytes byte-identical (tools/modmatch.py)]
 # Watcom C/math library 10.5 (reverse-engineering/tools/wc/libnames.py; aliases share an address)
@@ -319,7 +308,7 @@
 0x3d472 fputs                # CONFIRMED: CLIB3R.LIB module fputs (123 bytes) found byte for byte here
 # sndman.c (start of the game's C)
 0x10010 make_filename        # CONFIRMED (code): sprintf(strbuf, "%s", s), returns strbuf. Never called: no call/jmp and no pointer to it in either object (name from the body) [renamed from copy_to_strbuf 2026-12-05: CONFIRMED by RKLEUR debug info C:\WORK\BOEK\PROG\main.c, 25 bytes byte-identical (tools/modmatch.py)]
-0x10029 open_file            # CONFIRMED (code): return fopen(name, mode) (a jmp). Never called: no call/jmp and no pointer to it in either object (name from the body)
+0x10029 cd_fopen             # CONFIRMED (code): return fopen(name, mode) (a jmp). Never called: no call/jmp and no pointer to it in either object (name from the body) [was open_file until 2026-12-23]
 0x1002e cd_dir_exists        # LIKELY: _dos_findfirst("d:\\MOVIE", _A_SUBDIR) == 0. Only caller: movie_dir_make, which is never called [renamed from movie_dir_exists 2026-12-05: CONFIRMED by RKLEUR debug info C:\WORK\BOEK\PROG\main.c, 36 bytes byte-identical (tools/modmatch.py)]
 0x10052 cd_dir_create        # LIKELY: mkdir("d:\\MOVIE"), else "Couldn't create directory %s". Never called: no call/jmp and no pointer to it in either object [renamed from movie_dir_make 2026-12-05: CONFIRMED by RKLEUR debug info C:\WORK\BOEK\PROG\main.c, 38 bytes byte-identical (tools/modmatch.py)]
 0x10078 search_sound_string           # LIKELY: index of a .wav name in wav_names (stricmp) -> wav_handles[i], else -1 [renamed from wav_lookup 2026-12-05: STRONGLY SUPPORTED by similarity, REKEN/topo main.c search_sound_string, same instruction sequence, 54 B both; tools/simnames.py, analysis/rrr_simnames.txt]
@@ -328,59 +317,54 @@
 0x10134 get_env_dma          # CONFIRMED (code): index of "D0","D1","D3" in BLASTER, else -1 [renamed from blaster_dma 2026-12-05: CONFIRMED by RKLEUR debug info C:\WORK\BOEK\PROG\main.c, 67 bytes byte-identical (tools/modmatch.py)]
 0x10177 load_sb_data         # LIKELY: reads seven shorts from a file (1000 when it cannot open it) [renamed from snd_cfg_load 2026-12-05: STRONGLY SUPPORTED by similarity, REKEN/topo main.c load_sb_data, same instructions (save_sb_data has the same bytes; load is first in REKEN and topo); tools/simnames.py, analysis/rrr_simnames.txt]
 0x1023d save_sb_data         # LIKELY: writes the same seven shorts ("wb+") [renamed from snd_cfg_save 2026-12-05: STRONGLY SUPPORTED by similarity, REKEN/topo main.c save_sb_data, same instructions and strings, second of the pair; tools/simnames.py, analysis/rrr_simnames.txt]
-0x55e58 wav_names            # CONFIRMED: 34 char* to .wav names (shot.wav .. tropical.wav)
-0x55ef5 blaster_ports        # CONFIRMED: 6 char*, "A210".."A260"
-0x55f1f blaster_irqs         # CONFIRMED: 5 char*, "I2".."I10"
-0x55f39 blaster_dmas         # CONFIRMED: 3 char*, "D0","D1","D3"
-0x55f45 snd_cfg_b            # LIKELY: short, 2nd of snd_cfg_load's seven
-0x55f47 snd_cfg_c            # LIKELY: short, 3rd
-0x55f49 snd_cfg_d            # LIKELY: short, 4th
-0x6c980 wav_handles          # LIKELY: 34 ints next to wav_names, returned by wav_lookup
-0x6ca08 strbuf               # CONFIRMED (code): copy_to_strbuf's sprintf buffer
-0x6fc60 snd_cfg_f            # LIKELY: short, 6th
-0x6fc62 snd_cfg_e            # LIKELY: short, 5th
-0x6fc64 snd_cfg_g            # LIKELY: short, 7th
-0x6fc66 snd_cfg_a            # LIKELY: short, 1st
-0x55e3a movie_dir            # CONFIRMED: char[] "d:\\MOVIE" in _DATA (movie_dir_exists, movie_dir_make)
+0x55e58 snd_filenames        # CONFIRMED: 34 char* to .wav names (shot.wav .. tropical.wav) [was wav_names until 2026-12-23]
+0x55ef5 env_add_strs         # CONFIRMED: 6 char*, "A210".."A260" [was blaster_ports until 2026-12-23]
+0x55f1f env_irq_strs         # CONFIRMED: 5 char*, "I2".."I10" [was blaster_irqs until 2026-12-23]
+0x55f39 env_dma_strs         # CONFIRMED: 3 char*, "D0","D1","D3" [was blaster_dmas until 2026-12-23]
+0x55f45 rwm_sbp              # LIKELY: short, 2nd of snd_cfg_load's seven [was snd_cfg_b until 2026-12-23]
+0x55f47 rwm_irq              # LIKELY: short, 3rd [was snd_cfg_c until 2026-12-23]
+0x55f49 rwm_dma              # LIKELY: short, 4th [was snd_cfg_d until 2026-12-23]
+0x6c980 snd_fx2              # LIKELY: 34 ints next to wav_names, returned by wav_lookup [was wav_handles until 2026-12-23]
+0x6ca08 newfilename          # CONFIRMED (code): copy_to_strbuf's sprintf buffer [was strbuf until 2026-12-23]
+0x6fc60 rwm_volume2          # LIKELY: short, 6th [was snd_cfg_f until 2026-12-23]
+0x6fc62 rwm_volume1          # LIKELY: short, 5th [was snd_cfg_e until 2026-12-23]
+0x6fc64 rwm_volume_setp      # LIKELY: short, 7th [was snd_cfg_g until 2026-12-23]
+0x6fc66 rwm_geluid           # LIKELY: short, 1st [was snd_cfg_a until 2026-12-23]
+0x55e3a CD_DIRECTORY         # CONFIRMED: char[] "d:\\MOVIE" in _DATA (movie_dir_exists, movie_dir_make) [was movie_dir until 2026-12-23]
 0x10303 check_track       # CONFIRMED (code): sndman.c line 157 'track out of bounds'; frees a track unless mix_track_free fails [renamed from snd_track_free 2026-12-05: STRONGLY SUPPORTED by similarity, REKEN/topo main.c check_track, same instruction sequence and strings, 77 B both; tools/simnames.py, analysis/rrr_simnames.txt]
 0x10350 play_track             # CONFIRMED (code): (track, sample, vol) -> tracks[track] = sample, sndbuf_play [renamed from snd_play 2026-12-05: STRONGLY SUPPORTED by similarity, REKEN/topo main.c play_track, same instruction sequence and strings, 129 B both; tools/simnames.py, analysis/rrr_simnames.txt]
 0x103d1 play_fx              # CONFIRMED (code): (sample, dist): vol = 1500/dist*64 clamped 0..64, first free track 1..3
 0x1043a install_sound_manager           # CONFIRMED (code): /NOSOUND /NS /SBP: /IRQ: /DMA: /STEREO /VMIN.. options, sb.ins, BLASTER [renamed from sound_init 2026-12-05: STRONGLY SUPPORTED by similarity, topo main.c install_sound_manager, sequence 0.98, same strings, 782 vs 794 B; tools/simnames.py, analysis/rrr_simnames.txt]
-0x10754 sound_on             # CONFIRMED (code): returns sound_ready
+0x10754 sound_ok             # CONFIRMED (code): returns sound_ready [was sound_on until 2026-12-23]
 0x1075a make_screenshot           # CONFIRMED (code): screen%#2.2d.pcx, number wraps after 99 [renamed from screenshot 2026-12-05: STRONGLY SUPPORTED by similarity, RKLEUR diskio.c / topo main.c make_screenshot, sequence 0.92, same strings and callees; tools/simnames.py, analysis/rrr_simnames.txt]
 0x107c1 banner               # CONFIRMED (code): prints the 'Redcats Razende Rekenrace V1.2' box
 0x107f6 goodbye              # CONFIRMED (code): 'U kunt het spel opstarten door RCRACE...', exit(0)
 0x1bc7f has_arg              # STRONGLY SUPPORTED: (opt, short argc, argv): index of argv[i] equal to opt (stricmp), i >= 1, else 0
-0x1c5e4 fn_1c5e4             # LIKELY: sets the SB port, irq, dma (sound_init's 'error setting soundblaster dsp variables')
 0x20b80 fast_snd_init        # LIKELY: easy.c; 5 args, the last on the stack ('number of tracks is illegal') [renamed from easy_init 2026-12-05: CONFIRMED by RKLEUR debug info C:\PROTMOD\SOUNDLIB\wc32\mod\easy.c, 351 bytes byte-identical (tools/modmatch.py)]
 0x55ee0 snd_volume           # CONFIRMED (code): 0x33/0x77/0xaa/0xff for /VMIN /VLOW /VNORM /VMAX
-0x55ee1 sound_ready          # CONFIRMED (code): set at the end of sound_init, read by sound_on
-0x55ee5 sb_ports             # CONFIRMED: short[8] 0x210..0x280
-0x55f15 sb_irqs              # CONFIRMED: short[5] 2,3,5,7,10
-0x55f33 sb_dmas              # CONFIRMED: short[3] 0,1,3
-0x55f4b dma_opts             # CONFIRMED: char*[3] "/DMA:0".."/DMA:3"
-0x55f57 port_opts            # CONFIRMED: char*[8] "/SBP:210".."/SBP:280"
-0x55f77 irq_opts             # CONFIRMED: char*[5] "/IRQ:2".."/IRQ:10"
+0x55ee1 sound_install_ok     # CONFIRMED (code): set at the end of sound_init, read by sound_on [was sound_ready until 2026-12-23]
+0x55ee5 sb_addresses         # CONFIRMED: short[8] 0x210..0x280 [was sb_ports until 2026-12-23]
+0x55f15 irq_nrs              # CONFIRMED: short[5] 2,3,5,7,10 [was sb_irqs until 2026-12-23]
+0x55f33 dma_channels         # CONFIRMED: short[3] 0,1,3 [was sb_dmas until 2026-12-23]
+0x55f4b dma_channel_strs     # CONFIRMED: char*[3] "/DMA:0".."/DMA:3" [was dma_opts until 2026-12-23]
+0x55f57 sb_address_strs      # CONFIRMED: char*[8] "/SBP:210".."/SBP:280" [was port_opts until 2026-12-23]
+0x55f77 irq_strs             # CONFIRMED: char*[5] "/IRQ:2".."/IRQ:10" [was irq_opts until 2026-12-23]
 0x55f8f shot_no              # CONFIRMED (code): screenshot number
-0x5fe67 num_tracks           # LIKELY: 4 before easy_init, which checks it is 0..8
 0x6c970 tracks               # CONFIRMED (code): int[4], sample per sound track, -1 = none
-0x7f95e screen_w             # LIKELY: short, screenshot's x range
-0x7f962 screen_h             # LIKELY: short, screenshot's y range
+0x7f95e scr_x_size           # LIKELY: short, screenshot's x range [was screen_w until 2026-12-23]
+0x7f962 scr_y_size           # LIKELY: short, screenshot's y range [was screen_h until 2026-12-23]
 0x21815 cd_check             # superseded: see locate_cd_rom below
-0x55400 font12_name          # CONFIRMED (code): "ascii12.img", the first ascii set init_game loads and selects
-0x5591d font20_name          # CONFIRMED (code): "ascii20.img", the second ascii set
+0x55400 ascii_set12          # CONFIRMED (code): "ascii12.img", the first ascii set init_game loads and selects [was font12_name until 2026-12-23]
+0x5591d ascii_set20          # CONFIRMED (code): "ascii20.img", the second ascii set [was font20_name until 2026-12-23]
 0x55fb8 view_size            # STRONGLY SUPPORTED: draw_view's view size 0/1/2 (600x400, 540x360, 480x320); init_game sets 0 (discoveries.md)
 0x57a60 track_maps           # CONFIRMED (code): char*[] map files by map index ("track1a.map" ..)
 0x57abc track_imgs           # CONFIRMED (code): char*[] image files by map index ("track1.img" ..)
-0x5feba v5feba               # SPECULATIVE: short set to 1 before the map loads
-0x5ff3c debug_on             # STRONGLY SUPPORTED: has_arg("/DEBUG") != 0
 0x5ff70 rwm_sb_init_ok       # STRONGLY SUPPORTED: REKEN's SOUNDLIB easy.c _rwm_sb_init_ok (first of the module's three adjacent dwords 0x6f30/34/38 in REKEN's data run 2, easy_init sets it 1 at 0x20cca, fast_snd_exit tests it at 0x20cdf)
 0x60044 view_tiles_w         # STRONGLY SUPPORTED: view width in tiles, 19 (discoveries.md 'HUD and camera')
 0x60048 view_tiles_h         # STRONGLY SUPPORTED: view height in tiles, 10
-0x600d6 anim_bytes           # LIKELY: long printed as 'Drive Anims initialised ok using %ld bytes'
 0x6a4f8 pitch_table          # STRONGLY SUPPORTED: REKEN's SOUNDLIB notes.c _pitch_table (its only global, data run 2 offset 0x114a8); RRR's copy is 84 descending dwords 3424..28 at 0x6a4f8 and automato.c's halving bound hi = 83 (0x35473) is its last index
-0x6cad0 v6cad0               # SPECULATIVE: buffer passed with rcs.ind / sndrcs.ind to fn_218e4
-0x6cb60 v6cb60               # SPECULATIVE: buffer passed with rcs.img / sndrcs.img to fn_218e4
+0x6cad0 buffer1              # SPECULATIVE: buffer passed with rcs.ind / sndrcs.ind to fn_218e4 [was v6cad0 until 2026-12-23]
+0x6cb60 buffer2              # SPECULATIVE: buffer passed with rcs.img / sndrcs.img to fn_218e4 [was v6cb60 until 2026-12-23]
 0x6fc50 stereo               # CONFIRMED (code): has_arg("/STEREO"); picks the stereo or mono music sample
 0x6fc54 sound_enabled        # CONFIRMED (code): rrrio.sound & 1 and sound_init succeeded
 0x6fc58 music_on             # CONFIRMED (code): no /NOMUSIC and rrrio.sound & 2; cleared when the music does not start
@@ -393,25 +377,18 @@
 0x56064 scroll_step_y        # LIKELY: the same for scroll_y
 0x1b929 sprintf              # STRONGLY SUPPORTED: the matched copy_to_strbuf and screenshot call it; inside the clib sprintf module at 0x1b916 (one byte differs from 10.5 CLIB3R)
 0x1475f center_camera         # STRONGLY SUPPORTED: puts the camera on the player after init_objects, scroll clamped to the map (discoveries.md) [renamed from camera_start 2026-12-05: LIKELY by similarity, topo tool.c center_camera, sequence 0.79, 224 vs 258 B; tools/simnames.py, analysis/rrr_simnames.txt]
-0x2425d draw_frame           # CONFIRMED: (dst, img, x, y, w, h), w and h on the stack; start_lights' lamps; -> 0x32c78 (discoveries.md HUD). The axis roles from its own head, 0x24271-0x2427e: `movsx eax,[0x7f95e]; imul eax,ecx; lea ecx,[ebx+eax]` - ECX scales by the screen width so it is the row, EBX is the column; 0x24294-0x242c8 then clamps EBX against the 0x80484/0x8048c pair and ECX against 0x80488/0x80490.
 0x55f93 finish_order         # CONFIRMED (code): int[3], racer numbers in finishing order
 0x55f9f finish_count         # CONFIRMED (code): racers finished so far
 0x55fa3 finish_done          # CONFIRMED (code): int[3], racer 0/2/4 already recorded
 0x55fbc finished0            # CONFIRMED: racer 0's finished flag (discoveries.md)
 0x55ff0 finished2            # CONFIRMED: racer 2's finished flag
 0x56014 finished4            # CONFIRMED: racer 4's finished flag
-0x600d0 frames               # LIKELY: 12-byte anim frame records (image, short w, short h)
-0x7f954 screen_buf           # STRONGLY SUPPORTED: the screen buffer (discoveries.md, smacker and podium)
-0x804bc animset              # SPECULATIVE: pointer to a block whose +0x2b4 is the start-light frame list
+0x7f954 xvga_screen          # STRONGLY SUPPORTED: the screen buffer (discoveries.md, smacker and podium) [was screen_buf until 2026-12-23]
 0x55f8b lights_done          # CONFIRMED (code): main runs start_lights once, then sets it
 0x55faf camera_racer         # CONFIRMED (code): F1/F2/F3 set 0/2/4; camera_follow's argument
-0x1fa94 draw_tile            # LIKELY: (tile, x, y), draw_view's tile loop, x += 32, y += 40
-0x5fec4 map                  # CONFIRMED (code): map cells, 6 bytes each, +0 = tile number (draw_view)
 0x6fc6c order                # CONFIRMED (code): draw-order list, 306 x 16 bytes: key, sprite, next, prev (order.c)
 0x70f8c order_head           # CONFIRMED (code): first element of the draw order, < 0 is 'illegal ordering'
 0x70f90 trans                # CONFIRMED (code): the translucency table blit_sprite_trans gets
-0x7f944 map_w                # CONFIRMED (code): map width in cells (row stride of map)
-0x7f964 num_sprites          # LIKELY: highest valid sprite number in draw_view's check
 0x1195f reset_order          # CONFIRMED (code): every element -1, order_head = -1 [renamed from order_clear 2026-12-05: STRONGLY SUPPORTED by similarity, topo order.c reset_order, same instruction sequence, 65 B both; tools/simnames.py, analysis/rrr_simnames.txt]
 0x119a0 get_free_order          # CONFIRMED (code): first element with sprite == -1, marks it -2 [renamed from order_alloc 2026-12-05: STRONGLY SUPPORTED by similarity, topo order.c get_free_order, same instruction sequence, 46 B both; tools/simnames.py, analysis/rrr_simnames.txt]
 0x119ce insert_order         # CONFIRMED (code): (e, n) links n in front of e [renamed from order_insert_before 2026-12-05: CONFIRMED by topo debug info C:\work\topo\prog\order.c, 76 bytes byte-identical (tools/modmatch.py)]
@@ -433,13 +410,10 @@
 0x56070 stuck2               # CONFIRMED (code): frames racer 2 has stood still (ai_unstick)
 0x56074 stuck4               # CONFIRMED (code): the same for racer 4
 0x6fbc0 stats                # CONFIRMED: 48-byte stats record per racer (discoveries.md); +4 heading
-0x7f948 map_h                # CONFIRMED (code): map height in cells (camera_start's clamp)
 0x57a58 anims_inited         # CONFIRMED (code): set by init_anims; every raceanim.c set function checks it
 0x57798 anim_list            # SPECULATIVE: passed to fn_25a9d by init_anims and to every set function
-0x7552c mem_images           # CONFIRMED (code): -1-terminated list of RC image numbers to page in/out; count at 0x5fe00, filled by mem_images_add_anim, reset by mem_images_reset
 0x750ac anim_img_path        # LIKELY: fn_218e4 builds the path of "rc.img" here
 0x74fe4 anim_ind_path        # LIKELY: fn_218e4 builds the path of "rc.ind" here
-0x600d4 anim_err             # SPECULATIVE: printed with "not enough memory for animation data"
 0x57620 object_anims         # STRONGLY SUPPORTED: -1-terminated anim list, anims 4-21 and 86 (shadows, mine, smoke, boost, signs, cactus, rockets, explosion, start lights); loaded first by main.c, before the drive sets
 0x57670 rc_drive_anims       # STRONGLY SUPPORTED: -1-terminated anim list, anims 2, 3 (RedCat driving); main.c logs "RC Drive Anims initialised" after loading it; switch_anims frees it on a crash
 0x5767c bull_drive_anims     # STRONGLY SUPPORTED: -1-terminated anim list, anim 0 (Brutus driving); main.c logs "BULL Drive Anims initialised" after loading it; switch_anims frees it on a crash
@@ -511,7 +485,6 @@
 0x1b469 set_keys             # CONFIRMED (code): copies RRRIO's keys (or fixed joystick codes) into keymap
 0x20d1f fg_makepcx           # CONFIRMED: Fastgraph 4.03 FG32.LIB MAKEPCX.ASM (public _fg_makepcx, cdecl); screenshot writes screenNN.pcx with it
 0x2779e fg_initjoy           # CONFIRMED: Fastgraph 4.03 FG32.LIB INITJOY.ASM, links as itself here (link Q4)
-0x804c0 keystate             # CONFIRMED: key state per scancode (key_pressed, joystick_to_keys)
 0x27837 fg_button            # CONFIRMED: Fastgraph 4.03 FG32.LIB BUTTON.ASM, links as itself here (link Q4)
 0x2784e fg_getxjoy           # CONFIRMED: Fastgraph 4.03 FG32.LIB GETXJOY.ASM, links as itself here (link Q4)
 0x278a4 fg_getyjoy           # CONFIRMED: Fastgraph 4.03 FG32.LIB GETYJOY.ASM, links as itself here (link Q4)
@@ -564,29 +537,29 @@
 0x55fec wait2                # LIKELY: script action 4 (wait) sets it for Brutus, bull_tick 0x12c9d only calls ai_waypoint_action with it set; cleared when the player is past script2[].f14
 0x55fd0 key_forward           # CONFIRMED (code): player_crash_tick 0x195a0 = key_pressed(keymap[5]); with key_back it selects steer_tbl row 0 (0x19869)
 0x55fd4 key_back              # CONFIRMED (code): key_pressed(keymap[4]) (0x195b0); selects steer_tbl row 2 (0x1987a)
-0x55fe0 v55fe0                # LIKELY: a steering key is held (set 0x19668 when key_forward/back/left/right)
-0x55fe4 v55fe4                # LIKELY: rocket key held, key_pressed(keymap[0]) (0x195da)
-0x55fe8 v55fe8                # LIKELY: boost key held, key_pressed(keymap[1]) (0x195d0)
-0x55fc4 v55fc4                # LIKELY: the player bounced off a racer last frame (set after racer_bounce 0x14534, 0x19b03)
-0x55fc8 v55fc8                # LIKELY: a rocket was fired since the rocket key went down (0x1973d)
-0x55fcc v55fcc                # LIKELY: the boost was applied since the boost key went down (0x197be)
+0x55fe0 player_drives        # LIKELY: a steering key is held (set 0x19668 when key_forward/back/left/right) [was v55fe0 until 2026-12-23]
+0x55fe4 rocket_key           # LIKELY: rocket key held, key_pressed(keymap[0]) (0x195da) [was v55fe4 until 2026-12-23]
+0x55fe8 boost_key            # LIKELY: boost key held, key_pressed(keymap[1]) (0x195d0) [was v55fe8 until 2026-12-23]
+0x55fc4 player_bounced       # LIKELY: the player bounced off a racer last frame (set after racer_bounce 0x14534, 0x19b03) [was v55fc4 until 2026-12-23]
+0x55fc8 rocket_fired         # LIKELY: a rocket was fired since the rocket key went down (0x1973d) [was v55fc8 until 2026-12-23]
+0x55fcc boost_used           # LIKELY: the boost was applied since the boost key went down (0x197be) [was v55fcc until 2026-12-23]
 0x56030 steer_tbl             # CONFIRMED: int[3][3], [key_forward?2:0+key_back?..][key_left/key_right] -> heading step into turn_tbl, -1 = none (0x19889)
-0x75174 v75174                # LIKELY: player throttle counter, 0-3 then reset (player_crash_tick 0x1981b), the same role as v71918/v71ddc for racers 2/4
-0x55ff4 v55ff4               # LIKELY: racer 2 bounced from a racer last frame (set after racer_bounce 0x14534 in bull_crash_tick 0x1a2e5)
-0x55ff8 v55ff8               # LIKELY: racer 2 drives (bull_crash_tick 0x19e1d)
-0x55ffc v55ffc               # LIKELY: racer 2 brakes (bull_crash_tick 0x19fda)
-0x56000 v56000               # LIKELY: racer 2 turns right (bull_crash_tick 0x1a03b)
-0x56004 v56004               # LIKELY: racer 2 turns left (bull_crash_tick 0x1a006)
-0x56008 v56008               # LIKELY: racer 2's speed limiter is off (bull_crash_tick 0x19e57)
-0x5600c v5600c               # LIKELY: racer 2 may drop/boost (bull_crash_tick 0x19ea9)
-0x71918 v71918               # LIKELY: racer 2's puff counter (bull_crash_tick 0x19fab)
-0x56018 v56018               # LIKELY: racer 4 drives (set by muis_crash_tick 0x1a5b9 when lights are done and he has not finished)
-0x5601c v5601c               # LIKELY: racer 4 brakes (muis_tick 0x132c8, muis_crash_tick 0x1a77c)
-0x56020 v56020               # LIKELY: racer 4 turns right, heading + 0x1f (muis_crash_tick 0x1a7d9)
-0x56024 v56024               # LIKELY: racer 4 turns left, heading + 1 (muis_crash_tick 0x1a7a4)
-0x56028 v56028               # LIKELY: racer 4's speed limiter is off (set 0x1a5f4, read 0x1a82b)
-0x5602c v5602c               # LIKELY: racer 4 may drop/boost (read by muis_tick, muis_crash_tick 0x1a646)
-0x71ddc v71ddc               # LIKELY: racer 4's puff counter; counts to 3 and spawn_puffs(1,4,100) resets it
+0x75174 player_puff_count    # LIKELY: player throttle counter, 0-3 then reset (player_crash_tick 0x1981b), the same role as v71918/v71ddc for racers 2/4 [was v75174 until 2026-12-23]
+0x55ff4 bull_bounced         # LIKELY: racer 2 bounced from a racer last frame (set after racer_bounce 0x14534 in bull_crash_tick 0x1a2e5) [was v55ff4 until 2026-12-23]
+0x55ff8 bull_drives          # LIKELY: racer 2 drives (bull_crash_tick 0x19e1d) [was v55ff8 until 2026-12-23]
+0x55ffc bull_brakes          # LIKELY: racer 2 brakes (bull_crash_tick 0x19fda) [was v55ffc until 2026-12-23]
+0x56000 bull_turns_right     # LIKELY: racer 2 turns right (bull_crash_tick 0x1a03b) [was v56000 until 2026-12-23]
+0x56004 bull_turns_left      # LIKELY: racer 2 turns left (bull_crash_tick 0x1a006) [was v56004 until 2026-12-23]
+0x56008 bull_no_limiter      # LIKELY: racer 2's speed limiter is off (bull_crash_tick 0x19e57) [was v56008 until 2026-12-23]
+0x5600c bull_may_act         # LIKELY: racer 2 may drop/boost (bull_crash_tick 0x19ea9) [was v5600c until 2026-12-23]
+0x71918 bull_puff_count      # LIKELY: racer 2's puff counter (bull_crash_tick 0x19fab) [was v71918 until 2026-12-23]
+0x56018 muis_drives          # LIKELY: racer 4 drives (set by muis_crash_tick 0x1a5b9 when lights are done and he has not finished) [was v56018 until 2026-12-23]
+0x5601c muis_brakes          # LIKELY: racer 4 brakes (muis_tick 0x132c8, muis_crash_tick 0x1a77c) [was v5601c until 2026-12-23]
+0x56020 muis_turns_right     # LIKELY: racer 4 turns right, heading + 0x1f (muis_crash_tick 0x1a7d9) [was v56020 until 2026-12-23]
+0x56024 muis_turns_left      # LIKELY: racer 4 turns left, heading + 1 (muis_crash_tick 0x1a7a4) [was v56024 until 2026-12-23]
+0x56028 muis_no_limiter      # LIKELY: racer 4's speed limiter is off (set 0x1a5f4, read 0x1a82b) [was v56028 until 2026-12-23]
+0x5602c muis_may_act         # LIKELY: racer 4 may drop/boost (read by muis_tick, muis_crash_tick 0x1a646) [was v5602c until 2026-12-23]
+0x71ddc muis_puff_count      # LIKELY: racer 4's puff counter; counts to 3 and spawn_puffs(1,4,100) resets it [was v71ddc until 2026-12-23]
 0x56010 wait4                # LIKELY: the same for Snitch (muis_tick 0x1355f, script4[].f14)
 0x57c94 script2_action       # CONFIRMED: script2 entry +4 = action (ai_waypoint_action 0x1af83 switches on it: -1/0 nothing, 1 rocket, 2 drop, 3 boost, 4 wait)
 

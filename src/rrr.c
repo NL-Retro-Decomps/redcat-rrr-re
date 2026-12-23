@@ -20,23 +20,23 @@
  * scroll_step_x/scroll_step_y (0x56060, 0x56064) are written here and by
  * camera_ease_to and read nowhere in RRR.EXE.
  *
- * MATCH 2026-12-06: 62 -> 19 -> 15 -> 5 -> 0 rows (decomp-permuter: the y = ty copy, vy as the x shift's temporary, the (unsigned) ty and x = map_w for the clamp; the text below describes the 19-row state). The C is established: vw/vh/tx/ty short (the word
+ * MATCH 2026-12-06: 62 -> 19 -> 15 -> 5 -> 0 rows (decomp-permuter: the y = ty copy, vy as the x shift's temporary, the (unsigned) ty and x = map_x_size for the clamp; the text below describes the 19-row state). The C is established: vw/vh/tx/ty short (the word
  * loads of view_tiles_w/h are Watcom narrowing the short locals' assignments),
  * x/y int with (short) casts, int vx/vy locals (the game tests registers),
  * both ternaries inline in tx/ty (the (5*sy)<<5 shape of sy*160 says no sy
  * local), statements vw,vh,x,y,vx,vy,tx,ty. Prologue, [eax*8] indexing, x/y
- * normalize-at-def/plain-reload, both easings, both clamps (map_h - vh) * 40
+ * normalize-at-def/plain-reload, both easings, both clamps (map_y_size - vh) * 40
  * and the vh*20 shape then match line for line, and our epilogue jmps the
  * shared turn_tbl_init epilogue like the game's. What is left is Watcom
  * allocation ties, and the declaration order resolves one but never both:
  * one family of orders spills tx to [esp+8] (frame 0xc, x@0, y@4, the game's)
  * but mirrors vx/vy (ours EDX/ESI, the game ESI/EDX; sx, ty and the step
  * registers ripple); the order below assigns vx/vy right but keeps tx in ESI
- * (frame 0x8) and y's reload, the step registers and the map_w clamp ripple.
+ * (frame 0x8) and y's reload, the step registers and the map_x_size clamp ripple.
  * ~200 spellings: 50+ declaration orders (random sweeps, all 55
  * transpositions of the one below, statement interleavings, casts,
  * short/int/unsigned mixes, an unsigned short alias for view_tiles_w/h,
- * vw * 16, sx * 128, (map_w - vw) * 32, renamed locals, an int txs
+ * vw * 16, sx * 128, (map_x_size - vw) * 32, renamed locals, an int txs
  * intermediate, sx/sy locals, register keyword, int t). Same class as
  * MB_EXTRA_FAST_SCREEN_UPDATE 0x11526's homes (watcom-levers "register tie"); take the next
  * line.
@@ -45,7 +45,7 @@
  * ground_check repeated-assignment lever on x/y (50-72) and on vw/vh before their clamps (56-86),
  * tx/ty or x/y as int/short (58-89), the x/y reads inlined into tx/ty (55), the vx/vy reads inlined
  * into the sign ternaries (43), one shared step local (70), a `struct body *b` local (68), one
- * merged local for x and y (59), two clamp locals (40), `map_w * 32 - vw * 32` (80), `vh * 20` as
+ * merged local for x and y (59), two clamp locals (40), `map_x_size * 32 - vw * 32` (80), `vh * 20` as
  * two shifts (71), the lead term first (42), the two easings swapped (63), the clamp comparisons
  * with the operand order reversed, `20 * vh`, the step shifted in place, and dropping the dead
  * sx/sy: nothing below 19. `nocast` (no (short) cast on tx/ty), `deadgone`, `clamporder` and
@@ -93,7 +93,7 @@ void camera_follow(int racer)
     vx = bodies[racer].vx;
     vy = bodies[racer].vy;
     tx = (short)(x - (vw << 4) + ((vx < 0 ? -1 : vx > 0) << 7));
-    ty = (unsigned)(short)(y - vh * 20 + (vy < 0 ? -1 : vy > 0) * 160);   /* 5 -> 0 with x = map_w below (decomp-permuter, in place) */
+    ty = (unsigned)(short)(y - vh * 20 + (vy < 0 ? -1 : vy > 0) * 160);   /* 5 -> 0 with x = map_x_size below (decomp-permuter, in place) */
     scroll_step_x = (tx - scroll_x) >> 4;
     if (tx != scroll_x)
         scroll_x += scroll_step_x;
@@ -103,13 +103,13 @@ void camera_follow(int racer)
         scroll_y += scroll_step_y;
     if (scroll_x < 0)
         scroll_x = 0;
-    x = map_w;                  /* x is dead by here */
+    x = map_x_size;                  /* x is dead by here */
     t = (x - vw) << 5;
     if (scroll_x > t)
         scroll_x = t;
     if (scroll_y < 0)
         scroll_y = 0;
-    t = (map_h - vh) * 40;
+    t = (map_y_size - vh) * 40;
     if (scroll_y > t)
         scroll_y = t;
     tile_x = scroll_x / 32;
@@ -124,12 +124,12 @@ void camera_follow(int racer)
  *
  * differs: 3 rows since 2026-12-06 (nearmiss.txt); the 15-row state was all register mirrors - the game keeps the vx sign in EAX and shifts it there
  * and puts vw << 4 in EBX (we load vw into EAX and move the sign to EBX), the same mirror for the
- * vy sign (its -1 goes to EBX), and in the map_h clamp it extends vh, still in DX, into EAX and
- * loads map_h into EDX, we the other way round; we end up 1 byte longer. Refs agree (nmrefs), so
+ * vy sign (its -1 goes to EBX), and in the map_y_size clamp it extends vh, still in DX, into EAX and
+ * loads map_y_size into EDX, we the other way round; we end up 1 byte longer. Refs agree (nmrefs), so
  * the C is right and the allocation is Watcom's. Tried: 14 declaration orders of vw/vh/tx/ty/t,
  * the lead as (sign << 6), sign * 64, (sign * 5) << 4, (x - A) + B and (x + B) - A, the two
  * leads as separate statements, a hoisted w = vw << 4, sx/sy locals, the clamps as * 32, * 5 * 8,
- * * 8 * 5, * 40u and with unsigned casts, a separate (map_w - vw) local, vw as int (both spill
+ * * 8 * 5, * 40u and with unsigned casts, a separate (map_x_size - vw) local, vw as int (both spill
  * differently) and this function compiled in an object of its own with camera_follow and
  * step_and_draw_view (camera_follow stays at its 62 rows there, the same mirror). 2026-11-28, 12 more in-module
  * variants (.work/pi/gc/v13.py, control 15): the ground_check CSE lever - `vw = view_tiles_w + 1;` /
@@ -143,7 +143,7 @@ void camera_follow(int racer)
  * 45, the ty line first 55, the two clamp blocks swapped 39, the clamp comparisons flipped 17,
  * `vh * 20` as `(vh << 4) + (vh << 2)` 26, each view-size load split into two statements 37 / 35 /
  * 61, and holding 15 (no change taken): `* 16` / `* 64` for the tx shifts, `vh * 4 * 5` with
- * `* 5 * 16`, `40 * (map_h - vh)`, explicit parens on the tx sum, nested ternaries, an explicit
+ * `* 5 * 16`, `40 * (map_y_size - vh)`, explicit parens on the tx sum, nested ternaries, an explicit
  * `(short)` over each whole line, and the vh load before the vw one. Round 2 labels: ushorts, tint,
  * regvw, mullead, txparens, txsplit, txlast, vhshift, vhsplit, clampsSwap, clampopX, mapmul, vwload,
  * vhload, headswap, nested, txshort, bothload.
@@ -166,12 +166,12 @@ void camera_ease_to(int x, int y, int vx, int vy)
         scroll_y += scroll_step_y;
     if (scroll_x < 0)
         scroll_x = 0;
-    if (scroll_x > (map_w - vw) * 32)
-        scroll_x = (map_w - vw) * 32;
+    if (scroll_x > (map_x_size - vw) * 32)
+        scroll_x = (map_x_size - vw) * 32;
     if (scroll_y < 0)
         scroll_y = 0;
-    if (scroll_y > (map_h - vh) * 40)
-        scroll_y = (map_h - vh) * 40;
+    if (scroll_y > (map_y_size - vh) * 40)
+        scroll_y = (map_y_size - vh) * 40;
     tile_x = scroll_x / 32;
     tile_y = scroll_y / 40;
 }
@@ -181,7 +181,7 @@ void camera_ease_to(int x, int y, int vx, int vy)
 void step_and_draw_view(int racer)
 {
     DO_OBJECT_ANIM_CYCLE();
-    camera_ease_to(objects[racer].x, objects[racer].y, (short)(bodies[racer].vx >> 16), (short)(bodies[racer].vy >> 16));
+    camera_ease_to(xvga_objects[racer].x, xvga_objects[racer].y, (short)(bodies[racer].vx >> 16), (short)(bodies[racer].vy >> 16));
     MB_EXTRA_FAST_SCREEN_UPDATE(scroll_y % 40, scroll_x % 32);
 }
 
@@ -219,9 +219,9 @@ void create_dir_table(void)
         for (c = 0; c < 33; c++) {
             d = atan2(c + -16.0, r + -16.0) * 5.0929581782756487 + 16.0 + 0.5;
             dir_tbl[r][c] = (32 - d + 24) & 31;
-            debug_printf("%2d ", dir_tbl[r][c]);
+            debugmsg("%2d ", dir_tbl[r][c]);
         }
-        debug_printf("\n");
+        debugmsg("\n");
     }
 }
 

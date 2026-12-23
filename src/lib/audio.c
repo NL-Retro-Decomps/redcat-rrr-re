@@ -83,7 +83,7 @@ int output_buffer_ptr = 0;              /* 0x60444, REKEN's _output_buffer_ptr: 
 static long mod_track_allowedp[4] = { 1, 1, 1, 1 };  /* 0x60448, REKEN's _mod_track_allowedp */
 
 static int max_buffer_size;             /* 0x844e8, REKEN's _max_buffer_size: the overflow bound (0x2a53a) */
-extern void rc_error(char *fmt, ...);   /* 0x1be78, WINLIB rctools.c: rc_error(fmt, file, line, ...) */
+extern void fatal_exit(char *fmt, ...);   /* 0x1be78, WINLIB rctools.c: fatal_exit(fmt, file, line, ...) */
 extern void debugmsg(const char *fmt, ...); /* 0x1f063, WINLIB rctools.c */
 void set_current_pitch(channel_s *c, int pitch);
 void close_audio(void);
@@ -161,13 +161,13 @@ void mod_reset_ouput_buffer(void)
 }
 
 /* EAX = track number, EDX = on. The guard is two tests, `test eax,eax; jl` + `cmp eax,4; jle`
-   (0x2a2bb-0x2a2c2), and rc_error gets 120 (0x2a2c7 `push 0x78`) and 4 (0x2a2c4 `push 4`) with the
+   (0x2a2bb-0x2a2c2), and fatal_exit gets 120 (0x2a2c7 `push 0x78`) and 4 (0x2a2c4 `push 4`) with the
    module's own file name; the store happens either way (0x2a2db `mov [ebx*4+0x60448],edx`), so it
    is outside the guard. */
 void mod_set_track_onoff(int nr, int on)
 {
     if (nr < 0 || nr > 4)
-        rc_error(" %s(%d) : illegal mod track nr %d (0..%d)\n", "audio.c", 120, nr, 4);
+        fatal_exit(" %s(%d) : illegal mod track nr %d (0..%d)\n", "audio.c", 120, nr, 4);
     mod_track_allowedp[nr] = on;
 }
 
@@ -176,7 +176,7 @@ void mod_set_track_onoff(int nr, int on)
    slot (0x2a31b `mov [esp],eax`) and reloaded for the store (0x2a320 `mov edx,[esp]`) through the EDX
    copy of the parameter, then copied to EAX at 0x2a32a for the return (GOTCHAS "Levers": WCC does not
    touch EAX for a void function). The `push edx` at 0x2a2e4 saves that parameter copy across the
-   rc_error call; the `sub esp,4` behind it is the temporary for the element store, not a source local:
+   fatal_exit call; the `sub esp,4` behind it is the temporary for the element store, not a source local:
    holding the value in an `int on;` instead costs 4 rows (it keeps it in a register, no slot, no
    reloads). Four spellings reach 0 rows - `arr[nr] = !arr[nr]; return arr[nr];` (kept here),
    `return arr[nr] = !arr[nr];`, `on = !arr[nr]; return arr[nr] = on;` and
@@ -186,7 +186,7 @@ void mod_set_track_onoff(int nr, int on)
 int mod_toggle_track_onoff(int nr)
 {
     if (nr < 0 || nr > 4)
-        rc_error(" %s(%d) : illegal mod track nr %d (0..%d)\n", "audio.c", 129, nr, 4);
+        fatal_exit(" %s(%d) : illegal mod track nr %d (0..%d)\n", "audio.c", 129, nr, 4);
     mod_track_allowedp[nr] = !mod_track_allowedp[nr];
     return mod_track_allowedp[nr];
 }
@@ -274,7 +274,7 @@ void mod_resample(channel_s *c, int n)
             buffer[output_buffer_ptr++] = left >> 8;
     }
     if (output_buffer_ptr > max_buffer_size)
-        rc_error(" %s(%d) : output buffer overflow\n", "audio.c", 218);
+        fatal_exit(" %s(%d) : output buffer overflow\n", "audio.c", 218);
 }
 
 /* MATCH (2026-11-29, .work/pi/mod_resample_silence/v.py): the stereo arm writes both bytes and the
@@ -292,7 +292,7 @@ void mod_resample_silence(int n)
             buffer[output_buffer_ptr++] = 0x80;
     }
     if (output_buffer_ptr > max_buffer_size)
-        rc_error(" %s(%d) : output buffer overflow\n", "audio.c", 240);
+        fatal_exit(" %s(%d) : output buffer overflow\n", "audio.c", 240);
 }
 
 void reset_note(channel_s *c, int v, int p)
@@ -333,7 +333,7 @@ int setup_audio(int freq)
     sample_freq = freq;
     buffer = malloc((mod_stereo + 1) * freq * 4);
     if (!buffer)
-        rc_error(" %s(%d) : Insufficient memory", "audio.c", 298);
+        fatal_exit(" %s(%d) : Insufficient memory", "audio.c", 298);
     opened = 1;
     return sample_freq;
 }

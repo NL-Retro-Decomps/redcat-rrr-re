@@ -4,7 +4,7 @@
 
 ## Sound
 check_track play_track play_fx install_sound_manager
-search_sound_string get_env_port get_env_irq get_env_dma load_sb_data save_sb_data sound_on
+search_sound_string get_env_port get_env_irq get_env_dma load_sb_data save_sb_data sound_ok
 
 ## Race flow and results
 init_game finish_check start_lights main race_end winner_film podium
@@ -52,5 +52,5 @@ high_load
 ## Never called
 # No call, jmp or stored pointer reaches these (rrr_names.txt). The raceanim.c set functions the game
 # does not call stay with their family under View.
-make_filename open_file cd_dir_exists cd_dir_create step_and_draw_view camera_ease_to on_screen
+make_filename cd_fopen cd_dir_exists cd_dir_create step_and_draw_view camera_ease_to on_screen
 new_orb_pickup orb_pickup_tick still_smoke_tick get_next_module peek_next_module

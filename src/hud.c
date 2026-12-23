@@ -21,8 +21,8 @@ void hud_update(void)
             v = 9;
         else if (v < 0)
             v = 0;
-        draw_frame(screen_buf, frames[animset[21].steps[v].frame].img, 217, 438,
-                   frames[animset[21].steps[v].frame].w, frames[animset[21].steps[v].frame].h);
+        blt_char(xvga_screen, xvga_mem_images[xvga_anims[21].steps[v].frame].img, 217, 438,
+                   xvga_mem_images[xvga_anims[21].steps[v].frame].w, xvga_mem_images[xvga_anims[21].steps[v].frame].h);
     }
     v = (short)(stats[bodies[0].stats].fuel >> 16) / 16;
     if (v != hud_fuel) {
@@ -31,8 +31,8 @@ void hud_update(void)
             v = 8;
         else if (v < 0)
             v = 0;
-        draw_frame(screen_buf, frames[animset[20].steps[v].frame].img, 110, 422,
-                   frames[animset[20].steps[v].frame].w, frames[animset[20].steps[v].frame].h);
+        blt_char(xvga_screen, xvga_mem_images[xvga_anims[20].steps[v].frame].img, 110, 422,
+                   xvga_mem_images[xvga_anims[20].steps[v].frame].w, xvga_mem_images[xvga_anims[20].steps[v].frame].h);
     }
     v = abs((short)(fixdiv(fixmul(bodies[0].speed, 11), 20) >> 16));
     if (v != hud_speed) {
@@ -41,8 +41,8 @@ void hud_update(void)
             v = 10;
         else if (v < 0)
             v = 0;
-        draw_frame(screen_buf, frames[animset[19].steps[v].frame].img, 20, 414,
-                   frames[animset[19].steps[v].frame].w, frames[animset[19].steps[v].frame].h);
+        blt_char(xvga_screen, xvga_mem_images[xvga_anims[19].steps[v].frame].img, 20, 414,
+                   xvga_mem_images[xvga_anims[19].steps[v].frame].w, xvga_mem_images[xvga_anims[19].steps[v].frame].h);
     }
     if (hud_boosts != stats[bodies[0].stats].boosts) {
         hud_boosts = stats[bodies[0].stats].boosts;
@@ -63,18 +63,18 @@ void hud_count(int what)
 
     switch (what) {
     case 13:
-        lo = animset[18].steps[stats[bodies[0].stats].boosts % 10].frame;
-        hi = animset[18].steps[stats[bodies[0].stats].boosts / 10 % 10].frame;
+        lo = xvga_anims[18].steps[stats[bodies[0].stats].boosts % 10].frame;
+        hi = xvga_anims[18].steps[stats[bodies[0].stats].boosts / 10 % 10].frame;
         x = 389;
         y = 415;
         break;
     case 23:
-        lo = animset[18].steps[stats[bodies[0].stats].rockets % 10].frame;
-        hi = animset[18].steps[stats[bodies[0].stats].rockets / 10 % 10].frame;
+        lo = xvga_anims[18].steps[stats[bodies[0].stats].rockets % 10].frame;
+        hi = xvga_anims[18].steps[stats[bodies[0].stats].rockets / 10 % 10].frame;
         x = 494;
         y = 415;
         break;
     }
-    draw_frame(screen_buf, frames[hi].img, x, y, frames[hi].w, frames[hi].h);
-    draw_frame(screen_buf, frames[lo].img, x + 16, y, frames[lo].w, frames[lo].h);
+    blt_char(xvga_screen, xvga_mem_images[hi].img, x, y, xvga_mem_images[hi].w, xvga_mem_images[hi].h);
+    blt_char(xvga_screen, xvga_mem_images[lo].img, x + 16, y, xvga_mem_images[lo].w, xvga_mem_images[lo].h);
 }

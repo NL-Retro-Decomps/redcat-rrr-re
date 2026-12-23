@@ -82,7 +82,7 @@ void __pascal UNINSTALLINT9(void)
     }
 }
 
-/* 0x26a9e. src/ calls it key_pressed (src/rrr.h). */
+/* 0x26a9e. src/ calls it KEYISPRESSED (src/rrr.h). */
 int __pascal KEYISPRESSED(short key)
 {
     if (key < 0 || key >= 256)

@@ -5,7 +5,7 @@
    CONFIRMED: the whole module, 0x1c5af-0x1e3c5 (0x1e16 bytes), is REKEN's 0x1ae4b-0x1cc61 at a
    constant 0x1764 below, byte-identical apart from fixups; every function of REKEN's module 22 is
    there in the same order, including five rrr_libmap.tsv leaves `unknown` because they are under 16
-   bytes: get_sb_init_status_ 0x1c5af, get_mixer_frequency_ 0x1d2a0 (src/lib/tracker.c's fn_1d2a0),
+   bytes: get_sb_init_status_ 0x1c5af, get_mixer_frequency_ 0x1d2a0 (src/lib/tracker.c's get_mixer_frequency),
    set_mixer_frequency_ 0x1d2a6, irq7_set_chain_varp_ 0x1dae2, snd_irq_busyp_ 0x1dae8. Its CONST
    (0x51c28, 0x2d0 bytes) and _DATA (0x5fe10, 0xa8 bytes) are identical to REKEN's too, so this file
    defines them; _BSS is 0x7f16c-0x7f8b4 (REKEN 0x66454 + 0x18d18).
@@ -66,7 +66,7 @@ typedef struct {                /* a RIFF WAVE header, 0x2c bytes */
 } wave_info;
 
 extern int  debugmsg(char *fmt, ...);                 /* 0x1f063, WINLIB rctools.c */
-extern void rc_error(char *fmt, ...);                 /* 0x1be78 */
+extern void fatal_exit(char *fmt, ...);                 /* 0x1be78 */
 extern void *realalloc(int size);                     /* 0x2a78b */
 extern void realfree(void *p);                        /* 0x2a833 */
 typedef union {
@@ -401,7 +401,7 @@ int add_stereo_fx(unsigned char *data, int len, unsigned char vol, unsigned char
     return 1;
 }
 
-/* 0x1cd3f. 1 while the track plays (src/ calls it mix_track_free). */
+/* 0x1cd3f. 1 while the track plays (src/ calls it track_busyp). */
 int track_busyp(int track)
 {
     if (track < 0 || track >= max_tracks)
@@ -443,14 +443,14 @@ int stop_track_fx(int track)
     return 0;
 }
 
-/* 0x1ce2b. The illegal-track message does not stop it: rc_error returns here. */
+/* 0x1ce2b. The illegal-track message does not stop it: fatal_exit returns here. */
 int get_track_fx_progress(int track, int scale)
 {
     double d = (double)snd_buffer[track].pos * scale;
     int r;
 
     if (track < 0 || track >= max_tracks)
-        rc_error(" %s(%d) : reference to illegal track # %d (0..%d)\n", __FILE__, 196, track,
+        fatal_exit(" %s(%d) : reference to illegal track # %d (0..%d)\n", __FILE__, 196, track,
                  max_tracks);
     if (snd_buffer[track].len <= 0)
         return -1;

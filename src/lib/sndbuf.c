@@ -32,7 +32,7 @@
    five globals fall in the game's _BSS order (2026-12-23). Its name is REKEN's.
    All five sit in one run whose delta from REKEN is +0x58d18, the same as every other sndbuf.c
    address (REKEN 1:0x0cc61 -> 0x1e3c5).
-   num_tracks 0x5fe67 is src/'s (src/rrr.h, main.c sets it to 4); init_buffer_snd_system's third
+   max_tracks 0x5fe67 is src/'s (src/rrr.h, main.c sets it to 4); init_buffer_snd_system's third
    check compares the buffer count against it.
 
    CONFIRMED: the +0x0c flag is a FREE-slot flag, not an in-use flag. init_buffer_snd_system sets it
@@ -99,10 +99,10 @@ snd_buff *snd_buff_ptr;           /* 0x7f8bc, REKEN's _snd_buff_ptr */
 int max_snd_buff_ptr;             /* 0x7f8c0, REKEN's _max_snd_buff_ptr */
 static int dummy[11];                      /* 0x7f8c4, REKEN's _dummy */
 
-extern int num_tracks;            /* 0x5fe67, src/rrr.h */
+extern int max_tracks;            /* 0x5fe67, src/rrr.h */
 
-extern void rc_error(char *fmt, ...);     /* 0x1be78, WINLIB rctools.c: (fmt, file, line, ...) */
-extern void debug_printf(char *fmt, ...); /* 0x1f063, WINLIB rctools.c (debugmsg in REKEN) */
+extern void fatal_exit(char *fmt, ...);     /* 0x1be78, WINLIB rctools.c: (fmt, file, line, ...) */
+extern void debugmsg(char *fmt, ...); /* 0x1f063, WINLIB rctools.c (debugmsg in REKEN) */
 extern void debugmsg(const char *fmt, ...);  /* 0x1f063 too: play_sound_fx calls it by REKEN's name,
                                                  cdecl; undeclared it compiled as a register call */
 extern int  check_free_fx(void);          /* 0x1cb3c, dma6.c */
@@ -119,7 +119,7 @@ extern void add_fx2(char *start, char *end, unsigned char vol, unsigned char ste
 extern char *load_wave_file(snd_info *si, int *wi, char **len); /* 0x1d8b3, dma6.c (name, wave_info *, int *len) */
 extern short check_stereo_file(char *name);           /* 0x1daa0; its result goes through cwde */
 extern int  get_frequency_file(char *name);           /* 0x1da61 */
-extern int  fn_1d2a0(void);                           /* 0x1d2a0, the output rate getter */
+extern int  get_mixer_frequency(void);                           /* 0x1d2a0, the output rate getter */
 
 /* Line numbers and the `sndbuf.c` name are literals here, as in the other library modules
    (MATCHING.md section 2); the strings they index are IDENTICAL at 0x51ef8-0x52026. */
@@ -129,14 +129,14 @@ int init_buffer_snd_system(int nbuffs, int nsounds)
     int i;
 
     if (nsounds < 0)
-        rc_error(" %s(%d) : illegale (want negatieve) waarde voor het aantal geluiden:%d\n",
+        fatal_exit(" %s(%d) : illegale (want negatieve) waarde voor het aantal geluiden:%d\n",
                  "sndbuf.c", 54, nsounds);
     if (nbuffs < 0)
-        rc_error(" %s(%d) : illegale (negatieve_ waarde voor het aantal geluids buffers in mem:%d\n",
+        fatal_exit(" %s(%d) : illegale (negatieve_ waarde voor het aantal geluids buffers in mem:%d\n",
                  "sndbuf.c", 57, nbuffs);
-    if (nbuffs < num_tracks)
-        rc_error(" %s(%d) : er moeten altijd evenveel membuffs zijn als tracks membuffs = %d,"
-                 " tracks = %d\n", "sndbuf.c", 60, nbuffs, num_tracks);
+    if (nbuffs < max_tracks)
+        fatal_exit(" %s(%d) : er moeten altijd evenveel membuffs zijn als tracks membuffs = %d,"
+                 " tracks = %d\n", "sndbuf.c", 60, nbuffs, max_tracks);
     snd_buff_ptr = malloc(nbuffs * sizeof(snd_buff));
     if (!snd_buff_ptr)
         return 0x7d0;
@@ -226,14 +226,14 @@ int claim_snd_file(char *name)
 
     i = get_unclaimed_file();
     if (i == -1)
-        rc_error(" %s(%d) : not enough files to claim\n", "sndbuf.c", 195);
+        fatal_exit(" %s(%d) : not enough files to claim\n", "sndbuf.c", 195);
     strncpy(snd_info_ptr[i].name, name, 20);
     snd_info_ptr[i].n = 0;
     snd_info_ptr[i].claimed = 1;
     if (snd_info_ptr[i].stereo = check_stereo_file(name))
-        debug_printf("%s is stereo\n", name);
-    if (fn_1d2a0() != get_frequency_file(name))
-        debug_printf("%s not the same frequency\n", name);
+        debugmsg("%s is stereo\n", name);
+    if (get_mixer_frequency() != get_frequency_file(name))
+        debugmsg("%s not the same frequency\n", name);
     return i;
 }
 
@@ -394,9 +394,9 @@ extern void add_track_fx(int track, char *start, char *end, unsigned char vol, u
    `(unsigned char)vol` cast is what pins the third parameter to a byte type.
    CONFIRMED from 0x1ec03-0x1ef0c: EAX = track, EDX = the snd_info index, BL = a char volume
    (`mov cl,bl` at 0x1ec0c, `movzx ecx,bl` 0x1ecb7, `movzx ecx,cl` 0x1ed91/0x1ef1b); track is checked
-   0..num_tracks INCLUSIVE (`cmp eax,[num_tracks]; jle` at 0x1ec12/0x1ec18, the error names
+   0..num_tracks INCLUSIVE (`cmp eax,[max_tracks]; jle` at 0x1ec12/0x1ec18, the error names
    `track %d is outside bounds (%d max)` at line 0x1a4 = 420) while the sound index is checked
-   0..max_snd_info_ptr EXCLUSIVE (line 0x1a8 = 424); both arms share one rc_error call (0x1ec64
+   0..max_snd_info_ptr EXCLUSIVE (line 0x1a8 = 424); both arms share one fatal_exit call (0x1ec64
    `jmp 0x1ec30`), one `mov eax,0xbc4` and one return, so the second `return 0xbc4` in the C below is
    the merged one; track_busyp (0x1cd3f) gates everything and its true case returns straight to the
    epilogue. add_track_fx (0x1cd62) gets (track, start, end, vol, snd_info[idx].stereo movzx'd,
@@ -415,13 +415,13 @@ int play_sound_fx(int track, int sample, unsigned char vol)
 {
     int i;
 
-    if (track < 0 || track > num_tracks) {
-        rc_error(" %s(%d) : track %d is outside bounds (%d max)\n", "sndbuf.c", 420,
-                 track, num_tracks);
+    if (track < 0 || track > max_tracks) {
+        fatal_exit(" %s(%d) : track %d is outside bounds (%d max)\n", "sndbuf.c", 420,
+                 track, max_tracks);
         return 0xbc4;
     }
     if (sample < 0 || sample >= max_snd_info_ptr) {
-        rc_error(" %s(%d) : sound index %d is outside bounds (%d max)\n", "sndbuf.c", 424,
+        fatal_exit(" %s(%d) : sound index %d is outside bounds (%d max)\n", "sndbuf.c", 424,
                  sample, max_snd_info_ptr);
         return 0xbc4;
     }
@@ -460,7 +460,7 @@ int play_sound_fx(int track, int sample, unsigned char vol)
         snd_buff_ptr[i].avail = 0;
         snd_buff_ptr[i].file = sample;
         if (snd_buff_ptr[i].file == -1)
-            rc_error(" assert : %s(%d) : snd ptr illegal", "sndbuf.c", 0x1d8);
+            fatal_exit(" assert : %s(%d) : snd ptr illegal", "sndbuf.c", 0x1d8);
         debugmsg("%d freeing %s\n", i, snd_info_ptr[old].name);
         free(snd_buff_ptr[i].start);
         debugmsg("loading %s\n", snd_info_ptr[sample].name);
@@ -482,7 +482,7 @@ int play_sound_fx(int track, int sample, unsigned char vol)
        byte-identical at 0x51ef8), and get_infreq_snd_buf failed's is the LAST of them: the error arm
        at 0x1ef4c is reached by the `je` at 0x1edd6, past the whole body. Writing this arm as an else
        branch, last, is what puts the string there. */
-    rc_error("assert : %s(%d) : get_infreq_snd_buf failed", "sndbuf.c", 0x1ec);
+    fatal_exit("assert : %s(%d) : get_infreq_snd_buf failed", "sndbuf.c", 0x1ec);
     return 0;
 }
 
