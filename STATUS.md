@@ -18,9 +18,12 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-23: RRRMENU.EXE's own code is complete: 66 of 66 MATCH, data 8502 of 8502.** Check: `src/rrrmenu/check.sh | grep -c
+   " MATCH at"` = 66. Next: its libraries: the form library fm2.c, cl2.c and stredit.c (new), smacker.c and mouse.c's
+   handle_mouse in RRRMENU's version, then the link of the whole file.
 0. **2026-12-23: the whole INTRO.EXE links: `src/intro/check.sh && reverse-engineering/tools/link/linkintro.sh` = 273829 of
    273829 bytes** (28 src/ modules, 123 library modules; from the game: Smacker, emu387, cstrt386). RRR, REKEN and INTRO are
-   done. Next: RRRMENU.EXE, 33 own pieces and fm2.c, cl2.c, stredit.c.
+   done.
 
 0. **2026-12-23: INTRO.EXE's own code is complete: 12 of 12 MATCH, data 790 of 790.** Check: `src/intro/check.sh | grep -c
    'MATCH at'` = 12, 0 DISAGREES. It links REKEN's library versions (-dREKEN); stdlib.c, rctools.c and smacker.c have

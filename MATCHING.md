@@ -162,6 +162,8 @@ src/lib/rcpcx.c:load_pcc_file`. A src/lib/ file compiles there with -dREKEN. Run
 REKEN.EXE, by another way: modcarve.py cuts the game into its own 200 modules, which its debug info names. It compares
 sizes, bytes, fixup sites and the symbols with their order, and says per module why an object does not fit.
 
+**RRRMENU.EXE.** Its own code is in `src/rrrmenu/` (`src/rrrmenu/check.sh`: 66 functions, data 8502). Its libraries are not linked yet.
+
 **The link of INTRO.EXE.** `src/intro/check.sh && reverse-engineering/tools/link/linkintro.sh` (about 5 s), by address as RRR.EXE's.
 `#ifdef INTRO` in src/lib/ goes on top of REKEN's version (-dREKEN -dINTRO). The placement tools (dataobj, dataplace, srcplace,
 libplace) look in the program named by `LINKPROG` (default RRR); introlibs.args was made with them.
@@ -662,6 +664,13 @@ cos_sin_init_frames.txt`, 2026-11-27).
   was 2 bytes longer than ours. The constants returned (`mov eax,1000`, `xor eax,eax`) look the same for int and short,
   but with `short` the return value takes EAX later: 13 rows -> 0. Try int, short and char returns before any search,
   above all when callers do not use the result or neighbouring functions use shorts. About 3,000 body variants missed it.
+- [generic] **`mov eax,..; mov esi,eax` after a ?: is a second variable.** In RRRMENU's play_anim the start value went through EAX:
+  `int begin` set in the ifs, then `for (i = begin; ...)` (9 -> 0 rows). Setting i itself writes the register directly.
+- [generic] **`push a; jmp` / `push b` before one shared call is an if/else with two calls**, not `f(c ? a : b)`: that one goes through EAX.
+- [generic] **Two adjacent ints are not an array when a smaller-class variable lies before them.** _BSS puts multiples of 8 first, so
+  `int ok[2]` cannot come after an int[11] (RRRMENU joystick1_ok, joystick2_ok).
+- [generic] **An image pointer in a local, its size not** (`img = images[n].img; blt(.., img, .., images[n].w, images[n].h)`) gave the
+  registers of every draw call in the menu; all in one expression or w and h in locals did not.
 - [generic] **First compare the constants when a whole module is "nearly" the same.** In INTRO's rctools.c 20 functions differed
   only in the line number of an error message, all by six lines; one macro (`#define LINE(rrr, reken) ((reken) - 6)`) fixed them.
 - [generic] **Two versions of one library module:** put the difference behind `#ifdef REKEN` in src/lib/. src/check.sh compiles

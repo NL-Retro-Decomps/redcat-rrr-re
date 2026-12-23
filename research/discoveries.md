@@ -2338,3 +2338,28 @@ and 123 library modules are linked as real objects (102704 code bytes). The othe
   prototypes the original had is not known.
 - unsmack.ASM is the last code in the file, but its fixups come before those of modules in front of it: its code is in a
   segment of its own. The SDK's SMACK.LIB in .work/dl/dm/smk3 has that segment, _UNSTEXT (STRONGLY SUPPORTED for INTRO's).
+
+## RRRMENU.EXE's own code (2026-12-23)
+
+CONFIRMED: `src/rrrmenu/` rebuilds all of RRRMENU.EXE's own code: 66 of 66 functions, data 8502 of 8502 bytes, and the eight modules
+lie back to back at 0x10010-0x137d5 (`src/rrrmenu/check.sh`). There is no debug info; names are REKEN.EXE's and RRR.EXE's for the same
+code, ours otherwise.
+
+| module | code | what |
+|---|---|---|
+| main.c | 0x10010-0x1099b | start-up and sndman.c's functions, as in RRR and REKEN |
+| menu.c | 0x1099b-0x121b3 | the menu, the control screen, the high-score screen |
+| menuanim.c | 0x121b3-0x1232d | REKEN's, other images |
+| infio.c | 0x1232d-0x12673 | REKEN's, the same source |
+| rapport.c | 0x12673-0x12ab8 | the report screen |
+| somdata.c | 0x12ab8-0x12ff1 | REKEN's; `somdata_total_perc` counts only the asked module's records, `somdata_perc` also looks at record 0, `module_count` takes a module |
+| naam.c | 0x12ff1-0x1357e | the player's name |
+| hiscore.c | 0x1357e-0x137d5 | RRR's, the same source |
+
+- CONFIRMED: `name_take` (0x131a4) writes one name too far. A new name moves the four old ones down with i = 3..0 into names[i + 1], so
+  the fourth is copied over `race_done` and what follows it in RRRIO.INF's structure (+0x1f8). A visible effect has not been tested.
+- CONFIRMED: `play_anim` 6 and 5 belong to sound 1 and 3 in `draw_geluid`, but `menu_loop` plays 5 when it goes to 1 and 6 when it goes to 0.
+- CONFIRMED: the exit code of RRRMENU is 43 when `race_done` is set, 40 otherwise, 255 for "Einde".
+- CONFIRMED: `key_wait` (0x10add) accepts 46 keys (table 0x453e2) and refuses a key already chosen; Esc gives the control screen up.
+- `{ ... }` initialisers of automatic arrays have their template in the code segment, before the module's first function (naam.c,
+  0x12ff1 and 0x130f0); string literals copied with strcpy have it in CONST.
