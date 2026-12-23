@@ -32,8 +32,27 @@ struct overdracht {
     int  f220, f224;
 };
 
+/* one step of an animation: the ticks it stays (LIKELY) and its image in xvga_mem_images */
+struct step {
+    short delay;
+    short frame;
+};
+
+/* an entry of an animation list: ends at n = -1 */
+struct anim {
+    short n;                    /* number of steps */
+    short f2;                   /* 1 in every entry */
+    struct step *steps;         /* +4 */
+};
+
+/* an image of xvga_mem_images, 12 bytes */
+struct frame {
+    unsigned char *img;
+    short w, h;                 /* +4, +6 */
+    short cx, cy;               /* +8, +0xa: its centre */
+};
+
 /* main.c */
-extern char buffer1[144], buffer2[144];
 int  check_track(int track);
 int  play_track(int track, int sample, int vol);
 int  sound_ok(void);
@@ -48,6 +67,13 @@ int  get_current_track(void);
 int  last_track(void);
 int  first_track(void);
 
+/* gfx.c */
+void teken_frame(int anim, int step, int x, int y);
+void restorebackground(int x, int y, int w, int h);
+void restore_teken_frame(int anim, int step, int x, int y);
+void restorecenter_teken_frame(int anim, int step, int x, int y);
+void wis_frame(int anim, int step, int x, int y);
+
 /* module1.c .. module4.c */
 void initmodule1(void);
 void genereermodule1som(void);
@@ -61,6 +87,7 @@ void genereermodule4som(void);
 /* menuanim.c */
 int  init_anims(void);
 int  use_menu_cfg_anims(void);
+int  use_menu_cfg_demi_anims(void);
 
 /* logic.c */
 extern unsigned char currentgroep;      /* 0x46c84 */
@@ -77,6 +104,23 @@ void debugmsg(char *fmt, ...);
 void __pascal DO_USER_EXIT(int code);
 void RESET_ANIM_BASE(void);
 #pragma aux RESET_ANIM_BASE modify [eax ebx ecx edx];
+void __pascal ADD_ARRAY_TO_ANIM_BASE(struct anim *anims, int *list);
+void __pascal ADD_DEMI_ARRAY_TO_ANIM_BASE(struct anim *anims, int *list);
+extern int anim_base[];                 /* 0x5c814, stdlib.c */
+extern struct anim *xvga_anims;         /* 0x674d4, rcobj.c */
+extern struct frame *xvga_mem_images;   /* 0x46fdc, rcimgret.c */
+extern short max_mem_image_ptr;         /* 0x46fe0 */
+extern unsigned char *xvga_screen;      /* 0x66c38, rctools.c */
+extern unsigned char *xvga_buffer_screen;   /* 0x66c2c */
+extern short scr_x_size;                /* 0x66c46 */
+extern int mouse_on;                    /* 0x66c84, mouse.c */
+void __pascal SET_MOUSE_ON(void);
+void __pascal SET_MOUSE_OFF(void);
+void buffer_blt_char(unsigned char *dst, unsigned char *img, int x, int y, int w, int h);
+short init_animations(struct anim *anims);
+short init_mem_images(char *name, short load);
+short use_mem_images(char *img, char *ind, int *list);
+void disable_mem_images(int *list);
 int  track_busyp(int track);
 int  play_sound_fx(int track, int sample, unsigned char vol);
 int  set_dsp_vars(short port, short irq, short dma);

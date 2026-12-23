@@ -47,6 +47,8 @@ char          *irq_strs[5] = { "/IRQ:2", "/IRQ:3", "/IRQ:5", "/IRQ:7", "/IRQ:10"
 extern int     last_choice_track[4];                    /* 0x52e60 */
 extern int     snd_fx2[100];                            /* 0x52e70 */
 extern char    newfilename[200];                        /* 0x53000 */
+static char    buffer2[144];                            /* 0x533c8 */
+static char    buffer1[144];                            /* 0x53458 */
 extern short   rwm_volume2;                             /* 0x534ec */
 extern short   rwm_volume1;                             /* 0x534ee */
 extern short   rwm_volume_setp;                         /* 0x534f0 */

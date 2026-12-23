@@ -2162,3 +2162,13 @@ CONFIRMED by `src/reken/check.sh` (27 functions, all fixup targets and 6,921 dat
 - /G3../G8 and /M1../M4 choose groep and module; currentgroep holds groep 6, 7, 8 as 0, 1, 2.
 - LIKELY: RRR's tracks/module tables, world names and functions carry the original names tracks, som_tabel, somnaam,
   racenames, do_get_next_module as in REKEN's infio.c.
+
+## REKEN.EXE's gfx.c and menuanim.c, from the matched source (2026-12-23)
+
+CONFIRMED by `src/reken/check.sh` (8 functions, their fixup targets, 3,009 data bytes):
+
+- An animation is {short steps, short, ptr}, a step {short, short image}; an image is 12 bytes: pixels, w, h, and the
+  centre at +8, +0xa (restorecenter_teken_frame subtracts it; `f8`, `fa` in src/lib/rcimgret.c).
+- restorebackground copies w + 1 columns back from xvga_buffer_screen, one more than asked.
+- The check on an image number is `> max_mem_image_ptr`, so number max_mem_image_ptr itself passes.
+- main.c and menuanim.c each have static buffer1 and buffer2 (144 and 200 bytes).
