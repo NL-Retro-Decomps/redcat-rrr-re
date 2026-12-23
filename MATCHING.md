@@ -628,6 +628,13 @@ cos_sin_init_frames.txt`, 2026-11-27).
 - [generic] **`givereg.py` and `regswap.py` also take src/reken/*.c** (the program follows from the included header).
   Read which conflict takes the register first: in genereerminussom the table index took EBX because `getal[0]` was
   assigned too late to conflict with it.
+- [generic] **Which constant gets a register in a loop is a count.** With two constants used equally often Watcom keeps the
+  first one it meets. One more use of the other, even in an impossible test that leaves no code, turns the choice
+  (showgetalleninvulspel: 41 -> 182). A dead use can also hide behind the switch or in a removed `default`.
+- [generic] **An `inc [n]` after `mov [n+table],k`** is `table[n] = k; n++;`; `table[n++] = k` loads n, increments the copy and
+  stores it. When the load of n stands in each branch and the rest is shared, the two statements are in both branches.
+- [generic] **Constants loaded before earlier calls or after them:** a store written in both arms of the `if` before the calls,
+  instead of once after it, keeps the arguments behind the calls (initmodule4, 5 -> 0 rows).
 - [generic] **Two index parts added in the address (`[esi+eax+t]`) point to a flat table.** `t[groep][k][i]` adds them first;
   `t[k * 3 + i + groep * 15]` on a one-dimensional array gives the game's code and its extra induction variable
   (genereergetallen, 4 -> 0 rows).
