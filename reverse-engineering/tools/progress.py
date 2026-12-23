@@ -21,6 +21,8 @@ README's `<!-- progress -->` and `<!-- /progress -->` markers.
 
 REKEN.EXE's own modules (src/reken/) come from src/reken/check.sh and tools/rekenmatch.py, whose list
 of functions is the program's debug info: docs/REKENPROGRESS.HTML and .SVG, and a part of PROGRESS.md.
+INTRO.EXE and RRRMENU.EXE have no debug info: their list is what src/intro/check.sh and
+src/rrrmenu/check.sh compare (docs/INTROPROGRESS.*, docs/RRRMENUPROGRESS.*).
 """
 import base64
 import difflib
@@ -29,6 +31,7 @@ import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TOOLS = os.path.join(ROOT, 'reverse-engineering', 'tools')
@@ -215,6 +218,64 @@ def reken():
            for a, size, mod, n, _ in rekenmatch.functions() if rekenmatch.owner(mod) == 'game']
     objs = os.path.join(ROOT, re.search(r'^BUILD: (\S+)', chk, re.M).group(1))   # not `latest`: another worktree may write it
     return out, align_all({a: n for a, n, _, _, s in out if s == 'near'}, 'reken', objs)
+
+
+def program(prog):
+    """INTRO.EXE's or RRRMENU.EXE's functions as src/<prog>/check.sh compares them, in the form of reken()."""
+    chk = run(['src/%s/check.sh' % prog])
+    if 'DATA: ' not in chk:
+        sys.exit('src/%s/check.sh did not finish:\n%s' % (prog, chk[-2000:]))
+    if re.search(r'^  (WRONG|segment .*DISAGREES)', chk, re.M):
+        sys.exit('src/%s/check.sh: a fixup target is wrong; not counted, fix it first' % prog)
+    objs = os.path.join(ROOT, re.search(r'^BUILD: (\S+)', chk, re.M).group(1))
+    out, mods = [], []
+    for name in os.listdir(objs):                 # which source each function is in, by our object's publics
+        if name.endswith('.OBJ'):
+            mods.append((name[:-4].lower() + '.c', own_functions(os.path.join(objs, name))))
+    for name, size, kind, a in re.findall(
+            r'^(\S+)\s+(\d+) bytes  (MATCH at|differs from|not found|FOUND at)(?: (0x[0-9a-f]+))?', chk, re.M):
+        if not a or kind == 'FOUND at':
+            sys.exit('src/%s/check.sh: %s has no address (analysis/%s_names.txt)' % (prog, name, prog))
+        mod = [m for m, fs in mods if name in fs]
+        if len(mod) != 1:
+            sys.exit('src/%s: %s is in %s' % (prog, name, mod or 'no object'))
+        out.append((int(a, 16), name.rstrip('_'), int(size), mod[0], 'match' if kind == 'MATCH at' else 'near'))
+    out.sort()
+    return out, align_all({a: n for a, n, _, _, s in out if s == 'near'}, prog, objs)
+
+
+def own_functions(path):
+    import libmatch as L
+    import objmatch as M
+    (_, recs), = list(L.modules(open(path, 'rb').read()))
+    segs = L.code_of(recs)
+    return {n for seg, off, n in M.publics(recs) if seg in segs}
+
+
+def module_table(w, fns, pct, num):
+    """PROGRESS.md's table per module; returns the modules in address order."""
+    mods = []
+    for f in fns:
+        if f[3] not in mods:
+            mods.append(f[3])
+    w('| Module | Functions | Byte-identical | Near misses | Not written | Bytes done |')
+    w('|---|---:|---:|---:|---:|---:|')
+    for m in mods:
+        fs = [f for f in fns if f[3] == m]
+        ks = [f[4] for f in fs]
+        w('| %s | %d | %d | %d | %d | %s of %s |' % (
+            m, len(fs), ks.count('match'), ks.count('near'), ks.count('none'),
+            num(sum(f[2] for f in fs if f[4] == 'match')), num(sum(f[2] for f in fs))))
+    w('')
+    return mods
+
+
+# (src/ directory, file prefix in docs/, what it is, where its functions are, picture, what it shows)
+SMALL = (('intro', 'INTRO', 'the intro film\'s player', '`src/intro/`',
+          'intro.png', 'RedCat in his flying saucer, from the intro film'),
+         ('rrrmenu', 'RRRMENU', 'the menu',
+          '`src/rrrmenu/`, the form library in `src/lib/form/`, and `smacker.c` and `mouse.c` of `src/lib/` in its version',
+          'menu.png', 'Brutus, as he stands in the menu'))
 
 
 def main():
@@ -412,12 +473,10 @@ def main():
                 'near miss, %s instructions differ' % rows[a] if rows.get(a) is not None else 'near miss')
             w('| 0x%05X | `%s` | %s | %s |' % (a, n, lib_label(a), st))
         w('')
+    pool = ThreadPoolExecutor(3)                 # three checks with a build folder each
+    jobs = [pool.submit(program, p[0]) for p in SMALL]
     rk, rk_al = reken()
     rk_done, rk_bytes = sum(1 for f in rk if f[4] == 'match'), sum(f[2] for f in rk if f[4] == 'match')
-    rk_mods = []
-    for f in rk:
-        if f[3] not in rk_mods:
-            rk_mods.append(f[3])
     w('## REKEN.EXE')
     w('')
     w('The arithmetic part: its own modules (`C:\\WORK\\REKENM\\PROG`), rebuilt in `src/reken/`. The list of')
@@ -426,15 +485,23 @@ def main():
     w('%s bytes, are byte-identical.** The Davilex libraries it links are not counted here' % num(sum(f[2] for f in rk)))
     w('(`reverse-engineering/tools/rekenmatch.py` says how many of their functions `src/lib/` already gives).')
     w('')
-    w('| Module | Functions | Byte-identical | Near misses | Not written | Bytes done |')
-    w('|---|---:|---:|---:|---:|---:|')
-    for m in rk_mods:
-        fs = [f for f in rk if f[3] == m]
-        ks = [f[4] for f in fs]
-        w('| %s | %d | %d | %d | %d | %s of %s |' % (
-            m, len(fs), ks.count('match'), ks.count('near'), ks.count('none'),
-            num(sum(f[2] for f in fs if f[4] == 'match')), num(sum(f[2] for f in fs))))
-    w('')
+    rk_mods = module_table(w, rk, pct, num)
+    small = []                                   # INTRO.EXE and RRRMENU.EXE
+    for (prog, pre, what, where, pic, alt), (fns, diffs) in zip(SMALL, [j.result() for j in jobs]):
+        n_ok, n_bytes = sum(1 for f in fns if f[4] == 'match'), sum(f[2] for f in fns if f[4] == 'match')
+        w('## %s.EXE' % pre)
+        w('')
+        w('%s: %s. There is no debug info; the list is what' % (what[0].upper() + what[1:], where))
+        w('`src/%s/check.sh` compares. **%d of %d functions (%s), %s of %s bytes, are byte-identical.** The other library'
+          % (prog, n_ok, len(fns), pct(n_ok, len(fns)), num(n_bytes), num(sum(f[2] for f in fns))))
+        w('modules it links are not counted here.')
+        w('')
+        mods = module_table(w, fns, pct, num)
+        doc = os.path.join(ROOT, 'docs', pre + 'PROGRESS')
+        write_html(doc + '.HTML', [(a, n, s) for a, n, _, _, s in fns], {f[1]: f[3] for f in fns}, mods, diffs, head, {},
+                   pre + '.EXE', pic, alt, 'src/%s/' % prog)
+        write_svg(doc + '.SVG', n_ok, len(fns), pre + '.EXE', pic)
+        small.append((pre, what, n_ok, len(fns), n_bytes, sum(f[2] for f in fns)))
     open(out, 'w').write('\n'.join(L))
     write_html(os.path.join(ROOT, 'docs', 'REKENPROGRESS.HTML'), [(a, n, s) for a, n, _, _, s in rk],
                {f[1]: f[3] for f in rk}, rk_mods, rk_al, head, {}, 'REKEN.EXE', 'reken.png',
@@ -463,11 +530,15 @@ def main():
         'at commit `%s` by `reverse-engineering/tools/progress.py`.' % head,
         '',
         'Of `REKEN.EXE`, the arithmetic part, **%d of the %d functions** in its own modules are done (%s; %s of %s bytes).'
-        % (rk_done, len(rk), pct(rk_done, len(rk)), num(rk_bytes), num(sum(f[2] for f in rk)))])
+        % (rk_done, len(rk), pct(rk_done, len(rk)), num(rk_bytes), num(sum(f[2] for f in rk)))] + [
+        'Of `%s.EXE`, %s, **%d of the %d functions** compared are done (%s; %s of %s bytes).'
+        % (pre, what, n, t, pct(n, t), num(b), num(tb)) for pre, what, n, t, b, tb in small])
     print('%s: %d of %d byte-identical (%s), %d near misses, %d not written, %d assembly; src/lib/ %d MATCH, %d near'
           % (os.path.relpath(out, ROOT), done, total, pct(done, total), near, unwritten, asm,
              sum(1 for x in libl if x[2] == 'match'), sum(1 for x in libl if x[2] == 'near')))
     print('REKEN.EXE: %d of %d' % (rk_done, len(rk)))
+    for pre, _, n, t, _, _ in small:
+        print('%s.EXE: %d of %d' % (pre, n, t))
 
 
 if __name__ == '__main__':
