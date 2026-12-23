@@ -134,6 +134,7 @@ File names are matched without regard to case, as on DOS.
 ```sh
 port/web/build.sh                    # needs Emscripten (emcc, or .work/emsdk)
 port/web/serve.sh                    # then open http://localhost:8080/redcat.html
+port/web/serve.sh 8080 192.168.1.0/24    # the same, also for other devices on that network
 .work/venv/bin/python port/web/test_web.py <shots dir> data:<game data dir> play wait:10 shot:intro
 ```
 
