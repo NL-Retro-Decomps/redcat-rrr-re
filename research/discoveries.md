@@ -2354,6 +2354,19 @@ and 123 library modules are linked as real objects (102704 code bytes). The othe
 - unsmack.ASM is the last code in the file, but its fixups come before those of modules in front of it: its code is in a
   segment of its own. The SDK's SMACK.LIB in .work/dl/dm/smk3 has that segment, _UNSTEXT (STRONGLY SUPPORTED for INTRO's).
 
+## RRRMENU.EXE rebuilds byte for byte (2026-12-23)
+
+CONFIRMED by `reverse-engineering/tools/link/linkrrrmenu.sh`: 332723 of 332723 file bytes, 7700 of 7700 fixups. 39 of our modules
+and 153 library modules are linked as real objects (141362 code bytes). The other 42750 come from the game: Smacker, the
+387 emulator, Watcom's start-up module cstrt386 and padding. With it all four programs of the game rebuild.
+
+- Its C library is Watcom **10.5's**, where RRR, REKEN and INTRO have 10.6's: prtf (2841 bytes), sprintf, ftell, initargv, chk8087,
+  cinit and efgfmt fit only 10.5's CLIB3R.LIB. Why is not known (SPECULATIVE: built earlier, or on another machine).
+- The starter is 10.5's WSTUB.EXE, as INTRO's and REKEN's. The linker used here is 10.6's; 10.5's does not run under our
+  Wine, so which of the two Davilex used is not known.
+- unsmack.ASM is again the last code (0x39000), in a segment of its own.
+- main.c's CD_DIRECTORY is static (STRONGLY SUPPORTED: otherwise filepath.c's cd_directory would refer to it).
+
 ## RRRMENU.EXE's own code (2026-12-23)
 
 CONFIRMED: `src/rrrmenu/` rebuilds all of RRRMENU.EXE's own code: 66 of 66 functions, data 8502 of 8502 bytes, and the eight modules

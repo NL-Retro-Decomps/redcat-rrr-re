@@ -455,7 +455,18 @@ the game go in `research/discoveries.md`); delete an entry when it stops being t
   and 6 each have their own copy of the same blit, and case 4 runs straight into 5 and 5 into 6
   with no jump: the source had no `break` (Watcom then keeps the copies apart and uses a jump
   table; with breaks it merged them and compiled a compare chain).
-- **linkreken.sh and linkintro.sh read .work/src too**, so the next rule holds for it as well.
+- **WLINK ignores case in names** (2026-12-23): main.c's CD_DIRECTORY took the references of filepath.c's cd_directory. It
+  only warns: `Warning(1027) redefinition of ... ignored` in WLINK.OUT. Make the one that only its own file uses `static`. [generic]
+  CONFIRMED (RRRMENU.EXE: 3 fixups wrong without it)
+- **A data check passes on zeros**: an extra `int x = 0;` at the front of a module fits when the bytes before it happen to be 0
+  (padding, the end of another module). Sign: no fixup in the program points at it. The link shows it: everything after moves up.
+  [generic] CONFIRMED (stredit.c, 2026-12-23)
+- **Library modules with the same code and other variables**: Fastgraph's MOVE, BOXDEPTH and POLYOFF have the same bytes, and
+  libplace.py takes the first. blob.py then reports a name `needed at` two addresses; take the module whose variables are at
+  those addresses. [generic] CONFIRMED (RRRMENU.EXE 0x1f46e is MOVE)
+- **Programs of one game can have different library versions**: RRRMENU.EXE has Watcom 10.5's clib, the others 10.6's. Gaps
+  at exactly the modules that differ (prtf, sprintf, ftell, initargv) are the sign: scan with every version there is. [generic]
+- **linkreken.sh, linkintro.sh and linkrrrmenu.sh read .work/src too**, so the next rule holds for it as well.
 - **Never run linkall.sh beside progress.py or src/check.sh.** progress.py runs src/check.sh, which empties and refills
   .work/src, the folder linkall.sh reads: the link then stops with exit code 1 and no message. One after the other,
   and look at the exit code, not only at the last line. CONFIRMED (2026-12-23)

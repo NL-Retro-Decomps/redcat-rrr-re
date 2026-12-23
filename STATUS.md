@@ -18,9 +18,13 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-23: the whole RRRMENU.EXE links: `src/rrrmenu/check.sh && reverse-engineering/tools/link/linkrrrmenu.sh` = 332723 of
+   332723 bytes** (39 src/ modules, 153 library modules; from the game: Smacker, emu387, cstrt386). All four programs
+   rebuild byte for byte. The link found two mistakes the function check had missed: a variable that does not exist in
+   stredit.c (data is now 10781 of 10781) and a missing `static` in main.c.
 0. **2026-12-23: mouse.c in RRRMENU's version: 26 of 26 MATCH** (`-dRRRMENU`: handle_mouse also asks the form library which
    field was clicked; the rest is REKEN's version). Check: `src/rrrmenu/check.sh | grep -c " MATCH at"` = 172, data 10785 of
-   10785. Every Davilex module of RRRMENU.EXE now has a source that fits. Next: the link of the whole file (linkrrrmenu.sh).
+   10785. Every Davilex module of RRRMENU.EXE now has a source that fits.
 0. **2026-12-23: smacker.c in RRRMENU's version: 24 of 24 MATCH** (`-dRRRMENU`; INTRO's code one line further down, plus RRR's
    debug messages after the film with sound). Check: `src/rrrmenu/check.sh | grep -c " MATCH at"` = 146, data 10309 of 10309.
 0. **2026-12-23: the form library is complete: fm2.c 31, cl2.c 9, stredit.c 16 functions, all MATCH** (`src/lib/form/`).

@@ -162,11 +162,13 @@ src/lib/rcpcx.c:load_pcc_file`. A src/lib/ file compiles there with -dREKEN. Run
 REKEN.EXE, by another way: modcarve.py cuts the game into its own 200 modules, which its debug info names. It compares
 sizes, bytes, fixup sites and the symbols with their order, and says per module why an object does not fit.
 
-**RRRMENU.EXE.** Its own code is in `src/rrrmenu/`, and Davilex's form library (fm2.c, cl2.c, stredit.c; of the four programs only RRRMENU has it) in `src/lib/form/`. `src/rrrmenu/check.sh` compiles both, and `src/lib/smacker.c` and `mouse.c` in RRRMENU's version (`-dRRRMENU`): 66 + 56 + 24 + 26 functions, data 10785. It is not linked yet.
+**RRRMENU.EXE.** Its own code is in `src/rrrmenu/`, and Davilex's form library (fm2.c, cl2.c, stredit.c; of the four programs only RRRMENU has it) in `src/lib/form/`. `src/rrrmenu/check.sh` compiles both, and `src/lib/smacker.c` and `mouse.c` in RRRMENU's version (`-dRRRMENU`): 66 + 56 + 24 + 26 functions, data 10781.
+`src/check.sh && src/rrrmenu/check.sh && reverse-engineering/tools/link/linkrrrmenu.sh` (about 5 s) links the whole file, by address as
+INTRO.EXE's. Its library modules (rrrmenulibs.args) are Watcom **10.5's**, where the other three programs have 10.6's.
 
 **The link of INTRO.EXE.** `src/intro/check.sh && reverse-engineering/tools/link/linkintro.sh` (about 5 s), by address as RRR.EXE's.
 `#ifdef INTRO` in src/lib/ goes on top of REKEN's version (-dREKEN -dINTRO). The placement tools (dataobj, dataplace, srcplace,
-libplace) look in the program named by `LINKPROG` (default RRR); introlibs.args was made with them.
+libplace) look in the program named by `LINKPROG` (default RRR); introlibs.args and rrrmenulibs.args were made with them.
 
 **The link.** `src/check.sh && reverse-engineering/tools/link/linkall.sh` (5 s) links all of `src/` and
 the library modules of `tools/link/libs.args` with WLINK and compares the file with RRR.EXE; the score is
