@@ -15,7 +15,11 @@ void reken_main(int argc, char **argv);         /* src/reken/main.c's main */
 int main(int argc, char **argv)
 {
     struct dospc_options o = { "RedCat's Razende Rekenrace", 1, NULL, -1 };
+#ifdef __EMSCRIPTEN__           /* the page's folders (web/save.js); the page passes only options */
+    const char *data = "/data", *save = "/save";
+#else
     const char *data = NULL, *save = "";
+#endif
     char *args[32] = { "REKEN", "/DAVILEX" };
     int i, n = 2;
 

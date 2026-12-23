@@ -107,7 +107,7 @@ extern short get_ascii_fg_color(void);                        /* 0x23efe, rcasci
 extern short get_ascii_bk_color(void);                        /* 0x23f05, rcascii.c */
 extern void __pascal SET_ASCII_FG_COLOR(short c);             /* 0x24879, rcascii.c */
 extern void __pascal SET_ASCII_BK_COLOR(short c);             /* 0x24942, rcascii.c */
-extern int  write_buffer_text_xysize(char *buf, int x, int y, int w, int h, char *text); /* 0x24fe3 */
+extern void write_buffer_text_xysize(char *buf, int x, int y, int w, int h, char *text); /* 0x24fe3 */
 short image_bitmap_start;                   /* 0x7f95c, unused */
 short scr_x_size;                           /* 0x7f95e */
 short max_sprite_image_ptr;                 /* 0x7f960, unused */

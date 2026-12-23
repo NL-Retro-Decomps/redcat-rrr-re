@@ -8,6 +8,7 @@ Usage: test_web.py <out dir> [step ...]
           wait:<s>  shot:<name>  key:<Key> (Playwright key name)
           hold:<Key>:<s>  click (focus the canvas)
           clickat:<x>:<y> (a click at 640x480 game coordinates)
+          reload (the page)  ls:<dir> (print a folder of the program's files)
 Needs: pip install playwright (any cached Chromium; set RC_CHROME to pick one)
 """
 import functools
@@ -61,6 +62,13 @@ with sync_playwright() as p:
             box = page.locator('canvas').bounding_box()
             page.mouse.click(box['x'] + float(gx) * box['width'] / 640,
                              box['y'] + float(gy) * box['height'] / 480)
+        elif kind == 'reload':
+            page.reload()
+            page.locator('#play').wait_for(state='visible', timeout=60000)
+        elif kind == 'ls':
+            print('%s:' % arg, page.evaluate(
+                "d => Module.FS.readdir(d).filter(n => n[0] != '.').map("
+                "n => n + ' ' + Module.FS.stat(d + '/' + n).size).join(', ')", arg))
         elif kind == 'key':
             page.keyboard.press(arg)
         elif kind == 'hold':

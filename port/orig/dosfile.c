@@ -13,6 +13,10 @@
 #include <time.h>
 #include <unistd.h>
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+
 #include "dospc.h"
 #include "dostypes.h"
 
@@ -142,6 +146,9 @@ int dos_fclose(struct dos_file *f)
             r = -1;
         if (r)
             fprintf(stderr, "cannot write %s\n", f->path);
+#ifdef __EMSCRIPTEN__
+        EM_ASM(FS.syncfs(false, function (e) { if (e) console.log(e); }););     /* into IndexedDB */
+#endif
     }
     free(f->data);
     f->data = NULL;
