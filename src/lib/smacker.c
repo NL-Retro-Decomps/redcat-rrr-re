@@ -17,8 +17,14 @@
 
 /* INTRO.EXE has an older version: other line numbers, no debugmsg calls, radread reads from the file handle and passes
    on how much it got, buffer_play_smack hides the mouse too, and the film with sound always sets the mouse up again.
-   Its radopen does not set smk_fp, which the seeks use. */
-#ifdef INTRO
+   Its radopen does not set smk_fp, which the seeks use.
+   RRRMENU.EXE has a version in between: INTRO's, one line further down, with RRR's debugmsg calls after the film with sound
+   but without its last two calls (clear the screen and show it). */
+#ifdef RRRMENU
+#define INTRO
+#include <io.h>
+#define LINE(rrr, intro) (intro + 1)
+#elif defined(INTRO)
 #include <io.h>
 #define LINE(rrr, intro) intro
 #else
@@ -78,8 +84,18 @@ extern void xvga_do_screen_update(void);                      /* 0x1f604, rctool
 extern int  check_mouse_installed(void);                      /* 0x29a02, mouse.c */
 extern void __pascal INIT_MOUSE_SYSTEM(void);                 /* 0x29a08, mouse.c */
 
+#ifdef RRRMENU
+#define LAST 739                                              /* + 1: 740 in the message */
+#else
+#define LAST 730
+#endif
+
 /* smacker.c's _DATA, 0x6004c-0x6006c (RKLEUR 2:0x08198, 0x20 bytes, same order). */
-int   radmalloc_old = LINE(0, 1); /* 0x6004c */
+#ifdef INTRO
+int   radmalloc_old = 1;
+#else
+int   radmalloc_old = 0;          /* 0x6004c */
+#endif
 int   init_smacker_ok = 0;        /* 0x60050 */
 int   smack_disabled = 0;         /* 0x60054 */
 FILE *temp_fp = NULL;             /* 0x60058 */
@@ -129,7 +145,13 @@ void * __pascal RADMALLOC(int size)
 #endif
     }
     if (!p)
-        rc_error(" %s(%d) : not enough memory, start op met /NOSMACK of /MINIMUM.\n", "radmal.i", LINE(69, 61));
+        rc_error(" %s(%d) : not enough memory, start op met /NOSMACK of /MINIMUM.\n", "radmal.i",
+#ifdef INTRO
+                 61
+#else
+                 69
+#endif
+                 );
     return p;
 }
 
@@ -694,7 +716,7 @@ stop:
     if (mouse_on)
         get_bk_mouse();
     if (flags & 0x20) {
-#ifdef INTRO
+#if defined(INTRO) && !defined(RRRMENU)
         disable_vb();
         fg_setmode(mode);
         INIT_MOUSE_SYSTEM();
@@ -712,8 +734,10 @@ stop:
         }
         debugmsg("enable vb---\n");
         enable_vb();
+#ifndef RRRMENU
         xvga_clear_screen(0);
         xvga_do_screen_update();
+#endif
         debugmsg("vb enabled--\n");
 #endif
     }
@@ -729,7 +753,7 @@ int get_buffer_play_smack_xy(char *buf, u32 left, u32 top, u32 pitch, u32 height
     u32 i;
 
     if (!init_smacker_ok)
-        rc_error(" %s(%d) : smacker not initialized", "smacker.c", LINE(761, 730));
+        rc_error(" %s(%d) : smacker not initialized", "smacker.c", LINE(761, LAST));
     if (smack_disabled)
         return 0;
     if (mouse_on)

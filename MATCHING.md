@@ -162,7 +162,7 @@ src/lib/rcpcx.c:load_pcc_file`. A src/lib/ file compiles there with -dREKEN. Run
 REKEN.EXE, by another way: modcarve.py cuts the game into its own 200 modules, which its debug info names. It compares
 sizes, bytes, fixup sites and the symbols with their order, and says per module why an object does not fit.
 
-**RRRMENU.EXE.** Its own code is in `src/rrrmenu/`, and Davilex's form library (fm2.c, cl2.c, stredit.c; of the four programs only RRRMENU has it) in `src/lib/form/`. `src/rrrmenu/check.sh` compiles both: 66 + 56 functions, data 9482. It is not linked yet.
+**RRRMENU.EXE.** Its own code is in `src/rrrmenu/`, and Davilex's form library (fm2.c, cl2.c, stredit.c; of the four programs only RRRMENU has it) in `src/lib/form/`. `src/rrrmenu/check.sh` compiles both, and `src/lib/smacker.c` in RRRMENU's version (`-dRRRMENU`): 66 + 56 + 24 functions, data 10309. It is not linked yet.
 
 **The link of INTRO.EXE.** `src/intro/check.sh && reverse-engineering/tools/link/linkintro.sh` (about 5 s), by address as RRR.EXE's.
 `#ifdef INTRO` in src/lib/ goes on top of REKEN's version (-dREKEN -dINTRO). The placement tools (dataobj, dataplace, srcplace,
