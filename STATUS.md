@@ -20,7 +20,7 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 0. **2026-12-23: INTRO.EXE and RRRMENU.EXE compared with what we have** (`reverse-engineering/tools/progmap.py`,
    research/discoveries.md, last section). INTRO first: 383 bytes of new own code plus other versions of rctools.c and smacker.c.
-   RRRMENU after it: 33 new own pieces (9297 bytes) and the form library fm2.c, cl2.c, stredit.c.
+   RRRMENU after it: 33 new own pieces (9277 bytes) and the form library fm2.c, cl2.c, stredit.c.
 
 0. **2026-12-23: REKEN's logic.c (21 of 21) and module1.c (11 of 11) MATCH - baseline 51 -> 83 of 139, data 12942 of
    12942.** logic.c: the local AI wrote 18 functions, 11 of them matching (QUEUE.md Q8); the rest and the data here. Check: `src/reken/check.sh |

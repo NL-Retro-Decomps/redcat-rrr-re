@@ -139,7 +139,8 @@ def main():
         out = subprocess.run([libmap.PY, os.path.join(libmap.TOOLS, 'wc', 'libmatch.py'), '-l', prog, lib], capture_output=True, text=True).stdout
         for l in out.splitlines():
             m = re.match(r'\s+0x([0-9a-f]+)\s+(\d+)\s+(\S+)$', l)
-            if m and int(m[2]) >= 12:
+            # 10.6's cstrt386 is not the games' and is nearly all masked: its hit lies over the program's own first functions
+            if m and int(m[2]) >= 12 and m[3] != 'cstrt386':
                 spans.append((int(m[1], 16), int(m[1], 16) + int(m[2]), libmap.klass(m[3], c), m[3], 'lib'))
     owner = [None] * len(dimg)
     # longest first: a chance hit of a short piece must not block the function around it

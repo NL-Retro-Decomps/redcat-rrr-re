@@ -1,6 +1,15 @@
 # start	end	bytes	class	found in	name, or best ratio and its name   (tools/progmap.py rrrmenu)
-0x10000	0x102e7	743	startup	lib	cstrt386
-0x102e7	0x10300	25	new	-	0.43 reken:davilex:rcpcx.c load_pcx_chunk_
+0x10000	0x10003	3	new	-	0.33 rrr:rrr:draw_hud_counts
+0x10003	0x10010	13	startup	reken	cstrt386 ___begtext
+0x10010	0x10029	25	near	-	1.00 rrr:rrr:make_filename
+0x10029	0x1002e	5	new	-	0.00 
+0x1002e	0x10052	36	rrr	rrr	cd_dir_exists
+0x10052	0x10078	38	rrr	rrr	cd_dir_create
+0x10078	0x100ab	51	near	-	0.96 rrr:rrr:search_sound_string
+0x100ab	0x100ee	67	rrr	rrr	get_env_port
+0x100ee	0x10131	67	rrr	rrr	get_env_irq
+0x10131	0x10174	67	rrr	rrr	get_env_dma
+0x10174	0x10300	396	rrr	rrr	load_sb_data
 0x10300	0x1034d	77	near	-	0.96 rrr:rrr:check_track
 0x1034d	0x103ce	129	near	-	0.90 rrr:rrr:play_track
 0x103ce	0x10627	601	near	-	0.97 reken:reken:main.c install_sound_manager_

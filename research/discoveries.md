@@ -2297,15 +2297,15 @@ Fastgraph libraries, byte for byte with fixups masked. Control: 0.3% of RRR.EXE 
 | | INTRO | RRRMENU |
 |---|---|---|
 | code bytes | 145456 | 184112 |
-| found exactly in our two games or the libraries | 92.8% | 83.3% |
-| near one of our functions | 8081 | 4807 |
+| found exactly in our two games or the libraries | 92.7% | 83.2% |
+| near one of our functions | 8276 | 4883 |
 | only in topo or RKLEUR (names, no source here) | 193 | 5752 |
-| new | 2165 | 20195 |
+| new | 2170 | 20178 |
 
 - INTRO's own code is 0x10010-0x10736, 1830 bytes. Its main (0x106d8) and the function that sets up and plays the
   film (0x105b7) are new, 383 bytes together. The rest of the work is another version of rctools.c (about 17 functions near
   ours, one new one of 1191 bytes at 0x147b8) and of smacker.c (13 near), both already in src/lib/.
-- RRRMENU's own code is 0x10010-0x137d5: 33 pieces, 9297 bytes, are new; the largest are 0x1118f (bediening_screen, 2109)
+- RRRMENU's own code is 0x10010-0x137d5: 33 pieces, 9277 bytes, are new; the largest are 0x1118f (bediening_screen, 2109)
   and 0x11bf7 (menu_loop, 1468). main.c, infio.c and somdata.c share functions with RRR and REKEN.
 - RRRMENU also has Davilex's form library, which neither game has: fm2.c, cl2.c (0x20e05-0x22fe2) and stredit.c
   (0x30b5a-0x31ab0). CONFIRMED by their names in the error strings; topo's debug info names about half of the functions.
