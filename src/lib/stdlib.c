@@ -127,9 +127,9 @@ void __pascal ADD_DEMI_ARRAY_TO_ANIM_BASE(anim *list, int *set)
 }
 
 /* The other modules' functions this one calls, under the names rrr_names.txt gives them. */
-extern void fast_snd_exit(void);      /* 0x20cdf, SOUNDLIB easy.c (a register call) */
+extern int fast_snd_exit(void);      /* 0x20cdf, SOUNDLIB easy.c (a register call) */
 extern void __pascal UNINSTALLINT9(void);   /* 0x26a73, WINLIB int9v2.c: __pascal, which clobbers EBX - do_exit_proc saves it (0x1be41 `push ebx`) */
-extern void disable_vb(void);         /* 0x1f579, WINLIB rctools.c */
+extern int disable_vb(void);         /* 0x1f579, WINLIB rctools.c */
 /* Fastgraph 4.03 (libmatch, byte for byte): 0x28a88 MOUSEFIN.ASM _fg_mousefin (CONFIRMED 2026-12-05 by
    RKLEUR's debug info) and 0x28ac1 SETMODE.ASM _fg_setmode, both cdecl (0x1be2b `push 3` with an
    `add esp,4` after). */

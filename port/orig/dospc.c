@@ -18,9 +18,9 @@
 #define H 480
 #define PUMP_MS     8           /* between two looks at the events */
 #define KEY_MS      80          /* how long a test script holds a key */
-#define SCREEN_MS   60          /* what copying a whole screen to a 1996 video card takes; with the
-                                   game's waits, which end on a clock tick, an animation then runs a
-                                   frame every two ticks (port/README.md "Differences") */
+#define SCREEN_MS   10          /* what copying a whole screen to the video card takes: an animation
+                                   then runs a frame a clock tick, as REKEN.EXE does in DOSBox-X
+                                   (research/discoveries.md; from 55 on it would be every two) */
 
 typedef void (*vect)();
 
@@ -597,7 +597,7 @@ static void run_script(void)
         if (!*opt.test)
             return;
         if (sscanf(opt.test, "wait:%d%n", &a, &n) == 1 && n)
-            due = test_ms + (unsigned)a;
+            due += (unsigned)a;         /* not from test_ms: that may be past it already */
         else if (sscanf(opt.test, "key:%i%n", &a, &n) == 1 && n) {
             queue_key(held = a, 1);
             release_at = test_ms + KEY_MS;

@@ -110,8 +110,8 @@ extern short get_vol_fx2(char *start);    /* 0x1cee7, dma6.c, ONE argument (its 
                                            `movzx dx,byte [esp+4]` before the call at 0x1e7df is vol,
                                            the comparison's left side, loaded early (EDX survives the
                                            call), and the result is compared as a word */
-extern void set_vol_fx2(char *start, unsigned char vol);   /* 0x1ceab, dma6.c: `movzx edx,byte [esp+4]` */
-extern void add_fx2(char *start, char *end, unsigned char vol, unsigned char stereo);
+extern int set_vol_fx2(char *start, unsigned char vol);   /* 0x1ceab, dma6.c: `movzx edx,byte [esp+4]` */
+extern int add_fx2(char *start, char *end, unsigned char vol, unsigned char stereo);
                               /* 0x1cb63, dma6.c: the stereo argument is loaded with movzx byte from the
                                  int field at +0x20 (0x1e7c0, 0x1e81a, 0x1e916) */
 extern char *load_wave_file(snd_info *si, int *wi, char **len); /* 0x1d8b3, dma6.c (name, wave_info *, int *len) */
@@ -390,7 +390,7 @@ extern int track_busyp(int track);
 extern int track_busyp(void);                     /* 0x1cd3f, dma6.c */
 #define TRACK_BUSYP(track) track_busyp()
 #endif
-extern void add_track_fx(int track, char *start, char *end, unsigned char vol, unsigned char stereo,
+extern int add_track_fx(int track, char *start, char *end, unsigned char vol, unsigned char stereo,
                          int x, int y);           /* 0x1cd62, dma6.c */
 
 /* The only one of the twelve that RRR's own code calls: 0x103c5 from src/main.c:198, which calls it

@@ -104,6 +104,10 @@ program of its own next to `redcat`, which still uses the hand-written `src/reke
 The original keyboard handler and sound mixer run unchanged. Where `src/` leans on Watcom's habits it has an `#ifdef PORT`; the original
 build does not see it, and `src/check.sh` and `src/reken/check.sh` keep it so.
 
+In the browser it is `reken.html`, next to `redcat.html` (`web/build.sh` builds both). The original waits in loops, which would freeze a
+page; Asyncify pauses the program where `dospc.c` waits. The page passes options on: `reken.html?arg=G6&arg=M2`. WebAssembly
+stops at a call of a function that two files declare differently, so `build.sh` treats that as an error.
+
 `--test "wait:3000 key:0x1c click:100:200 shot:a.ppm quit"` plays without window or sound in simulated time (`orig/dospc.c`), and
 `reken_gen` prints the sums for `tools/check_reken.py`.
 
@@ -130,6 +134,7 @@ File names are matched without regard to case, as on DOS.
 ```sh
 port/web/build.sh                    # needs Emscripten (emcc, or .work/emsdk)
 port/web/serve.sh                    # then open http://localhost:8080/redcat.html
+port/web/serve.sh 8080 192.168.1.0/24    # the same, also for other devices on that network
 .work/venv/bin/python port/web/test_web.py <shots dir> data:<game data dir> play wait:10 shot:intro
 ```
 
@@ -165,7 +170,7 @@ original executable it was taken from (for example RRR.EXE `0x57abc` for the
 map → tileset table). Deliberate differences:
 
 - a fixed frame rate (above);
-- the exercises' prize and face animations run a frame every two ticks
+- the exercises in `redcat` (not `reken`, which keeps the original's pace): prize and face animations run a frame every two ticks
   (110 ms) and count a unit every 330 ms, where the code waits one tick
   and four ticks: the time a 1996 PC would also have taken to present the
   whole screen each frame (`src/reken_screen.c` `DRAW_MS`);

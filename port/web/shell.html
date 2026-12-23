@@ -167,7 +167,8 @@
     const c = $('canvas');
     c.focus();
     if (full && c.requestFullscreen) c.requestFullscreen().catch(() => {});
-    Module.callMain([]);
+    // ?arg=...&arg=... gives the program options, for testing
+    Module.callMain(new URLSearchParams(location.search).getAll('arg'));
   }
 
   var Module = {

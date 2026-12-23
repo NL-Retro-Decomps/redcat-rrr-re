@@ -65,7 +65,7 @@ typedef struct {                /* a RIFF WAVE header, 0x2c bytes */
     int data_len;               /* +0x28 */
 } wave_info;
 
-extern int  debugmsg(char *fmt, ...);                 /* 0x1f063, WINLIB rctools.c */
+extern void debugmsg(char *fmt, ...);                 /* 0x1f063, WINLIB rctools.c */
 extern void fatal_exit(char *fmt, ...);                 /* 0x1be78 */
 extern void *realalloc(int size);                     /* 0x2a78b */
 extern void realfree(void *p);                        /* 0x2a833 */

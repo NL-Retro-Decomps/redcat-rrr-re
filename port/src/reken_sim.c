@@ -80,6 +80,8 @@ static int shot(int argc, char **argv, int module)
         return 1;
     }
     rc_session_default(&s);
+    if (getenv("RC_NAME"))      /* the pupil's name, for the header */
+        snprintf((char *)s.raw + 0x68, 100, "%s", getenv("RC_NAME"));
     if (module >= 2 && argc > 6)
         s.groep = atoi(argv[6]);
     rc_exercise_start(&x, &s, module,

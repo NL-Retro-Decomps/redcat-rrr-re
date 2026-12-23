@@ -55,7 +55,13 @@
 extern void fatal_exit(char *fmt, ...);                    /* 0x1be78, rctools.c */
 extern FILE *xvga_src_fopen(char *name);                 /* 0x22c71, WINLIB fileio.c */
 extern void xvga_src_fclose(FILE *fp);                   /* 0x22e32, WINLIB fileio.c (src/lib/fileio.c) */
+#ifdef PORT                     /* the original leaves out the last argument, the number of rows */
+extern void unpack_pcc_file_buffer(FILE *f, char *buf, int w, int h);
+#define UNPACK_PCC(f, buf, w, h) unpack_pcc_file_buffer(f, buf, w, h)
+#else
 extern void unpack_pcc_file_buffer(FILE *f, void *buf, int w);   /* 0x23607, WINLIB rcpcx.c */
+#define UNPACK_PCC(f, buf, w, h) unpack_pcc_file_buffer(f, buf, w)
+#endif
 #ifdef REKEN
 extern short image_bytes;    /* 0x67030: rcpcx.c's here */
 #else
@@ -248,7 +254,7 @@ short load_button_pcc(button_s *b)
         if (fgetc(f) == 12) {
             fseek(f, 128, SEEK_SET);
             image_bytes = *(short *)&hdr[0x42];
-            unpack_pcc_file_buffer(f, b->bits, w);
+            UNPACK_PCC(f, b->bits, w, h);
         } else
             fatal_exit("%s(%d) : read/write error.", "rcbutton.c", 144, (w + 3) * (h + 3));
     }
