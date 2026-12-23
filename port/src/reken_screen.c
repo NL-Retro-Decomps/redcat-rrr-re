@@ -548,6 +548,7 @@ void rc_exercise_start(rc_exercise *x, const rc_session *s, int module,
 
     rc_reken_start(&x->r, s, seed);
     x->module = module >= 2 && module <= 4 ? module : 1;
+    snprintf(x->name, sizeof x->name, "%.11s", (const char *)s->raw + 0x68);
     memcpy(x->pal, x->module == 3 ? x->bg3.palette : x->bg.palette, sizeof x->pal);
     x->bar_x = x->r.level >= 3 ? 61 : 131;     /* module2_init */
     for (k = 0; k < 3; k++)
@@ -1559,14 +1560,17 @@ static void draw_screen(rc_exercise *x)
     if (x->pressed_ms > 0)
         draw_at(x, x->pressed_anim, 1, x->pressed_x, x->pressed_y);
 
-    /* 0x195e3, 0x1955b: Naam (empty without the menu), Groep, sums left;
-       module 3 centres Groep in 98 pixels from x = 537 as if one digit */
+    /* 0x195e3, 0x1955b: Naam, Groep, sums left; module 3 centres them in
+       98 pixels from x = 537 (a name that is too wide starts there), Groep as if one digit */
     snprintf(s, sizeof s, "%d", x->r.level <= 2 ? x->r.level + 6 : x->r.level);
     if (m3) {
+        int w = (int)strlen(x->name) * x->font12.w;
+        draw_text(x, &x->font12, 537 + (w < 98 ? (98 - w) / 2 : 0), 370, x->name, -1);
         draw_text(x, &x->font12, 537 + (98 - x->font12.w) / 2, 420, s, -1);
         draw_cards(x);
         return;
     }
+    draw_text(x, &x->font12, 520, 76, x->name, -1);
     draw_text(x, &x->font12, 520, 105, s, -1);
     if (left < 0)
         left = 0;

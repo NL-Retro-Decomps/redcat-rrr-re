@@ -48,6 +48,7 @@ typedef struct {
     int module;                 /* 1..4 */
     int state, state_ms, frame;
     char typed[12];
+    char name[12];              /* the pupil's, cut to 11 (loadstatus 0x198c7) */
     int field;                  /* answer digits */
     int face_anim, face_frame;
     int prize_frame, prize;     /* the prize shown */
