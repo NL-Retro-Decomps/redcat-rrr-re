@@ -147,8 +147,17 @@ fixup targets agree with the names ("fixups: N named targets agree"; a `WRONG` l
 or a wrong global in the C). Its `_TEXT DISAGREES` line is expected while functions between the
 matched ones are missing: the bases agree only once the module is complete in address order.
 
-There is no link yet: each object is compared function by function; `_TEXT DISAGREES` within one
-object means its functions are not yet one contiguous run of the game's code.
+`_TEXT DISAGREES` within one object means its functions are not one contiguous run of the game's code.
+
+**The link.** `src/check.sh && reverse-engineering/tools/link/linkall.sh` (5 s) links all of `src/` and
+the library modules of `tools/link/libs.args` with WLINK and compares the file with RRR.EXE; the score is
+its `LINK:` line. Run it after any change to `src/`: it sees what a per-function MATCH cannot. [generic]
+The first full link (2026-12-23) found, in modules where every function was a MATCH:
+- two swapped `case`s (`set_extended`: a jump table's entries are fixups, and fixups are masked);
+- `errno` where the game reads `_doserrno` (the names file had the address wrong, and agreed with itself);
+- missing functions between two matched ones, and one file holding two separate runs of code;
+- tables and strings nobody had defined, and a `static` two modules each have under the same name.
+What to look for: a `DISAGREES` line in check.sh's output is one of these, not noise.
 
 **Data.** After the functions, each object's data segments (today only `CONST`: every global is
 `extern` in `src/rrr.h`, so no `_DATA` is defined yet) are compared with the game's data object at
@@ -635,8 +644,9 @@ code, not the name.
 - The game's own C, function by function (`PROGRESS.md`).
 - The module boundaries inside 0x10010-0x1B915, then one source file per original module.
 - Davilex's libraries (`src/lib/`, QUEUE Q7), then REKEN, RRRMENU and INTRO.
-- A WLINK link that reproduces `RRR.EXE`'s layout: the all-blob link is byte-identical
-  (`reverse-engineering/tools/link/link.sh`); what is left is linking real objects in place of the blobs.
+- The whole-program link: since 2026-12-23 every `src/` module and 143 library modules link into a
+  byte-identical `RRR.EXE` (section 4, "The link"). 48,435 code bytes still come from the game itself:
+  Smacker, emu387, doscalls/cpy.asm, BLT_SPRITE, TRANS_ASM and a few clib pieces.
 
 ## 9. Other Watcom matching projects (read 2026-12-11)
 

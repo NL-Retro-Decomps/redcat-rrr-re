@@ -502,6 +502,11 @@ Rules for the agent:
     it: drop the two `preload` directives from RRR.LNK -> 419177; or put a library module back to a
     blob (e.g. remove one `--obj` from args11) and the carved range no longer matches a real module
     public, moving fixup sites.
+  - 2026-12-23: READY FOR REVIEW, further than the Accept line: **all 50 src/ modules** and 143 library modules
+    link as themselves, `LINK: 419179 of 419179`. Now one repeatable script: `src/check.sh &&
+    reverse-engineering/tools/link/linkall.sh` (it takes the library modules out of the LIBs, `tools/link/libs.args`,
+    and fails when a src/ module does not fit). clib fileno left the list (0x21a63 is smacker.c's own function,
+    the same 4 bytes), EMU387.LIB's 386inite came in (0x27794). Mutations that fail it: STATUS.md, 2026-12-23.
 
 - [ ] **Q7 Overnight 2026-11-29/30: Davilex's libraries in src/lib/, module by module**
   Report: the human chose this over Q5/Q6 for the night (2026-11-29): every near miss of the game's

@@ -64,6 +64,9 @@ int snd_src_fseek(FILE *fp, long offset, int whence)
 
     if (fp->_handle != d->_handle)
         return fseek(fp, offset, whence);
+    /* the literal (0x531ec) has no reference in the game: a statement that left no code. This unused
+       local is a stand-in, as in fileio.c. */
+    { char *msg; msg = "%s(%d) : null ptr assignment !"; }
     pos = snd_file_begin_pos + offset;
     switch (whence) {
     case SEEK_CUR:

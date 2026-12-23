@@ -5,6 +5,9 @@
 
 #include "rrr.h"
 
+/* 0x57b74-0x57b87: what hud_update last drew, -1 = nothing yet */
+int hud_fuel = -1, hud_damage = -1, hud_speed = -1, hud_rockets = -1, hud_boosts = -1;
+
 /* ---- 0x1918d -------------------------------------------------------------------------------- */
 
 void hud_update(void)

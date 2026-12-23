@@ -345,7 +345,7 @@ int load_pcx_file(char *name, int flags)
     }
     fread(&header, 128, 1, f);
     if (ferror(f)) {
-        rc_error("%s(%d) : file <%s> read/write error <%s>\n", "rcpcx.c", 303, name, sys_errlist[errno]);
+        rc_error("%s(%d) : file <%s> read/write error <%s>\n", "rcpcx.c", 303, name, sys_errlist[_doserrno]);
         xvga_src_fclose(f);
         return 1001;
     }

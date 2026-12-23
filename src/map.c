@@ -4,6 +4,30 @@
 
 #include "rrr.h"
 
+/* 0x57a60. The three tables are this module's: their file names are the first literals of its CONST
+   (0x51858, right after heap.c's), and "map.c" follows them unaligned at 0x51952. */
+char *track_maps[23] = {
+    "track1a.map", "track1b.map", "track1c.map", "track2a.map", "track2b.map", "track2c.map",
+    "track3a.map", "track3b.map", "track3c.map", "track3d.map", "track4a.map", "track4b.map",
+    "track4c.map", "track4d.map", "track5a.map", "track4a.map", "track6b.map", "track4d.map",
+    "track5a.map", "track6b.map", "track6c.map", "track6d.map", "track6e.map"
+};
+
+/* 0x57abc */
+char *track_imgs[23] = {
+    "track1.img", "track2.img", "track1.img", "track1.img", "track1.img", "track1.img",
+    "track1.img", "track2.img", "track2.img", "track2.img", "track2.img", "track2.img",
+    "track2.img", "track2.img", "track2.img", "track2.img", "track2.img", "track2.img",
+    "track2.img", "track2.img", "track2.img", "track2.img", "track2.img"
+};
+
+/* 0x57b18: which side of the map.c/hud.c seam it is on is not known; init_objects reads it */
+int racer_top_speeds[23] = {
+    0xd0000, 0xd0000, 0xe0000, 0xe0000, 0xe0000, 0xf0000, 0xf0000, 0xf0000,
+    0xf0000, 0xf0000, 0x100000, 0x100000, 0x100000, 0x110000, 0x110000, 0x110000,
+    0x110000, 0x120000, 0x120000, 0x120000, 0x120000, 0x120000, 0x130000
+};
+
 /* ---- 0x18886 -------------------------------------------------------------------------------- */
 
 int range_sign(int v, int lo, int hi)

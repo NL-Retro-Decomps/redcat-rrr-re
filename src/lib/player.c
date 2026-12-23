@@ -4,11 +4,8 @@
    reken): init_channel 0x2b4bf-0x2b52b, mod_init_player 0x2b52b-0x2b550, setup_effect
    0x2b550-0x2b5ff, adjust_sync 0x2b5ff-0x2b613, mod_play_once 0x2b613-0x2b6a5, mod_poll_song
    0x2b6b8-0x2b6fa, mod_get_snd_buffer_size 0x2b6fa-0x2b70f, mod_play_song 0x2b70f-0x2b79b.
-   NOT in this file: the 19 bytes 0x2b6a5-0x2b6b8, an `unknown` row between mod_play_once and
-   mod_poll_song. In REKEN that gap holds mod_toggle_suspension_ (1:0x181a5) and mod_set_suspend_
-   (1:0x181b2), 13 + 6 = 19 bytes in that order (wdbg.py globals for REKEN.EXE), so those two are
-   LIKELY what RRR has there, but the row is not `soundlib` and they are out of scope. All eight
-   `soundlib` rows of the module are in this file, so it is complete.
+   Between mod_play_once and mod_poll_song REKEN has mod_toggle_suspension_ (13 bytes) and
+   mod_set_suspend_ (6), which fill RRR's gap 0x2b6a5-0x2b6b8 exactly; with them the module is one run.
    REKEN writes every function name with a trailing `_`: Watcom register calls, arguments in EAX, EDX,
    EBX, ECX (MATCHING.md section 2), result in EAX.
    The module's data globals: REKEN's names, mapped by role rather than by order - RRR's layout puts
@@ -225,6 +222,17 @@ void mod_play_once(automaton *a)
     }
     next_tick(a);
     mod_resample(chan, resample_number);
+}
+
+/* 0x2b6a5 and 0x2b6b2: REKEN's names; toggle runs into set_suspend's store */
+void mod_toggle_suspension(void)
+{
+    mod_suspended = !mod_suspended;
+}
+
+void mod_set_suspend(int suspend)
+{
+    mod_suspended = suspend;
 }
 
 /* The caller passes 1 in EAX (tracker.c 0x3a500 `mov eax,1`); nothing here reads it, and the

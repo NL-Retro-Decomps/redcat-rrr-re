@@ -51,7 +51,7 @@
    ptr [eax + 0x6a4f8]`; again at 0x35055, 0x35073 and 0x35087. Writing it as one index,
    pitch_table[row * 84 + note], makes WCC scale the index instead (`mov eax,[eax*4+0x6a4f8]`) and does
    not match: the row pointer has to be formed before the note is added. 84 = the row length.
-   CONFIRMED: set_extended's two pitch clamps (case 0 at 0x351ad, case 2 at 0x351d4) are conditional
+   CONFIRMED: set_extended's two pitch clamps (case 1 at 0x351ad, case 2 at 0x351d4) are conditional
    assignments, not ifs: `cmp [eax+0x18],0xd60; jge 0x351cb (mov edx,0xd60); mov [eax+0x18],edx;
    cmp edx,0x1c; jle ...; mov edx,[eax+0x18]` - the pitch is re-read and stored back once per test, so
    `c->pitch = c->pitch < 0xd60 ? c->pitch : 0xd60;` reproduces it and `if (>=) =` with immediates does
@@ -63,9 +63,6 @@
    CONFIRMED: case 14 (0x352ae) is `and eax,0xf; inc eax; imul eax,[ebx+0x91];
    or byte [ebx+0x99],0x10; sub [ebx+0x8d],eax` - the multiplier is (fb5 & 0xf) + 1, and bit 0x10 of the
    0x99 flag word is set with it.
-   do_cut is 1 byte off: WCC emits the switch table at 0x35142 after a 2-byte alignment nop (`8b c0`);
-   our WCC pads with 3 (`8d 40 00`). Five switch spellings (plain, masked, unsigned, unsigned char, a
-   local for the switch value) all give the 3-byte pad - src/nearmiss.txt.
    Field names other than fb5, step and f2 (which player.c/automato.c already had) are ours. */
 
 typedef struct channel_s {
@@ -257,7 +254,7 @@ void do_cut(channel_s *c)
 
 /* The extended (14.x) commands. CONFIRMED: switch on fb5 >> 4, default empty; the pitch cases clamp
    with two conditional stores each (`cmp [eax+0x18],0xd60; jge` + store, `cmp edx,0x1c; jle` + store,
-   0x351ad-0x351d7) and case 2 jumps into case 0's clamp (0x351e7 `jmp 0x351ad`), which is WCC's tail
+   0x351ad-0x351d7) and case 2 jumps into case 1's clamp (0x351e7 `jmp 0x351ad`), which is WCC's tail
    merge of the clamp written in both arms. Case 6 is a two-part effect: with no argument it copies
    the automaton's step and f2 into fb9/fbd (0x351fe/0x35207 `movsx` word loads), otherwise it starts
    or counts down fc1 and only then raises flag bit 8 (0x35240 `or byte [ebx+0x99],8`). */
@@ -265,12 +262,12 @@ void set_extended(automaton *a, channel_s *c)
 {
     switch (a->fb5 >> 4) {
     case 0:
+        break;
+    case 1:                        /* the table at 0x35142: 0 -> 0x352cc (exit), 1 -> 0x351a1 */
         c->pitch += a->fb5 & 0xf;
         c->pitch = c->pitch < 0xd60 ? c->pitch : 0xd60;
         c->pitch = c->pitch > 0x1c ? c->pitch : 0x1c;
         set_current_pitch(c, c->pitch);
-        break;
-    case 1:
         break;
     case 2:
         c->pitch -= a->fb5 & 0xf;

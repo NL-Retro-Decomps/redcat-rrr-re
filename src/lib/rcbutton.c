@@ -56,7 +56,7 @@ extern void rc_error(char *fmt, ...);                    /* 0x1be78, rctools.c *
 extern FILE *xvga_src_fopen(char *name);                 /* 0x22c71, WINLIB fileio.c */
 extern void xvga_src_fclose(FILE *fp);                   /* 0x22e32, WINLIB fileio.c (src/lib/fileio.c) */
 extern void unpack_pcc_file_buffer(FILE *f, void *buf, int w);   /* 0x23607, WINLIB rcpcx.c */
-extern int image_bytes;                                  /* 0x84dd8, RKLEUR's rcbutton.c `_image_bytes` */
+static int image_bytes;      /* 0x84dd8, RKLEUR's rcbutton.c `_image_bytes`; rcpcx.c has its own at 0x80040 */
 extern char *file_path(char *path, const char *name);    /* 0x218e4, WINLIB filepath.c */
 
 /* A button record. CONFIRMED from init_mem_button_: the records are 0x16 bytes (0x2dd10
@@ -90,16 +90,18 @@ short load_index_button(button_s *b);                    /* 0x2e006, below */
    stores the record pointer into 0x84dac and the count into 0x84ddc, and the pending pair is what it
    hands back to INIT_BUTTON_INDEX. The only disagreement with REKEN is the order inside the run:
    RRR has the two name buffers first (indexfile, imgfile, current_buttons, store_file1, store_file2,
-   max_current_buttons), REKEN has current_buttons between them. RRR's store_file2 also leaves 24
-   bytes before the count where REKEN's entry is 20. `xvgalib` for 0x60a54 is SPECULATIVE (it is the
+   max_current_buttons), REKEN has current_buttons between them. The 4 bytes between store_file2 and
+   the count are this module's own image_bytes (0x84dd8). `xvgalib` for 0x60a54 is SPECULATIVE (it is the
    flag that gates installing 'xvgalib.img'/'xvgalib.ind': ACTIVATE_BUTTONS runs INIT_BUTTON_INDEX
    and clears it when set, 0x2e4bf/0x2e4cb, activate_xvga_buttons_ sets it when clear, 0x2e382/0x2e3e0).
    The addresses are ours, from the loads and stores below. */
 extern char      indexfile[20];          /* 0x84d84 */
 extern char      imgfile[20];            /* 0x84d98 */
+extern char      indexfile[20];         /* 0x84d84 */
+extern char      imgfile[20];           /* 0x84d98 */
 extern button_s *current_buttons;       /* 0x84dac */
 extern char      store_file1[20];       /* 0x84db0 */
-extern char      store_file2[24];       /* 0x84dc4 */
+extern char      store_file2[20];       /* 0x84dc4 */
 extern short     max_current_buttons;   /* 0x84ddc */
 extern short     xvgalib;               /* 0x60a54 */
 
@@ -180,9 +182,9 @@ void _pascal INIT_BUTTON_INDEX(char *filename, char *indexfilename)
         rc_error("%s(%d) : filename too big :%d is max.rcbutton.c", 83, 20);
     if (strlen(indexfilename) > 20)
         rc_error("%s(%d) : indexfilename too big :%d is max.rcbutton.c", 86, 20);
-    d = (char *)0x84d84;
+    d = indexfile;
     strcpy(d, indexfilename);
-    d = (char *)0x84d98;
+    d = imgfile;
     strcpy(d, filename);
 }
 
@@ -400,6 +402,13 @@ void _pascal ACTIVATE_BUTTONS(button_s *b)
         max_current_buttons = i;
     }
     current_buttons = b;
+}
+
+/* 0x2e541. RKLEUR's and topo's name for the same 20 bytes. */
+void _pascal DEACTIVATE_BUTTONS(void)
+{
+    max_current_buttons = 0;
+    current_buttons = 0;
 }
 
 /* 0x2e555. Draws every active button: memory buttons (type 0) and indexed ones (type 3) are loaded

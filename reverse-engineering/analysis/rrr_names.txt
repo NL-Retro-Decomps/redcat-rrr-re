@@ -1267,7 +1267,8 @@
 0x804b4 ascii_bk_color           # CONFIRMED: RKLEUR rcascii.c `_ascii_bk_color`; RRR's rcascii.c _DATA (0x60078) and BSS (0x80044) runs have RKLEUR's order and sizes
 0x804b6 ascii_fg_color           # CONFIRMED: RKLEUR rcascii.c `_ascii_fg_color`; RRR's rcascii.c _DATA (0x60078) and BSS (0x80044) runs have RKLEUR's order and sizes
 0x23ce4 get_pixel_xy             # CONFIRMED: RKLEUR rcpcx.c order (get_pixel_xy_ between save_gif_file_ and get_pakket_); 23 bytes, returns a screen_buf pixel; get_pakket and write_pcx_line call it
-0x2a191 __get_errno_ptr          # CONFIRMED: Watcom clib errno (STDLIB.H `#define errno (*__get_errno_ptr())`); 6 bytes returning &errno 0x80d0c; load_pcx_file indexes sys_errlist with its value
+0x2a18b __get_errno_ptr          # CONFIRMED: Watcom clib module errno, `mov eax,0x80d08; ret` (its first public, returns &errno)
+0x2a191 __get_doserrno_ptr       # CONFIRMED: the same module's second public, 6 bytes on, returns &_doserrno 0x80d0c; load_pcx_file indexes sys_errlist with _doserrno (was read as errno until the 2026-12-23 link)
 0x64f5c sys_errlist              # STRONGLY SUPPORTED: Watcom clib `sys_errlist[]`, indexed by errno in load_pcx_file 0x23705 for its "%s" (STDLIB.H strerror table)
 0x7fcb8 header                   # CONFIRMED: RKLEUR and topo rcpcx.c `_header`; RRR's rcpcx.c BSS (0x7fcb8 header 0x80, then the palette 0x300, and the three dwords at 0x80038) has their order and sizes
 0x8003c width                    # CONFIRMED: RKLEUR and topo rcpcx.c `_width`; RRR's rcpcx.c BSS (0x7fcb8 header 0x80, then the palette 0x300, and the three dwords at 0x80038) has their order and sizes
@@ -1302,3 +1303,10 @@
 0x60040 cd_wrong_msg             # SPECULATIVE name; CONFIRMED role: filepath.c _DATA char* to "Incorrecte CD-ROM gevonden!\n", printed by locate_cd_rom
 0x7f96c cd_drive                 # CONFIRMED: the siblings' filepath.c `_cd_drive`
 
+# 2026-12-23, the gaps inside support.c, player.c and rcbutton.c (found by linking the modules whole)
+0x2a781 memalloc                 # STRONGLY SUPPORTED: REKEN support.c memalloc_, 5 bytes, same order: jmp malloc
+0x2a786 memfree                  # STRONGLY SUPPORTED: REKEN support.c memfree_, 5 bytes: jmp free
+0x2a7d4 allow_vbuffer            # STRONGLY SUPPORTED: REKEN support.c allow_vbuffer_, 6 bytes: stores vbuffer_allowedp
+0x2b6a5 mod_toggle_suspension    # CONFIRMED: REKEN, RKLEUR and topo player.c mod_toggle_suspension_, 13 bytes
+0x2b6b2 mod_set_suspend          # STRONGLY SUPPORTED: REKEN player.c mod_set_suspend_, 6 bytes, right after it
+0x2e541 DEACTIVATE_BUTTONS       # CONFIRMED: RKLEUR and topo rcbutton.c DEACTIVATE_BUTTONS, the same 20 bytes

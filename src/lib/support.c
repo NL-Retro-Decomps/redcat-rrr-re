@@ -4,13 +4,9 @@
    setvbuffersize 0x2a7da-0x2a833, realfree 0x2a833-0x2a8a1; all five bytes equal REKEN's copy
    (evidence reken) - REKEN holds them at code-object addresses 0x271c3 (fload_), 0x2728e
    (realalloc_) and 0x27336 (realfree_), and RRR's copy differs only in its data bases.
-   Two ranges of REKEN's module are NOT in this file because the libmap does not own them for
-   soundlib: 0x2a781-0x2a78b (`unknown`, 10 bytes) is `jmp 0x2764c` (clib malloc) + `jmp 0x2a090`
-   (clib free), where REKEN's debug info lists memalloc_ 1:0x17284 and memfree_ 1:0x17289, 5 bytes
-   each in that order; and 0x2a7d4-0x2a7da (`unknown`, 6 bytes) is `mov [0x6045c],eax; ret`, where
-   REKEN lists allow_vbuffer_ 1:0x172d7, 6 bytes (STRONGLY SUPPORTED for all three: same size, same
-   order and the same neighbours in both executables; writing them here would add rows the check does
-   not compare, since rrr_names.txt has no entry for those ranges).
+   memalloc and memfree 0x2a781-0x2a78b (a jmp each) and allow_vbuffer 0x2a7d4-0x2a7da are named by
+   REKEN's debug info: the same sizes and order there (1:0x17284, 1:0x17289, 1:0x172d7), STRONGLY
+   SUPPORTED. The module is one run, 0x2a6c0-0x2a8a1.
    REKEN's debug info writes every name with a trailing `_`: Watcom register calls, arguments in
    EAX, EDX, EBX, ECX (MATCHING.md section 2), result in EAX. */
 
@@ -91,6 +87,17 @@ void *floadlow(char *name, unsigned long *size)
     return buf;
 }
 
+/* 0x2a781 and 0x2a786, 5 bytes each: a tail jump to malloc and to free */
+void *memalloc(unsigned long size)
+{
+    return malloc(size);
+}
+
+void memfree(void *p)
+{
+    free(p);
+}
+
 void *realalloc(unsigned long size)
 {
     void *p = 0;
@@ -101,6 +108,12 @@ void *realalloc(unsigned long size)
             lowmemloc[lowmemcount++] = p;
     }
     return p;
+}
+
+/* 0x2a7d4 */
+void allow_vbuffer(int allowed)
+{
+    vbuffer_allowedp = allowed;
 }
 
 int setvbuffersize(FILE *fp, int size)

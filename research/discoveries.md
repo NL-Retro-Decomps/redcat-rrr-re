@@ -2122,3 +2122,18 @@ one entry each. No line numbers or local names for any C function, game or libra
 - CONFIRMED, what does NOT kill the forwarding: a store to a different base, a volatile field
   (10.5 forwards it anyway), labels, `do { } while (0);`, `if (0) {}`, self-stores. What does:
   a call (`MemChanged`) and the same-base store above.
+
+## What the whole-program link showed (2026-12-23)
+
+All CONFIRMED by `tools/link/linkall.sh` (byte-identical RRR.EXE with these in, not without):
+
+- MOD effect E: `set_extended` 0x35182 does the fine pitch slide up on sub-effect 1, as MOD files define E1x; 0 does
+  nothing. Table 0x35142: entry 0 -> 0x352cc (exit), entry 1 -> 0x351a1.
+- 0x2a18b is clib's `__get_errno_ptr` and 0x2a191 `__get_doserrno_ptr` (module errno, its two publics 6 bytes apart).
+  `load_pcx_file` picks its error text with `sys_errlist[_doserrno]`.
+- EMU387.LIB's 386inite is at 0x27794 (`jmp` to dosinite's init and fini, 5 bytes each); its XI and YI entries are at
+  0x6c674 and 0x6c6a4. The 0x1efb4 hit was 12 zero bytes: the module is in Phar Lap's OMF, whose offsets are always
+  4 bytes, and our parser read 2. What the zeros at 0x1efb4 are is not known (LIKELY padding before __stos).
+- map.c's data starts with `track_maps`, `track_imgs` and `racer_top_speeds` (0x57a60-0x57b73) and its CONST with their
+  file names (0x51858). Which module owns `racer_top_speeds` is LIKELY only: the seam to hud.c's five ints links the same.
+- rcbutton.c and rcpcx.c each have an `image_bytes` of their own (0x84dd8, 0x80040), so at least one is not a public.
