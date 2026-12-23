@@ -2320,4 +2320,9 @@ CONFIRMED by `src/intro/check.sh` (12 of 12 functions, data 790 of 790):
 - The three sample names are all rrrintro.wav. Without sound the program waits after the film until Esc, space or Enter
   has been pressed and released. The sound card runs at 22050 Hz.
 - INTRO links REKEN's versions of WINLIB and SOUNDLIB: easy, fileio, sfileio, rcbutton, rcimgret, rcobj, rcpcx (29 of 29) fit
-  as they are with -dREKEN, and so does all but rctools.c (27 functions), smacker.c (16) and one function of stdlib.c.
+  as they are with -dREKEN. stdlib.c and rctools.c are one and six lines shorter (only line numbers in messages differ);
+  smacker.c is older. All three are behind `#ifdef INTRO` in src/lib/ (compile with -dREKEN -dINTRO).
+- INTRO's smacker.c: radread reads from the DOS handle, no debugmsg calls, and radopen does not set smk_fp, which the two
+  seek callbacks use.
+- Every function of 13 bytes and more in src/lib/'s modules that INTRO has is found in it byte for byte. The shorter ones cannot
+  be searched for; a link of the whole file will check them.

@@ -19,8 +19,9 @@ Short: where the project stands, and what is next. History is in git; no diary.
 ## Next
 
 0. **2026-12-23: INTRO.EXE's own code is complete: 12 of 12 MATCH, data 790 of 790.** Check: `src/intro/check.sh | grep -c
-   'MATCH at'` = 12, 0 DISAGREES. It links REKEN's library versions (-dREKEN). Next: stdlib.c's ADD_ANIM_BASE, rctools.c (27
-   functions) and smacker.c (16) in INTRO's version, then a link of the whole file.
+   'MATCH at'` = 12, 0 DISAGREES. It links REKEN's library versions (-dREKEN); stdlib.c, rctools.c and smacker.c have
+   small differences behind `#ifdef INTRO` and fit too. Next: a link of the whole file (INTRO has no debug info, so by
+   addresses, as RRR.EXE's link.sh does), which also checks the functions under 13 bytes.
 
 0. **2026-12-23: INTRO.EXE and RRRMENU.EXE compared with what we have** (`reverse-engineering/tools/progmap.py`,
    research/discoveries.md, last section). INTRO first: 383 bytes of new own code plus other versions of rctools.c and smacker.c.

@@ -21,6 +21,13 @@
    mem_images_count and mem_images). */
 int  anim_base_ptr = 0;           /* 0x5fe00 */
 static char reset_anim_base_ok = 0;      /* 0x5fe04 */
+/* INTRO.EXE has REKEN.EXE's version, one line shorter above this. */
+#ifdef INTRO
+#define LINE(n) ((n) - 1)
+#else
+#define LINE(n) n
+#endif
+
 #ifndef REKEN
 /* RRR's stdlib.c _DATA goes on with two string pointers that topo's (8 bytes) does not have: the
    console format and the heading fatal_exit prints (0x5fe05/0x5fe09, unaligned, pointing at the
@@ -71,14 +78,14 @@ void __pascal ADD_ANIM_BASE(anim *a)
     short image;
 
     if (!reset_anim_base_ok)
-        rc_error(" %s(%d) : anim base not properly reset.", "stdlib.c", 69);
+        rc_error(" %s(%d) : anim base not properly reset.", "stdlib.c", LINE(69));
     for (i = 0; i < a->nframes; i++) {
         image = a->frames[i].image;
         for (j = 0; j < anim_base_ptr; j++)
             if (anim_base[j] == image)
                 goto seen;
         if (anim_base_ptr + 1 >= 10000)
-            rc_error(" %s(%d) : too many mem_images ", "stdlib.c", 81);
+            rc_error(" %s(%d) : too many mem_images ", "stdlib.c", LINE(81));
         anim_base[anim_base_ptr++] = image;
     seen:;
     }

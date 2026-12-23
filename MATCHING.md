@@ -654,6 +654,8 @@ cos_sin_init_frames.txt`, 2026-11-27).
   was 2 bytes longer than ours. The constants returned (`mov eax,1000`, `xor eax,eax`) look the same for int and short,
   but with `short` the return value takes EAX later: 13 rows -> 0. Try int, short and char returns before any search,
   above all when callers do not use the result or neighbouring functions use shorts. About 3,000 body variants missed it.
+- [generic] **First compare the constants when a whole module is "nearly" the same.** In INTRO's rctools.c 20 functions differed
+  only in the line number of an error message, all by six lines; one macro (`#define LINE(rrr, reken) ((reken) - 6)`) fixed them.
 - [generic] **Two versions of one library module:** put the difference behind `#ifdef REKEN` in src/lib/. src/check.sh compiles
   the file without it for RRR.EXE, linkreken.sh with -dREKEN. Both links have to stay identical.
 - [generic] **`extern` hides an unchecked variable.** Declare every _BSS variable where the game defines it, unused ones too;
