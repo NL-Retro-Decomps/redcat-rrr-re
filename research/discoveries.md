@@ -2310,3 +2310,19 @@ Fastgraph libraries, byte for byte with fixups masked. Control: 0.3% of RRR.EXE 
 - RRRMENU also has Davilex's form library, which neither game has: fm2.c, cl2.c (0x20e05-0x22fe2) and stredit.c
   (0x30b5a-0x31ab0). CONFIRMED by their names in the error strings; topo's debug info names about half of the functions.
 - Both have smacker.c in the same older style and radmal.i's "not enough memory, start op met /N..." text (0x1937f, 0x161f9).
+
+## INTRO.EXE's own code (2026-12-23)
+
+CONFIRMED by `src/intro/check.sh` (12 of 12 functions, data 790 of 790):
+
+- One source file, 0x10010-0x10736 (`src/intro/main.c`): sndman.c's sound functions, the film, main. `/NOSMACK` ends the program
+  at once, `/VBUF` turns on a larger read buffer, `/NOSOUND` and `/STEREO` are as in the other programs.
+- The three sample names are all rrrintro.wav. Without sound the program waits after the film until Esc, space or Enter
+  has been pressed and released. The sound card runs at 22050 Hz.
+- INTRO links REKEN's versions of WINLIB and SOUNDLIB: easy, fileio, sfileio, rcbutton, rcimgret, rcobj, rcpcx (29 of 29) fit
+  as they are with -dREKEN. stdlib.c and rctools.c are one and six lines shorter (only line numbers in messages differ);
+  smacker.c is older. All three are behind `#ifdef INTRO` in src/lib/ (compile with -dREKEN -dINTRO).
+- INTRO's smacker.c: radread reads from the DOS handle, no debugmsg calls, and radopen does not set smk_fp, which the two
+  seek callbacks use.
+- Every function of 13 bytes and more in src/lib/'s modules that INTRO has is found in it byte for byte. The shorter ones cannot
+  be searched for; a link of the whole file will check them.

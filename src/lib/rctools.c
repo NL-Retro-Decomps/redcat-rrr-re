@@ -32,13 +32,19 @@
 /* REKEN.EXE has an older version: other line numbers, two messages in Dutch, less in alloc_mem_bk's message,
    no debugmsg for the tile count, no xvga_init_ok, and the printf functions test mouse_on themselves. */
 #ifdef REKEN
+#define TOP(rrr, reken) reken   /* the same line in INTRO.EXE */
+#ifdef INTRO                    /* INTRO.EXE has REKEN.EXE's version, six lines shorter after XVGA_LIB_USE */
+#define LINE(rrr, reken) ((reken) - 6)
+#else
 #define LINE(rrr, reken) reken
+#endif
 #define NO_MEMORY "startup memory allocation : te weinig geheugen\n"
 #define NO_SCREEN "startup memory allocation : te weinig scherm geheugen\n"
 #define MOUSE_OFF() if (mouse_on) set_bk_mouse()
 #define MOUSE_ON() if (mouse_on) get_bk_mouse()
 #else
 #define LINE(rrr, reken) rrr
+#define TOP(rrr, reken) rrr
 #define NO_MEMORY "startup memory allocation : not enough free memory\n"
 #define NO_SCREEN "startup memory allocation : not enough memory free\n"
 #define MOUSE_OFF() TMP_SET_MOUSE_OFF()
@@ -236,9 +242,9 @@ void __pascal ALT_X_PRESSED(void)
 void __pascal XVGA_LIB_USE(char *map, char *img)
 {
     if (strlen(map) >= 20)
-        rc_error("%s(%d): filename too large <%s>", "rctools.c", LINE(139, 140), map);
+        rc_error("%s(%d): filename too large <%s>", "rctools.c", TOP(139, 140), map);
     if (strlen(img) >= 20)
-        rc_error("%s(%d): filename too large <%s>", "rctools.c", LINE(142, 143), img);
+        rc_error("%s(%d): filename too large <%s>", "rctools.c", TOP(142, 143), img);
     strcpy(xvga_map_filename, map);
     strcpy(xvga_map_img_filename, img);
 }
@@ -562,9 +568,9 @@ short alloc_mem_bk(short n)
 
     if ((mem_bk_ptr = malloc(n * sizeof(mem_bk_rec))) == NULL) {
 #ifdef REKEN
-        rc_error("%s(%d) : mem bk images alloc failed", "rctools.c", 598);
+        rc_error("%s(%d) : mem bk images alloc failed", "rctools.c", LINE(598, 598));
 #else
-        rc_error("%s(%d) : mem bk images alloc failed %d size = %d Bytes", "rctools.c", 602, n, n * 10);
+        rc_error("%s(%d) : mem bk images alloc failed %d size = %d Bytes", "rctools.c", LINE(602, 602), n, n * 10);
 #endif
         return 2000;
     }
@@ -857,20 +863,20 @@ int buffer_printf(char *buf, int w, int h, int x, int y, char *fmt, ...)
     vsprintf(text, fmt, args);
     va_end(args);
     if (xvga_ascii_ysize <= 0)
-        rc_error("%s(%d) : ascii y size <?= 0 ???", "rctools.c", 1049);
+        rc_error("%s(%d) : ascii y size <?= 0 ???", "rctools.c", LINE(1049, 1049));
     if (xvga_ascii_xsize <= 0)
-        rc_error("%s(%d) : ascii x size <?= 0 ???", "rctools.c", 1054);
+        rc_error("%s(%d) : ascii x size <?= 0 ???", "rctools.c", LINE(1054, 1054));
     if (y < 0 || y > h) {
-        rc_error("%s(%d) : trying to print beyond screen limits %d", "rctools.c", 1060, y);
+        rc_error("%s(%d) : trying to print beyond screen limits %d", "rctools.c", LINE(1060, 1060), y);
         return 1;
     }
     if (x < 0 || x > w) {
-        rc_error("%s(%d) : trying to print beyond screen limits %d", "rctools.c", 1067, x);
+        rc_error("%s(%d) : trying to print beyond screen limits %d", "rctools.c", LINE(1067, 1067), x);
         return 1;
     }
     if (w <= 0 || h <= 0) {
         rc_error("%s(%d) : trying to print in empty or negative sized buffer (%d,%d)\n", "rctools.c",
-                 1073, w, h);
+                 LINE(1073, 1073), w, h);
         return 1;
     }
     write_buffer_text_xysize(buf, x, y, w, h, text);
@@ -1117,7 +1123,7 @@ int yn_message(char *fmt, ...)
     else
         msg_wn.w = strlen(buf) + 4;
     if (!current_ascii_set_set)
-        rc_error("%s(%d) : you did not specify an ascii set to use", "rctools.c", 1365);
+        rc_error("%s(%d) : you did not specify an ascii set to use", "rctools.c", LINE(1365, 1365));
     msg_wn.h = calc_nr_of_lines(0, msg_wn.w - 3, buf) + 7;
     WN_SET(&msg_wn, -1, -1);
     if (msg_clr_set) {
