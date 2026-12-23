@@ -15,9 +15,12 @@ tools/wc/libmatch.py, REKEN's debug-info modules via tools/modmatch.py, the Smac
 It also writes docs/RRRPROGRESS.HTML (every function of the game's own C, searchable and filterable,
 with its instruction diff against the game; the layout of wacky-re's report, template
 tools/progress.html), docs/RRRLIBPROGRESS.HTML (the same for the Davilex library functions) and
-docs/RRRPROGRESS.SVG and docs/RRRLIBPROGRESS.SVG (the README's two progress badges: the game's own
+docs/RRRPROGRESS.SVG and docs/RRRLIBPROGRESS.SVG (the README's progress badges: the game's own
 C, and the Davilex SOUNDLIB/WINLIB functions in src/lib/), and refreshes the summary between the
 README's `<!-- progress -->` and `<!-- /progress -->` markers.
+
+REKEN.EXE's own modules (src/reken/) come from src/reken/check.sh and tools/rekenmatch.py, whose list
+of functions is the program's debug info: docs/REKENPROGRESS.HTML and .SVG, and a part of PROGRESS.md.
 """
 import base64
 import difflib
@@ -89,18 +92,18 @@ def subsystems():
     return order, of
 
 
-def align_all(near):
+def align_all(near, prog='rrr', objdir=os.path.join(ROOT, '.work', 'src')):
     """For each near miss {addr: name}: our instructions and the game's aligned as fndiff.py does,
     the count of differing rows, the similarity ratio and diff hunks with 3 rows of context."""
     import fndiff as F
     import libmatch as L
     import objmatch as M
-    meta = json.load(open(os.path.join(ROOT, '.work', 'le', 'rrr.json')))
-    code = open(os.path.join(ROOT, '.work', 'le', 'rrr.obj1.bin'), 'rb').read()
+    meta = json.load(open(os.path.join(ROOT, '.work', 'le', prog + '.json')))
+    code = open(os.path.join(ROOT, '.work', 'le', prog + '.obj1.bin'), 'rb').read()
     cbase = meta['objects'][0]['base']
     import glob
     objs = []
-    for path in sorted(glob.glob(os.path.join(ROOT, '.work', 'src', '*.OBJ'))):
+    for path in sorted(glob.glob(os.path.join(objdir, '*.OBJ'))):
         (_, recs), = list(L.modules(open(path, 'rb').read()))
         segs = L.code_of(recs)
         objs.append((segs, sorted(p for p in M.publics(recs) if p[0] in segs)))
@@ -195,6 +198,23 @@ def write_svg(path, done, total, label='RRR.EXE', logo='redcat.png'):
         '</svg>\n') % (logo_png(logo), label, w, pct, pct)
     open(path, 'w').write(svg)
 
+
+
+def reken():
+    """REKEN.EXE's own functions, [(address, name, size, module, status)] with the status of allf, and
+    align_all()'s diffs. A module's functions count only when its fixup targets agree too."""
+    import rekenmatch
+    chk = run(['src/reken/check.sh'])
+    if 'DATA: ' not in chk:
+        sys.exit('src/reken/check.sh did not finish:\n' + chk[-2000:])
+    if re.search(r'^  (WRONG|segment .*DISAGREES)', chk, re.M):
+        sys.exit('src/reken/check.sh: a fixup target is wrong; not counted, fix it first')
+    st = {int(a, 16): 'match' if k == 'MATCH at' else 'near' for k, a in re.findall(
+        r'^\S+\s+\d+ bytes  (MATCH at|differs from) (0x[0-9a-f]+)', chk, re.M)}
+    out = [(a, n.rstrip('_') if n != '?' else 'fn_%x' % a, size, mod.split('\\')[-1], st.get(a, 'none'))
+           for a, size, mod, n, _ in rekenmatch.functions() if rekenmatch.owner(mod) == 'game']
+    objs = os.path.join(ROOT, open(os.path.join(ROOT, '.work', 'reken', 'latest')).read().strip())
+    return out, align_all({a: n for a, n, _, _, s in out if s == 'near'}, 'reken', objs)
 
 
 def main():
@@ -392,7 +412,34 @@ def main():
                 'near miss, %s instructions differ' % rows[a] if rows.get(a) is not None else 'near miss')
             w('| 0x%05X | `%s` | %s | %s |' % (a, n, lib_label(a), st))
         w('')
+    rk, rk_al = reken()
+    rk_done, rk_bytes = sum(1 for f in rk if f[4] == 'match'), sum(f[2] for f in rk if f[4] == 'match')
+    rk_mods = []
+    for f in rk:
+        if f[3] not in rk_mods:
+            rk_mods.append(f[3])
+    w('## REKEN.EXE')
+    w('')
+    w('The arithmetic part: its own modules (`C:\\WORK\\REKENM\\PROG`), rebuilt in `src/reken/`. The list of')
+    w('functions is the program\'s own debug info, which names public functions only. **%d of %d functions (%s), %s of'
+      % (rk_done, len(rk), pct(rk_done, len(rk)), num(rk_bytes)))
+    w('%s bytes, are byte-identical.** The Davilex libraries it links are not counted here' % num(sum(f[2] for f in rk)))
+    w('(`reverse-engineering/tools/rekenmatch.py` says how many of their functions `src/lib/` already gives).')
+    w('')
+    w('| Module | Functions | Byte-identical | Near misses | Not written | Bytes done |')
+    w('|---|---:|---:|---:|---:|---:|')
+    for m in rk_mods:
+        fs = [f for f in rk if f[3] == m]
+        ks = [f[4] for f in fs]
+        w('| %s | %d | %d | %d | %d | %s of %s |' % (
+            m, len(fs), ks.count('match'), ks.count('near'), ks.count('none'),
+            num(sum(f[2] for f in fs if f[4] == 'match')), num(sum(f[2] for f in fs))))
+    w('')
     open(out, 'w').write('\n'.join(L))
+    write_html(os.path.join(ROOT, 'docs', 'REKENPROGRESS.HTML'), [(a, n, s) for a, n, _, _, s in rk],
+               {f[1]: f[3] for f in rk}, rk_mods, rk_al, head, {}, 'REKEN.EXE', 'reken.png',
+               'RedCat, as he looks out of the exercise screen', 'src/reken/')
+    write_svg(os.path.join(ROOT, 'docs', 'REKENPROGRESS.SVG'), rk_done, len(rk), 'REKEN.EXE', 'reken.png')
     write_html(os.path.join(ROOT, 'docs', 'RRRPROGRESS.HTML'), allf, sub_of, order, al, head, notes)
     # the library page: src/lib/'s functions, and the SOUNDLIB/WINLIB ones not written yet (libmap's
     # names keep WCC's register-call `_`)
@@ -413,10 +460,14 @@ def main():
         % (lib_m, lib_total, pct(lib_m, lib_total), lib_n, num(overall), num(whole)),
         'RRR.EXE\'s code after `BEGTEXT` (%s) are rebuilt or identified as Watcom library code. Measured'
         % pct(overall, whole),
-        'at commit `%s` by `reverse-engineering/tools/progress.py`.' % head])
+        'at commit `%s` by `reverse-engineering/tools/progress.py`.' % head,
+        '',
+        'Of `REKEN.EXE`, the arithmetic part, **%d of the %d functions** in its own modules are done (%s; %s of %s bytes).'
+        % (rk_done, len(rk), pct(rk_done, len(rk)), num(rk_bytes), num(sum(f[2] for f in rk)))])
     print('%s: %d of %d byte-identical (%s), %d near misses, %d not written, %d assembly; src/lib/ %d MATCH, %d near'
           % (os.path.relpath(out, ROOT), done, total, pct(done, total), near, unwritten, asm,
              sum(1 for x in libl if x[2] == 'match'), sum(1 for x in libl if x[2] == 'near')))
+    print('REKEN.EXE: %d of %d' % (rk_done, len(rk)))
 
 
 if __name__ == '__main__':

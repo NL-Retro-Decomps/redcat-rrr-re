@@ -6,7 +6,7 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 - Executables: RRR, REKEN, RRRMENU, INTRO: bound DOS/4GW LE, Watcom C/C++ **10.5**, `-3r -s -ox`
   (research/discoveries.md "Executables"; MATCHING.md). REKEN carries Watcom debug info naming its
-  modules (not decoded beyond the module list).
+  modules, public functions and globals (`tools/wdbg.py`); `src/reken/` rebuilds its own modules.
 - **Matching decompilation of RRR.EXE:** `src/` (`rrr.h`, `new2io.c`, `order.c`, `rrr.c` for the modules not split yet), checked by `src/check.sh`; the count is in
   `src/matched.baseline`, the numbers in `PROGRESS.md` / `docs/RRRPROGRESS.HTML`. The game's own C is
   0x10010-0x1B915; the libraries after it are not identified beyond Watcom's clib and math library.
@@ -17,6 +17,13 @@ Short: where the project stands, and what is next. History is in git; no diary.
 - The port (`port/`) plays the whole round; it is a new engine, not built from `src/`.
 
 ## Next
+
+0. **2026-12-23: REKEN.EXE started: `src/reken/`, main.c (19 functions) and infio.c (8) complete - 27 of 139, data
+   6921 of 6921.** Check: `src/reken/check.sh | grep -c 'MATCH at'` = 27 = `src/reken/matched.baseline`, 0 WRONG. Its debug
+   info names every public function and global (`reken_names.txt`). `tools/rekenmatch.py` measures what our source
+   already gives: 287 of 376 functions of the Davilex libraries in REKEN (32,005 of 49,549 B); the other 89 are other
+   builds of WINLIB/SOUNDLIB code. No link of REKEN yet, so switch tables are not compared. Next: gfx.c (5 functions,
+   778 B), menuanim.c (3), then somdata.c, invoer.c, logic.c, module1-4.
 
 0. **2026-12-23: doscalls.asm (15 public functions, 3,074 B) and cpy.asm (85 B) written - baseline 528 -> 544.**
    All the Davilex code identified in RRR.EXE is now source. `src/lib/doscalls.asm`, `src/lib/cpy.asm`. Check:
