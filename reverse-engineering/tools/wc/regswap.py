@@ -74,8 +74,14 @@ def compile_with(src, work, fn_index, swap=None, record=False):
     return st['sorts'] if record else os.path.join(work, mod + '.OBJ')
 
 
+def program(obj):
+    """the program an object's source belongs to: the C file beside it says which header it includes"""
+    c = os.path.splitext(obj)[0] + '.C'
+    return 'reken' if 'include "reken.h"' in open(c, encoding='latin-1').read() else 'rrr'
+
+
 def rows(obj, func):
-    r = subprocess.run([PY, os.path.join(HERE, 'fndiff.py'), 'rrr', obj, func + '_'], capture_output=True, text=True)
+    r = subprocess.run([PY, os.path.join(HERE, 'fndiff.py'), program(obj), obj, func + '_'], capture_output=True, text=True)
     m = re.search(r', (\d+) instruction diffs', r.stdout)
     return int(m.group(1)) if m else 9999
 

@@ -615,6 +615,19 @@ cos_sin_init_frames.txt`, 2026-11-27).
   `sar edx, 0x10; movsx ebp, dx`. Keep the game-faithful spelling in the search set even when
   it looks worse.
 
+- [generic] **A small local array instead of separate ints changes the registers.** REKEN module1.c's four sum
+  generators keep their numbers in `int getal[N]`: genereeroptelsom went 73 -> 31 -> 0 rows, genereermaalsom 4 -> 0. No
+  order of separate ints came close. Look at a sibling module first: module2.c has a global `getal`, which gave it away.
+- [generic] **Calls whose result is dropped, plus a value held in two registers = a term times 0.** `getal[0] = a * b -
+  rand() % n * tab[rand() % 2] * 0;` keeps both rand() calls and copies the product (genereerminussom, 57 -> 0 rows).
+  A temporary that shares a stack slot with a constant is part of an expression, not a variable.
+- [generic] **`x * y` with a call on each side:** which side is written first picks the `imul` direction, not the order
+  of the calls. Try both.
+- [generic] **Score a register-heavy near miss with the register names ignored** (e.g. 15 rows instead of 164): one
+  swapped pair touches every row and hides which spelling has the right structure.
+- [generic] **`givereg.py` and `regswap.py` also take src/reken/*.c** (the program follows from the included header).
+  Read which conflict takes the register first: in genereerminussom the table index took EBX because `getal[0]` was
+  assigned too late to conflict with it.
 - [generic] **One local reused for two jobs keeps the size right.** REKEN's handleform is 20 bytes short with a variable
   each for the old cursor place and the old field, and the right size with one `old`. When a near miss has the wrong
   length and every order of the locals gives the same best score, merge or split locals before more orders.

@@ -61,6 +61,16 @@ struct field {
     int *result;                /* +0x24: gets the number; -1 = stop, -2 = help */
 };
 
+/* a button of a screen (button_s of src/lib/rcbutton.c), 22 bytes; a list ends at used = 0 */
+struct button {
+    short used, f2;
+    short type;                 /* +4: 5 = an area only */
+    short key;                  /* +6: scancode of the key that does the same */
+    short f8;
+    short x1, y1, x2, y2;       /* +0xa */
+    short f12, f14;
+};
+
 /* the head of an ascii set (src/lib/rcascii.c) */
 struct ascii_set {
     char  name[20];
@@ -75,6 +85,8 @@ struct ascii_set {
 int  check_track(int track);
 int  play_track(int track, int sample, int vol);
 int  sound_ok(void);
+
+extern char set2[], set3[];             /* 0x442c9, 0x447e6: ascii sets */
 
 /* infio.c */
 extern struct overdracht overdracht;    /* 0x534f4 */
@@ -102,6 +114,19 @@ void initmodule3(void);
 void genereermodule3som(void);
 void initmodule4(void);
 void genereermodule4som(void);
+
+/* logic.c, 0x18c17-0x19cb5 */
+void handlestatus(void);
+int  centerxstring(char *s, int w);
+int  centerystring(int h);
+int  playsample(int sample, int wait);
+void bepaalprijs(void);
+void goedantwoord(void);
+void foutantwoord(void);
+void showsommenleft(int n);
+void drawmainbuttons(void);
+void showtitel(void);
+void playintrosamples(void);
 
 /* invoer.c */
 void setboxcolor(unsigned char c);
@@ -151,6 +176,7 @@ extern short max_mem_image_ptr;         /* 0x46fe0 */
 extern unsigned char *xvga_screen;      /* 0x66c38, rctools.c */
 extern unsigned char *xvga_buffer_screen;   /* 0x66c2c */
 extern short scr_x_size;                /* 0x66c46 */
+extern short scr_y_size;                /* 0x66c4a */
 extern int mouse_on;                    /* 0x66c84, mouse.c */
 void __pascal SET_MOUSE_ON(void);
 void __pascal SET_MOUSE_OFF(void);
@@ -162,7 +188,11 @@ void disable_mem_images(int *list);
 int  stop_track_fx(int track);
 int  __pascal KEYISPRESSED(int key);
 short handle_mouse(void);
+void __pascal WAITMILLISEC(int ms);
 void pixel_printf(short x, short y, char *fmt, ...);
+int  buffer_printf(unsigned char *buf, int w, int h, int x, int y, char *fmt, ...);
+void xvga_do_screen_update(void);
+void __pascal ACTIVATE_BUTTONS(struct button *b);
 struct ascii_set *get_current_ascii_set(void);
 short get_ascii_fg_color(void);
 short get_ascii_bk_color(void);
