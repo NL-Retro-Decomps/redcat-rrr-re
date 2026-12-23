@@ -628,6 +628,9 @@ cos_sin_init_frames.txt`, 2026-11-27).
 - [generic] **`givereg.py` and `regswap.py` also take src/reken/*.c** (the program follows from the included header).
   Read which conflict takes the register first: in genereerminussom the table index took EBX because `getal[0]` was
   assigned too late to conflict with it.
+- [generic] **Two index parts added in the address (`[esi+eax+t]`) point to a flat table.** `t[groep][k][i]` adds them first;
+  `t[k * 3 + i + groep * 15]` on a one-dimensional array gives the game's code and its extra induction variable
+  (genereergetallen, 4 -> 0 rows).
 - [generic] **A test that can never be true still leaves traces.** `if (n < 0) t[n] = n;` with an unsigned char n
   compiles to nothing, but the index before it becomes `mov ebx,edx; shl ebx,2; mov [ebx+t],eax` instead of
   `mov [edx*4+t],eax` (REKEN genereerminussomm3, 8 -> 0 rows). Suspect one when a lone `shl` replaces a scaled index; what the
