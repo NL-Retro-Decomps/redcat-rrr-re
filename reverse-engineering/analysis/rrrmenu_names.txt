@@ -268,7 +268,30 @@
 0x191e5 snd_src_fopen
 0x1932f snd_src_fclose
 0x19347 exit_snd_fileio
+0x19379 set_radmalloc          # smacker.c
+0x1937f RADMALLOC              # smacker.c
+0x193d3 RADFREE                # smacker.c
+0x193df radopen                # smacker.c
+0x1940f radread                # smacker.c
+0x1943f radseekbegin           # smacker.c
+0x1944d radseekcur             # smacker.c
+0x19464 radseekend             # smacker.c
+0x1946c radclose               # smacker.c
+0x19494 init_smack             # smacker.c
+0x1949f disable_smack          # smacker.c
+0x194aa enable_smack           # smacker.c
 0x194b5 buffer_play_smack
+0x19648 get_buffer_play_smack  # smacker.c
+0x197fb set_smack_remap        # smacker.c
+0x19801 open_smack             # smacker.c
+0x19897 close_smack            # smacker.c
+0x198fd get_smack_max_frames   # smacker.c
+0x19946 get_smack_framecount   # smacker.c
+0x1998c buffer_play_smack_frames # smacker.c
+0x19ba4 buffer_play_smack_xy   # smacker.c
+0x19d62 buffer_play_smack_xy2  # smacker.c
+0x19f29 buffer_play_smack_sound_xy # smacker.c
+0x1a291 get_buffer_play_smack_xy # smacker.c
 0x1a452 time
 0x1a481 initrandnext
 0x1a487 rand
@@ -368,6 +391,7 @@
 0x1e384 SET_MOUSE_ON
 0x1e3b1 SET_MOUSE_OFF
 0x1e3de SET_MOUSE_ANIM
+0x1e51a check_mouse_installed  # mouse.c
 0x1e520 INIT_MOUSE_SYSTEM
 0x1e659 EXIT_MOUSE_SYSTEM
 0x1e6a9 handle_mouse
@@ -539,6 +563,14 @@
 0x29688 filelength
 0x296c5 rewind
 0x296dc read
+0x29860 SMACKWAIT              # RAD
+0x29aa0 SMACKTOBUFFERRECT      # RAD
+0x29e8c SMACKCOLORREMAP        # RAD
+0x2a210 SMACKTOBUFFER          # RAD
+0x2a9d0 SMACKNEXTFRAME         # RAD
+0x2aca0 SMACKDOFRAME           # RAD
+0x2b080 SMACKCLOSE             # RAD
+0x2b410 SMACKOPEN              # RAD
 0x2c909 fg_getmode
 0x2c9e4 __getctime_
 0x2caa7 mktime

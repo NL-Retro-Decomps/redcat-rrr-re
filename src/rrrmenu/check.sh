@@ -19,7 +19,15 @@ for f in src/rrrmenu/*.c src/lib/form/*.c; do
     reverse-engineering/tools/wc/wcc.sh "$w" "$m.C" -bt=dos -3r -s -ox "-fo=$m.OBJ" | grep -iE 'error|warning' | grep -v ' 0 warnings, 0 errors' || true
     [ -f "$w/$m.OBJ" ] || { echo "src/rrrmenu/check.sh: no object for $f (see $w/WCC.OUT)"; exit 1; }
 done
-for f in src/rrrmenu/*.c src/lib/form/*.c; do
+# library modules shared with the other games, in RRRMENU's own version (-dRRRMENU)
+own_lib="src/lib/smacker.c"
+for f in $own_lib; do
+    m=$(basename "$f" .c | tr a-z A-Z)
+    cp "$f" "$w/$m.C"
+    reverse-engineering/tools/wc/wcc.sh "$w" "$m.C" -bt=dos -3r -s -ox -dREKEN -dRRRMENU "-fo=$m.OBJ" | grep -iE 'error|warning' | grep -v ' 0 warnings, 0 errors' || true
+    [ -f "$w/$m.OBJ" ] || { echo "src/rrrmenu/check.sh: no object for $f (see $w/WCC.OUT)"; exit 1; }
+done
+for f in src/rrrmenu/*.c src/lib/form/*.c $own_lib; do
     m=$(basename "$f" .c | tr a-z A-Z)
     if [ "${1:-}" = -v ]; then .work/venv/bin/python reverse-engineering/tools/wc/objmatch.py rrrmenu "$w/$m.OBJ"
     else .work/venv/bin/python reverse-engineering/tools/wc/objmatch.py rrrmenu "$w/$m.OBJ" | grep -v '^      '; fi
