@@ -95,6 +95,15 @@ extern unsigned char currentmodule;     /* 0x46c85 */
 void loadstatus(void);
 void savestatus(void);
 
+/* somdata.c */
+int  load_somdata(char *user);
+void save_somdata(char *user, int module, int total, int good);
+int  somdata_total_perc(int module, int n);
+int  somdata_perc(int module);
+int  get_first_perc(int module);
+int  get_next_perc(void);
+int  module_count(void);
+
 /* Davilex's libraries (src/lib/) */
 extern int max_tracks;                  /* 0x46e2b, dma6.c */
 extern int debug_file_ok;               /* 0x46f00, rctools.c */

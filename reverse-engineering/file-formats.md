@@ -133,7 +133,7 @@ bytes). CONFIRMED.
 ## Pupil files (`%8.8d.SMD`)
 
 One file per pupil in the game directory, written by REKEN at the end of
-each module (`smd_append` 0x19f07) and read by the menu's Rapport (RRRMENU
+each module (`save_somdata` 0x19f07, source in `src/reken/somdata.c`) and read by the menu's Rapport (RRRMENU
 0x12afd). Both executables carry the same code ("somdata.c"). CONFIRMED
 from the code and, for the reading side, by DOSBox runs with crafted files.
 
@@ -149,7 +149,7 @@ right (Grote getallenspel: always 0, see discoveries), +12 the date as
 "dd/mm/yyyy\0" (11 bytes; the month is `tm_mon`, counted from 0), +23 the
 groep. The 64 bytes after +27 are not used.
 
-Finding the file (`smd_find` 0x19cfb): `*.SMD` in directory order; the
+Finding the file (`load_somdata` 0x19cfb): `*.SMD` in directory order; the
 first whose name matches (case-insensitive, 0x1a807) is the pupil's. If none
 matches, the new file's number is one past the number of the last file seen
 (1 if none). Appending reads the n records (n × 0x5b bytes; a short last
