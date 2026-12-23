@@ -6,7 +6,8 @@
 #
 # modcarve.py cuts the game into its 200 modules by its own debug info and puts a real object in the
 # place of every module we have. OWN must all fit, or it stops with the reason; the rest is left to the
-# game's bytes when it does not fit (log: OUTDIR/carve.log). src/lib/ objects come from src/check.sh, so
+# game's bytes when it does not fit (log: OUTDIR/carve.log). A src/lib/ source with an `#ifdef REKEN` is
+# compiled here with -dREKEN. src/lib/ objects come from src/check.sh, so
 # do not run that beside this. Linker and libraries: Watcom 10.6; starter: 10.5's WSTUB.EXE.
 set -eu
 cd "$(dirname "$0")/../../.."
@@ -21,7 +22,15 @@ set -- "$@" --try "$o/INVOER.OBJ=invoer.c"
 while read -r f m; do
     case $f in ''|'#'*) continue;; esac
     [ -f ".work/src/$f.OBJ" ] || { echo "linkreken.sh: no .work/src/$f.OBJ: run src/check.sh first"; exit 1; }
-    set -- "$@" --try ".work/src/$f.OBJ=$m"
+    o=.work/src/$f.OBJ
+    c=src/lib/$(echo "$f" | tr A-Z a-z).c
+    if [ -f "$c" ] && grep -q '^#if.*def REKEN' "$c"; then      # another version here: compile it as such
+        mkdir -p "$out/lib"; cp "$c" "$out/lib/$f.C"; cp src/rrr.h "$out/lib/RRR.H"
+        reverse-engineering/tools/wc/wcc.sh "$out/lib" "$f.C" -bt=dos -3r -s -ox -dREKEN "-fo=$f.OBJ" > "$out/lib/$f.log" 2>&1 || true
+        o=$out/lib/$f.OBJ
+        [ -f "$o" ] || { cat "$out/lib/$f.log"; echo "linkreken.sh: $c does not compile with -dREKEN"; exit 1; }
+    fi
+    set -- "$@" --try "$o=$m"
 done < $t/rekenlibs.args
 for f in $l/DOS/CLIB3R.LIB $l/MATH387R.LIB $l/DOS/EMU387.LIB .work/dl/fgchain/W/FG32.LIB; do set -- "$@" --lib "$f"; done
 .work/venv/bin/python $t/modcarve.py .work/iso/REKEN.EXE "$out" "$@" > "$out/carve.log" 2>&1 || { tail -12 "$out/carve.log"; exit 1; }

@@ -21,10 +21,10 @@
    lowmemloc = 0x844f4 and lowmemselect = 0x848f4 (CONFIRMED: same two instructions, and 0x848f4 -
    0x844f4 = 0x400 = 256 dwords, as REKEN's 0x6b930 - 0x6b530). realalloc_'s `mov [ecx*4+0x844f0]`
    (REKEN 0x6b52c) is that same array with the index folded by -4, not a third global. */
-extern int    lowmemcount;      /* 0x60458 */
-extern int    vbuffer_allowedp; /* 0x6045c, right after lowmemcount here as in REKEN */
-extern void  *lowmemloc[256];   /* 0x844f4 */
-extern short  lowmemselect[256];/* 0x848f4, read through movsx (0x2a853) so signed */
+static int    lowmemcount = 0;     /* 0x60458 */
+static int    vbuffer_allowedp = 0; /* 0x6045c, right after lowmemcount here as in REKEN */
+static void  *lowmemloc[256];   /* 0x844f4 */
+static short  lowmemselect[256];/* 0x848f4, read through movsx (0x2a853) so signed */
 
 /* davilex-asm, C:\PROTMOD\SOUNDLIB\...\doscalls.asm (rrr_libmap.tsv): AllocLowMem(size, &sel) rounds
    size up to 16-byte paragraphs, asks DOS (int 0x31 AX=0x100) for a block, stores its selector as a

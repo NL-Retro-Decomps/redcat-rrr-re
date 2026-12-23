@@ -2257,3 +2257,15 @@ CONFIRMED by a byte-identical file (`tools/link/linkreken.sh`, 348706 of 348706,
 - main.c defines last_choice_track and snd_fx2 right before search_sound_string, the first function that uses them: of the
   places tried, only that one gives the game's order. It fits an included "sndman.c" that starts there (LIKELY, see
   main.c's comment).
+
+## SOUNDLIB modules in both games (2026-12-23)
+
+CONFIRMED by `linkall.sh` and `linkreken.sh` (both files identical with these objects in):
+
+- support, player, commands, notes, automato, dma6, sndbuf, int9v2, read and doscalls are one source for both games. Only
+  player.c has a difference: `voices` is declared earlier in REKEN.EXE's build.
+- resample_divisor (RRR 0x84d51, REKEN 0x6bd8d) is no variable: it is `a.f95`, the automaton at 0x84cbc / 0x6bcf8 plus 0x95.
+  mod_play_song and mod_get_snd_buffer_size divide by it; init_automaton sets it to 125.
+- commands.c has an empty set_nothing next to do_nothing (one `ret` for both) and an unused `cycle`; its vibrato table is a
+  64-step sine, 512 high. notes.c's pitch_table is 16 tunings of 84 notes, not one table and a second copy.
+- Davilex's assembler puts a forward reference at the front of its block, not of the module (tools/wc/fwdfix.py).

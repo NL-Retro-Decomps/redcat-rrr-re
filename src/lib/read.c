@@ -71,7 +71,7 @@ extern int  find_note(int pitch);             /* 0x35460, notes.c */
 
 /* One byte, with the error flag set on EOF (0x3b995 `mov dword [error],1`). The `push edx`/`pop edx`
    pair 0x3b988/0x3b9a1 with nothing else in the frame is WCC's one-slot frame (GOTCHAS). */
-int checkgetc(FILE *f)
+static int checkgetc(FILE *f)
 {
     int c;
 
@@ -83,7 +83,7 @@ int checkgetc(FILE *f)
 
 /* n bytes into s as characters, then a terminator (0x3b9bf `mov byte [edi+esi],0`). EBX counts and
    EDX walks the pointer, and the loop is bottom-tested with an entry jump. */
-void getstring(FILE *f, char *s, int n)
+static void getstring(FILE *f, char *s, int n)
 {
     int i;
 
@@ -97,14 +97,14 @@ void getstring(FILE *f, char *s, int n)
 /* A 16-bit big-endian word: the first byte is shifted before the second is read, and the second
    call's result is ORed with the first from its slot (0x3b9d2 `shl eax,8`, 0x3b9d5 `mov [esp],eax`,
    0x3b9df `or eax,[esp]`). */
-int getushort(FILE *f)
+static int getushort(FILE *f)
 {
     return (checkgetc(f) << 8) | checkgetc(f);
 }
 
 /* fread with the record count folded into the size: EAX = buffer, EDX = movzx BX (0x3b9e9),
    EBX = 1, ECX = stream (0x3b9f5-0x3b9f7). */
-void lread(FILE *f, void *buf, unsigned short n)
+static void lread(FILE *f, void *buf, unsigned short n)
 {
     fread(buf, n, 1, f);
 }
@@ -119,7 +119,7 @@ void lread(FILE *f, void *buf, unsigned short n)
    word; mov word`) after comparing unsigned (0x3baa1 `cmp word [ecx+0x1b],1; jne`, 0x3babe `jle`).
    The three `shl word` at 0x3bace-0x3bad6 double the three counts before the length is used as bytes,
    and 0x3bada `cmp word [ecx+0x17],0; jbe` skips the allocation for a zero length. */
-void fill_sample_info(instrument *v, FILE *f)
+static void fill_sample_info(instrument *v, FILE *f)
 {
     signed char *d;
 
@@ -169,7 +169,7 @@ void fill_sample_info(instrument *v, FILE *f)
    signed-after-clamp (0x3bb58 `cmp eax,0x80; jl`, `xor eax,eax` when it is not) and raised against
    the `movsx`ed word, so maxpat is `short`; 0x3bb75 `inc word [ebx+2]; je` then `cmp word [ebx],0;
    jne` is one `||` over the pre-increment. */
-void fill_song_info(song_info *info, FILE *f)
+static void fill_song_info(song_info *info, FILE *f)
 {
     int c;
     int i;
@@ -198,7 +198,7 @@ void fill_song_info(song_info *info, FILE *f)
    (0x3bbc3 `mov ah,[esp]`, 0x3bbc6 `and ah,0xf`) and the fourth byte to +2. find_note's argument is
    the `movsx`ed period (0x3bbea) and its byte result is stored at +3 (0x3bbf6); both messages read
    the period back from the field. */
-void fill_event(event *ev, FILE *f)
+static void fill_event(event *ev, FILE *f)
 {
     int a, b, c, d;
 
@@ -224,7 +224,7 @@ void fill_event(event *ev, FILE *f)
    EDX = stream. CONFIRMED: the outer counter EDI runs 0..0x3f with `imul ebx,edi,6` (0x3bc5b) and the
    inner walk adds 0x180 (0x3bc6b) against a destination end that also grows by 6 per round (0x3bc62
    `add esi,ebp`, 0x3bc7b `add ebp,6`), so the events of one row are dest+6i, dest+6i+0x180, ... */
-void fill_pattern(event *dest, FILE *f)
+static void fill_pattern(event *dest, FILE *f)
 {
     int row, ch;
 
@@ -234,7 +234,7 @@ void fill_pattern(event *dest, FILE *f)
 }
 
 /* The sample data, if the sample was allocated (0x3bc90 `cmp dword [eax+0x29],0; je`). */
-void read_sample(instrument *v, FILE *f)
+static void read_sample(instrument *v, FILE *f)
 {
     if (v->data)
         lread(f, v->data, v->length);
@@ -243,7 +243,7 @@ void read_sample(instrument *v, FILE *f)
 /* The 0x6bf song block with every voice cleared. CONFIRMED: five head stores then 32 records (EDX =
    block + 0x620 is the walk bound, 0x3bceb), and the game clears name[0], length, finetune, data and
    loop_end - not the whole record. */
-song *new_song(void)
+static song *new_song(void)
 {
     song *s;
     int i;
@@ -293,7 +293,7 @@ void release_song(song *s)
    what WCC386 emits when an int expression is assigned to a char lvalue - the dword slot is the
    temporary, the byte slot is the variable. Writing them as `int` and re-testing the values costs 59
    rows. The frame is 0x20 = four temporaries plus four char slots. */
-short check_signature(FILE *f)
+static short check_signature(FILE *f)
 {
     char a, b, c, d;
 

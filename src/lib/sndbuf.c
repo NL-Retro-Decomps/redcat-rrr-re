@@ -97,7 +97,7 @@ snd_info *snd_info_ptr;           /* 0x7f8b4, REKEN's _snd_info_ptr */
 int max_snd_info_ptr;             /* 0x7f8b8, REKEN's _max_snd_info_ptr */
 snd_buff *snd_buff_ptr;           /* 0x7f8bc, REKEN's _snd_buff_ptr */
 int max_snd_buff_ptr;             /* 0x7f8c0, REKEN's _max_snd_buff_ptr */
-int dummy[11];                      /* 0x7f8c4, REKEN's _dummy */
+static int dummy[11];                      /* 0x7f8c4, REKEN's _dummy */
 
 extern int num_tracks;            /* 0x5fe67, src/rrr.h */
 

@@ -81,24 +81,22 @@ typedef struct automaton {
 
 /* The module's globals, REKEN's names (see the head comment for the evidence). All of them are
    `unknown`-free: each is written only by these functions. */
-extern void (*eval[16])(automaton *a, channel_s *c, int effect); /* 0x84af4, REKEN's _eval */
-extern channel_s chan[4];             /* 0x84b34, REKEN's _chan */
-extern instrument *voices;          /* 0x84ca4, REKEN's _voices (REKEN has it after _info) */
-extern int channel;                 /* 0x84ca8, REKEN's _channel: mod_play_song's loop counter */
-extern int VSYNC;                   /* 0x84cac, REKEN's _VSYNC: adjust_sync's result */
-extern char *info;                  /* 0x84cb0, REKEN's _info: mod_play_song's song + 0x635 */
-extern int frequency;               /* 0x84cb4, REKEN's _frequency */
-extern int resample_number;         /* 0x84cb8, REKEN's _resample_number */
-extern automaton a;                 /* 0x84cbc, REKEN's _a */
-extern int poller;                  /* 0x60460, REKEN's _poller (adjacent pair with the next one) */
-extern int mod_suspended;           /* 0x60464, REKEN's _mod_suspended */
+static channel_s chan[4];             /* 0x84b34, REKEN's _chan */
+static int channel;                 /* 0x84ca8, REKEN's _channel: mod_play_song's loop counter */
+static int VSYNC;                   /* 0x84cac, REKEN's _VSYNC: adjust_sync's result */
+static char *info;                  /* 0x84cb0, REKEN's _info: mod_play_song's song + 0x635 */
+static int resample_number;         /* 0x84cb8, REKEN's _resample_number */
+static int frequency;               /* 0x84cb4, REKEN's _frequency */
+static automaton a;                 /* 0x84cbc, REKEN's _a */
+int poller = 0;                         /* 0x60460, REKEN's _poller (adjacent pair with the next one) */
+static int mod_suspended = 0;           /* 0x60464, REKEN's _mod_suspended */
+void (*eval[16])(automaton *a, channel_s *c, int effect); /* 0x84af4, REKEN's _eval */
+#ifdef REKEN
+static instrument *voices;          /* REKEN 0x6bcec */
+#endif
 
 /* Other modules. */
 extern int pitch_table[];           /* 0x6a4f8, notes.c, REKEN's _pitch_table: 84 dwords per row */
-extern int resample_divisor;        /* 0x84d51, unnamed in REKEN too (wdbg gives no name between
-                                       2:0x2bcf8 and 2:0x2bdc0); divisor of _VSYNC (SPECULATIVE name).
-                                       REKEN's copy uses 0x6bd8d, unaligned, so it is a field of some
-                                       other module's block rather than a lone dword. */
 extern void setup_audio(void);                  /* 0x2a621, audio.c */
 extern void mod_init_tables(int freq, int n);   /* 0x2a281, audio.c; the game zeroes EDX for it */
 extern void mod_init_effects(void (**t)(automaton *, channel_s *, int)); /* 0x353f0, commands.c:
@@ -123,7 +121,7 @@ extern void debugmsg(const char *fmt, ...);                    /* 0x1f063, WINLI
    the load (`movsx edx,word [edx+0x27]` 0x2b4c1: EDX is the parameter register and dies there) and sinks
    the store (`mov [eax+0x10],edx` 0x2b527). A `short`/`int` local for the pitch puts the load first and
    costs 7-39 rows; the instrument's field is `short` (the movsx) and the channel's `pitch` 32-bit. */
-void init_channel(channel_s *c, instrument *ins)
+static void init_channel(channel_s *c, instrument *ins)
 {
     c->ins = ins;
     c->pitch = ins->pitch;
@@ -142,6 +140,12 @@ void init_channel(channel_s *c, instrument *ins)
     c->f4c = 0;
     c->handler = do_nothing;
 }
+
+/* RRR.EXE has voices ahead of channel, so there it was declared later in the file than in REKEN.EXE's
+   build (MATCHING.md, "The order of global variables in _BSS"). Here, or before setup_effect. */
+#ifndef REKEN
+static instrument *voices;          /* 0x84ca4, REKEN's _voices (REKEN has it after _info) */
+#endif
 
 void mod_init_player(int freq)
 {
@@ -165,7 +169,7 @@ int force_edx(int);
 #pragma aux force_ebx = "" parm [ebx] value [ebx];
 #pragma aux force_edx = "" parm [edx] value [edx];
 
-void setup_effect(channel_s *c, automaton *a, note *n)
+static void setup_effect(channel_s *c, automaton *a, note *n)
 {
     int nr;
     int v;
@@ -194,7 +198,7 @@ void setup_effect(channel_s *c, automaton *a, note *n)
     }
 }
 
-void adjust_sync(int freq, int speed)
+static void adjust_sync(int freq, int speed)
 {
     VSYNC = freq * 125 / speed;
 }
@@ -205,7 +209,7 @@ void adjust_sync(int freq, int speed)
    address is worse: `&a->f4[i * 64 + a->f2]` 9, a `note *np` local 7, terms swapped 5-19. The plain sum
    `a->f4 + i * 64 + a->f2` is what gives the game's `mov edx,[ecx+4]` + `lea ebx,[edx+ebp]`
    (0x2b656/0x2b659), its i * 64 strength-reduced into the loop's `add ebp,0x180` (0x2b67c). */
-void mod_play_once(automaton *a)
+static void mod_play_once(automaton *a)
 {
     int i;
 
@@ -259,10 +263,10 @@ void mod_poll_song(void)
 /* The `push edx`/`pop edx` at 0x2b6fa/0x2b70d is WCC's one-slot frame, not a parameter (GOTCHAS).
    The multiply is the three-operand `imul edx, dword [VSYNC], 0x19` at 0x2b6fb and the divide the
    signed `sar edx,0x1f` + `idiv dword [0x84d51]` at 0x2b704-0x2b707, so the result of `VSYNC * 25`
-   really is divided by the unnamed global, not shifted. */
+   really is divided by a.f95 (0x84d51 = a + 0x95), not shifted. */
 int mod_get_snd_buffer_size(void)
 {
-    return VSYNC * 25 / resample_divisor;
+    return VSYNC * 25 / a.f95;
 }
 
 /* EAX = the song block, EDX = the speed (0x2b710 `mov ebx,edx`, back into EDX for adjust_sync at
@@ -278,7 +282,7 @@ void mod_play_song(char *song, int speed)
     voices = (instrument *)(song + 0x15);
     init_automaton(&a, song);
     adjust_sync(frequency, speed);
-    resample_number = VSYNC / resample_divisor;
+    resample_number = VSYNC / a.f95;
     debugmsg("resample :%d (%d)\n", resample_number, VSYNC);
     channel = 0;
     do {

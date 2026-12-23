@@ -5,6 +5,23 @@
         .386p
         include asmenc.inc
 
+; the order of REKEN's debug info
+        public  _SETVOLUME
+        public  _INWINDOWS
+        public  _AllocLowMem
+        public  _FreeLowMem
+        public  _RealPtr
+        public  _MEMORYMOVE
+        public  _MEMORYSET
+        public  _TPRINT
+        public  _TEXTCURSOR
+        public  _GETHEARTBEAT
+        public  _DBUG
+        public  _CHANGEDIRECTORY
+        public  _CD_INIT
+        public  _INSTALLSERVICEROUTINE
+        public  _RESTORESERVICEROUTINE
+
 _TEXT   segment dword public use32 'CODE'
         assume  cs:_TEXT, ds:_TEXT
 
@@ -38,7 +55,6 @@ LEAVE_  macro
 
 ; void *AllocLowMem(unsigned long size, short *selector)
 ; DPMI 0100h: a block below 1 MB, for the sound card's DMA. Its linear address, or 0.
-        public  _AllocLowMem
 _AllocLowMem proc near
         ENTER_  0
         mov     ebx, arg1
@@ -56,7 +72,6 @@ al_done: LEAVE_
 _AllocLowMem endp
 
 ; void FreeLowMem(int selector): DPMI 0101h
-        public  _FreeLowMem
 _FreeLowMem proc near
         ENTER_  0
         mov     eax, 0101h
@@ -66,7 +81,6 @@ _FreeLowMem proc near
 _FreeLowMem endp
 
 ; unsigned long RealPtr(void *linear): the real-mode segment:offset of an address below 1 MB
-        public  _RealPtr
 _RealPtr proc near
         ENTER_  0
         mov     eax, arg1
@@ -79,7 +93,6 @@ _RealPtr proc near
 _RealPtr endp
 
 ; void MEMORYMOVE(void *dst, void *src, unsigned n): upwards only, so not for overlapping blocks
-        public  _MEMORYMOVE
 _MEMORYMOVE proc near
         ENTER_  0
         push    ds
@@ -97,7 +110,6 @@ _MEMORYMOVE proc near
 _MEMORYMOVE endp
 
 ; void MEMORYSET(void *dst, int value, unsigned n)
-        public  _MEMORYSET
 _MEMORYSET proc near
         ENTER_  0
         push    ds
@@ -121,7 +133,6 @@ _MEMORYSET endp
 ; void TPRINT(int x, int y, int len, char *text, int attr)
 ; Text into the 80 x 25 colour text screen, clipped to the row and padded with spaces to len. len 0 is
 ; the text's own length; text 0 prints spaces only.
-        public  _TPRINT
 _TPRINT proc near
         ENTER_  0
         mov     esi, arg4
@@ -188,7 +199,6 @@ tp_done: LEAVE_
 _TPRINT endp
 
 ; void TEXTCURSOR(int x, int y): BIOS 02h
-        public  _TEXTCURSOR
 _TEXTCURSOR proc near
         ENTER_  0
         mov     eax, arg2
@@ -201,7 +211,6 @@ _TEXTCURSOR proc near
 _TEXTCURSOR endp
 
 ; int GETHEARTBEAT(void): the BIOS tick count
-        public  _GETHEARTBEAT
 _GETHEARTBEAT proc near
         db      67h, 0A1h               ; mov eax, ds:[046Ch], with a 16-bit address
         dw      046Ch
@@ -209,7 +218,6 @@ _GETHEARTBEAT proc near
 _GETHEARTBEAT endp
 
 ; void DBUG(int value, int x, int y): 8 hex digits on the monochrome screen, last digit first
-        public  _DBUG
 _DBUG proc near
         ENTER_  0
         mov     edi, 0B0000h
@@ -247,7 +255,6 @@ _DBUG endp
 
 ; short CHANGEDIRECTORY(int, int, int, char *path): drive and directory; 1, or 0 when it fails. The
 ; path is the fourth argument; what the first three are for is not known (no code reads them).
-        public  _CHANGEDIRECTORY
 _CHANGEDIRECTORY proc near
         ENTER_  0
         mov     esi, arg4
@@ -282,7 +289,6 @@ _CHANGEDIRECTORY endp
 
 ; short CD_INIT(void): the drive number of the CD-ROM: the current drive if that is one, else the first.
 ; -1 = no MSCDEX, -2 = no CD-ROM drive, -3 = MSCDEX older than 2.10
-        public  _CD_INIT
 _CD_INIT proc near
 drive   equ     word ptr [ebp-8]
         ENTER_  8
@@ -323,7 +329,7 @@ _CD_INIT endp
 
 ; void cd_request(int drive, void *request): MSCDEX 1510h, a device driver request at es:bx. Our name:
 ; the debug info has none, so it is not a public, and nothing in RRR calls it.
-cd_request proc near
+cd_request:                             ; a label: a proc would be in the debug info
         ENTER_  0
         mov     eax, arg2
         MOV_    edx, eax
@@ -336,10 +342,8 @@ cd_request proc near
         mov     ecx, arg1
         int     2Fh
         LEAVE_
-cd_request endp
 
 ; int INWINDOWS(void): 1 under Windows (int 2Fh 1600h: al is 0 or 80h without it)
-        public  _INWINDOWS
 _INWINDOWS proc near
         mov     eax, 1600h
         int     2Fh
@@ -355,7 +359,6 @@ voltbl  db      512 dup (0)             ; SETVOLUME uses 256 of them
 
 ; void SETVOLUME(unsigned char *samples, int n, int volume): scales unsigned 8-bit samples in place
 ; around 80h; volume 256 = unchanged
-        public  _SETVOLUME
 _SETVOLUME proc near
         ENTER_  0
         mov     esi, arg1
@@ -398,7 +401,6 @@ divisor dw      0                       ; the timer's, 0 = 65536
 ; void INSTALLSERVICEROUTINE(void (*service)(void), int hz): calls service hz times a second from the
 ; timer interrupt. Up to 18 leaves the timer at its own 18.2; divisor is then 0, so `ticks` never carries
 ; and the old handler (the BIOS clock) is not called at all.
-        public  _INSTALLSERVICEROUTINE
 _INSTALLSERVICEROUTINE proc near
         ENTER_  0
         XOR_    ax, ax
@@ -435,7 +437,6 @@ is_set: mov     divisor, ax
 _INSTALLSERVICEROUTINE endp
 
 ; void RESTORESERVICEROUTINE(void): the old speed and handler
-        public  _RESTORESERVICEROUTINE
 _RESTORESERVICEROUTINE proc near
         cli
         mov     al, 36h

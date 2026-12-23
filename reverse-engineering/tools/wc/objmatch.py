@@ -53,7 +53,7 @@ def publics(recs):
                 if 0 < ln < len(lnames) and 0 < cl < len(lnames) and p + 1 == len(b):
                     break
             segs.append(lnames[ln])
-        elif t in (0x90, 0x91):
+        elif t in (0x90, 0x91, 0xB6, 0xB7):
             g, p = L.index(b, 0)
             s, p = L.index(b, p)
             if g == 0 and s == 0:
@@ -62,8 +62,8 @@ def publics(recs):
                 n = b[p]
                 name = b[p + 1:p + 1 + n].decode('latin1')
                 p += 1 + n
-                off = struct.unpack_from('<I' if t == 0x91 else '<H', b, p)[0]
-                p += 4 if t == 0x91 else 2
+                off = struct.unpack_from('<I' if t in (0x91, 0xB7) else '<H', b, p)[0]
+                p += 4 if t in (0x91, 0xB7) else 2
                 _, p = L.index(b, p)
                 out.append((segs[s], off, name))
     return out

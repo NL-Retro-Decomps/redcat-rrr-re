@@ -110,7 +110,13 @@ typedef struct automaton {
 } automaton;
 
 extern int pitch_table[];                    /* 0x6a4f8, notes.c (REKEN's _pitch_table), 84 dwords a row */
-extern int vibrato_table[64];                /* 0x6a3f4, 64 dwords (0x34f4c); no REKEN name for it */
+int vibrato_table[64] = {                    /* 0x6a3f4 (0x34f4c), REKEN's _vibrato_table: a sine, 512 high */
+    0, 50, 100, 149, 196, 241, 284, 325, 362, 396, 426, 452, 473, 490, 502, 510,
+    512, 510, 502, 490, 473, 452, 426, 396, 362, 325, 284, 241, 196, 149, 100, 50,
+    0, -49, -99, -148, -195, -240, -283, -324, -361, -395, -425, -451, -472, -489, -501, -509,
+    -511, -509, -501, -489, -472, -451, -425, -395, -361, -324, -283, -240, -195, -148, -99, -49
+};
+int cycle = 0;                               /* 0x6a4f4, REKEN's _cycle: not used here */
 
 extern void set_current_pitch(channel_s *c, int pitch);   /* 0x2a5fb, audio.c */
 extern void set_current_volume(channel_s *c, int v);      /* 0x2a609, audio.c */
@@ -120,6 +126,12 @@ extern void debugmsg(const char *fmt, ...);               /* 0x1f063, WINLIB rct
 /* 0x34ef2, a one-byte `ret` (REKEN's commands.c lists do_nothing_ here): the handler for effects 7
    and 8, and what do_latestart and player.c install. */
 void do_nothing(channel_s *c)
+{
+}
+
+/* REKEN's debug info has set_nothing_ and do_nothing_ at one address: two empty functions, which WCC
+   writes as one `ret`. */
+void set_nothing(automaton *a, channel_s *c)
 {
 }
 
