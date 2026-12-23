@@ -6,10 +6,10 @@
 
 /* ---- _DATA 0x43dac-0x44f5a ------------------------------------------------------------------- */
 
-/* the three ascii sets: 1309 bytes each, the name first (as font12_name in src/main.c) */
-char           set1[1309] = "ascii20.img";              /* 0x43dac */
-char           set2[1309] = "ascii12.img";              /* 0x442c9 */
-char           set3[1309] = "ascii30.img";              /* 0x447e6 */
+/* the three ascii sets, 1309 bytes each in the game, the name first (as font12_name in src/main.c) */
+char           set1[sizeof(struct ascii_set)] = "ascii20.img";              /* 0x43dac */
+char           set2[sizeof(struct ascii_set)] = "ascii12.img";              /* 0x442c9 */
+char           set3[sizeof(struct ascii_set)] = "ascii30.img";              /* 0x447e6 */
 
 static char           CD_DIRECTORY[30] = "d:\\MOVIE";          /* 0x44d03 */
 char          *snd_filenames[100] = {                   /* 0x44d21 */

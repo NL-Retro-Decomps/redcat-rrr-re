@@ -59,7 +59,7 @@ short alloc_mem_images(short n)
     short i;
 
     max_mem_image_ptr = n;
-    xvga_mem_images = malloc(n * 12);
+    xvga_mem_images = malloc(n * sizeof *xvga_mem_images);
     if (!xvga_mem_images)
         fatal_exit("%s(%d) :\n\t\t" NO_MEMORY ".\n", "rcimgret.c", 32);
     for (i = 0; i < max_mem_image_ptr; i++)

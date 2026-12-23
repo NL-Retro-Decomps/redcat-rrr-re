@@ -62,8 +62,11 @@ struct field {
 };
 
 /* a button of a screen (button_s of src/lib/rcbutton.c), 22 bytes; a list ends at used = 0 */
+#ifndef button_id               /* port/orig makes it as wide as a pointer: rcbutton.c also keeps a name in it */
+#define button_id int
+#endif
 struct button {
-    int   used;
+    button_id used;
     short type;                 /* +4: 5 = an area only */
     short key;                  /* +6: scancode of the key that does the same */
     short anim;                 /* +8 */
