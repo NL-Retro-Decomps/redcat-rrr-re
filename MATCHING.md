@@ -162,7 +162,7 @@ src/lib/rcpcx.c:load_pcc_file`. A src/lib/ file compiles there with -dREKEN. Run
 REKEN.EXE, by another way: modcarve.py cuts the game into its own 200 modules, which its debug info names. It compares
 sizes, bytes, fixup sites and the symbols with their order, and says per module why an object does not fit.
 
-**RRRMENU.EXE.** Its own code is in `src/rrrmenu/` (`src/rrrmenu/check.sh`: 66 functions, data 8502). Its libraries are not linked yet.
+**RRRMENU.EXE.** Its own code is in `src/rrrmenu/`, and Davilex's form library (fm2.c, cl2.c, stredit.c; of the four programs only RRRMENU has it) in `src/lib/form/`. `src/rrrmenu/check.sh` compiles both: 66 + 56 functions, data 9482. It is not linked yet.
 
 **The link of INTRO.EXE.** `src/intro/check.sh && reverse-engineering/tools/link/linkintro.sh` (about 5 s), by address as RRR.EXE's.
 `#ifdef INTRO` in src/lib/ goes on top of REKEN's version (-dREKEN -dINTRO). The placement tools (dataobj, dataplace, srcplace,
@@ -705,6 +705,30 @@ cos_sin_init_frames.txt`, 2026-11-27).
 - [generic] **Search the locals' declaration order together with which fields go through a local.** REKEN's
   restorecenter_teken_frame: 41 rows as first written, 0 with `prev, img, cy, w, mouse, h, f` and only `cy` in a local
   (560 random picks of order and locals, 42 s, 6 compiles at a time).
+- [generic] **Write `s[pos]`, not a pointer you walk next to `pos`.** The compiler makes the pointer itself (strength reduction),
+  and a hand-written `p++; pos++` can give the same instructions with one basic block more. In stredit.c's scr_input2 that block
+  mattered: with 52 or more blocks in front of it, `t = &string; push t` is no longer folded and comes out as `mov eax,imm;
+  push eax` (6 bytes) instead of `push imm` (CONFIRMED: adding blocks keeps it, removing any one block in front restores the
+  push; the originals never have the long form). [generic] An address constant that goes through a register for no reason = our
+  function has too many blocks before it; `tempmap.py --all` numbers them.
+- [generic] **A `while` with its test at the top and `jmp` back = `while (..) { ..; p++; }`; a jump to a test at the bottom =
+  `for (; ..; n--)`** with the step in the header (stredit.c: uncheck_str; num_input2 and scr_input2 have the first form).
+- [generic] **The last arm of a switch gets its shared code: an arm that returns goes last in the source.** num_input2's first
+  switch ends in `case 0xd: case 0xc1: return 0;`; with a `break` arm last, all code after the switch moves.
+- [generic] **One variable per live range.** A field index, a loop counter over the buttons and the return value each get their
+  own variable (handle_fm, handle_screen_fm, handle_cl); sharing one changes `imul` operand order and registers. Enumerate the
+  ways of sharing first, declaration order second.
+- [generic] **A near pointer that becomes far through a second variable:** `far *g; g = near; f = g;` gives
+  `mov eax,ds; mov [esp+4],eax` (handle_fm_slots).
+- [generic] **`mov eax,i; add eax,base` instead of `mov eax,base; add eax,i`:** index through a copy that is written back,
+  `j = pos; pos = j; p = s + j;`. For a base pointer that is a field: `(g = fm->fields, p = g, g = p)[n]` (handle_field_edit).
+- [generic] **Stack slots in the wrong order, all else equal:** the order comes from an unstable sort, so any extra conflict can
+  move it. Copy pairs (`e = v; v = e;`) inside the loop and named intermediates (`n2 = abs(r); i = n2 - 1;`) are the edits that
+  worked (handle_fm); compare the map from variable to slot, not the number of rows.
+- [generic] **0 rows is not a match:** a `je` to another place shows no row (alloc_cl: it jumped to a reload, the game past it).
+  Compare the bytes.
+- [generic] **A caller compiled without a prototype passes ints (LIKELY the cause here):** scr_input2 takes shorts, but fm2.c passes 32 bits, so form.h
+  gives stredit.c and its callers different declarations.
 
 ## 6. A near miss is not a proof: `nmrefs.py`
 

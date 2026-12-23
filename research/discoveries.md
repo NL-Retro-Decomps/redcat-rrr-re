@@ -2309,6 +2309,15 @@ Fastgraph libraries, byte for byte with fixups masked. Control: 0.3% of RRR.EXE 
   and 0x11bf7 (menu_loop, 1468). main.c, infio.c and somdata.c share functions with RRR and REKEN.
 - RRRMENU also has Davilex's form library, which neither game has: fm2.c, cl2.c (0x20e05-0x22fe2) and stredit.c
   (0x30b5a-0x31ab0). CONFIRMED by their names in the error strings; topo's debug info names about half of the functions.
+- **The form library, rebuilt (CONFIRMED: 56 functions and all data byte-identical, `src/lib/form/`).** A form (fm2.c) is a list of
+  30-byte fields ending at text = NULL, optional buttons and a window. Field types: 0 text, 1 toggle, 2 text chosen from a
+  list, 3 picture chosen from a list, 6-8 no input, 9 a number. cl2.c shows such a list to choose from; `do_question` builds
+  one from an array of strings (the test allows 21; more ends the game with "te veel velden in question"). stredit.c edits a
+  field in place: arrows, Home, End, Insert, Delete, Backspace; Tab and Shift-Tab go to the next and previous field; F10
+  shows "String edit Beta Versie 2.0" or "Number edit Beta  Versie 1.0" with the value.
+  - A field returns the next one as -(index + 1), the same code handle_mouse gives for a field that is clicked.
+  - Original bug (CONFIRMED in the code, not seen on screen): handle_bonje_fm returns an unset variable when none of its
+    keys is down after the edit.
 - Both have smacker.c in the same older style and radmal.i's "not enough memory, start op met /N..." text (0x1937f, 0x161f9).
 
 ## INTRO.EXE's own code (2026-12-23)

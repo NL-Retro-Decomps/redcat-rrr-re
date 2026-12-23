@@ -78,6 +78,9 @@
 0x45556 menu_geluid
 0x45888 somnaam
 0x4589c racenames
+0x45d14 screen_fm_toggle       # fm2.c
+0x45d1c active_fm              # fm2.c
+0x45d20 active_cl              # fm2.c
 0x521c0 last_choice_track
 0x521c8 strbuf
 0x52290 buffer2
@@ -234,8 +237,8 @@
 0x17de5 scr_printf
 0x17f29 pixel_printf
 0x18052 buffer_printf
-0x181b0 calc_word_length
-0x181d4 calc_space_length
+0x181b0 calc_word_length       # rcascii.c
+0x181d4 calc_space_length      # rcascii.c
 0x181f6 calc_line_length
 0x18264 calc_nr_of_lines
 0x182d8 print_centered_wrapped
@@ -360,6 +363,8 @@
 0x1def2 xvga_get_mouse_pos
 0x1e2bc set_bk_mouse
 0x1e2ef get_bk_mouse
+0x1e354 TMP_SET_MOUSE_OFF      # mouse.c
+0x1e36c TMP_SET_MOUSE_ON       # mouse.c
 0x1e384 SET_MOUSE_ON
 0x1e3b1 SET_MOUSE_OFF
 0x1e3de SET_MOUSE_ANIM
@@ -403,13 +408,20 @@
 0x20f3a fm_goto_field
 0x20f87 fm_first_field
 0x20fb8 fm_last_field
-0x20fed calc_word_length
-0x21010 calc_space_length
+0x20fed calc_word_length       # fm2.c, its own static copy
+0x21010 calc_space_length      # fm2.c, its own static copy
 0x21031 alloc_fm
 0x21386 alloc_screen_fm
 0x21430 calc_max_fields
 0x21446 calc_max_buttons
 0x21470 handle_fm_slots
+0x215a1 SET_FIELD_PROMPT       # fm2.c, RKLEUR's name
+0x21616 SET_FIELD_VAR          # fm2.c, RKLEUR's name
+0x21694 SET_FIELD_IMAGE        # fm2.c, RKLEUR's name
+0x2174d SET_FIELD              # fm2.c, RKLEUR's name
+0x217d5 SET_FIELD_CL           # fm2.c, RKLEUR's name
+0x2185d SET_ACTIVE_FIELD       # fm2.c, RKLEUR's name
+0x218e5 SET_ACTIVE_FIELD_CL    # fm2.c, RKLEUR's name
 0x2196d SET_FM
 0x21a79 SET_SCREEN_FM
 0x21afd search_image_cl_field
@@ -571,6 +583,22 @@
 0x30462 __MemFree
 0x3094c __ExpandDGROUP_
 0x30b15 __nmemneed_
+0x30b18 get_char               # stredit.c, RKLEUR's name
+0x30b5a set_form_cursor_char   # stredit.c, RKLEUR's name
+0x30baa init_fm_slots          # stredit.c, RKLEUR's name
+0x30bad compute_xy             # stredit.c, RKLEUR's name
+0x30bed check_str              # stredit.c, RKLEUR's name
+0x30c21 uncheck_str            # stredit.c, RKLEUR's name
+0x30c42 goto_xy                # stredit.c, RKLEUR's name
+0x30c50 G_FILL_GAP             # stredit.c, RKLEUR's name
+0x30cca display_string         # stredit.c, RKLEUR's name
+0x30d6c HANDLE_CURSOR          # stredit.c, RKLEUR's name
+0x30db1 change_state1_to_state2 # stredit.c, RKLEUR's name
+0x30dc6 change_state2_to_state1 # stredit.c, RKLEUR's name
+0x30dea scr_input2             # stredit.c, RKLEUR's name
+0x313d8 EXIT_NUM_EDIT          # stredit.c, RKLEUR's name
+0x31427 INIT_NUM_EDIT          # stredit.c, RKLEUR's name
+0x31464 num_input2             # stredit.c, RKLEUR's name
 0x31aa4 Alphabet
 0x31ac9 utoa
 0x31b13 itoa
@@ -652,6 +680,8 @@
 0x33318 __clock_
 0x33350 sbrk
 0x33418 __brk_
+0x334e3 kbhit                  # CLIB3S
+0x334fa strtod                 # CLIB3S, STRONGLY SUPPORTED: (text, &end), the value back in ST(0)
 0x33708 __exit_with_msg_
 0x3370d __fatal_runtime_error_
 0x3372a end_all
