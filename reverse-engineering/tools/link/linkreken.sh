@@ -11,14 +11,13 @@
 # do not run that beside this. Linker and libraries: Watcom 10.6; starter: 10.5's WSTUB.EXE.
 set -eu
 cd "$(dirname "$0")/../../.."
-OWN='main infio gfx module1 module2 module3 module4 menuanim logic somdata'
+OWN='main infio gfx module1 module2 module3 module4 menuanim logic somdata invoer'
 t=reverse-engineering/tools/link; w=.work/watcom/dos; l=$w/C106/WATCOM/LIB386
 mkdir -p .work/link
 out=${1:-$(mktemp -d .work/link/reken.XXXXXX)}; mkdir -p "$out"
 o=$(cat .work/reken/latest)
 set --
 for m in $OWN; do set -- "$@" --obj "$o/$(echo $m | tr a-z A-Z).OBJ=$m.c"; done
-set -- "$@" --try "$o/INVOER.OBJ=invoer.c"
 while read -r f m; do
     case $f in ''|'#'*) continue;; esac
     [ -f ".work/src/$f.OBJ" ] || { echo "linkreken.sh: no .work/src/$f.OBJ: run src/check.sh first"; exit 1; }
