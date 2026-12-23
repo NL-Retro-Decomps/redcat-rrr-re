@@ -52,6 +52,25 @@ struct frame {
     short cx, cy;               /* +8, +0xa: its centre */
 };
 
+/* an entry field of the exercise screens, 40 bytes */
+struct field {
+    int  type;                  /* +0: addtoform sets 1 */
+    int  x, y;                  /* +4: -1 = free */
+    int  maxlen;                /* +0xc: digits */
+    char text[20];              /* +0x10: what has been typed */
+    int *result;                /* +0x24: gets the number; -1 = stop, -2 = help */
+};
+
+/* the head of an ascii set (src/lib/rcascii.c) */
+struct ascii_set {
+    char  name[20];
+    char *img[256];             /* +0x14 */
+    short fg, bk;               /* +0x414 */
+    short xsize, ysize;         /* +0x418 */
+    char  f41c;
+    char  used[256];            /* +0x41d */
+};
+
 /* main.c */
 int  check_track(int track);
 int  play_track(int track, int sample, int vol);
@@ -84,6 +103,13 @@ void genereermodule3som(void);
 void initmodule4(void);
 void genereermodule4som(void);
 
+/* invoer.c */
+void setboxcolor(unsigned char c);
+void setcursorcolor(unsigned char c);
+void addtoform(int x, int y, char *s, int *result);
+void clearform(void);
+void handleform(void);
+
 /* menuanim.c */
 int  init_anims(void);
 int  use_menu_cfg_anims(void);
@@ -92,6 +118,9 @@ int  use_menu_cfg_demi_anims(void);
 /* logic.c */
 extern unsigned char currentgroep;      /* 0x46c84 */
 extern unsigned char currentmodule;     /* 0x46c85 */
+extern unsigned char geluid;            /* 0x46c87: sound on */
+void handlebuttondown(int anim, int x, int y);
+void handlebuttonup(int anim, int x, int y);
 void loadstatus(void);
 void savestatus(void);
 
@@ -130,6 +159,13 @@ short init_animations(struct anim *anims);
 short init_mem_images(char *name, short load);
 short use_mem_images(char *img, char *ind, int *list);
 void disable_mem_images(int *list);
+int  stop_track_fx(int track);
+int  __pascal KEYISPRESSED(int key);
+short handle_mouse(void);
+void pixel_printf(short x, short y, char *fmt, ...);
+struct ascii_set *get_current_ascii_set(void);
+short get_ascii_fg_color(void);
+short get_ascii_bk_color(void);
 int  track_busyp(int track);
 int  play_sound_fx(int track, int sample, unsigned char vol);
 int  set_dsp_vars(short port, short irq, short dma);

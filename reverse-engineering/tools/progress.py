@@ -213,7 +213,7 @@ def reken():
         r'^\S+\s+\d+ bytes  (MATCH at|differs from) (0x[0-9a-f]+)', chk, re.M)}
     out = [(a, n.rstrip('_') if n != '?' else 'fn_%x' % a, size, mod.split('\\')[-1], st.get(a, 'none'))
            for a, size, mod, n, _ in rekenmatch.functions() if rekenmatch.owner(mod) == 'game']
-    objs = os.path.join(ROOT, open(os.path.join(ROOT, '.work', 'reken', 'latest')).read().strip())
+    objs = os.path.join(ROOT, re.search(r'^BUILD: (\S+)', chk, re.M).group(1))   # not `latest`: another worktree may write it
     return out, align_all({a: n for a, n, _, _, s in out if s == 'near'}, 'reken', objs)
 
 

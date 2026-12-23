@@ -18,6 +18,11 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-23: REKEN's invoer.c written: 8 of 9 MATCH - baseline 43 -> 51 of 139, data 10607 of 10607.** Near miss:
+   `handleform` 0x1847e, 4 rows (its comment has the cause and what was tried). Check: `src/reken/check.sh | grep -c 'MATCH
+   at'` = 51, 0 WRONG. logic.c is QUEUE.md Q8 (the local AI, worktree redcat-reken-logic). Next here: module1.c (11
+   functions, 3,818 B), then module3.c.
+
 0. **2026-12-23: REKEN's somdata.c (8 functions, 1,317 B) complete - baseline 35 -> 43 of 139, data 10310 of 10310.**
    Check: `src/reken/check.sh | grep -c 'MATCH at'` = 43, 0 WRONG. Next: invoer.c (9 functions, 2,854 B), logic.c (21),
    module1-4.

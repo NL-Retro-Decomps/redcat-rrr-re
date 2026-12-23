@@ -24,3 +24,4 @@ for f in src/reken/*.c; do
 done | tee "$w/check.out"
 awk '/^data: /{s+=$2; t+=$4} END{printf "DATA: %d of %d data-segment bytes identical in place\n", s, t}' "$w/check.out"
 echo "$w" > .work/reken/latest
+echo "BUILD: $w"
