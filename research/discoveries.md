@@ -2279,5 +2279,9 @@ CONFIRMED by `linkall.sh` and `linkreken.sh` (both files identical with these ob
 - rcimgret.c: REKEN's use_mem_images sorts the list and reads each run of consecutive images with one seek.
 - fileio.c, both of them: REKEN gives the data file a 0x8000 buffer and copies data_fp's FILE into the caller's when
   seeking. Without a resource file WINLIB's reports an error and SOUNDLIB's has no test; neither then opens from disk.
+- rcascii.c: REKEN has no clipping at all. A character set has 135 characters (RRR 255) and changing a colour touches
+  only 32-126.
+- rcpcx.c: REKEN can also unpack a PCX from memory (bgetc, read_pcx_line_buffer, unpack_chunk_buffer, load_pcx_chunk,
+  load_pcc_buffer_buffer); RRR.EXE has none of these. Not linked yet: two of its 29 functions differ in registers.
 - STRONGLY SUPPORTED: the "null ptr assignment !" string without a reference in both fseek functions is a check on fp
   that WCC drops. With `if (!fp)` in the source, RRR's snd_src_fseek matches without any stand-in.
