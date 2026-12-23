@@ -18,6 +18,10 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-23: REKEN's somdata.c (8 functions, 1,317 B) complete - baseline 35 -> 43 of 139, data 10310 of 10310.**
+   Check: `src/reken/check.sh | grep -c 'MATCH at'` = 43, 0 WRONG. Next: invoer.c (9 functions, 2,854 B), logic.c (21),
+   module1-4.
+
 0. **2026-12-23: REKEN's gfx.c (5 functions) and menuanim.c (3) complete - baseline 27 -> 35 of 139, data 9930 of 9930.**
    Check: `src/reken/check.sh | grep -c 'MATCH at'` = 35, 0 WRONG. Mutations that fail it: `SET_MOUSE_ON/OFF` without
    `__pascal`, `w++` in restorebackground. Next: somdata.c (8 functions, 1,317 B), invoer.c (9), logic.c (21), module1-4.

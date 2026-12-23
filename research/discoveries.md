@@ -2172,3 +2172,10 @@ CONFIRMED by `src/reken/check.sh` (8 functions, their fixup targets, 3,009 data 
 - restorebackground copies w + 1 columns back from xvga_buffer_screen, one more than asked.
 - The check on an image number is `> max_mem_image_ptr`, so number max_mem_image_ptr itself passes.
 - main.c and menuanim.c each have static buffer1 and buffer2 (144 and 200 bytes).
+
+## REKEN.EXE's somdata.c, from the matched source (2026-12-23)
+
+- CONFIRMED (`src/reken/check.sh`, 8 functions, 380 data bytes): the .SMD code; format in file-formats.md "Pupil files".
+- CONFIRMED (scan of the code object for E8 calls): REKEN calls only save_somdata, once per module. Nothing calls
+  somdata_total_perc, somdata_perc, get_first_perc, get_next_perc or module_count.
+- CONFIRMED (code): somdata_perc's loop stops before record 0, so a pupil with one record gets -1.
