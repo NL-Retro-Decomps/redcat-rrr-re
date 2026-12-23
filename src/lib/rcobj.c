@@ -56,25 +56,28 @@ typedef struct {            /* rcimgret.c's 12-byte record */
    animation pointer at 0x804bc - REKEN's `_xvga_objects`/`_xvga_anims` are adjacent too), and
    `sprites` 0x5fec0 is not one of REKEN's rcobj.c globals, so it keeps the name rrr_names.txt gives
    it. src/rrr.h calls 0x600c8 num_objects and 0x804bc animset. */
-extern object  *xvga_objects;       /* 0x804b8 */
-extern sprite  *sprites;            /* 0x5fec0 */
-extern short    num_objects;        /* 0x600c8, REKEN's max_object_ptr */
-extern short    max_anim_ptr;       /* 0x600ca */
-extern short    init_animation_ok;  /* 0x600cc */
-extern animset *xvga_anims;         /* 0x804bc */
-extern short    alloc_object_ok;    /* 0x600ce, REKEN's alloc_object_ok: the word alloc_objects
-                                       sets to 1 last (0x25c44); REKEN's rcobj.c data run puts it
-                                       right after init_animation_ok 0x600cc, same size (STRONGLY
-                                       SUPPORTED, cf. the names-file aliases) */
-
-extern long     object_cycle;       /* 0x600c4, REKEN's rcobj.c _object_cycle: DO_OBJECT_ANIM_CYCLE's
-                                       tick counter (0x25cde `inc dword`), the dword before
-                                       max_object_ptr as in REKEN's data run */
+animset *xvga_anims;                /* 0x804bc */
+object  *xvga_objects;              /* 0x804b8 */
+extern sprite  *sprites;            /* 0x5fec0, rctools.c */
+static long object_cycle = 0;       /* 0x600c4, DO_OBJECT_ANIM_CYCLE's tick counter (0x25cde) */
+short    max_object_ptr = -1;       /* 0x600c8, src/rrr.h's num_objects */
+short    max_anim_ptr = -1;         /* 0x600ca */
+short    init_animation_ok = 0;     /* 0x600cc */
+short    alloc_object_ok = 0;       /* 0x600ce, set last by alloc_objects (0x25c44) */
 extern char     xvga_sprites_alloc; /* 0x5febc, rctools.c */
 extern short    alloc_mem_images_ok;   /* 0x600da, rcimgret.c */
 extern memimage *xvga_mem_images;   /* 0x600d0, rcimgret.c */
 extern short    max_mem_image_ptr;  /* 0x600d4, rcimgret.c */
 extern short    max_sprite_ptr;     /* 0x7f964, rctools.c */
+
+/* REKEN.EXE's older version does not repair a bad frame in DO_OBJECT_ANIM_CYCLE: two lines less from there on. */
+#ifdef REKEN
+#define BAD_FRAME "%s(%d) : illegal frame encountered object #%d, anim %d, frame %d.\nObject nr: %d"
+#define L(n) ((n) - 2)
+#else
+#define BAD_FRAME "%s(%d) : illegal frame encountered object #%d, anim %d, frame %d.\n"
+#define L(n) (n)
+#endif
 
 extern void rc_error(char *fmt, ...);       /* 0x1be78, WINLIB rctools.c */
 short alloc_animations(short count);        /* 0x25b5d, this module */
@@ -88,7 +91,7 @@ short alloc_animations(short count);        /* 0x25b5d, this module */
    The line number 32 is the game's, 0x25a22 `push 0x20`. */
 void __pascal ALIGN_OBJECT(short obj)
 {
-    if (obj >= num_objects)
+    if (obj >= max_object_ptr)
         rc_error("%s(%d) : align object : object %d is out of array bounds", "rcobj.c", 32, obj);
     if (sprites[xvga_objects[obj].sprite].mode == 1)
         sprites[xvga_objects[obj].sprite].x = xvga_objects[obj].x;
@@ -171,7 +174,7 @@ short alloc_objects(short count)
     short i;
     short r;
 
-    num_objects = count;
+    max_object_ptr = count;
     xvga_objects = malloc(count * 16);
     if (!xvga_objects) {
         rc_error("%s(%d) : out of memory alloc objects", "rcobj.c", 110);
@@ -213,7 +216,7 @@ void __pascal DO_OBJECT_ANIM_CYCLE(void)
     if (!alloc_mem_images_ok)
         rc_error("%s(%d) : you need to allocate mem_images first!", "rcobj.c", 148);
     object_cycle++;
-    for (i = 0; i < num_objects; i++) {
+    for (i = 0; i < max_object_ptr; i++) {
         if (xvga_objects[i].period <= 0)
             continue;
         if (object_cycle % xvga_objects[i].period == 0) {
@@ -226,28 +229,30 @@ void __pascal DO_OBJECT_ANIM_CYCLE(void)
                 rc_error("%s(%d) : animation %d used, is out side bounds.\nObject nr: %d", "rcobj.c", 166, anim, i);
             frame = xvga_objects[i].frame;
             if (frame < 0 || frame > xvga_anims[anim].count) {
-                rc_error("%s(%d) : illegal frame encountered object #%d, anim %d, frame %d.\n", "rcobj.c", 170, i, anim, frame);
+                rc_error(BAD_FRAME, "rcobj.c", 170, i, anim, frame);
+#ifndef REKEN
                 frame = 0;
+#endif
             }
             spr = xvga_objects[i].sprite;
             if (spr < 0 || spr >= max_sprite_ptr)
-                rc_error("%s(%d) : animation %d used, is out side bounds.\nObject nr: %d", "rcobj.c", 176, anim, i);
+                rc_error("%s(%d) : animation %d used, is out side bounds.\nObject nr: %d", "rcobj.c", L(176), anim, i);
             image = xvga_anims[anim].steps[frame].image;
             if (image < 0 || image >= max_mem_image_ptr)
-                rc_error("%s(%d) : image %d used, is out side bounds (%d).\nObject nr: %d", "rcobj.c", 180, image, max_mem_image_ptr, i);
+                rc_error("%s(%d) : image %d used, is out side bounds (%d).\nObject nr: %d", "rcobj.c", L(180), image, max_mem_image_ptr, i);
             sprites[spr].mode = xvga_anims[anim].steps[frame].f0;
             switch ((unsigned short)xvga_anims[anim].steps[frame].f0) {
             case 1: case 2: case 4: case 5: case 6:
                 break;
             default:
-                rc_error("%s(%d) : unknown animation sprite type : anim %d, frame %d.\nsprite nr: %d, sort =%d", "rcobj.c", 192, anim, frame, spr, xvga_anims[anim].steps[frame].f0);
+                rc_error("%s(%d) : unknown animation sprite type : anim %d, frame %d.\nsprite nr: %d, sort =%d", "rcobj.c", L(192), anim, frame, spr, xvga_anims[anim].steps[frame].f0);
             }
             if (xvga_anims[anim].count > 0)
                 xvga_objects[i].frame = (frame + 1) % xvga_anims[anim].count;
             else
-                rc_error("%s(%d) : animation %d has a_max_frames set to %d, Object %d", "rcobj.c", 199, anim, xvga_anims[anim].count, i);
+                rc_error("%s(%d) : animation %d has a_max_frames set to %d, Object %d", "rcobj.c", L(199), anim, xvga_anims[anim].count, i);
             if (xvga_mem_images[image].img == 0)
-                rc_error("%s(%d) : trying to dereference a NULL pointer object %d, image = %d, anim = %d , frame = %d.", "rcobj.c", 203, i, image, anim, frame);
+                rc_error("%s(%d) : trying to dereference a NULL pointer object %d, image = %d, anim = %d , frame = %d.", "rcobj.c", L(203), i, image, anim, frame);
             sprites[spr].img = xvga_mem_images[image].img;
             sprites[spr].w = xvga_mem_images[image].w;
             sprites[spr].h = xvga_mem_images[image].h;
@@ -264,8 +269,8 @@ void __pascal INIT_OBJECTS(object *list)
     short i;
 
     if (!alloc_object_ok)
-        rc_error("%s(%d) : you need to call alloc_objects first!", "rcobj.c", 227);
-    for (i = 0; i < num_objects; i++) {
+        rc_error("%s(%d) : you need to call alloc_objects first!", "rcobj.c", L(227));
+    for (i = 0; i < max_object_ptr; i++) {
         xvga_objects[i].x = list[i].x;
         xvga_objects[i].y = list[i].y;
         xvga_objects[i].sprite = list[i].sprite;
@@ -282,14 +287,14 @@ void set_object_anim(int obj, int anim, int frame)
     int image;
 
     if (anim < 0 || anim > max_anim_ptr)
-        rc_error("%s(%d) : illegal frame encountered object #%d, anim %d, frame %d.\n", "rcobj.c", 246, obj, anim, frame);
+        rc_error("%s(%d) : illegal frame encountered object #%d, anim %d, frame %d.\n", "rcobj.c", L(246), obj, anim, frame);
     if (frame < 0 || frame > xvga_anims[anim].count)
-        rc_error("%s(%d) : animation %d used, is out side bounds.\nObject nr: %d", "rcobj.c", 249, anim, obj);
+        rc_error("%s(%d) : animation %d used, is out side bounds.\nObject nr: %d", "rcobj.c", L(249), anim, obj);
     image = xvga_anims[anim].steps[frame].image;
     if (image < 0 || image >= max_mem_image_ptr)
-        rc_error("%s(%d) : image %d used, is out side bounds (%d).\nObject nr: %d", "rcobj.c", 253, image, max_mem_image_ptr, obj);
-    if (obj < 0 || obj > num_objects)
-        rc_error("%s(%d) : object #%d used, is out side bounds (max = %d).\n", "rcobj.c", 256, obj, num_objects);
+        rc_error("%s(%d) : image %d used, is out side bounds (%d).\nObject nr: %d", "rcobj.c", L(253), image, max_mem_image_ptr, obj);
+    if (obj < 0 || obj > max_object_ptr)
+        rc_error("%s(%d) : object #%d used, is out side bounds (max = %d).\n", "rcobj.c", L(256), obj, max_object_ptr);
     xvga_objects[obj].anim = anim;
     xvga_objects[obj].frame = frame;
 }
@@ -304,20 +309,20 @@ void hide_object(int obj)
     int image;
     int spr;
 
-    if (obj < 0 || obj > num_objects)
-        rc_error("%s(%d) : object #%d used, is out side bounds (max = %d).\n", "rcobj.c", 272, obj, num_objects);
+    if (obj < 0 || obj > max_object_ptr)
+        rc_error("%s(%d) : object #%d used, is out side bounds (max = %d).\n", "rcobj.c", L(272), obj, max_object_ptr);
     anim = xvga_objects[obj].anim;
     if (anim < 0 || anim > max_anim_ptr)
-        rc_error("%s(%d) : animation %d used, is out side bounds.\nObject nr: %d", "rcobj.c", 276, anim, obj);
+        rc_error("%s(%d) : animation %d used, is out side bounds.\nObject nr: %d", "rcobj.c", L(276), anim, obj);
     frame = xvga_objects[obj].frame;
     if (frame < 0 || frame > xvga_anims[anim].count)
-        rc_error("%s(%d) : illegal frame encountered object #%d, anim %d, frame %d.\nObject nr: %d", "rcobj.c", 280, obj, anim, frame);
+        rc_error("%s(%d) : illegal frame encountered object #%d, anim %d, frame %d.\nObject nr: %d", "rcobj.c", L(280), obj, anim, frame);
     image = xvga_anims[anim].steps[frame].image;
     if (image < 0 || image >= max_mem_image_ptr)
-        rc_error("%s(%d) : image %d used, is out side bounds (%d).\nObject nr: %d", "rcobj.c", 284, image, max_mem_image_ptr, obj);
+        rc_error("%s(%d) : image %d used, is out side bounds (%d).\nObject nr: %d", "rcobj.c", L(284), image, max_mem_image_ptr, obj);
     spr = xvga_objects[obj].sprite;
     if (spr < 0 || spr >= max_sprite_ptr)
-        rc_error("%s(%d) : animation %d used, is out side bounds.\nObject nr: %d", "rcobj.c", 288, anim, obj);
+        rc_error("%s(%d) : animation %d used, is out side bounds.\nObject nr: %d", "rcobj.c", L(288), anim, obj);
     xvga_objects[obj].x = sprites[spr].x = -xvga_mem_images[image].w;
     xvga_objects[obj].y = sprites[spr].y = -xvga_mem_images[image].h;
 }

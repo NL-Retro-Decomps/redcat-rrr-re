@@ -27,6 +27,8 @@
 
 #include <stdlib.h>
 
+int sample_freq;                        /* 0x844f0, REKEN's _sample_freq */
+
 /* The instrument record, as audio.c sees it: its size 0x31 is player.c's stride (0x2b55e
    `imul edx,edx,0x31`) and the four fields here are fixed by mod_resample's displacements:
    0x2a37c `cmp esi,[edx+0x1d]` (the sample end, against the channel position), 0x2a435
@@ -69,26 +71,33 @@ typedef struct channel_s {
     int pad38[9];                   /* 0x38-0x58, not touched here */
 } channel_s;                        /* 0x5c */
 
-extern unsigned long step_table[3574];  /* 0x80d10, REKEN's _step_table (see the head comment) */
-extern long mod_track_allowedp[5];      /* 0x60448, REKEN's _mod_track_allowedp */
-extern short mod_stereo;                /* 0x60442, REKEN's audio.c _mod_stereo (word test 0x2a385) */
-extern int output_buffer_ptr;           /* 0x60444, REKEN's _output_buffer_ptr: the write index, the
-                                           global mod_reset_ouput_buffer 0x2a2ad zeroes */
-extern int max_buffer_size;             /* 0x844e8, REKEN's _max_buffer_size: the overflow bound
-                                           (0x2a53a `cmp eax,[0x844e8]`) */
-extern unsigned char *out_buffer;       /* 0x844ec, REKEN's _buffer: the output buffer itself
-                                           (0x2a4e5 `mov edx,[0x844ec]`, indexed by the write index) */
+static unsigned long step_table[3574];  /* 0x80d10, REKEN's _step_table (see the head comment) */
 /* REKEN's _max_buffer_size 2:0x2b524 and _buffer 2:0x2b528 map to 0x844e8/0x844ec with exactly the
    offset its _step_table 2:0x27d4c maps to RRR's 0x80d10 (+0x58fc4), so the three are one run and
    their names carry over (CONFIRMED for step_table, STRONGLY SUPPORTED for the other two). */
 
-extern short audio_opened;              /* 0x60440, REKEN's audio.c _opened */
-extern int sample_freq;                 /* 0x844f0, REKEN's _sample_freq */
+static short opened = 0;                /* 0x60440, REKEN's audio.c _opened */
+short mod_stereo = 1;                   /* 0x60442, REKEN's audio.c _mod_stereo (word test 0x2a385) */
+static unsigned char *buffer;           /* 0x844ec, REKEN's _buffer: the output buffer (0x2a4e5), indexed by output_buffer_ptr */
+int output_buffer_ptr = 0;              /* 0x60444, REKEN's _output_buffer_ptr: the write index */
+static long mod_track_allowedp[4] = { 1, 1, 1, 1 };  /* 0x60448, REKEN's _mod_track_allowedp */
 
+static int max_buffer_size;             /* 0x844e8, REKEN's _max_buffer_size: the overflow bound (0x2a53a) */
 extern void rc_error(char *fmt, ...);   /* 0x1be78, WINLIB rctools.c: rc_error(fmt, file, line, ...) */
 extern void debugmsg(const char *fmt, ...); /* 0x1f063, WINLIB rctools.c */
 void set_current_pitch(channel_s *c, int pitch);
 void close_audio(void);
+
+/* 0x2a23b, 0x2a241 */
+void *mod_get_buffer_ptr(void)
+{
+    return buffer;
+}
+
+void mod_set_buffer_ptr(void *p)
+{
+    buffer = p;
+}
 
 /* CONFIRMED (2026-11-29): the division is unsigned (0x2a265 `xor edx,edx` + 0x2a267 `div ecx`, not
    `sar`/`idiv`), so the parameter and the table are unsigned; the dividend is the literal
@@ -105,7 +114,7 @@ void close_audio(void);
    byte short), while `i * 2 * freq`, `2 * i * freq`, `i * freq * 2` and `freq * (2 * i)` all make
    WCC materialise the doubled frequency twice, the game's two `lea r,[eax+eax]` at 0x2a255 and
    0x2a25d. A local for freq*2, `freq + freq` or a hand-written induction variable do not (5 rows). */
-void create_step_table(unsigned freq)
+static void create_step_table(unsigned freq)
 {
     int i;
 
@@ -124,7 +133,7 @@ void create_step_table(unsigned freq)
    WCC's LIFO RetList (optcom.c ComTail): mod_init_tables's `je` binds to readjust_pitch's `ret`
    (0x2a2ac), and StraightenCode (optpull.c) then pushes readjust_pitch after mod_init_tables's tail
    jmp so the binary order stays mod_init_tables 0x2a281 then readjust_pitch 0x2a28c. */
-void readjust_pitch(channel_s *c)
+static void readjust_pitch(channel_s *c)
 {
     int i;
 
@@ -259,10 +268,10 @@ void mod_resample(channel_s *c, int n)
             }
         }
         if (mod_stereo) {
-            out_buffer[output_buffer_ptr++] = left >> 8;
-            out_buffer[output_buffer_ptr++] = right >> 8;
+            buffer[output_buffer_ptr++] = left >> 8;
+            buffer[output_buffer_ptr++] = right >> 8;
         } else
-            out_buffer[output_buffer_ptr++] = left >> 8;
+            buffer[output_buffer_ptr++] = left >> 8;
     }
     if (output_buffer_ptr > max_buffer_size)
         rc_error(" %s(%d) : output buffer overflow\n", "audio.c", 218);
@@ -277,10 +286,10 @@ void mod_resample_silence(int n)
 
     for (i = 0; i < n; i++) {
         if (mod_stereo) {
-            out_buffer[output_buffer_ptr++] = 0x80;
-            out_buffer[output_buffer_ptr++] = 0x80;
+            buffer[output_buffer_ptr++] = 0x80;
+            buffer[output_buffer_ptr++] = 0x80;
         } else
-            out_buffer[output_buffer_ptr++] = 0x80;
+            buffer[output_buffer_ptr++] = 0x80;
     }
     if (output_buffer_ptr > max_buffer_size)
         rc_error(" %s(%d) : output buffer overflow\n", "audio.c", 240);
@@ -318,20 +327,20 @@ void set_current_volume(channel_s *c, int v)
 int setup_audio(int freq)
 {
     max_buffer_size = (mod_stereo + 1) * freq * 4;
-    if (audio_opened)
+    if (opened)
         close_audio();
     debugmsg(" mod size : %d\n", max_buffer_size);
     sample_freq = freq;
-    out_buffer = malloc((mod_stereo + 1) * freq * 4);
-    if (!out_buffer)
+    buffer = malloc((mod_stereo + 1) * freq * 4);
+    if (!buffer)
         rc_error(" %s(%d) : Insufficient memory", "audio.c", 298);
-    audio_opened = 1;
+    opened = 1;
     return sample_freq;
 }
 
 void close_audio(void)
 {
-    if (audio_opened)
-        free(out_buffer);
-    audio_opened = 0;
+    if (opened)
+        free(buffer);
+    opened = 0;
 }

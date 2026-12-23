@@ -11,12 +11,14 @@
    in RRR.EXE the davilex-diff function 0x21815-0x218e3 writes a byte at 0x7f96c (get_cd_drive
    stores the drive letter) and a pointer at 0x60038 (0x21845 stores the CONST 0x52bf3), and
    file_path 0x21959/0x2195f reads them back as _makepath's drive and dir. */
-extern char cd_drive[];                     /* 0x7f96c */
+static char cd_drive[2];                    /* 0x7f96c; its size is not known (1 to 4) */
 /* filepath.c's _DATA, 0x60038-0x60044: the siblings' `_cd_directory`, then two message pointers of
    RRR's own (their names are SPECULATIVE) that locate_cd_rom prints. */
 char *cd_directory = "";                                    /* 0x60038 */
+#ifndef REKEN
 char *cd_not_found_msg = "CD-ROM drive niet gevonden!\n";   /* 0x6003c */
 char *cd_wrong_msg = "Incorrecte CD-ROM gevonden!\n";       /* 0x60040 */
+#endif
 
 extern int access(const char *path, int mode);  /* 0x2e967, clib */
 extern void exit(int status);                   /* 0x20cf1, clib (a register call) */
@@ -97,12 +99,20 @@ void locate_cd_rom(char *dir, char *name)
             debugmsg("cdromcheckname=%s\n", path);
             if (!access(path, 0))
                 return;
+#ifdef REKEN
+            printf("Incorrecte CD-ROM gevonden!\n");
+#else
             printf("%s\n", cd_wrong_msg);
+#endif
             exit(1);
             return;
         }
     }
+#ifdef REKEN
+    printf("CD-ROM drive niet gevonden!\n");
+#else
     printf("%s\n", cd_not_found_msg);
+#endif
     exit(1);
 }
 

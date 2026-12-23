@@ -20,13 +20,15 @@
    at 0x5fe00, the ready flag at 0x5fe04 and the list at 0x7552c (rrr_names.txt names the last two
    mem_images_count and mem_images). */
 int  anim_base_ptr = 0;           /* 0x5fe00 */
-char reset_anim_base_ok = 0;      /* 0x5fe04 */
+static char reset_anim_base_ok = 0;      /* 0x5fe04 */
+#ifndef REKEN
 /* RRR's stdlib.c _DATA goes on with two string pointers that topo's (8 bytes) does not have: the
    console format and the heading fatal_exit prints (0x5fe05/0x5fe09, unaligned, pointing at the
    module's first CONST strings 0x51af4/0x51b07). Their names are SPECULATIVE. */
 char *fatal_format = "\afatale fout: %s.\n";                                      /* 0x5fe05 */
 char *fatal_heading = "Het programma kon niet verder gaan vanwege de volgende fout:\n"; /* 0x5fe09 */
-extern int  anim_base[];          /* 0x7552c */
+#endif
+int  anim_base[10000];          /* 0x7552c */
 
 extern void rc_error(char *fmt, ...);     /* 0x1be78 = fatal_exit below */
 
@@ -141,6 +143,13 @@ void __pascal DO_USER_EXIT(int code)
     exit(code);
 }
 
+/* REKEN.EXE's older version does this without asking. */
+#ifdef REKEN
+#define TEXT_MODE() fg_mousefin(); fg_setmode(3)
+#else
+#define TEXT_MODE() if (check_mouse_installed()) fg_mousefin(); if (check_init_xvga_lib()) fg_setmode(3)
+#endif
+
 /* 0x1be41. do_exit_proc (CONFIRMED: topo's stdlib.c `do_exit_proc_`, 55 bytes byte-identical; REKEN's
    differs). DO_USER_EXIT's shutdown without the exit, and with the mouse and the text mode only when
    they were set up. */
@@ -149,10 +158,7 @@ void do_exit_proc(void)
     fast_snd_exit();
     UNINSTALLINT9();
     disable_vb();
-    if (check_mouse_installed())
-        fg_mousefin();
-    if (check_init_xvga_lib())
-        fg_setmode(3);
+    TEXT_MODE();
 }
 
 /* 0x1be78, fatal_exit_ (topo's stdlib.c names it, after do_exit_proc_; src's callers call it
@@ -163,7 +169,11 @@ extern void debugmsg(char *fmt, ...);       /* 0x1f063, rctools.c */
 
 void fatal_exit(char *fmt, ...)
 {
+#ifdef REKEN
+    char text[200];
+#else
     char text[400];
+#endif
     va_list args;
 
     va_start(args, fmt);
@@ -172,15 +182,20 @@ void fatal_exit(char *fmt, ...)
     fast_snd_exit();
     UNINSTALLINT9();
     disable_vb();
-    if (check_mouse_installed())
-        fg_mousefin();
-    if (check_init_xvga_lib())
-        fg_setmode(3);
+    TEXT_MODE();
+#ifdef REKEN
+    printf("\afatale fout: %s.\n", text);
+#else
     printf(fatal_format, text);
+#endif
     debug_file_ok = 1;
     debugmsg("\n");
     debugmsg("-------------------------------------------------------------------\n", text);
+#ifdef REKEN
+    debugmsg("Het programma kon niet verder gaan vanwege de volgende fout:\n", text);
+#else
     debugmsg("%s\n", fatal_heading);
+#endif
     debugmsg("%s\n", text);
     debugmsg("-------------------------------------------------------------------\n", text);
     debugmsg("\n");

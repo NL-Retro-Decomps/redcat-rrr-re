@@ -14,9 +14,18 @@
    the same three adjacent dwords in the same order at 0x5ff70 (set to 1 by fast_snd_init at 0x20cca, tested
    here and read by smacker.c's buffer_play_smack_sound_xy at 0x22593) and 0x5ff74 (tested only by fast_snd_init at 0x20c54);
    0x5ff78 has no reference in the decoded C range. */
-extern int rwm_sb_init_ok;   /* 0x5ff70, REKEN's _rwm_sb_init_ok */
-extern int set_volume_allowedp;   /* 0x5ff74, REKEN's _set_volume_allowedp */
+int rwm_sb_init_ok = 0;   /* 0x5ff70, REKEN's _rwm_sb_init_ok */
+int set_volume_allowedp = 1;   /* 0x5ff74, REKEN's _set_volume_allowedp */
+int keep_mod_playing = 0;      /* 0x5ff78, REKEN's _keep_mod_playing; unused here */
 extern int num_tracks;       /* 0x5fe67, REKEN's dma6.c _max_tracks (src's num_tracks) */
+
+/* REKEN.EXE has an older version: other line numbers, no check for an empty name, and only the master
+   volume is faded, in steps of 0x11 without a wait. */
+#ifdef REKEN
+#define LINE(rrr, reken) reken
+#else
+#define LINE(rrr, reken) rrr
+#endif
 
 typedef struct { char b[0x2c]; } wave_info;   /* the 44-byte WAV header (dma6.c) */
 
@@ -52,20 +61,23 @@ int fast_snd_init(int nbuffs, int n, int *ids, char **names, int sample)
     int r;
 
     if (num_tracks < 0 || num_tracks > 8)
-        rc_error(" %s(%d) : number of tracks is illegal %d [0..8]\n", "easy.c", 26, num_tracks);
+        rc_error(" %s(%d) : number of tracks is illegal %d [0..8]\n", "easy.c", LINE(26, 25), num_tracks);
     if (init_buffer_snd_system(nbuffs, n))
         return 0xbb8;
     for (i = 0; i < n; i++) {
-        if (names[i]) {
+#ifndef REKEN
+        if (names[i])
+#endif
+        {
             ids[i] = claim_snd_file(names[i]);
             if (ids[i] == -1)
                 return 0xbb8;
         }
     }
     if (sample < 0 || sample >= n)
-        rc_error(" %s(%d) : init sample (%d) number out of bounds (%d)\n", "easy.c", 47, sample, n);
+        rc_error(" %s(%d) : init sample (%d) number out of bounds (%d)\n", "easy.c", LINE(47, 43), sample, n);
     if (get_wave_info_file(names[sample], &wi))
-        rc_error(" %s(%d) : wave info file [%s] not found\n", "easy.c", 50, names[sample]);
+        rc_error(" %s(%d) : wave info file [%s] not found\n", "easy.c", LINE(50, 46), names[sample]);
     if (set_volume_allowedp) {
         mixer_master_volume(0);
         mixer_voice_volume(0);
@@ -76,11 +88,17 @@ int fast_snd_init(int nbuffs, int n, int *ids, char **names, int sample)
             debugmsg("init_snd error %d\n", r);
             return r;
         }
+#ifdef REKEN
+        for (v = 0; v < 0xdd; v += 0x11)
+            mixer_master_volume(v);
+        mixer_voice_volume(0xdd);
+#else
         for (v = 0; v < 0xdd; v += 0x33) {
             mixer_master_volume(v);
             mixer_voice_volume(v);
             WAITMILLISEC(100);
         }
+#endif
     }
     rwm_sb_init_ok = 1;
     return 0;

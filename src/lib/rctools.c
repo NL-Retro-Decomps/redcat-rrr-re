@@ -30,6 +30,22 @@
 #include <string.h>
 #include <stdarg.h>
 
+/* REKEN.EXE has an older version: other line numbers, two messages in Dutch, less in alloc_mem_bk's message,
+   no debugmsg for the tile count, no xvga_init_ok, and the printf functions test mouse_on themselves. */
+#ifdef REKEN
+#define LINE(rrr, reken) reken
+#define NO_MEMORY "startup memory allocation : te weinig geheugen\n"
+#define NO_SCREEN "startup memory allocation : te weinig scherm geheugen\n"
+#define MOUSE_OFF() if (mouse_on) set_bk_mouse()
+#define MOUSE_ON() if (mouse_on) get_bk_mouse()
+#else
+#define LINE(rrr, reken) rrr
+#define NO_MEMORY "startup memory allocation : not enough free memory\n"
+#define NO_SCREEN "startup memory allocation : not enough memory free\n"
+#define MOUSE_OFF() TMP_SET_MOUSE_OFF()
+#define MOUSE_ON() TMP_SET_MOUSE_ON()
+#endif
+
 extern void rc_error(char *fmt, ...);                         /* 0x1be78, REKEN fatal_exit_ */
 extern int  save_pcx_file(char *name);                        /* 0x23c7a, rcpcx.c */
 extern short get_ascii_fg_color(void);                        /* 0x23efe, rcascii.c */
@@ -71,6 +87,9 @@ extern void __pascal TMP_SET_MOUSE_OFF(void);                 /* 0x29824, mouse.
 extern void __pascal TMP_SET_MOUSE_ON(void);                  /* 0x2983c, mouse.c */
 extern int   current_screen_width;                            /* 0x804ac, rcascii.c */
 extern short src_map;                                         /* 0x5feba */
+void exit_screen_buffer(void);
+void free_xvga_screen_buffer(void);
+int alloc_xvga_screen_buffer(int w, int h);
 int message(char *fmt, ...);
 int init_screen_buffer(int w, int h);
 int disable_vb(void);
@@ -194,9 +213,9 @@ void __pascal ALT_X_PRESSED(void)
 void __pascal XVGA_LIB_USE(char *map, char *img)
 {
     if (strlen(map) >= 20)
-        rc_error("%s(%d): filename too large <%s>", "rctools.c", 139, map);
+        rc_error("%s(%d): filename too large <%s>", "rctools.c", LINE(139, 140), map);
     if (strlen(img) >= 20)
-        rc_error("%s(%d): filename too large <%s>", "rctools.c", 142, img);
+        rc_error("%s(%d): filename too large <%s>", "rctools.c", LINE(142, 143), img);
     strcpy(xvga_map_filename, map);
     strcpy(xvga_map_img_filename, img);
 }
@@ -232,10 +251,12 @@ int get_fg_mouse(void)
     return fg_enable_mouse;
 }
 
+#ifndef REKEN
 int check_init_xvga_lib(void)
 {
     return xvga_init_ok;
 }
+#endif
 
 /* 0x1f222. Fastgraph, the screen buffers, the keyboard and (when asked) the mouse. Line 237 is the
    game's. */
@@ -252,23 +273,25 @@ void __pascal INIT_XVGA_LIB(int w, int h)
     fg_vbinit();
     INSTALLINT9();
     if (init_mem_button(ok) == 2000)
-        rc_error("startup memory allocation : not enough free memory\n");
+        rc_error(NO_MEMORY);
     if (init_mem_button(jn) == 2000)
-        rc_error("startup memory allocation : not enough free memory\n");
+        rc_error(NO_MEMORY);
     init_screen_buffer(w, h);
     if (!xvga_bs_ok) {
         if ((xvga_buffer_screen = malloc(size)) == NULL)
-            rc_error("startup memory allocation : not enough free memory\n");
+            rc_error(NO_MEMORY);
         xvga_bs_ok = 1;
     }
     enable_vb();
-    debugmsg(" %s(%d) : einde init xvga_lib\n", "rctools.c", 237);
+    debugmsg(" %s(%d) : einde init xvga_lib\n", "rctools.c", LINE(237, 235));
     if (fg_enable_mouse) {
         disable_vb();
         INIT_MOUSE_SYSTEM();
         enable_vb();
     }
+#ifndef REKEN
     xvga_init_ok = 1;
+#endif
 }
 
 /* 0x1f329 */
@@ -285,9 +308,9 @@ void xvga_clear_screen(int colour)
 void xvga_restore_screen(void)
 {
     if (!screen_alloc_ok)
-        rc_error("screen allocation wasn't ok %s(%d)", "rctools.c", 267);
+        rc_error("screen allocation wasn't ok %s(%d)", "rctools.c", LINE(267, 264));
     if (!xvga_bs_ok)
-        rc_error("buffer screen allocation wasn't ok %s(%d)", "rctools.c", 270);
+        rc_error("buffer screen allocation wasn't ok %s(%d)", "rctools.c", LINE(270, 267));
     memcpy(screen_buf, xvga_buffer_screen, screen_w * screen_h);
 }
 
@@ -295,9 +318,9 @@ void xvga_restore_screen(void)
 void xvga_store_screen(void)
 {
     if (!screen_alloc_ok)
-        rc_error("screen allocation wasn't ok %s(%d)", "rctools.c", 280);
+        rc_error("screen allocation wasn't ok %s(%d)", "rctools.c", LINE(280, 277));
     if (!xvga_bs_ok)
-        rc_error("buffer screen allocation wasn't ok %s(%d)", "rctools.c", 283);
+        rc_error("buffer screen allocation wasn't ok %s(%d)", "rctools.c", LINE(283, 280));
     if (mouse_on)
         set_bk_mouse();
     memcpy(xvga_buffer_screen, screen_buf, screen_w * screen_h);
@@ -314,6 +337,13 @@ void free_xvga_screen_buffer(void)
     }
 }
 
+/* The same function under another name, in REKEN's debug info at the same address: WCC merges them. That
+   RRR.EXE's source had it too is LIKELY; the bytes cannot tell. */
+void exit_screen_buffer(void)
+{
+    free_xvga_screen_buffer();
+}
+
 /* 0x1f48a. One pixel of the screen buffer; lines 310 and 313 are the game's. The width is read
    once into an int local (0x1f493 `movsx ebx,[screen_w]`, used again by the final multiply); reading
    the global at both places is 11 rows, a short local 12. */
@@ -322,9 +352,9 @@ void xvga_set_screen(int x, int y, unsigned char c)
     int sw = screen_w;
 
     if (x < 0 || x > sw)
-        rc_error("%s(%d) : x coord out of range %d", "rctools.c", 310, x);
+        rc_error("%s(%d) : x coord out of range %d", "rctools.c", LINE(310, 307), x);
     if (y < 0 || y > screen_h)
-        rc_error("%s(%d) : y coord out of range %d", "rctools.c", 313, y);
+        rc_error("%s(%d) : y coord out of range %d", "rctools.c", LINE(313, 310), y);
     screen_buf[y * sw + x] = c;
 }
 
@@ -335,20 +365,26 @@ void check_screen(void)
         rc_error("check char  != '?'");
 }
 
-/* 0x1f515 */
-int init_screen_buffer(int w, int h)
+/* Merged with init_screen_buffer, like exit_screen_buffer above. */
+int alloc_xvga_screen_buffer(int w, int h)
 {
     if (screen_alloc_ok)
         free_xvga_screen_buffer();
     screen_buf = malloc(w * h + 10);
     if (screen_buf == NULL)
-        rc_error("startup memory allocation : not enough memory free\n");
+        rc_error(NO_SCREEN);
     screen_w = w;
     screen_h = h;
     check_char_pos = w * h;
     screen_buf[check_char_pos] = '?';
     screen_alloc_ok = 1;
     return 0;
+}
+
+/* 0x1f515 */
+int init_screen_buffer(int w, int h)
+{
+    return alloc_xvga_screen_buffer(w, h);
 }
 
 /* 0x1f579 */
@@ -380,7 +416,7 @@ int enable_vb(void)
 void xvga_do_screen_update(void)
 {
     if (!screen_alloc_ok)
-        rc_error(" %s(%d) : to update the screen you need to allocate a screen buffer first", "rctools.c", 392);
+        rc_error(" %s(%d) : to update the screen you need to allocate a screen buffer first", "rctools.c", LINE(392, 389));
     fg_vbpaste(0, screen_w - 1, 0, screen_h - 1, 0, screen_h - 1);
 }
 
@@ -411,7 +447,7 @@ short alloc_xvga_map(short w, short h)
     map_x_size = w;
     map_y_size = h;
     if ((xvga_map = malloc(size * 6)) == NULL) {
-        rc_error("%s(%d) : allocate map failed", "rctools.c", 438);
+        rc_error("%s(%d) : allocate map failed", "rctools.c", LINE(438, 435));
         return 2000;
     }
     xvga_map_alloc = 1;
@@ -428,7 +464,7 @@ void __pascal DEALLOC_XVGA_MAP(void)
         xvga_map = NULL;
         xvga_map_alloc = 0;
     } else
-        rc_error("%s(%d) : dealloc_map called twice or without any alloc !", "rctools.c", 461);
+        rc_error("%s(%d) : dealloc_map called twice or without any alloc !", "rctools.c", LINE(461, 458));
 }
 
 /* 0x1f747. The second map; line 480 is the game's. */
@@ -441,7 +477,7 @@ short alloc_xvga_map2(short w, short h)
     map_x_size2 = w;
     map_y_size2 = h;
     if ((xvga_map2 = malloc(size * 6)) == NULL) {
-        rc_error("%s(%d) : allocate map failed", "rctools.c", 480);
+        rc_error("%s(%d) : allocate map failed", "rctools.c", LINE(480, 477));
         return 2000;
     }
     xvga_map_alloc2 = 1;
@@ -458,7 +494,7 @@ void __pascal DEALLOC_XVGA_MAP2(void)
         xvga_map2 = NULL;
         xvga_map_alloc2 = 0;
     } else
-        rc_error("%s(%d) : dealloc map2 called twice or without any alloc !", "rctools.c", 503);
+        rc_error("%s(%d) : dealloc map2 called twice or without any alloc !", "rctools.c", LINE(503, 500));
 }
 
 /* 0x1f80c. Line 558 is the game's. */
@@ -468,7 +504,7 @@ void __pascal DEALLOC_XVGA_SPRITES(void)
         free(xvga_sprites);
         xvga_sprites_alloc = 0;
     } else
-        rc_error("%s(%d) : dealloc sprites called twice or without any alloc !", "rctools.c", 558);
+        rc_error("%s(%d) : dealloc sprites called twice or without any alloc !", "rctools.c", LINE(558, 555));
 }
 
 /* 0x1f83f. n empty sprite slots; 2000 if there is no memory. */
@@ -502,12 +538,16 @@ short alloc_mem_bk(short n)
     short i;
 
     if ((mem_bk_ptr = malloc(n * sizeof(mem_bk_rec))) == NULL) {
+#ifdef REKEN
+        rc_error("%s(%d) : mem bk images alloc failed", "rctools.c", 598);
+#else
         rc_error("%s(%d) : mem bk images alloc failed %d size = %d Bytes", "rctools.c", 602, n, n * 10);
+#endif
         return 2000;
     }
     for (i = 0; i < n; i++) {
         if ((mem_bk_ptr[i].fn = malloc(0xc8a)) == NULL) {
-            rc_error("%s(%d) : mem bk images alloc failed", "rctools.c", 610);
+            rc_error("%s(%d) : mem bk images alloc failed", "rctools.c", LINE(610, 606));
             return 2000;
         }
         mem_bk_ptr[i].w = 0x20;
@@ -529,7 +569,7 @@ int dealloc_mem_bk(void)
         free(mem_bk_ptr);
         mem_bk_alloc = 0;
     } else
-        rc_error("%s(%d) : dealloc mem bk called twice or without any alloc !", "rctools.c", 643);
+        rc_error("%s(%d) : dealloc mem bk called twice or without any alloc !", "rctools.c", LINE(643, 639));
     return 0;
 }
 
@@ -603,13 +643,15 @@ int load_xvga_map_images_mem(char *name)
     FILE *f;
 
     if ((f = xvga_src_fopen(name)) == NULL) {
-        rc_error("%s(%d) : load xvga_map_images : xvga_src_fopen ( %s ) failed", "rctools.c", 759, name);
+        rc_error("%s(%d) : load xvga_map_images : xvga_src_fopen ( %s ) failed", "rctools.c", LINE(759, 755), name);
         return 1000;
     }
     if (mem_bk_alloc)
         dealloc_mem_bk();
     fread(&max_mem_bk_ptr, 2, 1, f);
+#ifndef REKEN
     debugmsg("Aantal = %d\n", max_mem_bk_ptr);
+#endif
     if (make_derived_charsp) {
         max_mem_bk_ptr *= mem_layers;
         n = max_mem_bk_ptr / mem_layers;
@@ -624,7 +666,7 @@ int load_xvga_map_images_mem(char *name)
         fread(buf, 0x500, 1, f);
         compile_sprite(buf, (unsigned char *)mem_bk_ptr[i].fn, 0x20, 0x28);
         if (ferror(f)) {
-            rc_error("%s(%d) : load xvga_map_images : read/write failure <%s>", "rctools.c", 791, name);
+            rc_error("%s(%d) : load xvga_map_images : read/write failure <%s>", "rctools.c", LINE(791, 785), name);
             xvga_src_fclose(f);
             return 1001;
         }
@@ -641,12 +683,12 @@ int load_xvga_map(char *name)
 
     if (src_map) {
         if ((f = xvga_src_fopen(name)) == NULL) {
-            message("%s(%d) : %s", "rctools.c", 812, "Kaart bestand kon niet geopend worden.");
+            message("%s(%d) : %s", "rctools.c", LINE(812, 806), "Kaart bestand kon niet geopend worden.");
             return 1000;
         }
     } else {
         if ((f = fopen(name, "rb")) == NULL) {
-            message("%s(%d) : %s", "rctools.c", 817, "Kaart bestand kon niet geopend worden.");
+            message("%s(%d) : %s", "rctools.c", LINE(817, 811), "Kaart bestand kon niet geopend worden.");
             return 1000;
         }
     }
@@ -655,12 +697,12 @@ int load_xvga_map(char *name)
     fread(&map_x_size, 2, 1, f);
     fread(&map_y_size, 2, 1, f);
     if (alloc_xvga_map(map_x_size, map_y_size)) {
-        message("%s(%d) : %s", "rctools.c", 829, "Niet genoeg geheugen voor kaart");
+        message("%s(%d) : %s", "rctools.c", LINE(829, 823), "Niet genoeg geheugen voor kaart");
         return 2000;
     }
     fread(xvga_map, 6, map_x_size * map_y_size, f);
     if (ferror(f)) {
-        rc_error("%s(%d) : load xvga_map_images : read/write error <%s>", "rctools.c", 836, name);
+        rc_error("%s(%d) : load xvga_map_images : read/write error <%s>", "rctools.c", LINE(836, 830), name);
         return 1001;
     }
     if (!src_map)
@@ -675,12 +717,12 @@ int load_xvga_map2(char *name)
 
     if (src_map) {
         if ((f = xvga_src_fopen(name)) == NULL) {
-            message("%s(%d) : %s", "rctools.c", 858, "Kaart bestand kon niet geopend worden.");
+            message("%s(%d) : %s", "rctools.c", LINE(858, 852), "Kaart bestand kon niet geopend worden.");
             return 1000;
         }
     } else {
         if ((f = fopen(name, "rb")) == NULL) {
-            message("%s(%d) : %s", "rctools.c", 863, "Kaart bestand kon niet geopend worden.");
+            message("%s(%d) : %s", "rctools.c", LINE(863, 857), "Kaart bestand kon niet geopend worden.");
             return 1000;
         }
     }
@@ -689,12 +731,12 @@ int load_xvga_map2(char *name)
     fread(&map_x_size2, 2, 1, f);
     fread(&map_y_size2, 2, 1, f);
     if (alloc_xvga_map2(map_x_size2, map_y_size2)) {
-        message("%s(%d) : %s", "rctools.c", 875, "Niet genoeg geheugen voor kaart");
+        message("%s(%d) : %s", "rctools.c", LINE(875, 869), "Niet genoeg geheugen voor kaart");
         return 2000;
     }
     fread(xvga_map2, 6, map_x_size2 * map_y_size2, f);
     if (ferror(f)) {
-        rc_error("%s(%d) : load xvga_map_images : read/write error <%s>", "rctools.c", 882, name);
+        rc_error("%s(%d) : load xvga_map_images : read/write error <%s>", "rctools.c", LINE(882, 876), name);
         return 1001;
     }
     if (!src_map)
@@ -712,15 +754,15 @@ int scrprintf(short y, char *fmt, ...)
     vsprintf(text, fmt, args);
     va_end(args);
     if (xvga_ascii_ysize <= 0)
-        rc_error("%s(%d) : ascii y size =?= 0 ???", "rctools.c", 912);
+        rc_error("%s(%d) : ascii y size =?= 0 ???", "rctools.c", LINE(912, 906));
     if (y < 0 || y > screen_h / xvga_ascii_ysize) {
-        rc_error("%s(%d) : trying to print beyond screen limits %d", "rctools.c", 918, y);
+        rc_error("%s(%d) : trying to print beyond screen limits %d", "rctools.c", LINE(918, 912), y);
         return 1;
     }
     G_SET_TEXTPOSITION(current_screen_width / 2 - strlen(text) / 2, y);
-    TMP_SET_MOUSE_OFF();
+    MOUSE_OFF();
     G_WRITE_TEXT2(text);
-    TMP_SET_MOUSE_ON();
+    MOUSE_ON();
     return 0;
 }
 
@@ -734,21 +776,21 @@ int scr_printf(short x, short y, char *fmt, ...)
     vsprintf(text, fmt, args);
     va_end(args);
     if (xvga_ascii_ysize <= 0)
-        rc_error("%s(%d) : ascii y size <?= 0 ???", "rctools.c", 949);
+        rc_error("%s(%d) : ascii y size <?= 0 ???", "rctools.c", LINE(949, 947));
     if (xvga_ascii_xsize <= 0)
-        rc_error("%s(%d) : ascii x size <?= 0 ???", "rctools.c", 954);
+        rc_error("%s(%d) : ascii x size <?= 0 ???", "rctools.c", LINE(954, 952));
     if (y < 0 || y > screen_h / xvga_ascii_ysize) {
-        rc_error("%s(%d) : trying to print beyond screen limits %d", "rctools.c", 960, y);
+        rc_error("%s(%d) : trying to print beyond screen limits %d", "rctools.c", LINE(960, 958), y);
         return 1;
     }
     if (x < 0 || x > screen_w / xvga_ascii_xsize) {
-        rc_error("%s(%d) : trying to print beyond screen limits %d", "rctools.c", 967, y);
+        rc_error("%s(%d) : trying to print beyond screen limits %d", "rctools.c", LINE(967, 965), y);
         return 1;
     }
     G_SET_TEXTPOSITION(x, y);
-    TMP_SET_MOUSE_OFF();
+    MOUSE_OFF();
     G_WRITE_TEXT2(text);
-    TMP_SET_MOUSE_ON();
+    MOUSE_ON();
     return 0;
 }
 
@@ -763,21 +805,21 @@ int pixel_printf(short x, short y, char *fmt, ...)
     vsprintf(text, fmt, args);
     va_end(args);
     if (xvga_ascii_ysize <= 0)
-        rc_error("%s(%d) : ascii y size <?= 0 ???", "rctools.c", 999);
+        rc_error("%s(%d) : ascii y size <?= 0 ???", "rctools.c", LINE(999, 998));
     if (xvga_ascii_xsize <= 0)
-        rc_error("%s(%d) : ascii x size <?= 0 ???", "rctools.c", 1004);
+        rc_error("%s(%d) : ascii x size <?= 0 ???", "rctools.c", LINE(1004, 1003));
     if (y < 0 || y > screen_h) {
-        rc_error("%s(%d) : trying to print beyond screen limits %d", "rctools.c", 1010, y);
+        rc_error("%s(%d) : trying to print beyond screen limits %d", "rctools.c", LINE(1010, 1009), y);
         return 1;
     }
     if (x < 0 || x > screen_w) {
-        rc_error("%s(%d) : trying to print beyond screen limits %d", "rctools.c", 1017, x);
+        rc_error("%s(%d) : trying to print beyond screen limits %d", "rctools.c", LINE(1017, 1016), x);
         return 1;
     }
     pixel_set_textposition(x, y);
-    TMP_SET_MOUSE_OFF();
+    MOUSE_OFF();
     pixel_write_text(text);
-    TMP_SET_MOUSE_ON();
+    MOUSE_ON();
     return 0;
 }
 
