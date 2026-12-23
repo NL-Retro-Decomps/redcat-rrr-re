@@ -2182,7 +2182,7 @@ CONFIRMED by `src/reken/check.sh` (8 functions, their fixup targets, 3,009 data 
 
 ## REKEN.EXE's invoer.c, from the matched source (2026-12-23)
 
-CONFIRMED by `src/reken/check.sh` unless marked (handleform is 4 rows off, its behaviour read from the game's code):
+CONFIRMED by `src/reken/check.sh` unless marked (handleform matches since 2026-12-23):
 
 - An entry field is 40 bytes: type, x, y, maxlen, text[20], int *result; 20 of them at 0x5c10c, free when x is -1.
 - handleform leaves -1 in the result for Stop (S), -2 for Help (H), else the number. It ends with Enter or O.

@@ -1,5 +1,5 @@
 # grind for REKEN.EXE (the one in the project's root is RRR.EXE's). From the project's root:
-#   .work/venv/bin/grind --project src/reken submit --hours 24 src/reken/invoer.c:handleform
+#   .work/venv/bin/grind --project src/reken submit --hours 24 src/lib/rcpcx.c:load_pcc_file
 # src/lib/ sources compile here as REKEN.EXE's version (-dREKEN), as linkreken.sh does.
 [target]
 format = "le"

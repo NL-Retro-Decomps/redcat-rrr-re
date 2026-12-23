@@ -182,15 +182,10 @@ void draweditblocks(int active)
 
 /* keys by scan code: 0x1f S (stop), 0x23 H (help), 0x1c Enter, 0x18 O (OK), 0x0f Tab, 0x0e
    Backspace, 0x14 T (terug) */
-/* differs: 4 rows, one cause in two places. The game loads old (EBX = pos) before the pixel_printf in
-   the two digit loops (0x1872b, 0x18894); here it comes after it. Same length. The locals' order and
-   the one `old` for both the digit loops and Tab are needed: a variable each gives 1,547 bytes.
-   Tried (2026-12-23): `old = pos` at every place before the call, 5 spellings of the increment, 9
-   conventions and prototypes for pixel_printf. Taking the address of pos does put the load right, but
-   then pos gets another stack slot in all of about 500 declaration orders (55 rows or more).
-   Also no help: `int pos[1]` (still 4 rows, in 4 of 330 orders); 288 impossible tests around the call
-   (4 rows or more); pos[1] or &pos with a hidden use of the address: the load is right, but the
-   length is not (53 rows or more in 312 orders). */
+/* The two digit loops call pixel_printf inside showcursor's arguments. The game loads old (EBX) before that call
+   (0x1872b, 0x18894) and raises pos after it: arguments are evaluated from right to left, so old comes first. As
+   separate statements the compiler puts the load off until after the call (4 rows). Whether the original had this comma
+   expression or a macro is not known. The locals' order and the one `old` for both the digit loops and Tab are needed. */
 void handleform(void)
 {
     int i;
@@ -243,9 +238,7 @@ void handleform(void)
                     s[0] = nummertab[i];
                     strcat(form[field].text, s);
                     old = pos;
-                    pixel_printf(form[field].x, form[field].y, form[field].text);
-                    pos++;
-                    showcursor(field, pos, old);
+                    showcursor(field, (pixel_printf(form[field].x, form[field].y, form[field].text), ++pos), old);
                     handlebuttonup(buttonanim[i - 2], buttonxpos[i - 2], buttonypos[i - 2]);
                 } else {
                     STOP_SOUND(0);
@@ -264,9 +257,7 @@ void handleform(void)
                     s[0] = nummertab1[i - 0x47];
                     strcat(form[field].text, s);
                     old = pos;
-                    pixel_printf(form[field].x, form[field].y, form[field].text);
-                    pos++;
-                    showcursor(field, pos, old);
+                    showcursor(field, (pixel_printf(form[field].x, form[field].y, form[field].text), ++pos), old);
                     handlebuttonup(numbuttonanim[i - 0x47], numbuttonxpos[i - 0x47], numbuttonypos[i - 0x47]);
                 } else {
                     STOP_SOUND(0);

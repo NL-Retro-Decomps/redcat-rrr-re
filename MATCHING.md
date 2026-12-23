@@ -156,7 +156,7 @@ matched ones are missing: the bases agree only once the module is complete in ad
 `_TEXT DISAGREES` within one object means its functions are not one contiguous run of the game's code.
 
 **grind for REKEN.EXE.** `src/reken/grind.toml` is its configuration: `.work/venv/bin/grind --project src/reken submit
-src/reken/invoer.c:handleform`, or a src/lib/ file, which compiles there with -dREKEN. Runs are in `.work/perm-reken/`.
+src/lib/rcpcx.c:load_pcc_file`. A src/lib/ file compiles there with -dREKEN. Runs are in `.work/perm-reken/`.
 
 **The link of REKEN.EXE.** `src/reken/check.sh && reverse-engineering/tools/link/linkreken.sh` (about 5 s) does the same for
 REKEN.EXE, by another way: modcarve.py cuts the game into its own 200 modules, which its debug info names. It compares
@@ -640,6 +640,9 @@ cos_sin_init_frames.txt`, 2026-11-27).
   names declared LATER first; inside a block by a hash of the name. So a variable that sits too early or late was declared
   elsewhere in the file (`start` in somdata.c, `snd_fx2` in main.c: right before the first function that uses them), and
   one in the wrong class has another size (`username` is not 256 bytes). Initialised variables keep their declaration order.
+- [generic] **A register argument loaded before an unrelated call.** `old = x; f(); x++; g(x, old);` loads old after f(),
+  because WCC keeps using x until it changes. If the game loads it before f(), put f() in g's argument list:
+  `g((f(), ++x), old)`; arguments go right to left (REKEN handleform, 4 -> 0 rows; hundreds of other variants failed).
 - [generic] **A string nothing refers to can be a dropped check.** `if (!p) error("...")` after p has been used gives no
   code, but the string stays and the registers change. Try it before volatile casts and dummy copies (fileio.c, sfileio.c).
 - [generic] **A dead store can swap registers.** `n = 0;` before both arms of an if set n gave REKEN's
