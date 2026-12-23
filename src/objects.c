@@ -52,7 +52,7 @@ void clear_objects(void)
 {
     int i;
     for (i = 0; i < max_object_ptr; i++) {
-        bodies[i].f1c = 0;
+        bodies[i].order_bias = 0;
         xvga_objects[i].period = -1;
         xvga_objects[i].sprite = i;
         xvga_sprites[i].x = xvga_sprites[i].y = 4000;

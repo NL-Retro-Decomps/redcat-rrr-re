@@ -79,10 +79,10 @@
    Older notes, 2026-11-25: the heading test is the game's
    arithmetic truth test `if (h - stats[bodies[n].stats].heading && h != -1)` (the game computes the
    difference and tests it - `mov ebx,edx; sub ebx,[eax+@]` at 0x12a3e - not `h != ...`, worth 35 rows
-   here, the opposite of muis_tick below), and the go==0 arm's f24 guard is `if (f <= 0)` (unsigned,
+   here, the opposite of muis_tick below), and the go==0 arm's action guard is `if (f <= 0)` (unsigned,
    `test` + `ja`). What is left is the same allocation wall as the crash ticks: the game re-derives
    `n` and the bodies[] index per block (the byte shift between the two grows across the function),
-   plus the f24/want arm placement (src/nearmiss.txt). */
+   plus the action/want arm placement (src/nearmiss.txt). */
 int bull_tick(short n)
 {
     int go;
@@ -95,7 +95,7 @@ int bull_tick(short n)
     int d;
 
 
-    bodies[n].f1c = 0;
+    bodies[n].order_bias = 0;
     xvga_sprites[xvga_objects[n].sprite].mode = 1;
     go = 0;
     m = 0x1f;
@@ -134,7 +134,7 @@ int bull_tick(short n)
     if (bull_drives || bull_brakes)
         bull_no_limiter = 1;
     if (!finished2 && !wait2) {
-        f = stats[bodies[n].stats].f24;
+        f = stats[bodies[n].stats].action;
         switch (f) {
         case 0:
             if (bull_may_act && stats[bodies[n].stats].boosts
@@ -153,17 +153,17 @@ int bull_tick(short n)
         if (go) {
             switch (want) {
             case 0:
-                stats[bodies[n].stats].f24 = 0;
+                stats[bodies[n].stats].action = 0;
                 break;
             case 3:
                 bodies[n].speed += d << 4;
                 want = 3;
-                stats[bodies[n].stats].f24 = want;
+                stats[bodies[n].stats].action = want;
                 stats[bodies[n].stats].boosts--;
                 break;
             }
         } else {
-            f = stats[bodies[n].stats].f24;
+            f = stats[bodies[n].stats].action;
             if (f <= 0) {
                 if (bull_drives) {
                     if (bodies[n].speed < stats[bodies[n].stats].top_speed) {
@@ -213,9 +213,9 @@ int bull_tick(short n)
     }
     bodies[n].z += bodies[n].vz;
     if (bodies[n].vz > -0x140000) {
-        int v_ = fixmul(0x4000, abs(bodies[n].vz)) + 0x4000;
-        { int c_ = v_; v_ = c_; }
-        bodies[n].vz -= v_;
+        int bounce = fixmul(0x4000, abs(bodies[n].vz)) + 0x4000;
+        { int copy = bounce; bounce = copy; }
+        bodies[n].vz -= bounce;
     }
     if (bodies[n].z < 0) {
         bodies[n].vx -= fixmul(bodies[n].vx, 0x2666);
@@ -262,7 +262,7 @@ int bull_tick(short n)
         h = 0;
     xvga_objects[n].frame = stats[bodies[n].stats].heading + h;
     k = xvga_anims[xvga_objects[n].anim].steps[xvga_objects[n].frame].frame;
-    xvga_objects[n].x = (short)(bodies[n].x >> 16) - xvga_mem_images[k].f8 - 16;
-    xvga_objects[n].y = (short)((bodies[n].y >> 16) - (bodies[n].z >> 16)) - xvga_mem_images[k].fa;
+    xvga_objects[n].x = (short)(bodies[n].x >> 16) - xvga_mem_images[k].cx - 16;
+    xvga_objects[n].y = (short)((bodies[n].y >> 16) - (bodies[n].z >> 16)) - xvga_mem_images[k].cy;
     return 0;
 }

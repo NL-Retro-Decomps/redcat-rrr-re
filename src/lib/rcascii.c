@@ -72,7 +72,7 @@ typedef struct {
     short bk;         /* +0x416 */
     short xsize;      /* +0x418 */
     short ysize;      /* +0x41a */
-    char  f41c;
+    char  unused41c;
     char  used[256];  /* +0x41d */
 } ascii_set_hdr;
 

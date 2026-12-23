@@ -51,9 +51,9 @@ void joystick_to_keys(void)
         mouse_keys[keymap[6]] = 0;
         mouse_keys[keymap[5]] = 0;
         mouse_keys[keymap[4]] = 0;
-        if (rrrio.f224 & b)
+        if (rrrio.joy_boost & b)
             mouse_keys[keymap[1]] = 1;
-        if (b & rrrio.f220)
+        if (b & rrrio.joy_rocket)
             mouse_keys[keymap[0]] = 1;
         if (x < joymap[2])
             mouse_keys[keymap[3]] = 1;

@@ -64,24 +64,24 @@ void get_bk_mouse(void);
 extern int __cdecl fg_mousebut(int n, int *count, int *x, int *y); /* 0x33cdd, MOUSEBUT.ASM */
 
 typedef struct {
-    int   a00;
+    int   unused00;
     short x;          /* +0x04 */
     short y;          /* +0x06 */
-    short f08, f0a;   /* +0x08 INIT_MOUSE_SYSTEM clears both */
+    short unused08, unused0a;   /* +0x08 INIT_MOUSE_SYSTEM clears both */
     short on;         /* +0x0c */
     short shown;      /* +0x0e */
     short ctrl;       /* +0x10 SET_MOUSE_ANIM_CTRL */
     short delay;      /* +0x12 SET_MOUSE_DELAY */
     short mode;       /* +0x14 which of the three animations g_fg_mouse_set shows */
-    short f16;
+    short unused16;
     short anim, frame;    /* +0x18 SET_MOUSE_ANIM */
     short anim1, frame1;  /* +0x1c SET_MOUSE_PRESS_1_ANIM */
     short anim2, frame2;  /* +0x20 SET_MOUSE_PRESS_2_ANIM */
 } rcs_mouse_s;        /* 0x24 bytes: mouse_bk_buffer follows at 0x80cf4 */
 
-typedef struct { short f0; short image; } animstep;            /* rcobj.c's */
-typedef struct { short count; short f2; animstep *steps; } animset;
-typedef struct { void *img; short w, h; short f8, fa; } memimage;   /* rcimgret.c's */
+typedef struct { short mode; short image; } animstep;            /* rcobj.c's */
+typedef struct { short count; short used; animstep *steps; } animset;
+typedef struct { void *img; short w, h; short cx, cy; } memimage;   /* rcimgret.c's */
 extern animset  *xvga_anims;          /* 0x804bc, rcobj.c */
 extern short     max_anim_ptr;        /* 0x600ca, rcobj.c */
 extern memimage *xvga_mem_images;     /* 0x600d0, rcimgret.c */
@@ -483,8 +483,8 @@ void _pascal INIT_MOUSE_SYSTEM(void)
     rcs_mouse.shown = 1;
     rcs_mouse.on = 1;
     xvga_old_mouse = 1;
-    rcs_mouse.f08 = 0;
-    rcs_mouse.f0a = 0;
+    rcs_mouse.unused08 = 0;
+    rcs_mouse.unused0a = 0;
     rcs_mouse.mode = 0;
     fg_mouselim(0, scr_x_size - 1, 0, scr_y_size - 1);
     fg_mousemov(scr_x_size / 2, scr_y_size / 2);

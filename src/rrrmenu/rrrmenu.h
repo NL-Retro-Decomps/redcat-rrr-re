@@ -11,11 +11,11 @@
 struct overdracht {
     int  version;               /* 0x00: 3 */
     int  damage;                /* 0x04 */
-    int  f08;
+    int  unused08;
     int  boosts;                /* 0x0c */
-    int  f10;
+    int  unused10;
     int  rockets;               /* 0x14 */
-    int  f18, f1c;
+    int  unused18, unused1c;     /* 0x18: RRR.EXE only carries them through a race */
     int  fuel;                  /* 0x20 */
     int  stage;                 /* 0x24: map column */
     int  groep;                 /* 0x28: 3..8 */
@@ -27,21 +27,21 @@ struct overdracht {
     char names[4][100];         /* 0x68 */
     int  race_done;             /* 0x1f8 */
     int  start_order[3];        /* 0x1fc */
-    int  f208[3];
+    int  waypoints[3];          /* 0x208: how many each racer had reached */
     int  points[3];             /* 0x214 */
-    int  f220, f224;
+    int  joy_rocket, joy_boost; /* 0x220: joystick buttons (bit masks) */
 };
 
-/* one step of an animation: the ticks it stays (LIKELY) and its image in xvga_mem_images */
+/* one step of an animation: its sprite mode (src/lib/rcobj.c) and its image in xvga_mem_images */
 struct step {
-    short delay;
+    short mode;
     short frame;
 };
 
 /* an entry of an animation list: ends at n = -1 */
 struct anim {
     short n;                    /* number of steps */
-    short f2;                   /* 1 in every entry */
+    short used;                 /* 1 in every entry */
     struct step *steps;         /* +4 */
 };
 
@@ -54,12 +54,12 @@ struct frame {
 
 /* a button of a screen (button_s of src/lib/rcbutton.c), 22 bytes; a list ends at used = 0 */
 struct button {
-    short used, f2;
+    int   used;
     short type;                 /* +4: 5 = an area only */
     short key;                  /* +6: scancode of the key that does the same */
-    short f8;
+    short anim;                 /* +8 */
     short x1, y1, x2, y2;       /* +0xa */
-    short f12, f14;
+    void *bits;                 /* +0x12 */
 };
 
 /* the head of an ascii set (src/lib/rcascii.c) */
@@ -68,7 +68,7 @@ struct ascii_set {
     char *img[256];             /* +0x14 */
     short fg, bk;               /* +0x414 */
     short xsize, ysize;         /* +0x418 */
-    char  f41c;
+    char  unused41c;
     char  used[256];            /* +0x41d */
 };
 
@@ -145,26 +145,27 @@ int  high_load(void);
 
 /* the form library (fm2.c, cl2.c): a field of a form or a choice list, 30 bytes; a list ends at text = NULL */
 struct fm_field {
-    int   type;
+    char *prompt;
     char *text;                         /* +4 */
-    int   f8, f0c;
-    short f10;
-    short len;                          /* +0x12 */
-    short f14;
+    void *arg;
+    short anim, step;                   /* +0xc */
+    unsigned short type;                /* +0x10 */
+    short w, h;                         /* +0x12 */
     short x, y;                         /* +0x16: in characters */
-    int   f1a;
+    short x2, y2;
 };
 struct cl {
-    int   f0;
+    char *title;
     struct fm_field *fields;            /* +4 */
-    int   f8, f0c;
+    struct button *buttons;
+    void *wn;                           /* +0xc: wn_t */
     short choice;                       /* +0x10 */
 };
 void *alloc_fm(char *title, struct fm_field *f, int n);
 short handle_fm(void *fm);
 struct cl *alloc_cl(char *title, struct fm_field *f, int n);
 short handle_cl(struct cl *cl);
-void __pascal SET_FM_COLORS(int a, int b, int c, int d, int e, int f, int g);
+void __pascal SET_FM_COLORS(int prompt, int prompt_active, int prompt_text, int field, int field_active, int field_text, int form_text);
 
 /* Davilex's libraries (src/lib/) */
 extern int max_tracks;                  /* dma6.c */

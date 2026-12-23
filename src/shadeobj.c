@@ -33,7 +33,7 @@ int follower_tick(short n)
     bodies[n].x = bodies[t].x;
     bodies[n].y = bodies[t].y;
     bodies[n].z = 0;
-    bodies[n].f1c = -100000;
+    bodies[n].order_bias = -100000;
     xvga_objects[n].anim = 4;
     if (stats[bodies[t].stats].damage <= 0 || stats[bodies[t].stats].fuel <= 0)
         xvga_objects[n].frame = 32;
@@ -41,7 +41,7 @@ int follower_tick(short n)
         xvga_objects[n].frame = stats[bodies[t].stats].heading & 31;
     a = &xvga_anims[xvga_objects[n].anim];
     k = a->steps[xvga_objects[n].frame].frame;
-    xvga_objects[n].x = (bodies[n].x >> 16) - xvga_mem_images[k].f8 - 16;
-    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].fa;
+    xvga_objects[n].x = (bodies[n].x >> 16) - xvga_mem_images[k].cx - 16;
+    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].cy;
     return 0;
 }

@@ -31,7 +31,7 @@ Confidence levels per AGENTS.md.
 - DISPROVEN (session 2): "the race uses an unchained 320x200 mode". A
   screenshot shows the race at 640x480; "xvga" is the library's name. See
   discoveries "Running the original".
-- LIKELY: `tile_to_xvga` (0x1fa1b) converts tiles for the banked VESA
+- LIKELY: `compile_sprite` (0x1fa1b) converts tiles for the banked VESA
   640x480 screen; not read yet.
 
 ## Map cells

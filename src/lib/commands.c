@@ -21,15 +21,15 @@
    the MOD effect number. player.c reaches it at 0x2b64c (`lea edx,[eax-1]; cmp edx,0xf; ja` then
    `shl eax,2; call dword ptr cs:[eval + eax]`). Effects 7 and 8 are NOT in commands.c: their handlers
    are 0x35829 and 0x3578b, in the automato.c part of the module.
-   CONFIRMED: the effect argument is automaton+0xb5 (REKEN/player.c's `fb5`), read as `(fb5 >> 4)` and
-   `(fb5 & 0xf)` nibbles by the commands that need two of them, and the parameter is skipped entirely
-   when fb5 is 0 - `cmp dword [eax+0xb5],0; je` at 0x34f0b, 0x34f25, 0x34f7b, 0x34fc2, 0x35311,
-   0x35350: a MOD effect with no argument repeats the previous one. fb5 is one packed byte: for
+   CONFIRMED: the effect argument is automaton+0xb5 (REKEN/player.c's `effect_arg`), read as `(effect_arg >> 4)` and
+   `(effect_arg & 0xf)` nibbles by the commands that need two of them, and the parameter is skipped entirely
+   when effect_arg is 0 - `cmp dword [eax+0xb5],0; je` at 0x34f0b, 0x34f25, 0x34f7b, 0x34fc2, 0x35311,
+   0x35350: a MOD effect with no argument repeats the previous one. effect_arg is one packed byte: for
    set_extended the upper nibble is the sub-effect (`sar edx,4` feeds the switch) and the lower nibble
    is the parameter (`and edx,0xf` at 0x351a3, 0x351e2, 0x35249, 0x35261, 0x3526f, 0x35281, 0x3529a,
    0x352ae); set_arpeggio uses both nibbles as semitone offsets (0x34fe1/0x35017) and set_skip decodes
    them as a decimal pair (`sar edx,4; imul edx,edx,0xa; and eax,0xf; add edx,eax` at 0x3539e).
-   CONFIRMED: set_extended (0x35182) is a switch on fb5 >> 4: `sar edx,4` + `cmp edx,0xf` + `ja` +
+   CONFIRMED: set_extended (0x35182) is a switch on effect_arg >> 4: `sar edx,4` + `cmp edx,0xf` + `ja` +
    `jmp dword ptr cs:[edx*4+0x35142]` (0x3518d-0x35199) with the 16 table words listed above; eleven
    of the sixteen entries are 0x352cc, the empty default.
    CONFIRMED: the pitch the effects move is channel+0x18 (a period: clamped to 0x1c..0xd60 at
@@ -59,31 +59,31 @@
    find_note bounds use (0x35467/0x3546c).
    CONFIRMED: case 9 (0x35249) computes the nibble once and stores cut before retrig:
    `mov ebx,[ebx+0xb5]; and ebx,0xf; mov [eax+0x58],do_retrig; mov [eax+0x50],ebx; mov [eax+0x54],ebx`,
-   i.e. `c->retrig = c->cut = a->fb5 & 0xf;` (right-to-left assignment, so +0x50 is written first).
+   i.e. `c->retrig = c->cut = a->effect_arg & 0xf;` (right-to-left assignment, so +0x50 is written first).
    CONFIRMED: case 14 (0x352ae) is `and eax,0xf; inc eax; imul eax,[ebx+0x91];
-   or byte [ebx+0x99],0x10; sub [ebx+0x8d],eax` - the multiplier is (fb5 & 0xf) + 1, and bit 0x10 of the
+   or byte [ebx+0x99],0x10; sub [ebx+0x8d],eax` - the multiplier is (effect_arg & 0xf) + 1, and bit 0x10 of the
    0x99 flag word is set with it.
-   Field names other than fb5, step and f2 (which player.c/automato.c already had) are ours. */
+   Field names other than effect_arg, step and row (which player.c/automato.c already had) are ours. */
 
 typedef struct channel_s {
-    struct channel_s *pad00;      /* 0x00 audio.c's instrument pointer */
+    void *ins;                    /* 0x00 audio.c's instrument pointer */
     int state;                    /* 0x04 audio.c's mod_resample switch; set_extended case 13 zeroes it */
-    unsigned pos;                 /* 0x08 sample position, 8.8; set_offset stores fb5 << 16 (0x353d7) */
-    int pad0c;                    /* 0x0c audio.c's step */
-    int pitchrow;                 /* 0x10 pitch_table row, scaled by 0x150 (0x35044) */
+    unsigned pos;                 /* 0x08 sample position, 8.8; set_offset stores effect_arg << 16 (0x353d7) */
+    int step;                     /* 0x0c audio.c's step */
+    int finetune;                 /* 0x10 pitch_table row, scaled by 0x150 (0x35044) */
     int volume;                   /* 0x14 -> set_current_volume */
     int pitch;                    /* 0x18 the period the effects move, 0x1c..0xd60 */
-    int pad1c;                    /* 0x1c audio.c's pitch, written by set_current_pitch */
+    int played_pitch;             /* 0x1c audio.c's index into step_table, written by set_current_pitch */
     int note;                     /* 0x20 note number, 0xfe = none */
     int arp[3];                   /* 0x24, 0x28, 0x2c do_arpeggio's three pitches (`mov [eax+edx*4+0x24]`) */
     int arp_count;                /* 0x30 do_arpeggio's index, wraps at 3 (0x34fa2 `cmp ...,3; jl`) */
     int vibrato_pos;              /* 0x34 into the 64-entry vibrato table, `& 0x3f` (0x34f45) */
-    int vibrato_depth;            /* 0x38 fb5 & 0xf, the multiplier (0x34f53 `imul edx,[ebx+0x38]`) */
+    int vibrato_depth;            /* 0x38 effect_arg & 0xf, the multiplier (0x34f53 `imul edx,[ebx+0x38]`) */
     int slide;                    /* 0x3c per-tick pitch delta */
     int porta_target;             /* 0x40 period to slide to */
     int porta_delta;              /* 0x44 per-tick period delta */
     int volume_delta;             /* 0x48 per-tick volume delta */
-    int vibrato_delta;            /* 0x4c fb5 >> 4, added to vibrato_pos */
+    int vibrato_delta;            /* 0x4c effect_arg >> 4, added to vibrato_pos */
     int cut;                      /* 0x50 cut counter */
     int retrig;                   /* 0x54 retrig / late-start counter */
     void (*handler)(struct channel_s *c); /* 0x58 the per-tick handler the set_ functions install */
@@ -92,21 +92,21 @@ typedef struct channel_s {
 /* The automaton (player.c's `a` at 0x84cbc). Only the fields the effects touch are declared. */
 typedef struct automaton {
     short step;                   /* 0x00 read as `movsx word` by set_extended case 6 (0x351fe) */
-    short f2;                     /* 0x02 read as `movsx word` by set_extended case 6 (0x35207) */
-    unsigned char pad04[0x89];    /* 0x04-0x8c (WCC packs at 1 byte, so f8d is unaligned) */
-    int f8d;                      /* 0x8d mod_play_once's "no new note"; case 14 subtracts from it */
-    int f91;                      /* 0x91 init_automaton's 6; case 14 multiplies by it (0x352b8) */
+    short row;                    /* 0x02 read as `movsx word` by set_extended case 6 (0x35207) */
+    unsigned char pad04[0x89];    /* 0x04-0x8c (WCC packs at 1 byte, so tick is unaligned) */
+    int tick;                     /* 0x8d mod_play_once's "no new note"; case 14 subtracts from it */
+    int speed;                    /* 0x91 init_automaton's 6; case 14 multiplies by it (0x352b8) */
     int pad95;                    /* 0x95 */
-    int f99;                      /* 0x99 flag word: bit 1 speed, 2 skip, 4 fastskip, 8 ?, 0x10 ?.
+    int flags;                    /* 0x99 flag word: bit 1 speed, 2 skip, 4 fastskip, 8 ?, 0x10 ?.
                                    commands.c only ever writes it bytewise (`or byte ptr [...+0x99]`,
                                    0x35389/0x353ac/0x353c3/0x35240/0x352bf) and automato.c/player.c treat
                                    the same 4 bytes as one int; both spellings compile the same here. */
-    int f9d, fa1, fa5;            /* 0x9d speed, 0xa1 skip, 0xa5 fastskip */
+    int new_speed, break_row, jump_step; /* 0x9d speed, 0xa1 skip, 0xa5 fastskip */
     int pad21;                    /* 0xa9 */
-    int fad;                      /* 0xad pitch for the current note; set_portamento/set_portaslide's target */
+    int note_pitch;               /* 0xad pitch for the current note; set_portamento/set_portaslide's target */
     int pad21b;                   /* 0xb1 */
-    int fb5;                      /* 0xb5 the effect argument */
-    int fb9, fbd, fc1;            /* 0xb9, 0xbd set by case 6; 0xc1 its countdown */
+    int effect_arg;               /* 0xb5 the effect argument */
+    int loop_step, loop_row, loop_count; /* 0xb9, 0xbd set by case 6; 0xc1 its countdown */
 } automaton;
 
 extern int pitch_table[];                    /* 0x6a4f8, notes.c (REKEN's _pitch_table), 84 dwords a row */
@@ -120,7 +120,7 @@ int cycle = 0;                               /* 0x6a4f4, REKEN's _cycle: not use
 
 extern void set_current_pitch(channel_s *c, int pitch);   /* 0x2a5fb, audio.c */
 extern void set_current_volume(channel_s *c, int v);      /* 0x2a609, audio.c */
-extern void reset_note(channel_s *c, int v, int p);       /* 0x2a5d4, audio.c */
+extern void reset_note(channel_s *c, int note, int pitch);     /* 0x2a5d4, audio.c */
 extern void debugmsg(const char *fmt, ...);               /* 0x1f063, WINLIB rctools.c; cdecl */
 
 /* 0x34ef2, a one-byte `ret` (REKEN's commands.c lists do_nothing_ here): the handler for effects 7
@@ -146,17 +146,17 @@ void do_slide(channel_s *c)
 void set_upslide(automaton *a, channel_s *c)
 {
     c->handler = do_slide;
-    if (a->fb5)
-        c->slide = a->fb5;
+    if (a->effect_arg)
+        c->slide = a->effect_arg;
 }
 
 /* CONFIRMED: the negate is a separate store, `mov [edx+0x3c],eax` (0x34f34) then `neg dword
-   [edx+0x3c]` (0x34f37) - writing `c->slide = -a->fb5` gives one store and does not match. */
+   [edx+0x3c]` (0x34f37) - writing `c->slide = -a->effect_arg` gives one store and does not match. */
 void set_downslide(automaton *a, channel_s *c)
 {
     c->handler = do_slide;
-    if (a->fb5) {
-        c->slide = a->fb5;
+    if (a->effect_arg) {
+        c->slide = a->effect_arg;
         c->slide = -c->slide;
     }
 }
@@ -175,9 +175,9 @@ void do_vibrato(channel_s *c)
 void set_vibrato(automaton *a, channel_s *c)
 {
     c->handler = do_vibrato;
-    if (a->fb5) {
-        c->vibrato_delta = a->fb5 >> 4;
-        c->vibrato_depth = a->fb5 & 0xf;
+    if (a->effect_arg) {
+        c->vibrato_delta = a->effect_arg >> 4;
+        c->vibrato_depth = a->effect_arg & 0xf;
     }
 }
 
@@ -198,24 +198,24 @@ void do_arpeggio(channel_s *c)
    third lookup folds it into the index (0x35094 `mov eax,[ebx+eax*4+0x6a4f8]`); WCC's choice. */
 void set_arpeggio(automaton *a, channel_s *c)
 {
-    if (!a->fb5)
+    if (!a->effect_arg)
         return;
     if (c->note == 0xfe) {
 #line 156 "commands.c"
         debugmsg(" %s(%d) : warning : No note present for arpeggio\n", "commands.c", __LINE__);
         return;
     }
-    if ((a->fb5 >> 4) + c->note >= 0x54) {
+    if ((a->effect_arg >> 4) + c->note >= 0x54) {
 #line 164 "commands.c"
         debugmsg(" %s(%d) : warning : note 1 out of range\n", "commands.c", __LINE__);
     }
-    if ((a->fb5 & 0xf) + c->note >= 0x54) {
+    if ((a->effect_arg & 0xf) + c->note >= 0x54) {
 #line 168 "commands.c"
         debugmsg(" %s(%d) : warning : note 2 out of range\n", "commands.c", __LINE__);
     }
-    c->arp[0] = (pitch_table + c->pitchrow * 84)[c->note];
-    c->arp[1] = (pitch_table + c->pitchrow * 84)[(a->fb5 >> 4) + c->note];
-    c->arp[2] = (pitch_table + c->pitchrow * 84)[(a->fb5 & 0xf) + c->note];
+    c->arp[0] = (pitch_table + c->finetune * 84)[c->note];
+    c->arp[1] = (pitch_table + c->finetune * 84)[(a->effect_arg >> 4) + c->note];
+    c->arp[2] = (pitch_table + c->finetune * 84)[(a->effect_arg & 0xf) + c->note];
     c->arp_count = 0;
     c->handler = do_arpeggio;
 }
@@ -226,13 +226,13 @@ void do_slidevol(channel_s *c)
     set_current_volume(c, c->volume);
 }
 
-/* CONFIRMED: the delta is the high nibble minus the low nibble, both read from fb5 separately
+/* CONFIRMED: the delta is the high nibble minus the low nibble, both read from effect_arg separately
    (0x350cb/0x350d1 two loads, `sar ebx,4`, `and eax,0xf`, `sub ebx,eax`), and unlike the other
-   commands there is no fb5 != 0 guard - a zero argument stops the slide by setting the delta to 0. */
+   commands there is no effect_arg != 0 guard - a zero argument stops the slide by setting the delta to 0. */
 void set_slidevol(automaton *a, channel_s *c)
 {
     c->handler = do_slidevol;
-    c->volume_delta = (a->fb5 >> 4) - (a->fb5 & 0xf);
+    c->volume_delta = (a->effect_arg >> 4) - (a->effect_arg & 0xf);
 }
 
 /* CONFIRMED: the countdown fires at zero or below (`dec`, `cmp ...,0`, `jg` past, 0x350e9-0x350f0),
@@ -264,25 +264,25 @@ void do_cut(channel_s *c)
     }
 }
 
-/* The extended (14.x) commands. CONFIRMED: switch on fb5 >> 4, default empty; the pitch cases clamp
+/* The extended (14.x) commands. CONFIRMED: switch on effect_arg >> 4, default empty; the pitch cases clamp
    with two conditional stores each (`cmp [eax+0x18],0xd60; jge` + store, `cmp edx,0x1c; jle` + store,
    0x351ad-0x351d7) and case 2 jumps into case 1's clamp (0x351e7 `jmp 0x351ad`), which is WCC's tail
    merge of the clamp written in both arms. Case 6 is a two-part effect: with no argument it copies
-   the automaton's step and f2 into fb9/fbd (0x351fe/0x35207 `movsx` word loads), otherwise it starts
-   or counts down fc1 and only then raises flag bit 8 (0x35240 `or byte [ebx+0x99],8`). */
+   the automaton's step and f2 into loop_step/loop_row (0x351fe/0x35207 `movsx` word loads), otherwise it starts
+   or counts down loop_count and only then raises flag bit 8 (0x35240 `or byte [ebx+0x99],8`). */
 void set_extended(automaton *a, channel_s *c)
 {
-    switch (a->fb5 >> 4) {
+    switch (a->effect_arg >> 4) {
     case 0:
         break;
     case 1:                        /* the table at 0x35142: 0 -> 0x352cc (exit), 1 -> 0x351a1 */
-        c->pitch += a->fb5 & 0xf;
+        c->pitch += a->effect_arg & 0xf;
         c->pitch = c->pitch < 0xd60 ? c->pitch : 0xd60;
         c->pitch = c->pitch > 0x1c ? c->pitch : 0x1c;
         set_current_pitch(c, c->pitch);
         break;
     case 2:
-        c->pitch -= a->fb5 & 0xf;
+        c->pitch -= a->effect_arg & 0xf;
         c->pitch = c->pitch < 0xd60 ? c->pitch : 0xd60;
         c->pitch = c->pitch > 0x1c ? c->pitch : 0x1c;
         set_current_pitch(c, c->pitch);
@@ -291,47 +291,47 @@ void set_extended(automaton *a, channel_s *c)
     case 4:
         break;
     case 5:
-        c->pitchrow = a->fb5 & 0xf;
+        c->finetune = a->effect_arg & 0xf;
         break;
     case 6:
-        if (!(a->fb5 & 0xf)) {
-            a->fb9 = a->step;
-            a->fbd = a->f2;
+        if (!(a->effect_arg & 0xf)) {
+            a->loop_step = a->step;
+            a->loop_row = a->row;
             break;
         }
-        if (!a->fc1)
-            a->fc1 = a->fb5 & 0xf;
+        if (!a->loop_count)
+            a->loop_count = a->effect_arg & 0xf;
         else
-            a->fc1--;
-        if (a->fc1 <= 0)
+            a->loop_count--;
+        if (a->loop_count <= 0)
             break;
-        a->f99 |= 8;
+        a->flags |= 8;
         break;
     case 7:
     case 8:
         break;
     case 9:
-        c->retrig = c->cut = a->fb5 & 0xf;
+        c->retrig = c->cut = a->effect_arg & 0xf;
         c->handler = do_retrig;
         break;
     case 10:
-        c->volume += a->fb5 & 0xf;
+        c->volume += a->effect_arg & 0xf;
         break;
     case 11:
-        c->volume -= a->fb5 & 0xf;
+        c->volume -= a->effect_arg & 0xf;
         break;
     case 12:
-        c->cut = a->fb5 & 0xf;
+        c->cut = a->effect_arg & 0xf;
         c->handler = do_cut;
         break;
     case 13:
         c->state = 0;
-        c->retrig = a->fb5 & 0xf;
+        c->retrig = a->effect_arg & 0xf;
         c->handler = do_latestart;
         break;
     case 14:
-        a->f8d -= ((a->fb5 & 0xf) + 1) * a->f91;
-        a->f99 |= 0x10;
+        a->tick -= ((a->effect_arg & 0xf) + 1) * a->speed;
+        a->flags |= 0x10;
         break;
     case 15:
     default:
@@ -351,15 +351,15 @@ void do_portamento(channel_s *c)
     set_current_pitch(c, c->pitch);
 }
 
-/* CONFIRMED: the speed comes from fb5 and the target from fad, each guarded separately (0x35311,
+/* CONFIRMED: the speed comes from effect_arg and the target from note_pitch, each guarded separately (0x35311,
    0x35323) - so `4 x0` keeps the speed and `4 00 x` keeps the target. */
 void set_portamento(automaton *a, channel_s *c)
 {
     c->handler = do_portamento;
-    if (a->fb5)
-        c->porta_delta = a->fb5;
-    if (a->fad)
-        c->porta_target = a->fad;
+    if (a->effect_arg)
+        c->porta_delta = a->effect_arg;
+    if (a->note_pitch)
+        c->porta_target = a->note_pitch;
 }
 
 void do_portaslide(channel_s *c)
@@ -371,9 +371,9 @@ void do_portaslide(channel_s *c)
 void set_portaslide(automaton *a, channel_s *c)
 {
     c->handler = do_portaslide;
-    if (a->fad)
-        c->porta_target = a->fad;
-    c->volume_delta = (a->fb5 >> 4) - (a->fb5 & 0xf);
+    if (a->note_pitch)
+        c->porta_target = a->note_pitch;
+    c->volume_delta = (a->effect_arg >> 4) - (a->effect_arg & 0xf);
 }
 
 void do_vibratoslide(channel_s *c)
@@ -385,35 +385,35 @@ void do_vibratoslide(channel_s *c)
 void set_vibratoslide(automaton *a, channel_s *c)
 {
     c->handler = do_vibratoslide;
-    c->volume_delta = (a->fb5 >> 4) - (a->fb5 & 0xf);
+    c->volume_delta = (a->effect_arg >> 4) - (a->effect_arg & 0xf);
 }
 
 void set_speed(automaton *a, channel_s *c)
 {
-    a->f9d = a->fb5;
-    a->f99 |= 1;
+    a->new_speed = a->effect_arg;
+    a->flags |= 1;
 }
 
 void set_skip(automaton *a, channel_s *c)
 {
-    a->f99 |= 2;
-    a->fa1 = (a->fb5 >> 4) * 10 + (a->fb5 & 0xf);
+    a->flags |= 2;
+    a->break_row = (a->effect_arg >> 4) * 10 + (a->effect_arg & 0xf);
 }
 
 void set_fastskip(automaton *a, channel_s *c)
 {
-    a->fa5 = a->fb5;
-    a->f99 |= 4;
+    a->jump_step = a->effect_arg;
+    a->flags |= 4;
 }
 
 void set_offset(automaton *a, channel_s *c)
 {
-    c->pos = a->fb5 << 16;
+    c->pos = a->effect_arg << 16;
 }
 
 void set_volume(automaton *a, channel_s *c)
 {
-    set_current_volume(c, a->fb5);
+    set_current_volume(c, a->effect_arg);
 }
 
 /* 0x353f0 (REKEN's commands.c mod_init_effects_, 1:0x20052): the effect table, in the game's store

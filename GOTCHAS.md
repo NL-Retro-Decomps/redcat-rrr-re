@@ -185,7 +185,7 @@ the game go in `research/discoveries.md`); delete an entry when it stops being t
   match (`ai_dive`, 2026-11-28: 0 rows and 6 WRONG at once).
 - **The function list is a recursive-descent scan (~60% of the code).** Functions reached only
   through pointers, or never called at all, are missing until named: `copy_to_strbuf` 0x10010 and
-  `open_file` 0x10029 are not in `rrr_funcs.tsv` because nothing references them (dead code WLINK kept).
+  `cd_fopen` 0x10029 are not in `rrr_funcs.tsv` because nothing references them (dead code WLINK kept).
 - **An `e8` byte inside an immediate is not a call.** `fn_1963e` 0x1963e's only "caller" (0x18f3e)
   is `mov eax, 0x6fbe8`; it is a basic block of `player_crash_tick` 0x19497, and `entries.py` still
   calls it `loose ... own boundary`. Check the bytes around a "call" before splitting a function.
@@ -302,7 +302,7 @@ the game go in `research/discoveries.md`); delete an entry when it stops being t
   declaring it `short` adds a movsx and an extra home (src/lib/tracker.c, 2026-11-29). Probes for the
   clobber sets behind such calls: with plain prototypes under `-3r` WCC keeps EBX **and ECX** live
   across an extern register call but moves values out of EDX; `#pragma aux f modify exact [eax]` is
-  what lets EDX survive one; a varargs call (debug_printf) already leaves EDX alone
+  what lets EDX survive one; a varargs call (debugmsg) already leaves EDX alone
   (.work/pi/probe/ecx/Q4.C..Q7.C).
 
 - **Two identical guard bodies merge into one:** write the same statements in two `if (...) { ...; return; }
@@ -364,7 +364,7 @@ the game go in `research/discoveries.md`); delete an entry when it stops being t
   joy[3]` in that order; write the stores as the game does them.
 
 - **A `movzx r, r8` before a call = a cast in the source, not a char parameter:** `snd_play` 0x10350
-  takes an int and calls `sndbuf_play(track, sample, (unsigned char)vol)`; with an `unsigned char`
+  takes an int and calls `play_sound_fx(track, sample, (unsigned char)vol)`; with an `unsigned char`
   parameter its callers (play_fx) get a `movzx` the game does not have.
 - **`a || b` in a test with the same consequence is two `if`s in the game** (`/NOSOUND`, `/NS` in
   sound_init 0x1043a: each its own `return -1`).
@@ -393,7 +393,7 @@ the game go in `research/discoveries.md`); delete an entry when it stops being t
 
 - **A register set up before a call that never reads it = the NEXT call's argument, hoisted:** the
   compiler loads it early because the callee preserves it. init_game 0x10817's `mov ebx, esi` before
-  cd_check(0, "intro.img") is has_arg("/V")'s argv; declaring cd_check with three parameters cost 5
+  locate_cd_rom(0, "intro.img") is check_arg_strs("/V")'s argv; declaring locate_cd_rom with three parameters cost 5
   rows. Read the callee before giving it the register as a parameter.
 - **A caller that passes a short without `movsx` where the callee's own parameter is short:** the
   calling module declared it with an int. Model that with an alias:
@@ -401,10 +401,10 @@ the game go in `research/discoveries.md`); delete an entry when it stops being t
 - **Stack arguments with `ret N` and only ESI/EDI saved:** `#pragma aux f parm routine [] modify [eax
   ebx ecx edx];` (init_game). Library functions called with pushes and no `add esp` get `parm routine
   [] modify [eax ecx edx]`; without the modify list the caller keeps values in ECX across them.
-- **A short argc passed to a function taking int is `movsx`ed by the caller** (has_arg's callers), so
+- **A short argc passed to a function taking int is `movsx`ed by the caller** (check_arg_strs's callers), so
   the callee's parameter is int, not short.
 
-- **Check a stack-convention callee's real modify list in its own code:** delay_ms 0x26beb changes
+- **Check a stack-convention callee's real modify list in its own code:** WAITMILLISEC 0x26beb changes
   EAX, EBX, EDX but keeps ECX; with ECX in its pragma's modify list the caller reloads ECX after each
   call and the ECX/EBX loads come out swapped (start_lights 9 -> 3 rows).
 - **Clamp the parameter, not a copy of it:** `if (dist < 1) dist = 1;` (play_fx 0x103d1, 2 rows ->
@@ -413,14 +413,14 @@ the game go in `research/discoveries.md`); delete an entry when it stops being t
   and every spelling that keeps a separate local before the test is worse.
 
 - **Re-assigning a variable throws away Watcom's common subexpression built from it.** ground_check
-  0x1889d read the row `cy = (bodies[n].y >> 16) / 40;` once and used `cy * map_w` in two cell lookups
+  0x1889d read the row `cy = (bodies[n].y >> 16) / 40;` once and used `cy * map_x_size` in two cell lookups
   in different branches: 10.5 computes the product once, keeps it live in EAX across the branch and
   reuses it - 8 bytes shorter than the game, 13 rows, all of them that one pair plus the epilogue it
   shifts. Writing the same assignment again before the second lookup (the value cannot have changed)
   kills the CSE: the quotient stays live and each lookup multiplies it into its own register, which
-  is exactly the game's 0x189f9 `mov edx,[map_w]; imul edx,eax` and 0x18aab `imul eax,[map_w]` ->
+  is exactly the game's 0x189f9 `mov edx,[map_x_size]; imul edx,eax` and 0x18aab `imul eax,[map_x_size]` ->
   MATCH, 584 bytes. Against the single-assignment text nothing else reached that shape: holders for
-  the product, the row or the column, `map_w` cached, the division split, casts and operand orders all
+  the product, the row or the column, `map_x_size` cached, the division split, casts and operand orders all
   stayed at 13 or went to 43-46 (.work/pi/gc/v.py, v2.py).
 
 - **Watcom re-associates sums; parentheses keep the game's common subexpression:**
@@ -431,9 +431,9 @@ the game go in `research/discoveries.md`); delete an entry when it stops being t
 - **The game's two loop counters are one index written as a sum:** UNPACK_PCC_FILE_SCREEN 0x23544
   runs the row in EBX (its parameter loaded at the loop head, 0x23563, `inc ebx` 0x23582, multiplied
   at 0x23572) while ECX counts the rounds against the global: the source is
-  `fn_233f3(screen_buf + (screen_w * (row + i) + x), src)` and WCC strength-reduces `row + i` into
+  `fn_233f3(xvga_screen + (scr_x_size * (row + i) + x), src)` and WCC strength-reduces `row + i` into
   that second register. Two explicit counters (`i++; row++;`) never get below 11 rows and swap the two
-  registers; `screen_buf + screen_w * (row + i) + x`, without the inner parentheses, is 3 rows
+  registers; `xvga_screen + scr_x_size * (row + i) + x`, without the inner parentheses, is 3 rows
   (24 variants, .work/pi/UNPACK_PCC_FILE_SCREEN v.py/v2.py). Same reduction one function later: the
   odd `imul ebx, edi, 0` + `add ebx,[dst]` + `add ebx,edi` at 0x2366d-0x23682 is the start value of a
   reduced `dst + stride * i` (UNPACK_PCC_FILE_BUFFER2 0x2365e, MATCH 2026-11-30).
@@ -492,17 +492,17 @@ the game go in `research/discoveries.md`); delete an entry when it stops being t
 - **A store the game makes after a call was written after the call.** Watcom does not move a
   global store across a call: ai_unstick 0x1467c's `stuck2 = 0` sits after rand() in the game,
   so the source reset the counter after the heading statement (10 rows -> MATCH).
-- **An unsigned compare (`jae`/`jb`) against a size = an unsigned global:** map_w/map_h are
+- **An unsigned compare (`jae`/`jb`) against a size = an unsigned global:** map_x_size/map_y_size are
   unsigned (camera_start 0x1475f's clamp).
 
-- **`__LINE__` constants: `#line N "file.c"`.** A `rc_error(..., __FILE__, __LINE__)` guard pushes
+- **`__LINE__` constants: `#line N "file.c"`.** A `fatal_exit(..., __FILE__, __LINE__)` guard pushes
   the original line number as an immediate (not a fixup). `#line N` alone was ignored by WCC386;
   `#line N "raceanim.c"` sets it (raceanim.c, all 28 set functions).
 - **A register load hoisted above a library call = the pragma is missing a modify list.** With
   `parm routine []` alone Watcom assumes EDX survives the call and loads the next argument early;
-  `modify [eax ecx edx]` puts it after the call, as in the game (mem_images_add_set/mem_images_add_set_half). A function
+  `modify [eax ecx edx]` puts it after the call, as in the game (ADD_ARRAY_TO_ANIM_BASE/mem_images_add_set_half). A function
   that saves EBX/ECX/EDX it never uses calls something declared `modify [eax ebx ecx edx]`
-  (mem_images_reset).
+  (RESET_ANIM_BASE).
 
 - **`if (n == -1) return -1;`, not `return n;`.** With `return n` Watcom jumps to a `mov eax, n`
   before the epilogue; with the constant it knows EAX already holds -1 and jumps past it, as the

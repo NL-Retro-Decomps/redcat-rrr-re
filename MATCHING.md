@@ -307,7 +307,7 @@ Levers seen so far (add to this list when one produces a MATCH):
   with `int v_ = n;` + 1 copy block across its `else`-arm stores plus `{ struct object *p_ =
   objects; p_[v_].frame = 2; }`. Always check `objmatch.py` when `fndiff` hits 0 rows: `fndiff`
   masks branch targets as `@`, so both functions still had a 1-byte `je` displacement diff until
-  their brake `if` (`v55ffc`/`v5601c`) was nested inside their throttle `if` (`v55ff8`/`v56018`)
+  their brake `if` (`bull_brakes`/`muis_brakes`) was nested inside their throttle `if` (`bull_drives`/`muis_drives`)
   (CONFIRMED 2026-12-22).
 
 - **A tail that other functions jump into must change in all of them at once.** dropped2_tick
@@ -340,7 +340,7 @@ cos_sin_init_frames.txt`, 2026-11-27).
   A call kills the entry too; a different-base store, volatile, labels and do-while do not.
 
 - **A dead store WCC folds into a call argument moves the allocator without emitting a byte.**
-  xvga_src_fseek 0x22b58 matched with `pos = 65;` just before `rc_error(..., "fileio.c", 65);`:
+  xvga_src_fseek 0x22b58 matched with `pos = 65;` just before `fatal_exit(..., "fileio.c", 65);`:
   WCC propagates the 65 into the push and drops the store, but the extra definition renumbers the
   conflicts and moves the fp/offset register tie (0x22b5a/0x22b5c). The same function needs
   `(*(FILE *volatile *)&data_fp)` in its two case `fseek` calls so WCC reloads data_fp for their
@@ -419,8 +419,8 @@ cos_sin_init_frames.txt`, 2026-11-27).
   `damage <= 0 || fuel <= 0` costs 30 rows and swapping the arms 20 (`follower_tick` 41 -> 13). Same
   family as the duplicated switch case above: it is the source text, not the meaning, that picks the
   block layout.
-- **Operand order picks the SIB pair in `lea`.** `map[(x + y * map_w) * 6 + 4]` gives
-  `lea eax, [edi + ebx]` (x as base) and `(y * map_w + x)` gives `[ebx + edi]`; same semantics,
+- **Operand order picks the SIB pair in `lea`.** `map[(x + y * map_x_size) * 6 + 4]` gives
+  `lea eax, [edi + ebx]` (x as base) and `(y * map_x_size + x)` gives `[ebx + edi]`; same semantics,
   one row (last row of `cell_effect`). Where Watcom uses a plain `add` the order is invisible.
 - **Narrow type, no temp for a subexpression.** `find_waypoints` 0x1517a sat at 190 rows through
   14 declaration orders and five probe files; `int w` + `int n` costs four 32-bit live values, a
@@ -465,7 +465,7 @@ cos_sin_init_frames.txt`, 2026-11-27).
   directly (10-12 rows, whatever the modify list) (2026-12-04).
 - **A 5-byte `add eax,imm32` for a small constant means a 16-bit operand.** `05 3e 00 00 00` where
   `83 c0 3e` would do is Watcom adding to a value it holds as a short: in message_ 0x20651 that was
-  `f0e = f0a + 62` (a short field read back), not `(screen_w - 62) / 2 + 62` (21 rows -> MATCH).
+  `f0e = f0a + 62` (a short field read back), not `(scr_x_size - 62) / 2 + 62` (21 rows -> MATCH).
 - **"Fits on this line" arms come first.** The WINLIB wrap functions (calc_nr_of_lines_ 0x203d2,
   print_wrapped_ 0x20548, ...) test `indent + l + w <= width` with the printing arm first; the
   overflow-first `>` spelling inverts the branch and moves the block (10-57 rows) (2026-12-04).
@@ -618,9 +618,9 @@ cos_sin_init_frames.txt`, 2026-11-27).
   function's prologue rather than copying the order.
 
 - **Which arm of an if/else comes first follows the C's arm order, not the test's sense.**
-  `if (!racer_contact(n, 4)) v55ff4 = 0; else if (...)` puts the short arm in the fall-through slot;
-  the game's `je` over the long arm to an out-of-line `v55ff4 = 0` is `if (racer_contact(n, 4)) {
-  ... } else v55ff4 = 0;` (bull_crash_tick, -5 rows with or without `go = 0` first, which alone is -29: 82 -> 53 -> 48). Same rule as
+  `if (!racer_contact(n, 4)) bull_bounced = 0; else if (...)` puts the short arm in the fall-through slot;
+  the game's `je` over the long arm to an out-of-line `bull_bounced = 0` is `if (racer_contact(n, 4)) {
+  ... } else bull_bounced = 0;` (bull_crash_tick, -5 rows with or without `go = 0` first, which alone is -29: 82 -> 53 -> 48). Same rule as
   `main`'s negated tests: write the arm the game places first as the if-arm.
 
 - **A spelling that costs rows alone can be the game's: score it again after the next lever.**
@@ -769,6 +769,19 @@ Names go in `reverse-engineering/analysis/rrr_names.txt` with an evidence level 
 STRONGLY SUPPORTED, LIKELY, SPECULATIVE) and the reason. A function's name in `src/rrr.c` is the one
 in the names file; `fn_XXXXX` stays until there is evidence for a better one. A match proves the
 code, not the name.
+
+On 2026-12-23 the last address-style and invented names were replaced: by the debug-info name where a
+sibling title has one, else by a name for what the code does. `reverse-engineering/analysis/renames.txt`
+lists old -> new; logs (QUEUE.md, src/nearmiss.txt, git) keep the old ones. `unusedNN` is a field at
+offset 0xNN that nothing gives a meaning to. Renaming rules:
+
+- [generic] Rename in the names file too: `objmatch.py` resolves externals by it, and the checks fail otherwise.
+- [generic] WLINK ignores case, so a name can match everywhere and still break the link
+  (`CD_DIRECTORY` against filepath.c's `cd_directory`: make ours `static`). Run the links after a rename.
+- [generic] Watcom places uninitialised globals by a hash of the name (section on _BSS). A rename there can
+  move data; it did not happen in this round.
+- [generic] When two modules read one record, compare their views before naming: read.c, which fills the
+  tracker's records, showed that player.c's "pitch" at +0x27 was the finetune.
 
 ## 8. What is left
 

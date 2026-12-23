@@ -22,7 +22,7 @@
 typedef struct {
     void  *img;         /* +0 */
     short  w, h;        /* +4, +6 */
-    short  f8, fa;      /* +8, +0xa */
+    short  cx, cy;      /* +8, +0xa */
 } frame;
 
 /* REKEN's names for the module's four globals (wdbg.py REKEN.EXE globals: `_xvga_mem_images`,
@@ -168,8 +168,8 @@ short use_mem_images(char *img, char *ind, int *list)
         image = *p;
         fread(&xvga_mem_images[image].w, 1, 2, fi);
         fread(&xvga_mem_images[image].h, 1, 2, fi);
-        fread(&xvga_mem_images[image].f8, 1, 2, fi);
-        fread(&xvga_mem_images[image].fa, 1, 2, fi);
+        fread(&xvga_mem_images[image].cx, 1, 2, fi);
+        fread(&xvga_mem_images[image].cy, 1, 2, fi);
         if (xvga_mem_images[image].w < 0)
             fatal_exit("%s(%d) : xsize of image %d irrelevant (use index %d)", "rcimgret.c", 312, image, index);
         if (xvga_mem_images[image].h < 0)
@@ -290,8 +290,8 @@ short init_mem_images(char *name, short load)
         for (i = 0; i < max_mem_image_ptr; i++) {
             fread(&xvga_mem_images[i].w, 1, 2, f);
             fread(&xvga_mem_images[i].h, 1, 2, f);
-            fread(&xvga_mem_images[i].f8, 1, 2, f);
-            fread(&xvga_mem_images[i].fa, 1, 2, f);
+            fread(&xvga_mem_images[i].cx, 1, 2, f);
+            fread(&xvga_mem_images[i].cy, 1, 2, f);
             size = xvga_mem_images[i].w * xvga_mem_images[i].h;
             if ((xvga_mem_images[i].img = malloc(size)) == NULL)
                 fatal_exit("%s(%d) : mem image allocation failed", "rcimgret.c", L(403));

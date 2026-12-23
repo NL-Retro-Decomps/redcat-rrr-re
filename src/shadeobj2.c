@@ -31,11 +31,11 @@ int still_smoke_tick(short n)
         return 0;
     if (n < 0)
         fatal_exit("illegal object : %d ", (int)n);
-    bodies[n].f1c = 0;
+    bodies[n].order_bias = 0;
     xvga_objects[n].anim = 7;
     k = xvga_anims[xvga_objects[n].anim].steps[xvga_objects[n].frame].frame;
-    xvga_objects[n].x = (bodies[n].x >> 16) - xvga_mem_images[k].f8 - 16;
-    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].fa;
+    xvga_objects[n].x = (bodies[n].x >> 16) - xvga_mem_images[k].cx - 16;
+    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].cy;
     return 0;
 }
 
@@ -50,11 +50,11 @@ int boost_pickup_tick(short n)
         return 0;
     if (n < 0)
         fatal_exit("illegal object : %d ", (int)n);
-    bodies[n].f1c = 0;
+    bodies[n].order_bias = 0;
     xvga_objects[n].anim = 8;
     k = xvga_anims[xvga_objects[n].anim].steps[xvga_objects[n].frame].frame;
-    xvga_objects[n].x = (bodies[n].x >> 16) - xvga_mem_images[k].f8 - 16;
-    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].fa;
+    xvga_objects[n].x = (bodies[n].x >> 16) - xvga_mem_images[k].cx - 16;
+    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].cy;
     return 0;
 }
 
@@ -69,11 +69,11 @@ int orb_pickup_tick(short n)
         return 0;
     if (n < 0)
         fatal_exit("illegal object : %d ", (int)n);
-    bodies[n].f1c = 0;
+    bodies[n].order_bias = 0;
     xvga_objects[n].anim = 9;
     k = xvga_anims[xvga_objects[n].anim].steps[xvga_objects[n].frame].frame;
-    xvga_objects[n].x = (bodies[n].x >> 16) - xvga_mem_images[k].f8 - 16;
-    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].fa;
+    xvga_objects[n].x = (bodies[n].x >> 16) - xvga_mem_images[k].cx - 16;
+    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].cy;
     return 0;
 }
 
@@ -88,15 +88,15 @@ int mine_tick(short n)
     xvga_sprites[xvga_objects[n].sprite].mode = 2;
     if (xvga_objects[n].period == -1)
         return 0;
-    if (bodies[n].f24 > 0)
-        bodies[n].f24--;
+    if (bodies[n].timer > 0)
+        bodies[n].timer--;
     if (n < 0)
         fatal_exit("illegal object : %d ", (int)n);
-    bodies[n].f1c = -100000;
+    bodies[n].order_bias = -100000;
     xvga_objects[n].anim = 6;
     k = xvga_anims[xvga_objects[n].anim].steps[xvga_objects[n].frame].frame;
-    xvga_objects[n].x = (bodies[n].x >> 16) - xvga_mem_images[k].f8 - 16;
-    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].fa;
+    xvga_objects[n].x = (bodies[n].x >> 16) - xvga_mem_images[k].cx - 16;
+    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].cy;
     return 0;
 }
 
@@ -111,10 +111,10 @@ int sign_tick(short n)
         return 0;
     if (n < 0)
         fatal_exit("illegal object : %d ", (int)n);
-    bodies[n].f1c = 0;
+    bodies[n].order_bias = 0;
     k = xvga_anims[xvga_objects[n].anim].steps[xvga_objects[n].frame].frame;
-    xvga_objects[n].x = (bodies[n].x >> 16) - xvga_mem_images[k].f8 - 16;
-    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].fa;
+    xvga_objects[n].x = (bodies[n].x >> 16) - xvga_mem_images[k].cx - 16;
+    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].cy;
     return 0;
 }
 
@@ -129,17 +129,17 @@ int bomb_tick(short n)
         return 0;
     if (n < 0)
         fatal_exit("illegal object : %d ", (int)n);
-    bodies[n].f24--;
-    if (bodies[n].f24 <= 0) {
+    bodies[n].timer--;
+    if (bodies[n].timer <= 0) {
         explode_objects(1, n);
         free_object(n);
         return 0;
     }
-    bodies[n].f1c = -100000;
+    bodies[n].order_bias = -100000;
     xvga_objects[n].anim = 5;
     k = xvga_anims[xvga_objects[n].anim].steps[xvga_objects[n].frame].frame;
-    xvga_objects[n].x = (bodies[n].x >> 16) - xvga_mem_images[k].f8 - 16;
-    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].fa;
+    xvga_objects[n].x = (bodies[n].x >> 16) - xvga_mem_images[k].cx - 16;
+    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].cy;
     return 0;
 }
 
@@ -153,14 +153,14 @@ int smoke_tick(short n)
     xvga_sprites[xvga_objects[n].sprite].mode = 6;
     if (xvga_objects[n].period == -1)
         return 0;
-    bodies[n].f24--;
-    if (bodies[n].f24 <= 0) {
+    bodies[n].timer--;
+    if (bodies[n].timer <= 0) {
         free_object(n);
         return 0;
     }
     if (n < 0)
         fatal_exit("illegal object : %d ", (int)n);
-    bodies[n].f1c = -10;
+    bodies[n].order_bias = -10;
     xvga_objects[n].anim = 7;
     xvga_objects[n].frame = xvga_objects[n].frame % xvga_anims[xvga_objects[n].anim].count;
     k = xvga_anims[xvga_objects[n].anim].steps[xvga_objects[n].frame].frame;
@@ -179,8 +179,8 @@ int smoke_tick(short n)
         bodies[n].vy = 0;
         bodies[n].speed = -bodies[n].speed >> 1;
     }
-    xvga_objects[n].x = (bodies[n].x >> 16) - xvga_mem_images[k].f8 - 16;
-    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].fa;
+    xvga_objects[n].x = (bodies[n].x >> 16) - xvga_mem_images[k].cx - 16;
+    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].cy;
     return 0;
 }
 
@@ -193,14 +193,14 @@ int explosion_tick(short n)
     xvga_sprites[xvga_objects[n].sprite].mode = 1;
     if (xvga_objects[n].period == -1)
         return 0;
-    bodies[n].f24--;
-    if (bodies[n].f24 <= 0) {
+    bodies[n].timer--;
+    if (bodies[n].timer <= 0) {
         free_object(n);
         return 0;
     }
     if (n < 0)
         fatal_exit("illegal object : %d ", (int)n);
-    bodies[n].f1c = -10;
+    bodies[n].order_bias = -10;
     xvga_objects[n].anim = 17;
     k = xvga_anims[xvga_objects[n].anim].steps[xvga_objects[n].frame].frame;
     bodies[n].x += bodies[n].vx;
@@ -209,8 +209,8 @@ int explosion_tick(short n)
     bodies[n].vx = fixmul(bodies[n].vx, 0xe666);
     bodies[n].vy = fixmul(bodies[n].vy, 0xe666);
     bodies[n].vz = fixmul(bodies[n].vz, 0xe666);
-    xvga_objects[n].x = (bodies[n].x >> 16) - xvga_mem_images[k].f8 - 16;
-    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].fa;
+    xvga_objects[n].x = (bodies[n].x >> 16) - xvga_mem_images[k].cx - 16;
+    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].cy;
     return 0;
 }
 
@@ -223,20 +223,20 @@ int cactus_tick(short n)
     xvga_sprites[xvga_objects[n].sprite].mode = 1;
     if (xvga_objects[n].period == -1)
         return 0;
-    if (bodies[n].f24 == -1)
+    if (bodies[n].timer == -1)
         xvga_objects[n].frame = 0;
-    else if (bodies[n].f24 <= 0) {
+    else if (bodies[n].timer <= 0) {
         free_object(n);
         return 0;
     } else
-        bodies[n].f24--;
+        bodies[n].timer--;
     if (n < 0)
         fatal_exit("illegal object : %d ", (int)n);
-    bodies[n].f1c = 0;
+    bodies[n].order_bias = 0;
     xvga_objects[n].anim = 12;
     k = xvga_anims[xvga_objects[n].anim].steps[xvga_objects[n].frame].frame;
-    xvga_objects[n].x = (bodies[n].x >> 16) - xvga_mem_images[k].f8 - 16;
-    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].fa;
+    xvga_objects[n].x = (bodies[n].x >> 16) - xvga_mem_images[k].cx - 16;
+    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].cy;
     return 0;
 }
 
@@ -250,14 +250,14 @@ int trail_tick(short n)
     xvga_sprites[xvga_objects[n].sprite].mode = 6;
     if (xvga_objects[n].period == -1)
         return 0;
-    bodies[n].f24--;
-    if (bodies[n].f24 <= 0) {
+    bodies[n].timer--;
+    if (bodies[n].timer <= 0) {
         free_object(n);
         return 0;
     }
     if (n < 0)
         fatal_exit("illegal object : %d ", (int)n);
-    bodies[n].f1c = -100000;
+    bodies[n].order_bias = -100000;
     xvga_objects[n].anim = 3;
     if (xvga_objects[n].frame > 0)
         xvga_objects[n].frame--;
@@ -280,8 +280,8 @@ int trail_tick(short n)
     bodies[n].vx = fixmul(bodies[n].vx, 0xe666);
     bodies[n].vy = fixmul(bodies[n].vy, 0xe666);
     bodies[n].vz = fixmul(bodies[n].vz, 0xe666);
-    xvga_objects[n].x = (bodies[n].x >> 16) - xvga_mem_images[k].f8 - 16;
-    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].fa;
+    xvga_objects[n].x = (bodies[n].x >> 16) - xvga_mem_images[k].cx - 16;
+    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].cy;
     return 0;
 }
 
@@ -295,19 +295,19 @@ int rocket_tick(short n)
     xvga_sprites[xvga_objects[n].sprite].mode = 2;
     if (xvga_objects[n].period == -1)
         return 0;
-    bodies[n].f24--;
-    if (bodies[n].f24 <= 0) {
+    bodies[n].timer--;
+    if (bodies[n].timer <= 0) {
         free_object(n);
         explode_objects(1, n);
         return 0;
     }
     if (n < 0)
         fatal_exit("illegal object : %d ", (int)n);
-    bodies[n].f1c = 0;
+    bodies[n].order_bias = 0;
     xvga_objects[n].anim = 15;
     xvga_objects[n].frame = bodies[n].stats;
     k = xvga_anims[xvga_objects[n].anim].steps[xvga_objects[n].frame].frame;
-    if (bodies[n].f24 < 98) {
+    if (bodies[n].timer < 98) {
         if (hit_test(n, 2, 20)) {
             free_object(n);
             explode_objects(1, 2);
@@ -337,7 +337,7 @@ int rocket_tick(short n)
         return 0;
     }
     if (xvga_map[(cy * map_x_size + cx) * 6 + 4] == 15 || xvga_map[(cy * map_x_size + cx) * 6 + 4] == 16) {
-        bodies[xvga_map[(cy * map_x_size + cx) * 6 + 1]].f24 = 5;
+        bodies[xvga_map[(cy * map_x_size + cx) * 6 + 1]].timer = 5;
         xvga_map[(cy * map_x_size + cx) * 6 + 4] = 0;
         free_object(n);
         explode_objects(1, n);
@@ -346,15 +346,15 @@ int rocket_tick(short n)
     bodies[n].y += bodies[n].vy;
     bodies[n].vx = fixmul(bodies[n].vx, 0xff3b);
     bodies[n].vy = fixmul(bodies[n].vy, 0xff3b);
-    xvga_objects[n].x = (bodies[n].x >> 16) - xvga_mem_images[k].f8 - 16;
-    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].fa;
+    xvga_objects[n].x = (bodies[n].x >> 16) - xvga_mem_images[k].cx - 16;
+    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].cy;
     return 0;
 }
 
 /* ---- 0x178f6 -------------------------------------------------------------------------------- */
 
-/* MATCH 2026-12-20, 619 bytes: the last x store goes through `{ int tmp1 = 0; tmp1 += (...) - 16;
-   objects[n].x = tmp1; }` in dropped2_tick AND in dropped0_tick and dropped4_tick (a code-free
+/* MATCH 2026-12-20, 619 bytes: the last x store goes through `{ int sx = 0; sx += (...) - 16;
+   objects[n].x = sx; }` in dropped2_tick AND in dropped0_tick and dropped4_tick (a code-free
    stand-in: `= 0; +=` gives the temp the savings for EDI, so the game's in-place `sub edi,0x10` +
    `mov [objects+4],di`). The three ticks must change together: dropped0/4 jump into dropped2's tail,
    so with the edit in dropped2 alone its tail no longer equals theirs and WCC merges the y line the
@@ -363,7 +363,7 @@ int rocket_tick(short n)
    What follows is the history from before.
    Was: 2 rows, one register choice in the last x store: the game does `sub edi,0x10` +
    `mov [objects+4],di`, ours `lea esi,[edi-0x10]` + `mov [objects+4],si`, for the same
-   `(bodies[n].x >> 16) - frames[k].f8 - 16`. 619 = 619 bytes.
+   `(bodies[n].x >> 16) - frames[k].cx - 16`. 619 = 619 bytes.
    What took 16 -> 2 (and took dropped0_tick 0x17b61, dropped4_tick 0x17c74, mine_tick 0x16b53,
    sign_tick 0x16c5d, bomb_tick 0x16d30, smoke_tick 0x16e46 and cactus_tick 0x17236 to MATCH): the
    FIRST damage block reads the stats index through a local the function uses again later -
@@ -379,20 +379,20 @@ int rocket_tick(short n)
    holders in both blocks (622, 43) all fail; `short` is what merges the chains but truncates the
    load, and the second block keeps its literal index (622, 43). 34 older spellings of the two
    damage statements (.work/probe/d2) and ~70 of the tail (.work/probe/d8-d11: parens and operand
-   order on the x and y lines, `- (frames[k].f8 + 16)`, `h = bodies[n].x >> 16` holders, `(short)`
+   order on the x and y lines, `- (frames[k].cx + 16)`, `h = bodies[n].x >> 16` holders, `(short)`
    casts, extra dead locals, declaration order, pragma aux clobber lists) leave those 2 rows.  2026-11-28: 16 more through vbatch (.work/pi/d2/v.py, v2.py) - `animset[16]` 38
    rows, `steps[bodies[n].stats]` 29, both 48, a holder for the whole x value 40, the chain `h =
-   bodies[n].x >> 16; h -= frames[k].f8; h -= 16;` 51, `- (frames[k].f8 + 16)` 6, `bodies[n].speed`
+   bodies[n].x >> 16; h -= frames[k].cx; h -= 16;` 51, `- (frames[k].cx + 16)` 6, `bodies[n].speed`
    cached in the dead `h` 19, `bodies[n].stats` cached in `h` 54, the aim test's operand order 6, `int
-   k` 12, `stats[h].damage = stats[h].damage - 10;` 53, `bodies[n].f24 = bodies[n].f24 - 1;` 30, the y
+   k` 12, `stats[h].damage = stats[h].damage - 10;` 53, `bodies[n].timer = bodies[n].timer - 1;` 30, the y
    line's operand order 40, and `fatal_exit("illegal object : %d ", n)` without the `(int)` cast 2 (the
    same bytes). Nothing beats 2: the pair moves with any id change in the function but never to the
    game's `sub` + `mov ,di`, and splitprobe 2026-11-28 (.work/pi/split/probe/dropped2_tick.txt) pads
    all 37 statement starts at n = 6, 14, 20 and never goes under control, so no block split decides
    it. 2026-11-28b (round 2, .work/pi/d2r2/v.py-v4.py): 28 more spellings of the x line - four `h`
-   holder forms (`objects[n].x = (h = (bodies[n].x >> 16) - frames[k].f8) - 16;` and `hpre` compile
+   holder forms (`objects[n].x = (h = (bodies[n].x >> 16) - frames[k].cx) - 16;` and `hpre` compile
    byte-identical to the control, so `h` is CSEd away), `-16 + (...)`, `(short)` casts, `- 16` before
-   `frames[k].f8` (5 rows), an `int x` in a nested block (10), a `struct frame *fp = frames + k` for
+   `frames[k].cx` (5 rows), an `int x` in a nested block (10), a `struct frame *fp = frames + k` for
    both lines (38), the y line first (38), `h` for both lines (41) and a `short k`/`int h` decl swap
    (2). Seven tie at 2 with identical bytes; floor 2 again.
 
@@ -413,8 +413,8 @@ int dropped2_tick(short n)
     xvga_sprites[xvga_objects[n].sprite].mode = 2;
     if (xvga_objects[n].period == -1)
         return 0;
-    bodies[n].f24--;
-    if (bodies[n].f24 <= 0) {
+    bodies[n].timer--;
+    if (bodies[n].timer <= 0) {
         free_object(n);
         explode_objects(1, n);
         return 0;
@@ -426,7 +426,7 @@ int dropped2_tick(short n)
     }
     if (n < 0)
         fatal_exit("illegal object : %d ", (int)n);
-    bodies[n].f1c = 0;
+    bodies[n].order_bias = 0;
     if (hit_test(n, 2, 10)) {
         free_object(n);
         explode_objects(1, n);
@@ -451,8 +451,8 @@ int dropped2_tick(short n)
     xvga_objects[n].anim = 16;
     xvga_objects[n].frame = bodies[n].stats;
     k = xvga_anims[xvga_objects[n].anim].steps[xvga_objects[n].frame].frame;
-    { int tmp1 = 0; tmp1 += ((bodies[n].x >> 16) - xvga_mem_images[k].f8) - 16; xvga_objects[n].x = tmp1; }
-    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].fa;
+    { int sx = 0; sx += ((bodies[n].x >> 16) - xvga_mem_images[k].cx) - 16; xvga_objects[n].x = sx; }
+    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].cy;
     return 0;
 }
 
@@ -467,8 +467,8 @@ int dropped0_tick(short n)
     xvga_sprites[xvga_objects[n].sprite].mode = 2;
     if (xvga_objects[n].period == -1)
         return 0;
-    bodies[n].f24--;
-    if (bodies[n].f24 <= 0) {
+    bodies[n].timer--;
+    if (bodies[n].timer <= 0) {
         free_object(n);
         explode_objects(1, n);
         return 0;
@@ -480,7 +480,7 @@ int dropped0_tick(short n)
     }
     if (n < 0)
         fatal_exit("illegal object : %d ", (int)n);
-    bodies[n].f1c = 0;
+    bodies[n].order_bias = 0;
     if (hit_test(n, 0, 10)) {
         free_object(n);
         explode_objects(1, n);
@@ -505,8 +505,8 @@ int dropped0_tick(short n)
     xvga_objects[n].anim = 16;
     xvga_objects[n].frame = bodies[n].stats;
     k = xvga_anims[xvga_objects[n].anim].steps[xvga_objects[n].frame].frame;
-    { int tmp1 = 0; tmp1 += ((bodies[n].x >> 16) - xvga_mem_images[k].f8) - 16; xvga_objects[n].x = tmp1; }
-    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].fa;
+    { int sx = 0; sx += ((bodies[n].x >> 16) - xvga_mem_images[k].cx) - 16; xvga_objects[n].x = sx; }
+    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].cy;
     return 0;
 }
 
@@ -521,8 +521,8 @@ int dropped4_tick(short n)
     xvga_sprites[xvga_objects[n].sprite].mode = 2;
     if (xvga_objects[n].period == -1)
         return 0;
-    bodies[n].f24--;
-    if (bodies[n].f24 <= 0) {
+    bodies[n].timer--;
+    if (bodies[n].timer <= 0) {
         free_object(n);
         explode_objects(1, n);
         return 0;
@@ -534,7 +534,7 @@ int dropped4_tick(short n)
     }
     if (n < 0)
         fatal_exit("illegal object : %d ", (int)n);
-    bodies[n].f1c = 0;
+    bodies[n].order_bias = 0;
     if (hit_test(n, 2, 10)) {
         free_object(n);
         explode_objects(1, n);
@@ -559,8 +559,8 @@ int dropped4_tick(short n)
     xvga_objects[n].anim = 16;
     xvga_objects[n].frame = bodies[n].stats;
     k = xvga_anims[xvga_objects[n].anim].steps[xvga_objects[n].frame].frame;
-    { int tmp1 = 0; tmp1 += ((bodies[n].x >> 16) - xvga_mem_images[k].f8) - 16; xvga_objects[n].x = tmp1; }
-    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].fa;
+    { int sx = 0; sx += ((bodies[n].x >> 16) - xvga_mem_images[k].cx) - 16; xvga_objects[n].x = sx; }
+    xvga_objects[n].y = (bodies[n].y >> 16) - (bodies[n].z >> 16) - xvga_mem_images[k].cy;
     return 0;
 }
 

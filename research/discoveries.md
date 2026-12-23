@@ -274,9 +274,9 @@ All 32-bit programs are Watcom C, LE format, bound to DOS/4GW. Details in
     CONST block.
   - CONFIRMED (link, 2026-11-26): main.c's object (0x10010-0x11526, sndman.c included) links as
     itself, src/main.c with its _DATA defined in address order: CONST 0x50004-0x50c2f, _DATA
-    0x55400-0x55fb3 (font12/font20 blocks of 1309 bytes each, movie_dir[30], wav_names[34] with
-    "kick.wav" twice (one merged literal), snd_volume, sound_ready, sb_ports/blaster_ports[8],
-    sb_irqs/blaster_irqs[5], sb_dmas/blaster_dmas[3], snd_cfg_b..d = -1, dma/port/irq_opts, then
+    0x55400-0x55fb3 (font12/font20 blocks of 1309 bytes each, CD_DIRECTORY[30], snd_filenames[34] with
+    "kick.wav" twice (one merged literal), snd_volume, sound_install_ok, sb_addresses/env_add_strs[8],
+    irq_nrs/env_irq_strs[5], dma_channels/env_dma_strs[3], rwm_sbp/irq/dma = -1, dma_channel/sb_address/irq_strs, then
     lights_done, shot_no, finish_order = {-1,-1,-1}, finish_count, finish_done[3], camera_racer).
     Watcom packs it with no alignment. The 0x5538c-0x553a8 pointer table (library code 0x3d208) is
     CONST2, not _DATA: as _DATA it has to be fed ahead of main.c and page 0x55000's fixups go out
@@ -429,7 +429,7 @@ one entry each. No line numbers or local names for any C function, game or libra
   tile index (rendered TRACK1A.MAP draws a coherent desert circuit).
 - CONFIRMED: a tileset (`track1.img`, `track2.img`) is `u16 count` (256),
   `count` tiles of 0x500 bytes, then a 768-byte 6-bit VGA palette:
-  2 + 256×1280 + 768 = 328,450, both files. RRR's `load_xvga_map_images`
+  2 + 256×1280 + 768 = 328,450, both files. RRR's `load_xvga_map_images_mem`
   (0x1fad6) reads the count, then 0x500 bytes per tile, passing 0x20 and 0x28
   to `0x1fa1b`. Tiles are 32 wide and 40 high (row-major), confirmed visually.
 - CONFIRMED: RRR picks the map in `init_game` (0x10817 → 0x10ae4):
@@ -709,7 +709,7 @@ one entry each. No line numbers or local names for any C function, game or libra
   rc/bull/muis_crash_anims 0x5768c/0x57710/0x57754 (22-53, 54-69, 70-85). main.c loads the object
   set and the three drive sets; switch_anims frees a crashed racer's drive set and loads its crash
   set. Each set has four functions, load/free and load/free `_half`; `_half` goes through
-  `mem_images_add_set_half` 0x1bda1, which first sets every odd frame's image to its even
+  `ADD_DEMI_ARRAY_TO_ANIM_BASE` 0x1bda1, which first sets every odd frame's image to its even
   neighbour's. The game calls only the nine full-set functions above, so the static Brutus/Snitch
   "one image per two headings" layout is in the table itself, not produced at run time.
 - CONFIRMED: sprite hotspots are the RC.IMG headers' x, y as signed 16-bit
@@ -719,7 +719,7 @@ one entry each. No line numbers or local names for any C function, game or libra
   wacht.pcx's palette first, for the loading screen.
 - CONFIRMED: start lights: anim 86's frames (images 32, 43–46) drawn at
   screen (226, 50) for 1500, 1000, 1000, 1000, 500 ms (the port's start
-  frame matches an original screenshot pixel for pixel); `delay_ms`
+  frame matches an original screenshot pixel for pixel); `WAITMILLISEC`
   (0x26beb) ends each on a BIOS tick, so 28, 19, 19, 19, 10 ticks (see
   "Delays" under the arithmetic part). Its other direct callers: the
   finish (4000, `0x15bf9`) and a five-step loop of delay(100) at
@@ -945,7 +945,7 @@ one entry each. No line numbers or local names for any C function, game or libra
   it (MATCHING.md 5; `find_waypoints`, 0x15597's table).
 - CONFIRMED: `init.c` is one of the game's own source files: `find_waypoints` and
   `find_bonus_objects` pass the literal 'init.c' (0x50e22) with the game's line numbers 398..557 to
-  `check_waypoint_nr` (0x1b69d) and `rc_error`, and it is `src/init.c` now. What else sits in that
+  `check_waypoint_nr` (0x1b69d) and `fatal_exit`, and it is `src/init.c` now. What else sits in that
   object before find_waypoints is open (open question 30).
 
 - CONFIRMED: the game tests "different" as an arithmetic truth test, `if (h - stats[...].heading &&
@@ -964,7 +964,7 @@ one entry each. No line numbers or local names for any C function, game or libra
   and jumps into case 15's blocks. Any other spelling of the same condition folds or duplicates the
   blocks instead (`damage >= 1 && fuel >= 1`: 87 rows against 0 in cell_effect 0x18b8d).
 - CONFIRMED: in `lea`, Watcom's base/index pair follows the source operand order:
-  `x + y * map_w` gives `[edi + ebx]` and `y * map_w + x` gives `[ebx + edi]` (cell_effect's last row).
+  `x + y * map_x_size` gives `[edi + ebx]` and `y * map_x_size + x` gives `[ebx + edi]` (cell_effect's last row).
 - CONFIRMED (compile, 2026-11-27): WCC386 -ox emits one copy of a repeated address chain only when
   both sites read the index through the SAME variable. Two `stats[bodies[r].stats].damage -= 10;`
   statements (racers 2 and 4) give two temporaries with different register pairs - first
@@ -1012,16 +1012,16 @@ one entry each. No line numbers or local names for any C function, game or libra
 - CONFIRMED (compile, 2026-11-28, ground_check 0x1889d): assigning to a variable throws away every
   CSE'd expression built from it, so a product the compiler could have kept live in a register across
   a branch is recomputed once per use instead. ground_check's row `cy = (bodies[n].y >> 16) / 40;`
-  feeds two cell lookups in different branches. Written once, 10.5 keeps the product `cy * map_w` in
+  feeds two cell lookups in different branches. Written once, 10.5 keeps the product `cy * map_x_size` in
   EAX and reuses it at the second lookup (576 bytes, 13 rows, all of them that pair plus the shifted
   epilogue). Repeating the same assignment before the second lookup - a value nothing in between can
   change, the arm that writes bodies[n].vy returns first - makes WCC keep the quotient and emit
-  `mov edx,[map_w]; imul edx,eax` at 0x189f9 and `imul eax,[map_w]` at 0x18aab: the game's 584 bytes,
+  `mov edx,[map_x_size]; imul edx,eax` at 0x189f9 and `imul eax,[map_x_size]` at 0x18aab: the game's 584 bytes,
   0 rows, no WRONG fixup (.work/pi/gc/v2.py `cyagain4`; the same assignment inside the index
   expression, `cyinexpr4`, scores the same). SPECULATIVE: the other open questions in that family
   (25, 26, 28) hold rows of the same shape and should be re-checked against this lever.
-- CONFIRMED (same compile, .work/pi/gc/v.py): WCC canonicalises commutative operands - `map_w * cy`,
-  `cx + cy * map_w` and `6 * (..)` compile byte-identical to `cy * map_w + cx` and `* 6 + 5` (13 rows,
+- CONFIRMED (same compile, .work/pi/gc/v.py): WCC canonicalises commutative operands - `map_x_size * cy`,
+  `cx + cy * map_x_size` and `6 * (..)` compile byte-identical to `cy * map_x_size + cx` and `* 6 + 5` (13 rows,
   bytes equal to control) - so an operand-order probe can never move a row of that kind. Writing the
   division inline at the use site instead of reading the local is byte-identical too when the value
   feeds one lookup (inlrow3): what crosses a branch is WCC's value numbering, not the C spelling.
@@ -1082,7 +1082,7 @@ one entry each. No line numbers or local names for any C function, game or libra
   speaker, channel 2, not the frame clock.)
 - STRONGLY SUPPORTED (static scan of RRR for every clock source): no frame
   cap at any rate. 0x32cce is the C library's clock() (INT 21h AH=2Ch via
-  0x3696b → 0x36905), called only from `delay_ms` (0x26bfe, 0x26c08),
+  0x3696b → 0x36905), called only from `WAITMILLISEC` (0x26bfe, 0x26c08),
   whose callers are the start lights, the finish and a fade. Port 0x3DA
   (retrace) is polled only in six palette routines (0x20e31, 0x21658,
   0x2933f, 0x3211f, 0x3249d, 0x368c2: wait for bit 3 if [0x60aa0], then
@@ -1607,7 +1607,7 @@ one entry each. No line numbers or local names for any C function, game or libra
   "%-15s    :    %3d" (the name at RRRIO +0x68, empty under /DAVILEX;
   RRRMENU puts "RedCat" there when it is empty, `0x10ed1`), "Brutus de
   Bulldog  :    %3d", "Max de Muis        :    %3d" with the points
-  +0x214.. Then `delay_ms(4000)`. The race loop stops at the finish
+  +0x214.. Then `WAITMILLISEC(4000)`. The race loop stops at the finish
   itself (no run-out).
 - CONFIRMED (`0x15a9f` matched byte for byte, 2026-11-23): the text calls go to
   `0x200b0(x, y, fmt, ...)` (rctools.c: a 0x90-byte buffer, sprintf, screen-limit
@@ -2030,7 +2030,7 @@ one entry each. No line numbers or local names for any C function, game or libra
   WAITMILLISEC) compiles with Watcom 10.5 `-3r -s -ox` to RRR.EXE's bytes, 7 of 7 MATCH, fixups agreeing
   (`src/check.sh`); rctools.c's `set_mem_layers`/`get_mem_layers` 0x1fa08/0x1fa14 matched in a scratch
   probe as well. The upper-case entries are `__pascal` (left-to-right pushes, `ret 4`/`ret 8`).
-  WAITMILLISEC (= the game's `delay_ms`) busy-waits on `clock() * 100` against `ms * 100 / 10 +
+  WAITMILLISEC (= the game's `WAITMILLISEC`) busy-waits on `clock() * 100` against `ms * 100 / 10 +
   clock() * 100`, unsigned (`jb`), through the clock thunk 0x32cce.
 
 - CONFIRMED (2026-11-30): WINLIB rcpcx.c is whole in `src/lib/rcpcx.c` - all nine `winlib` rows of
@@ -2040,13 +2040,13 @@ one entry each. No line numbers or local names for any C function, game or libra
   at 0x23502, `ret 4`) and at 0x23445 (UNPACK_PCC_FILE_BUFFER2 0x2367c, the davilex-diff row), each
   time with the destination in EAX and the source in EDX - a register call, so the PCC byte source is
   their leftmost parameter and the count is their last (`ret 0xc` / `ret 0x10`). rcpcx.c's image size
-  is three adjacent dwords 0x80038/0x8003c/0x80040, the first clamped to `screen_h` and the second to
-  `screen_w` (0x23555, 0x2378f, 0x237a3); REKEN names three adjacent rcpcx.c data globals in the same
+  is three adjacent dwords 0x80038/0x8003c/0x80040, the first clamped to `scr_y_size` and the second to
+  `scr_x_size` (0x23555, 0x2378f, 0x237a3); REKEN names three adjacent rcpcx.c data globals in the same
   order (`_depth`, `_width`, `_image_bytes`, wdbg.py) - STRONGLY SUPPORTED, and UNPACK_PCC_FILE_SCREEN
-  clamps to `screen_h - 1` there (0x2355d) while the 0x23502 variant clamps to `screen_h`.
+  clamps to `scr_y_size - 1` there (0x2355d) while the 0x23502 variant clamps to `scr_y_size`.
   save_pcx_file 0x23c7a and save_gif_file 0x23cbe are the same screen dump with two Fastgraph writers:
   `fg_makepcx` 0x20d1f (MAKEPCX.ASM) and `fg_makegif` 0x322bb (MAKEGIF.ASM, public `_fg_makegif`), both
-  __cdecl with five pushed arguments (`add esp,0x14`) in the order (0, screen_w - 1, 0, screen_h - 1,
+  __cdecl with five pushed arguments (`add esp,0x14`) in the order (0, scr_x_size - 1, 0, scr_y_size - 1,
   name) - exactly what main.c's screenshot 0x1075a already spells - and save_pcx_file brackets its
   call with the pair 0x29790/0x297c1 gated on the dword at 0x80cf8. Those two sit in the `unknown` row
   0x295bb-0x29854 between WINLIB mouse.c's g_bk_mouse_set 0x2952b and SET_MOUSE_ON 0x29854 and take no
@@ -2154,7 +2154,7 @@ CONFIRMED by `src/reken/check.sh` (27 functions, all fixup targets and 6,921 dat
 
 - main.c 0x10010-0x10a91, infio.c 0x10a92-0x10dd7, built with RRR's compiler and options (`-3r -s -ox`).
 - SB.INS holds seven shorts, which REKEN's debug info names: rwm_geluid, rwm_sbp, rwm_irq, rwm_dma, rwm_volume1,
-  rwm_volume2, rwm_volume_setp. RRR's snd_cfg_a..g are read in the same order.
+  rwm_volume2, rwm_volume_setp. RRR's seven are read in the same order.
 - The sound manager opens 2 tracks and 100 samples (RRR: 4 and 34).
 - load_overdracht also clears field +0x08, and unlike RRR's leaves race_done as the file has it.
 - setsrand seeds rand() with the clock's seconds only (tm_sec): at most 60 or so different exercise sequences for a

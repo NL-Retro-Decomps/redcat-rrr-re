@@ -128,7 +128,7 @@
     call into easy_init 0x20b80's arguments: 10 -> 2 rows. The last 2 rows were
     the order of the four argument loads (game EAX,ECX,EBX,EDX at 0x10624, WCC
     default ECX,EBX,EDX,EAX): WCC materialises the parm list back to front, so
-    `parm [edx][ebx][ecx][eax]` plus `fn_1d2a6(34, wav_handles, wav_names,
+    `parm [edx][ebx][ecx][eax]` plus `fn_1d2a6(34, snd_fx2, snd_filenames,
     11025)` lands the order with the same registers and fixups, and sound_init
     is byte-identical (MATCH count 125). CONFIRMED: the pragma behaviour and
     the reverse emission order (two parm orders measured). SPECULATIVE: that
@@ -222,24 +222,24 @@
 29. **RESOLVED 2026-11-28: which temporary WCC386 keeps live across a branch - the source says it.**
     ground_check 0x1889d went to MATCH (0 rows, 584 bytes) by writing
     `cy = (bodies[n].y >> 16) / 40;` a SECOND time before the last lookup: the re-assignment kills the
-    CSE of `cy * map_w`, so the quotient is what stays live in EAX and each lookup multiplies it into
+    CSE of `cy * map_x_size`, so the quotient is what stays live in EAX and each lookup multiplies it into
     its own register - the game's shape below. Written once, 10.5 keeps the product and reuses it; that
     is the 13/15-row state, and no holder, cast, operand order or declaration order reaches the game
     (discoveries "Toolchain: what kills a common subexpression", .work/pi/gc/v.py, v2.py). What
     follows is the reading that stood until then.
     ground_check 0x1889d's last 15 rows are that choice. In the game the
-    second cell lookup preserves the division result: `mov edx,[map_w]`,
+    second cell lookup preserves the division result: `mov edx,[map_x_size]`,
     `imul edx,eax` (EAX stays (bodies[n].y >> 16) / 40), `add edx,ebp`,
     `imul edi,edx,6`, and its third lookup therefore recomputes
-    `imul eax,[map_w]` at 0x18aab - 9 bytes the game has and we do not,
+    `imul eax,[map_x_size]` at 0x18aab - 9 bytes the game has and we do not,
     which is also why our epilogue sits 9 bytes early. 10.5 propagates the
-    product instead (`imul eax,[map_w]`, `add ebp,eax`, `imul edi,ebp,6`)
+    product instead (`imul eax,[map_x_size]`, `add ebp,eax`, `imul edi,ebp,6`)
     and reuses it in the third lookup. The same expression written in a
     probe with one register less busy does come out the game's way
-    (.work/probe/gc3/Q.C q0/q1: `mov esi,[map_w]; imul esi,eax`), so
+    (.work/probe/gc3/Q.C q0/q1: `mov esi,[map_x_size]; imul esi,eax`), so
     pressure, not the source text, picks it: index operand orders, all 720
     declaration orders of the six locals, ox/oy local or inline, the
-    product as its own local, an `int` map_w and the if/ternary/key-test
+    product as its own local, an `int` map_x_size and the if/ternary/key-test
     spellings all stay at 15. Same family as open questions 25, 26 and 28
     (dropped2_tick's load register, sound_init's reloaded arguments,
     follower_tick's sign extension): one register choice, the rest of the
@@ -309,7 +309,7 @@
     `animset[16]` / `steps[bodies[n].stats]` (38, 29), a holder for the whole x value and the
     three-statement chain (40, 51), `bodies[n].speed` and `bodies[n].stats` cached in the dead `h`
     (19, 54), `int k` (12), the damage statement as an assignment (53), the y line's operand order
-    (40) - and dropping the `(int)` cast in `rc_error("illegal object : %d ", n)`, which scores the
+    (40) - and dropping the `(int)` cast in `fatal_exit("illegal object : %d ", n)`, which scores the
     same 2 rows with the same bytes. So the pair reacts to any id change in the function (nothing in
     its tail or its earlier blocks leaves 2) but never lands on the game's `sub` + `mov ,di`:
     STRONGLY SUPPORTED that the value's identity, not this function's spelling, decides it, and no
@@ -711,7 +711,7 @@
 **PARTLY RESOLVED (2026-12-03, src/lib/mouse.c 7 of 7 MATCH).** 0x6040e is the column, CONFIRMED
 twice: Fastgraph MOUSEPOS.ASM 0x33d82 stores INT 33h function 3's CX (the column) through its first
 pointer (0x33d91-0x33dee), xvga_get_mouse_pos 0x293d6 passes that pointer through from its first
-parameter and clamps it against screen_w (0x29405), and handle_mouse_ 0x29bf5 passes &0x6040e
+parameter and clamps it against scr_x_size (0x29405), and handle_mouse_ 0x29bf5 passes &0x6040e
 there; REKEN's identical handle_mouse_ passes its `_xvga_mx` (wdbg.py, 2:0x26c80) in the same slot.
 So 0x6040e/0x60412 are _xvga_mx/_xvga_my, 0x60418/0x6041c _hotspotx/_hotspoty, and 0x80cd4/0x80cd6
 are not mx/my but `_rcs_mouse`+4/+6 (the drawn cursor's x/y; the groundwork note above had them as
@@ -720,7 +720,7 @@ between handle_mouse_ (passes x + hotspotx first) and rcbutton.c (handle_buttons
 parameter with +0x0a/+0x0e, which SET_BUTTON draws as rows). Still open: whether that is a real
 game bug (a click on a non-square button misses), which needs a runtime test on a screen with buttons.
 New evidence (2026-12-04, src/lib/rctools.c, message_ and yn_message_ MATCH/near miss): both fill
-their buttons' records themselves. +0x0a and +0x0e come from screen_w (message_: `(screen_w - 62) / 2`
+their buttons' records themselves. +0x0a and +0x0e come from scr_x_size (message_: `(scr_x_size - 62) / 2`
 and that + 62, 0x207b1-0x207d8), +0x0c and +0x10 from text rows times xvga_ascii_ysize (0x20782-
 0x207cf); yn_message_ the same for jn[0..1] (0x20a0a-0x20a85). So these two callers treat +0x0a/+0x0e
 as columns, as handle_buttons_ does with handle_mouse_'s x-first arguments: STRONGLY SUPPORTED. That
@@ -730,9 +730,9 @@ at run time.
 
 `handle_buttons_` 0x2e614 (MATCH, src/lib/rcbutton.c) takes its **first** parameter (EAX) against the
 record fields +0x0a/+0x0e and its second (EDX) against +0x0c/+0x10, and SET_BUTTON 0x2e2af feeds those
-same fields to draw_frame as its x/y pair (draw_frame's own head 0x24271-0x2427e proves EBX = column,
+same fields to blt_char as its x/y pair (blt_char's own head 0x24271-0x2427e proves EBX = column,
 ECX = row). So EAX is a y there. `g_bk_mouse_get_` 0x294a6 does the opposite: it clamps its **first**
-parameter (EAX) with `screen_w - word[0x80d02]` and the second (EDX) with `screen_h - word[0x80cfc]`,
+parameter (EAX) with `scr_x_size - word[0x80d02]` and the second (EDX) with `scr_y_size - word[0x80cfc]`,
 and its caller at 0x299b4 hands it EAX = dword[0x6040e], EDX = dword[0x60412], while handle_mouse_
 0x29c06/0x29c15 compares those same two globals against word[0x80cd4]/word[0x80cd6] and builds
 handle_buttons' first argument from dword[0x6040e] + dword[0x60418]. Both cannot be right about which

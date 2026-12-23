@@ -3,7 +3,7 @@
    rrr_libmap.tsv, 0x1bc7f-0x1be41 in RRR.EXE, the same bytes as REKEN's copy; names from REKEN's
    debug info (it writes the register calls with WCC's trailing `_`, so the C names have none).
    Also do_exit_proc 0x1be41 (2026-12-05: REKEN's copy differs, Stedentocht's topo.exe has it byte for
-   byte and names it). Also fatal_exit 0x1be78 (src's fatal_exit; topo names it), and the
+   byte and names it). Also fatal_exit 0x1be78 (topo names it), and the
    module's _DATA with RRR's two extra string pointers.
    The upper-case entries are __pascal (arguments pushed left to right, the callee pops them:
    ADD_ARRAY_TO_ANIM_BASE 0x1bd71 `ret 8`, its two parameters read at [esp+0x10]/[esp+0x14] after
@@ -68,8 +68,8 @@ void __pascal RESET_ANIM_BASE(void)
    frames and a pointer at +4 to them (ADD_ARRAY_TO_ANIM_BASE 0x1bd82 sizes the struct at 8 bytes),
    and each frame is 4 bytes with the RC image number as a short at +2 (0x1bd0d `mov cx,
    [eax+ecx*4+2]`). The other two slots are named by their position only. SPECULATIVE names. */
-typedef struct { short f0; short image; } anim_frame;
-typedef struct { short nframes; short f2; anim_frame *frames; } anim;
+typedef struct { short mode; short image; } anim_frame;
+typedef struct { short nframes; short used; anim_frame *frames; } anim;
 
 void __pascal ADD_ANIM_BASE(anim *a)
 {

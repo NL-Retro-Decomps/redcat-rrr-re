@@ -6,9 +6,9 @@
 /* ---- _DATA 0x4550c-0x457cb ------------------------------------------------------------------- */
 
 static struct button m3_buttons[] = {          /* 0x4550c */
-    { 1, 0, 5, 0x39, 1 },                       /* the cards (space); initmodule3 sets the area */
-    { 1, 0, 5, 0x23, 1, 564, 3, 632, 33 },      /* H: help */
-    { 1, 0, 5, 0x1f, 1,  10, 6,  78, 35 },      /* S: stop */
+    { 1, 5, 0x39, 1 },                       /* the cards (space); initmodule3 sets the area */
+    { 1, 5, 0x23, 1, 564, 3, 632, 33 },      /* H: help */
+    { 1, 5, 0x1f, 1,  10, 6,  78, 35 },      /* S: stop */
     { 0 }
 };
 

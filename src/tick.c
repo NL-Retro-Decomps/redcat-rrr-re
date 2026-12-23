@@ -15,17 +15,17 @@
    per-frame input flags (0x55fd0-0x55fe8, which player_tick 0x11eb5 then acts on), fires the rocket
    and the boost on key edges, and steers through steer_tbl 0x56030 - a 3x3 [vertical][horizontal]
    key matrix holding a heading step, applied twice through turn_tbl. Where the other two crash
-   ticks test `stats[].f24` to decide whether to drive at all, this one reads the keys; the go/want
+   ticks test `stats[].action` to decide whether to drive at all, this one reads the keys; the go/want
    pair of the other two is still here, but nothing sets it, so the whole `if (go)` arm at 0x19672
    is dead code the game carries anyway. It also asks ground_check what the ground height is and
    only scrapes along when the body is above it. */
 /* MATCH 2026-12-23 (0x19497, 2037 bytes, 162 named fixup targets). What the text depends on
    (history: src/nearmiss.txt):
-   - `switch (f)` on f24 with an empty case 3, not `if (f <= 0)`: it gives the same `test edx,edx; ja`
+   - `switch (f)` on action with an empty case 3, not `if (f <= 0)`: it gives the same `test edx,edx; ja`
      and one more use of f, which puts f after the tail's (int)k in the allocator. STRONGLY SUPPORTED
      as the original shape: the `want` switch above it has the same two cases. The bytes do not tell
      which nonzero case it was (1, 2 and 3 together match too).
-   - the x line holds frames[k].f8 with one copy: no code, an allocator prop.
+   - the x line holds frames[k].cx with one copy: no code, an allocator prop.
    - the declaration order. */
 int player_crash_tick(short n)
 {
@@ -47,7 +47,7 @@ int player_crash_tick(short n)
     player_drives = 0;
     rocket_key = 0;
     boost_key = 0;
-    bodies[n].f1c = 0;
+    bodies[n].order_bias = 0;
     xvga_sprites[xvga_objects[n].sprite].mode = 1;
     want = 0;
     go = 0;
@@ -75,16 +75,16 @@ int player_crash_tick(short n)
     if (go) {
         switch (want) {
         case 0:
-            stats[bodies[n].stats].f24 = 0;
+            stats[bodies[n].stats].action = 0;
             break;
         case 3:
             bodies[n].speed += d << 4;
-            stats[bodies[n].stats].f24 = 3;
+            stats[bodies[n].stats].action = 3;
             stats[bodies[n].stats].boosts--;
             break;
         }
     } else if (!finished0) {
-        f = stats[bodies[n].stats].f24;
+        f = stats[bodies[n].stats].action;
         switch (f) {
         case 0:
             if (rocket_key) {
@@ -186,9 +186,9 @@ int player_crash_tick(short n)
     xvga_objects[n].anim = stats[bodies[n].stats].heading + 0x16;
     k = xvga_anims[xvga_objects[n].anim].steps[xvga_objects[n].frame].frame;
     {
-        int bx = (short)(bodies[n].x >> 16), fx, c_;
-        xvga_objects[n].x = bx - (fx = xvga_mem_images[k].f8, c_ = fx, fx = c_) - 16;
+        int bx = (short)(bodies[n].x >> 16), fx, copy;
+        xvga_objects[n].x = bx - (fx = xvga_mem_images[k].cx, copy = fx, fx = copy) - 16;
     }
-    xvga_objects[n].y = (short)((bodies[n].y >> 16) - (bodies[n].z >> 16)) - xvga_mem_images[k].fa;
+    xvga_objects[n].y = (short)((bodies[n].y >> 16) - (bodies[n].z >> 16)) - xvga_mem_images[k].cy;
     return 0;
 }

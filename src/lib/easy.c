@@ -17,7 +17,7 @@
 int rwm_sb_init_ok = 0;   /* 0x5ff70, REKEN's _rwm_sb_init_ok */
 int set_volume_allowedp = 1;   /* 0x5ff74, REKEN's _set_volume_allowedp */
 int keep_mod_playing = 0;      /* 0x5ff78, REKEN's _keep_mod_playing; unused here */
-extern int max_tracks;       /* 0x5fe67, REKEN's dma6.c _max_tracks (src's max_tracks) */
+extern int max_tracks;       /* 0x5fe67, REKEN's dma6.c _max_tracks */
 
 /* REKEN.EXE has an older version: other line numbers, no check for an empty name, and only the master
    volume is faded, in steps of 0x11 without a wait. */

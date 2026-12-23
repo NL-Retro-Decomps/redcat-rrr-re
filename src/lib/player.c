@@ -31,52 +31,52 @@
 typedef struct instrument {
     unsigned char pad[0x25];        /* 0x00 sample data and length, read by audio.c */
     short volume;                   /* 0x25 -> set_current_volume */
-    short pitch;                    /* 0x27 -> channel.pitch, an index into pitch_table's rows */
+    short finetune;                 /* 0x27 -> channel.finetune, an index into pitch_table's rows */
     unsigned char pad2[8];          /* 0x29 */
 } instrument;                       /* 0x31 = 49 */
 
 typedef struct note {
     unsigned char instrument;       /* 0x00 instrument number, 0 = keep the current one */
     unsigned char effect;           /* 0x01 effect number, indexes eval[] */
-    unsigned char f2;               /* 0x02 -> automaton.fb5 (the effect's argument) */
-    unsigned char f3;               /* 0x03 pitch index, 0xfe = "use f4 instead" */
-    short f4;                       /* 0x04 */
+    unsigned char param;            /* 0x02 -> automaton.effect_arg (the effect's argument) */
+    unsigned char note;             /* 0x03 pitch index, 0xfe = "use period instead" */
+    short period;                   /* 0x04 */
 } note;                             /* 6 */
 
 typedef struct channel_s {
     instrument *ins;                /* 0x00 current instrument record */
-    int f4, f8, f0c;                /* 0x04 cleared by init_channel */
-    int pitch;                      /* 0x10 instrument->pitch, row index into pitch_table */
-    int f14, f18, f1c;              /* 0x14, 0x18; 0x1c is never touched here */
-    int volume;                     /* 0x20 init_channel's 0xfe */
+    int state, pos, step;           /* 0x04 cleared by init_channel */
+    int finetune;                   /* 0x10 instrument->finetune, row index into pitch_table */
+    int volume, pitch, played_pitch; /* 0x14, 0x18; 0x1c is never touched here */
+    int note;                       /* 0x20 init_channel's 0xfe */
     int pad24[4];                   /* 0x24-0x30, not touched here */
-    int f34, f38, f3c, f40, f44;    /* 0x34-0x44 cleared by init_channel */
-    int f48, f4c;                   /* 0x48, 0x4c */
+    int vibrato_pos, vibrato_depth, slide, porta_target, porta_delta; /* 0x34-0x44 cleared by init_channel */
+    int volume_delta, vibrato_delta; /* 0x48, 0x4c */
     int pad50[2];                   /* 0x50, 0x54, not touched here */
     void (*handler)(struct channel_s *c); /* 0x58 the per-tick effect handler; init_channel and
                                            setup_effect set it to do_nothing */
 } channel_s;                        /* 0x5c */
 
-/* The automaton, as src/lib/automato.c lays it out (same displacements: step 0x00, f2 0x02, f4 0x04,
-   pattern 0x08, repeat[129] 0x0c, f8d 0x8d, f91 0x91, f95 0x95, f99 0x99). player.c adds the three
-   fields automato.c left in its pad[7]: fb1 gets note->f3, fad the pitch and fb5 note->f2
+/* The automaton, as src/lib/automato.c lays it out (same displacements: step 0x00, row 0x02, notes 0x04,
+   pattern 0x08, repeat[129] 0x0c, tick 0x8d, speed 0x91, tempo 0x95, flags 0x99). player.c adds the three
+   fields automato.c left in its pad[7]: note_nr gets note->note, note_pitch the pitch and effect_arg note->param
    (0x2b58c, 0x2b5ad, 0x2b5bb). */
 typedef struct automaton {
     short step;                     /* 0x00 */
-    short f2;                       /* 0x02 row within the pattern's note table */
-    note *f4;                       /* 0x04 automato.c's "sample address for the current step";
-                                       player.c indexes it as f4[channel_s * 64 + f2] */
+    short row;                      /* 0x02 row within the pattern's note table */
+    note *notes;                    /* 0x04 automato.c's "sample address for the current step";
+                                       player.c indexes it as notes[channel_s * 64 + row] */
     struct pattern *pattern;        /* 0x08 */
     unsigned char repeat[129];      /* 0x0c */
-    int f8d;                        /* 0x8d mod_play_once: nonzero = no new note this tick */
-    int f91;                        /* 0x91 init_automaton: 6 */
-    int f95;                        /* 0x95 init_automaton: 0x7d = 125 */
-    int f99;                        /* 0x99 bit 0x10 = "only run the handlers" */
-    int f9d, fa1, fa5, fa9;         /* 0x9d-0xa9 */
-    int fad;                        /* 0xad pitch for the current note, 0 = no note */
-    int fb1;                        /* 0xb1 volume for the current note */
-    int fb5;                        /* 0xb5 effect argument */
-    int fb9, fbd, fc1;              /* 0xb9-0xc1, automato.c's three */
+    int tick;                       /* 0x8d mod_play_once: nonzero = no new note this tick */
+    int speed;                      /* 0x91 init_automaton: 6 */
+    int tempo;                      /* 0x95 init_automaton: 0x7d = 125 */
+    int flags;                      /* 0x99 bit 0x10 = "only run the handlers" */
+    int new_speed, break_row, jump_step, unused_a9; /* 0x9d-0xa9 */
+    int note_pitch;                 /* 0xad pitch for the current note, 0 = no note */
+    int note_nr;                    /* 0xb1 note number of the current note, 0xfe = none */
+    int effect_arg;                 /* 0xb5 effect argument */
+    int loop_step, loop_row, loop_count; /* 0xb9-0xc1, automato.c's three */
 } automaton;
 
 /* The module's globals, REKEN's names (see the head comment for the evidence). All of them are
@@ -111,33 +111,33 @@ extern void mod_resample_silence(int n);        /* 0x2a562, audio.c (its EAX is 
 extern void mod_reset_ouput_buffer(void);       /* 0x2a2ad, REKEN's audio.c mod_reset_ouput_buffer_
                                        (1:0x16d93 - REKEN's spelling, with the typo); its `unknown`
                                        row writes 0x60444, audio.c's output-buffer index */
-extern void reset_note(channel_s *c, int volume, int pitch);   /* 0x2a5d4, audio.c */
+extern void reset_note(channel_s *c, int note, int pitch);   /* 0x2a5d4, audio.c */
 extern void set_current_volume(channel_s *c, int volume);      /* 0x2a609, audio.c */
 extern void init_automaton(automaton *a, char *data);          /* 0x3555d, automato.c */
 extern void debugmsg(const char *fmt, ...);                    /* 0x1f063, WINLIB rctools.c */
 
 /* CONFIRMED (2026-11-29, .work/pi/init_channel/v.py): the pitch assignment is the second statement, not
-   the last - `c->ins = ins; c->pitch = ins->pitch;` and then the fifteen zero/handler stores. WCC hoists
+   the last - `c->ins = ins; c->finetune = ins->finetune;` and then the fifteen zero/handler stores. WCC hoists
    the load (`movsx edx,word [edx+0x27]` 0x2b4c1: EDX is the parameter register and dies there) and sinks
    the store (`mov [eax+0x10],edx` 0x2b527). A `short`/`int` local for the pitch puts the load first and
    costs 7-39 rows; the instrument's field is `short` (the movsx) and the channel's `pitch` 32-bit. */
 static void init_channel(channel_s *c, instrument *ins)
 {
     c->ins = ins;
-    c->pitch = ins->pitch;
-    c->f4 = 0;
-    c->f8 = 0;
-    c->f0c = 0;
-    c->f14 = 0;
-    c->f18 = 0;
-    c->volume = 0xfe;
-    c->f34 = 0;
-    c->f38 = 0;
-    c->f3c = 0;
-    c->f40 = 0;
-    c->f44 = 0;
-    c->f48 = 0;
-    c->f4c = 0;
+    c->finetune = ins->finetune;
+    c->state = 0;
+    c->pos = 0;
+    c->step = 0;
+    c->volume = 0;
+    c->pitch = 0;
+    c->note = 0xfe;
+    c->vibrato_pos = 0;
+    c->vibrato_depth = 0;
+    c->slide = 0;
+    c->porta_target = 0;
+    c->porta_delta = 0;
+    c->volume_delta = 0;
+    c->vibrato_delta = 0;
     c->handler = do_nothing;
 }
 
@@ -156,7 +156,7 @@ void mod_init_player(int freq)
 }
 
 /* MATCH 2026-12-17 (was 17 rows, 191 bytes against the game's 175). The game keeps the instrument
-   number in EDX (`movzx edx,byte [ebx]` 0x2b557, `imul edx,edx,0x31` 0x2b55e) and `n->f3` in EAX
+   number in EDX (`movzx edx,byte [ebx]` 0x2b557, `imul edx,edx,0x31` 0x2b55e) and `n->note` in EAX
    across its three uses (0x2b588-0x2b5a0) where plain locals were spilled, and copies `n->effect`
    to EBX for the call (0x2b5e7). The empty `#pragma aux` force_* functions pin those registers. The
    effect table is reached as `chan - 0x40` (0x84b34 - 0x40 = 0x84af4, `_eval`); with it the module's
@@ -178,19 +178,19 @@ static void setup_effect(channel_s *c, automaton *a, note *n)
     if (nr) {
         nr = force_edx(nr * 0x31);
         c->ins = (instrument *)((char *)(instrument *)force_eax((int)voices) + nr);
-        c->pitch = *(short *)((char *)(instrument *)force_eax((int)voices) + nr + 0x27);
+        c->finetune = *(short *)((char *)(instrument *)force_eax((int)voices) + nr + 0x27);
         set_current_volume(c, *(short *)((char *)(instrument *)force_eax((int)voices) + nr + 0x25));
     }
-    v = force_eax(n->f3);
-    a->fb1 = v;
+    v = force_eax(n->note);
+    a->note_nr = v;
     if (v != 0xfe)
-        a->fad = (pitch_table + c->pitch * 84)[v];
+        a->note_pitch = (pitch_table + c->finetune * 84)[v];
     else
-        a->fad = n->f4;
+        a->note_pitch = n->period;
     effect = n->effect;
-    a->fb5 = n->f2;
-    if (a->fad && effect != 3 && effect != 5)
-        reset_note(c, a->fb1, a->fad);
+    a->effect_arg = n->param;
+    if (a->note_pitch && effect != 3 && effect != 5)
+        reset_note(c, a->note_nr, a->note_pitch);
     {
         int e = force_ebx(effect);
         c->handler = do_nothing;
@@ -203,23 +203,23 @@ static void adjust_sync(int freq, int speed)
     VSYNC = freq * 125 / speed;
 }
 
-/* CONFIRMED (2026-11-29, .work/pi/mod_play_once/v.py): the second loop tests `!a->f8d`, so the
+/* CONFIRMED (2026-11-29, .work/pi/mod_play_once/v.py): the second loop tests `!a->tick`, so the
    setup_effect arm is the fall-through and the handler arm the jump target (0x2b654 `jne 0x2b670`). The
    test the other way round keeps both arms but swaps them (10 rows), and every other form of the note
-   address is worse: `&a->f4[i * 64 + a->f2]` 9, a `note *np` local 7, terms swapped 5-19. The plain sum
-   `a->f4 + i * 64 + a->f2` is what gives the game's `mov edx,[ecx+4]` + `lea ebx,[edx+ebp]`
+   address is worse: `&a->notes[i * 64 + a->row]` 9, a `note *np` local 7, terms swapped 5-19. The plain sum
+   `a->notes + i * 64 + a->row` is what gives the game's `mov edx,[ecx+4]` + `lea ebx,[edx+ebp]`
    (0x2b656/0x2b659), its i * 64 strength-reduced into the loop's `add ebp,0x180` (0x2b67c). */
 static void mod_play_once(automaton *a)
 {
     int i;
 
-    if (a->f99 & 0x10) {
+    if (a->flags & 0x10) {
         for (i = 0; i < 4; i++)
             chan[i].handler(&chan[i]);
     } else {
         for (i = 0; i < 4; i++) {
-            if (!a->f8d)
-                setup_effect(&chan[i], a, a->f4 + i * 64 + a->f2);
+            if (!a->tick)
+                setup_effect(&chan[i], a, a->notes + i * 64 + a->row);
             else
                 chan[i].handler(&chan[i]);
         }
@@ -263,10 +263,10 @@ void mod_poll_song(void)
 /* The `push edx`/`pop edx` at 0x2b6fa/0x2b70d is WCC's one-slot frame, not a parameter (GOTCHAS).
    The multiply is the three-operand `imul edx, dword [VSYNC], 0x19` at 0x2b6fb and the divide the
    signed `sar edx,0x1f` + `idiv dword [0x84d51]` at 0x2b704-0x2b707, so the result of `VSYNC * 25`
-   really is divided by a.f95 (0x84d51 = a + 0x95), not shifted. */
+   really is divided by a.tempo (0x84d51 = a + 0x95), not shifted. */
 int mod_get_snd_buffer_size(void)
 {
-    return VSYNC * 25 / a.f95;
+    return VSYNC * 25 / a.tempo;
 }
 
 /* EAX = the song block, EDX = the speed (0x2b710 `mov ebx,edx`, back into EDX for adjust_sync at
@@ -282,7 +282,7 @@ void mod_play_song(char *song, int speed)
     voices = (instrument *)(song + 0x15);
     init_automaton(&a, song);
     adjust_sync(frequency, speed);
-    resample_number = VSYNC / a.f95;
+    resample_number = VSYNC / a.tempo;
     debugmsg("resample :%d (%d)\n", resample_number, VSYNC);
     channel = 0;
     do {

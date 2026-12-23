@@ -1,8 +1,10 @@
 /*
  * RRR.EXE's own C: the types, globals and prototypes every module of src/ shares.
  *
- * Names, types and struct layouts are this project's, with their evidence in
- * reverse-engineering/analysis/rrr_names.txt; the original's are not known.
+ * The library's names are the originals (debug info of Davilex's other titles); main.c's sound half uses
+ * the names REKEN.EXE has for the same functions and tables. The other names, the types and the struct
+ * layouts are this project's. Evidence:
+ * reverse-engineering/analysis/rrr_names.txt; older names: renames.txt there.
  */
 #ifndef RRR_H
 #define RRR_H
@@ -22,11 +24,11 @@
 struct rrrio {
     int  version;               /* 0x00: 3; anything else and load_overdracht writes the defaults */
     int  damage;                /* 0x04: 100 */
-    int  f08;                   /* 0x08: not set by the defaults */
+    int  unused08;                   /* 0x08: not set by the defaults */
     int  boosts;                /* 0x0c: 5 */
-    int  f10;
+    int  unused10;
     int  rockets;               /* 0x14: 10 */
-    int  f18, f1c;
+    int  unused18, unused1c;     /* 0x18: RRR.EXE only carries them through a race */
     int  fuel;                  /* 0x20: 75 */
     int  stage;                 /* 0x24: map column */
     int  groep;                 /* 0x28: 3..8 */
@@ -38,9 +40,9 @@ struct rrrio {
     char names[4][100];         /* 0x68: the pupil's name first */
     int  race_done;             /* 0x1f8 */
     int  start_order[3];        /* 0x1fc: 0, 2, 4 */
-    int  f208[3];
+    int  waypoints[3];          /* 0x208: how many each racer had reached */
     int  points[3];             /* 0x214 */
-    int  f220, f224;
+    int  joy_rocket, joy_boost; /* 0x220: joystick buttons (bit masks) */
 };
 
 /* an object slot, 16 bytes, 306 of them at [objects] (research/discoveries.md, DO_OBJECT_ANIM_CYCLE) */
@@ -61,7 +63,7 @@ struct sprite {
     short mode;                 /* +8: 1, 2 opaque; 4, 5, 6 translucent */
     short w;                    /* +0xa */
     short h;                    /* +0xc */
-    short fe;
+    short unused0e;
 };
 
 /* the 40-byte movement record per object at 0x6cbf0 (16.16 fixed point) */
@@ -69,9 +71,9 @@ struct body {
     int x, y, z;                /* +0x00 */
     int vx, vy, vz;             /* +0x0c */
     int speed;                  /* +0x18 */
-    int f1c;                    /* +0x1c */
+    int order_bias;             /* +0x1c: taken off the draw-order key (order.c) */
     int stats;                  /* +0x20 */
-    int f24;
+    int timer;                  /* +0x24: ticks left: fuse, lifetime or cooldown */
 };
 
 /* ---- functions not rebuilt yet --------------------------------------------------------------- */
@@ -99,22 +101,22 @@ int play_sound_fx(int track, int sample, unsigned char vol);  /* 0x1ec03, sndbuf
                                                  calls it from main.c */
 void disable_vb(void);
 void enable_vb(void);
-int fast_snd_init(int a, int n, int *handles, char **names, int last);   /* 0x20b80 */
+int fast_snd_init(int nbuffs, int n, int *ids, char **names, int sample);   /* 0x20b80 */
 void __cdecl fg_makepcx(int x0, int x1, int y0, int y1, char *name);   /* 0x20d1f, Fastgraph */
 void goodbye(void);
 int install_sound_manager(short argc, char **argv);
-void set_fg_mouse(int a);
+void set_fg_mouse(int on);
 void locate_cd_rom(char *dir, char *name);                     /* 0x21815 */
-void set_fg_driver(int a);
-void set_fg_video_mode(int a);
+void set_fg_driver(int n);
+void set_fg_video_mode(int mode);
 void INIT_XVGA_LIB(int h, int w);
 #pragma aux INIT_XVGA_LIB parm routine [] modify [eax ecx edx];
 void init_smack(void);
 int file_path(void *p, char *name);   /* 0x218e4, WINLIB filepath.c; the definition is src/lib/filepath.c (char *file_path(char *, const char *)); the placeholder types here are kept: init_fileio of main.c 373 takes its result as a FILE * */
 void init_fileio(int ind, int img);
 void init_snd_fileio(int ind, int img);
-void xvga_clear_screen(int a);
-void load_pcx_file(char *name, int a);
+void xvga_clear_screen(int color);
+void load_pcx_file(char *name, int flags);
 void xvga_store_screen(void);
 short load_shade_tables(char *name);
 void init_trans_tables(void);
@@ -123,9 +125,9 @@ short load_ascii_set(char *name);
 void SET_CURRENT_ASCII_SET(char *name);
 #pragma aux SET_CURRENT_ASCII_SET parm routine [] modify [eax ecx edx];
 void pixel_printf(int x, int y, char *fmt, ...);   /* 0x200b0: rctools.c, sprintf + rcascii */
-void SET_ASCII_FG_COLOR(int a);
+void SET_ASCII_FG_COLOR(int color);
 #pragma aux SET_ASCII_FG_COLOR parm routine [] modify [eax ecx edx];
-void SET_ASCII_BK_COLOR(int a);
+void SET_ASCII_BK_COLOR(int color);
 #pragma aux SET_ASCII_BK_COLOR parm routine [] modify [eax ecx edx];
 int load_overdracht(void);
 void save_overdracht(void);                    /* 0x1ab7f */
@@ -225,15 +227,15 @@ struct frame {                              /* 12 bytes: an anim frame image */
     void   *img;
     short   w;                                  /* +4 */
     short   h;                                  /* +6 */
-    short   f8, fa;
+    short   cx, cy;                             /* +8: its centre */
 };
 struct animstep {                           /* 4 bytes: one step of an animation */
-    short   f0;
+    short   mode;                               /* for sprite.mode (rcobj.c) */
     short   frame;                              /* +2: index into frames */
 };
 struct animset {                            /* 8 bytes per animation; 0x56 = the start lights */
     short   count;                              /* number of steps (spawners: random start frame) */
-    short   f2;
+    short   used;                               /* 1; 0 = free, -1 = end of a list */
     struct animstep *steps;                     /* +4 */
 };
 extern int            lights_done;          /* 0x55f8b */
@@ -269,9 +271,10 @@ struct stats {                              /* 48 bytes per racer (discoveries.m
     int     mass;                             /* +0: 16.16, 60<<16 RedCat/Snitch, 90<<16 Brutus */
     int     heading;                            /* +4: 0..31 */
     int     fuel, boosts;
-    int     f10, f14, f18;
+    int     unused10, unused14;                 /* +0x10: only carried from and to rrrio */
+    int     pickups22;                          /* +0x18: objects of kind 22 picked up; never read */
     int     rockets;                            /* +0x1c */
-    int     drops; unsigned f24;                       /* +0x20: objects left to drop; f24 STRONGLY SUPPORTED unsigned: the game's tests on it are jbe/ja, and muis_crash_tick 0x1a63d switches on the field itself (32 -> 6 rows) */
+    int     drops; unsigned action;                       /* +0x20: objects left to drop; action (0 none, 3 boost) STRONGLY SUPPORTED unsigned: the game's tests on it are jbe/ja, and muis_crash_tick 0x1a63d switches on the field itself (32 -> 6 rows) */
     int     damage;                             /* +0x28 */
     int     top_speed;                          /* +0x2c */
 };
@@ -379,7 +382,7 @@ int load_muis_crash_anims_half(void);
 int free_muis_crash_anims_half(void);
 
 /* rrr.c, still unsplit */
-void hud_count(int a);
+void hud_count(int what);
 void draw_hud_counts(void);
 int free_object_tick(short n);
 int range_sign(int v, int lo, int hi);
@@ -391,7 +394,10 @@ int boost_pickup_tick(short n);
 int orb_pickup_tick(short n);
 struct script {                             /* 24 bytes: one waypoint action of a racer's script */
     int     key;                                /* waypoint number, -1 = end */
-    int     f4, f8, fc, f10, f14;
+    int     action;                             /* 0, -1 none; 1 rocket, 2 drop, 3 boost, 4 wait */
+    int     arg;                                /* the kind to drop, or the racer to aim at */
+    int     unused0c, unused10;
+    int     player_waypoint;                    /* action 4: wait until the player has reached it */
 };
 extern struct script  script2[][30];        /* 0x57c90: Brutus (racer 2), per world */
 extern struct script  script4[][30];        /* 0x5bd40: Snitch (racer 4) */

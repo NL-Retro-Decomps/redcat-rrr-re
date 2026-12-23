@@ -37,7 +37,7 @@ object's end (ESP = data vsize).
 
 Watcom register convention (`-3r`/`-5r`): the first four arguments in EAX,
 EDX, EBX, ECX, the rest on the stack, the callee preserves the registers it
-does not return in. Variadic functions (`rc_error`, `debug_printf`) take
+does not return in. Variadic functions (`fatal_exit`, `debugmsg`) take
 everything on the stack. Example: `fread(buf=eax, size=edx, n=ebx, fp=ecx)`
 at 0x1c0d1 in RRR.
 

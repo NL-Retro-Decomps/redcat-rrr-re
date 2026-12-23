@@ -7,8 +7,7 @@
 0x1ae67 last_track        # CONFIRMED: scans the 0x57b8c row from the stage itself for a race, 1 if it reaches column 4: in effect stage == 4 [renamed from stage_is_last 2026-12-05: STRONGLY SUPPORTED by similarity, REKEN infio.c last_track, same instruction sequence, 62 B both; tools/simnames.py, analysis/rrr_simnames.txt]
 0x1bb27 fopen                # CONFIRMED: CLIB3R.LIB 10.5 module fopen found byte for byte (libnames.py)
 0x1c0d1 fread                # CONFIRMED: CLIB3R.LIB 10.5 module fread found byte for byte (libnames.py)
-0x1fa1b tile_to_xvga         # LIKELY: (src, dst, w=32, h=40) per tileset tile
-0x22c71 xvga_src_fopen       # STRONGLY SUPPORTED: named in load_xvga_map_images' error string
+0x22c71 xvga_src_fopen       # STRONGLY SUPPORTED: named in load_xvga_map_images_mem' error string
 0x22e32 xvga_src_fclose      # LIKELY: fileio.c, logs 'closing copying..'; not clib fclose, which is 0x1c2ac (libmatch) [renamed from fileio_close 2026-12-05: CONFIRMED by topo debug info D:\doslib\fileio.c, 71 bytes byte-identical (tools/modmatch.py)]
 0x2325c rand                 # CONFIRMED: CLIB3R.LIB 10.5 module rand found byte for byte; result % 22 picks a random map
 0x111e8 main                 # CONFIRMED: called by the C start-up (0x32d13) with argc, argv; calls init_game, then the frame loop until Esc/S; returns 0x2b
@@ -74,16 +73,13 @@
 0x15a14 winner_film          # CONFIRMED (strings): after a stage-4 race plays wredcat/wbrutus/wsnitch.smk for the points leader x 2
 0x22580 buffer_play_smack_sound_xy # CONFIRMED: smacker.c player (name, flags, track, sample; the first five LIKELY screen, x, y, w, h) [renamed from smk_play 2026-12-05: CONFIRMED by RKLEUR debug info C:\PROTMOD\WINLIB\mgl2\fg2\smacker.c, 884 bytes byte-identical (tools/modmatch.py)]
 0x15a9f podium               # CONFIRMED: picture by first two places + points, 4 s (port podium.c, pixel-identical)
-0x1be17 user_exit            # CONFIRMED: exit(code) for MOTOR.EXE
 0x1b6bf high_score           # LIKELY: 'Save score %d for', 'New place = %d' in DEBUG.TXT (RRRHIGH.DAT?)
 0x10303 check_track       # CONFIRMED: sndman.c; 1 when sound is off, the track is unused or done [renamed from snd_track_free 2026-12-05: STRONGLY SUPPORTED by similarity, REKEN/topo main.c check_track, same instruction sequence and strings, 77 B both; tools/simnames.py, analysis/rrr_simnames.txt]
 0x10350 play_track             # CONFIRMED: sndman.c (track, sample, vol); only on a free track [renamed from snd_play 2026-12-05: STRONGLY SUPPORTED by similarity, REKEN/topo main.c play_track, same instruction sequence and strings, 129 B both; tools/simnames.py, analysis/rrr_simnames.txt]
 0x103d1 play_fx              # CONFIRMED: first free of tracks 1..3, vol from 1500/distance (unused by the mixer)
 0x1043a install_sound_manager           # CONFIRMED: /NOSOUND /NS, BLASTER, 4 tracks, 34 samples at 11025 Hz, /VMIN.. /VMAX [renamed from sound_init 2026-12-05: STRONGLY SUPPORTED by similarity, topo main.c install_sound_manager, sequence 0.98, same strings, 782 vs 794 B; tools/simnames.py, analysis/rrr_simnames.txt]
 0x17faa explode_objects      # CONFIRMED: (count, at): explosions at an object, explo_m.wav each
-0x1cd62 mix_add_track        # CONFIRMED: data, size, vol (+0xe), stereo flag (+0xf)
 0x1db94 mix_irq              # STRONGLY SUPPORTED: Sound Blaster IRQ mixer: sum of tracks / tracks
-0x1ec03 sndbuf_play          # CONFIRMED: sndbuf.c: loads the sample if not cached, then mix_add_track
 # globals
 0x57b8c stage_table          # CONFIRMED: int [world][5]; stage_map_index, stage_is_last
 0x6cbf0 bodies               # CONFIRMED: 40-byte movement records per object (discoveries)
@@ -307,55 +303,53 @@
 0x3d453 __get_std_stream     # STRONGLY SUPPORTED: short module, CLIB3R.LIB module iobaddr (31 bytes) found byte for byte here
 0x3d472 fputs                # CONFIRMED: CLIB3R.LIB module fputs (123 bytes) found byte for byte here
 # sndman.c (start of the game's C)
-0x10010 make_filename        # CONFIRMED (code): sprintf(strbuf, "%s", s), returns strbuf. Never called: no call/jmp and no pointer to it in either object (name from the body) [renamed from copy_to_strbuf 2026-12-05: CONFIRMED by RKLEUR debug info C:\WORK\BOEK\PROG\main.c, 25 bytes byte-identical (tools/modmatch.py)]
-0x10029 cd_fopen             # CONFIRMED (code): return fopen(name, mode) (a jmp). Never called: no call/jmp and no pointer to it in either object (name from the body) [was open_file until 2026-12-23]
+0x10010 make_filename        # CONFIRMED (code): sprintf(newfilename, "%s", s), returns newfilename. Never called: no call/jmp and no pointer to it in either object (name from the body) [renamed from copy_to_strbuf 2026-12-05: CONFIRMED by RKLEUR debug info C:\WORK\BOEK\PROG\main.c, 25 bytes byte-identical (tools/modmatch.py)]
+0x10029 cd_fopen             # CONFIRMED (code): return fopen(name, mode) (a jmp). Never called: no call/jmp and no pointer to it in either object (name from the body) [was open_file until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
 0x1002e cd_dir_exists        # LIKELY: _dos_findfirst("d:\\MOVIE", _A_SUBDIR) == 0. Only caller: movie_dir_make, which is never called [renamed from movie_dir_exists 2026-12-05: CONFIRMED by RKLEUR debug info C:\WORK\BOEK\PROG\main.c, 36 bytes byte-identical (tools/modmatch.py)]
 0x10052 cd_dir_create        # LIKELY: mkdir("d:\\MOVIE"), else "Couldn't create directory %s". Never called: no call/jmp and no pointer to it in either object [renamed from movie_dir_make 2026-12-05: CONFIRMED by RKLEUR debug info C:\WORK\BOEK\PROG\main.c, 38 bytes byte-identical (tools/modmatch.py)]
-0x10078 search_sound_string           # LIKELY: index of a .wav name in wav_names (stricmp) -> wav_handles[i], else -1 [renamed from wav_lookup 2026-12-05: STRONGLY SUPPORTED by similarity, REKEN/topo main.c search_sound_string, same instruction sequence, 54 B both; tools/simnames.py, analysis/rrr_simnames.txt]
+0x10078 search_sound_string           # LIKELY: index of a .wav name in snd_filenames (stricmp) -> snd_fx2[i], else -1 [renamed from wav_lookup 2026-12-05: STRONGLY SUPPORTED by similarity, REKEN/topo main.c search_sound_string, same instruction sequence, 54 B both; tools/simnames.py, analysis/rrr_simnames.txt]
 0x100ae get_env_port         # CONFIRMED (code): index of "A210".."A260" in getenv("BLASTER"), else -1 [renamed from blaster_port 2026-12-05: CONFIRMED by RKLEUR debug info C:\WORK\BOEK\PROG\main.c, 67 bytes byte-identical (tools/modmatch.py)]
 0x100f1 get_env_irq          # CONFIRMED (code): index of "I2".."I10" in BLASTER, else -1 [renamed from blaster_irq 2026-12-05: CONFIRMED by RKLEUR debug info C:\WORK\BOEK\PROG\main.c, 67 bytes byte-identical (tools/modmatch.py)]
 0x10134 get_env_dma          # CONFIRMED (code): index of "D0","D1","D3" in BLASTER, else -1 [renamed from blaster_dma 2026-12-05: CONFIRMED by RKLEUR debug info C:\WORK\BOEK\PROG\main.c, 67 bytes byte-identical (tools/modmatch.py)]
 0x10177 load_sb_data         # LIKELY: reads seven shorts from a file (1000 when it cannot open it) [renamed from snd_cfg_load 2026-12-05: STRONGLY SUPPORTED by similarity, REKEN/topo main.c load_sb_data, same instructions (save_sb_data has the same bytes; load is first in REKEN and topo); tools/simnames.py, analysis/rrr_simnames.txt]
 0x1023d save_sb_data         # LIKELY: writes the same seven shorts ("wb+") [renamed from snd_cfg_save 2026-12-05: STRONGLY SUPPORTED by similarity, REKEN/topo main.c save_sb_data, same instructions and strings, second of the pair; tools/simnames.py, analysis/rrr_simnames.txt]
-0x55e58 snd_filenames        # CONFIRMED: 34 char* to .wav names (shot.wav .. tropical.wav) [was wav_names until 2026-12-23]
-0x55ef5 env_add_strs         # CONFIRMED: 6 char*, "A210".."A260" [was blaster_ports until 2026-12-23]
-0x55f1f env_irq_strs         # CONFIRMED: 5 char*, "I2".."I10" [was blaster_irqs until 2026-12-23]
-0x55f39 env_dma_strs         # CONFIRMED: 3 char*, "D0","D1","D3" [was blaster_dmas until 2026-12-23]
-0x55f45 rwm_sbp              # LIKELY: short, 2nd of snd_cfg_load's seven [was snd_cfg_b until 2026-12-23]
-0x55f47 rwm_irq              # LIKELY: short, 3rd [was snd_cfg_c until 2026-12-23]
-0x55f49 rwm_dma              # LIKELY: short, 4th [was snd_cfg_d until 2026-12-23]
-0x6c980 snd_fx2              # LIKELY: 34 ints next to wav_names, returned by wav_lookup [was wav_handles until 2026-12-23]
-0x6ca08 newfilename          # CONFIRMED (code): copy_to_strbuf's sprintf buffer [was strbuf until 2026-12-23]
-0x6fc60 rwm_volume2          # LIKELY: short, 6th [was snd_cfg_f until 2026-12-23]
-0x6fc62 rwm_volume1          # LIKELY: short, 5th [was snd_cfg_e until 2026-12-23]
-0x6fc64 rwm_volume_setp      # LIKELY: short, 7th [was snd_cfg_g until 2026-12-23]
-0x6fc66 rwm_geluid           # LIKELY: short, 1st [was snd_cfg_a until 2026-12-23]
-0x55e3a CD_DIRECTORY         # CONFIRMED: char[] "d:\\MOVIE" in _DATA (movie_dir_exists, movie_dir_make) [was movie_dir until 2026-12-23]
-0x10303 check_track       # CONFIRMED (code): sndman.c line 157 'track out of bounds'; frees a track unless mix_track_free fails [renamed from snd_track_free 2026-12-05: STRONGLY SUPPORTED by similarity, REKEN/topo main.c check_track, same instruction sequence and strings, 77 B both; tools/simnames.py, analysis/rrr_simnames.txt]
-0x10350 play_track             # CONFIRMED (code): (track, sample, vol) -> tracks[track] = sample, sndbuf_play [renamed from snd_play 2026-12-05: STRONGLY SUPPORTED by similarity, REKEN/topo main.c play_track, same instruction sequence and strings, 129 B both; tools/simnames.py, analysis/rrr_simnames.txt]
+0x55e58 snd_filenames        # CONFIRMED: 34 char* to .wav names (shot.wav .. tropical.wav) [was wav_names until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
+0x55ef5 env_add_strs         # CONFIRMED: 6 char*, "A210".."A260" [was blaster_ports until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
+0x55f1f env_irq_strs         # CONFIRMED: 5 char*, "I2".."I10" [was blaster_irqs until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
+0x55f39 env_dma_strs         # CONFIRMED: 3 char*, "D0","D1","D3" [was blaster_dmas until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
+0x55f45 rwm_sbp              # LIKELY: short, 2nd of snd_cfg_load's seven [was snd_cfg_b until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
+0x55f47 rwm_irq              # LIKELY: short, 3rd [was snd_cfg_c until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
+0x55f49 rwm_dma              # LIKELY: short, 4th [was snd_cfg_d until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
+0x6c980 snd_fx2              # LIKELY: 34 ints next to snd_filenames, returned by wav_lookup [was wav_handles until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
+0x6ca08 newfilename          # CONFIRMED (code): copy_to_strbuf's sprintf buffer [was strbuf until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
+0x6fc60 rwm_volume2          # LIKELY: short, 6th [was snd_cfg_f until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
+0x6fc62 rwm_volume1          # LIKELY: short, 5th [was snd_cfg_e until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
+0x6fc64 rwm_volume_setp      # LIKELY: short, 7th [was snd_cfg_g until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
+0x6fc66 rwm_geluid           # LIKELY: short, 1st [was snd_cfg_a until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
+0x55e3a CD_DIRECTORY         # CONFIRMED: char[] "d:\\MOVIE" in _DATA (movie_dir_exists, movie_dir_make) [was movie_dir until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
+0x10303 check_track       # CONFIRMED (code): sndman.c line 157 'track out of bounds'; frees a track unless track_busyp fails [renamed from snd_track_free 2026-12-05: STRONGLY SUPPORTED by similarity, REKEN/topo main.c check_track, same instruction sequence and strings, 77 B both; tools/simnames.py, analysis/rrr_simnames.txt]
+0x10350 play_track             # CONFIRMED (code): (track, sample, vol) -> tracks[track] = sample, play_sound_fx [renamed from snd_play 2026-12-05: STRONGLY SUPPORTED by similarity, REKEN/topo main.c play_track, same instruction sequence and strings, 129 B both; tools/simnames.py, analysis/rrr_simnames.txt]
 0x103d1 play_fx              # CONFIRMED (code): (sample, dist): vol = 1500/dist*64 clamped 0..64, first free track 1..3
 0x1043a install_sound_manager           # CONFIRMED (code): /NOSOUND /NS /SBP: /IRQ: /DMA: /STEREO /VMIN.. options, sb.ins, BLASTER [renamed from sound_init 2026-12-05: STRONGLY SUPPORTED by similarity, topo main.c install_sound_manager, sequence 0.98, same strings, 782 vs 794 B; tools/simnames.py, analysis/rrr_simnames.txt]
-0x10754 sound_ok             # CONFIRMED (code): returns sound_ready [was sound_on until 2026-12-23]
+0x10754 sound_ok             # CONFIRMED (code): returns sound_install_ok [was sound_on until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
 0x1075a make_screenshot           # CONFIRMED (code): screen%#2.2d.pcx, number wraps after 99 [renamed from screenshot 2026-12-05: STRONGLY SUPPORTED by similarity, RKLEUR diskio.c / topo main.c make_screenshot, sequence 0.92, same strings and callees; tools/simnames.py, analysis/rrr_simnames.txt]
 0x107c1 banner               # CONFIRMED (code): prints the 'Redcats Razende Rekenrace V1.2' box
 0x107f6 goodbye              # CONFIRMED (code): 'U kunt het spel opstarten door RCRACE...', exit(0)
-0x1bc7f has_arg              # STRONGLY SUPPORTED: (opt, short argc, argv): index of argv[i] equal to opt (stricmp), i >= 1, else 0
 0x20b80 fast_snd_init        # LIKELY: easy.c; 5 args, the last on the stack ('number of tracks is illegal') [renamed from easy_init 2026-12-05: CONFIRMED by RKLEUR debug info C:\PROTMOD\SOUNDLIB\wc32\mod\easy.c, 351 bytes byte-identical (tools/modmatch.py)]
 0x55ee0 snd_volume           # CONFIRMED (code): 0x33/0x77/0xaa/0xff for /VMIN /VLOW /VNORM /VMAX
-0x55ee1 sound_install_ok     # CONFIRMED (code): set at the end of sound_init, read by sound_on [was sound_ready until 2026-12-23]
-0x55ee5 sb_addresses         # CONFIRMED: short[8] 0x210..0x280 [was sb_ports until 2026-12-23]
-0x55f15 irq_nrs              # CONFIRMED: short[5] 2,3,5,7,10 [was sb_irqs until 2026-12-23]
-0x55f33 dma_channels         # CONFIRMED: short[3] 0,1,3 [was sb_dmas until 2026-12-23]
-0x55f4b dma_channel_strs     # CONFIRMED: char*[3] "/DMA:0".."/DMA:3" [was dma_opts until 2026-12-23]
-0x55f57 sb_address_strs      # CONFIRMED: char*[8] "/SBP:210".."/SBP:280" [was port_opts until 2026-12-23]
-0x55f77 irq_strs             # CONFIRMED: char*[5] "/IRQ:2".."/IRQ:10" [was irq_opts until 2026-12-23]
+0x55ee1 sound_install_ok     # CONFIRMED (code): set at the end of sound_init, read by sound_ok [was sound_ready until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
+0x55ee5 sb_addresses         # CONFIRMED: short[8] 0x210..0x280 [was sb_ports until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
+0x55f15 irq_nrs              # CONFIRMED: short[5] 2,3,5,7,10 [was sb_irqs until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
+0x55f33 dma_channels         # CONFIRMED: short[3] 0,1,3 [was sb_dmas until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
+0x55f4b dma_channel_strs     # CONFIRMED: char*[3] "/DMA:0".."/DMA:3" [was dma_opts until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
+0x55f57 sb_address_strs      # CONFIRMED: char*[8] "/SBP:210".."/SBP:280" [was port_opts until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
+0x55f77 irq_strs             # CONFIRMED: char*[5] "/IRQ:2".."/IRQ:10" [was irq_opts until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
 0x55f8f shot_no              # CONFIRMED (code): screenshot number
 0x6c970 tracks               # CONFIRMED (code): int[4], sample per sound track, -1 = none
 0x7f95e scr_x_size           # LIKELY: short, screenshot's x range [was screen_w until 2026-12-23]
 0x7f962 scr_y_size           # LIKELY: short, screenshot's y range [was screen_h until 2026-12-23]
-0x21815 cd_check             # superseded: see locate_cd_rom below
-0x55400 ascii_set12          # CONFIRMED (code): "ascii12.img", the first ascii set init_game loads and selects [was font12_name until 2026-12-23]
-0x5591d ascii_set20          # CONFIRMED (code): "ascii20.img", the second ascii set [was font20_name until 2026-12-23]
+0x55400 ascii_set12          # CONFIRMED (code): "ascii12.img", the first ascii set init_game loads and selects [was font12_name until 2026-12-23; name ours]
+0x5591d ascii_set20          # CONFIRMED (code): "ascii20.img", the second ascii set [was font20_name until 2026-12-23; name ours]
 0x55fb8 view_size            # STRONGLY SUPPORTED: draw_view's view size 0/1/2 (600x400, 540x360, 480x320); init_game sets 0 (discoveries.md)
 0x57a60 track_maps           # CONFIRMED (code): char*[] map files by map index ("track1a.map" ..)
 0x57abc track_imgs           # CONFIRMED (code): char*[] image files by map index ("track1.img" ..)
@@ -363,9 +357,9 @@
 0x60044 view_tiles_w         # STRONGLY SUPPORTED: view width in tiles, 19 (discoveries.md 'HUD and camera')
 0x60048 view_tiles_h         # STRONGLY SUPPORTED: view height in tiles, 10
 0x6a4f8 pitch_table          # STRONGLY SUPPORTED: REKEN's SOUNDLIB notes.c _pitch_table (its only global, data run 2 offset 0x114a8); RRR's copy is 84 descending dwords 3424..28 at 0x6a4f8 and automato.c's halving bound hi = 83 (0x35473) is its last index
-0x6cad0 buffer1              # SPECULATIVE: buffer passed with rcs.ind / sndrcs.ind to fn_218e4 [was v6cad0 until 2026-12-23]
-0x6cb60 buffer2              # SPECULATIVE: buffer passed with rcs.img / sndrcs.img to fn_218e4 [was v6cb60 until 2026-12-23]
-0x6fc50 stereo               # CONFIRMED (code): has_arg("/STEREO"); picks the stereo or mono music sample
+0x6cad0 buffer1              # SPECULATIVE: buffer passed with rcs.ind / sndrcs.ind to file_path [was v6cad0 until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
+0x6cb60 buffer2              # SPECULATIVE: buffer passed with rcs.img / sndrcs.img to file_path [was v6cb60 until 2026-12-23; name STRONGLY SUPPORTED: REKEN's main.c, same code]
+0x6fc50 stereo               # CONFIRMED (code): check_arg_strs("/STEREO"); picks the stereo or mono music sample
 0x6fc54 sound_enabled        # CONFIRMED (code): rrrio.sound & 1 and sound_init succeeded
 0x6fc58 music_on             # CONFIRMED (code): no /NOMUSIC and rrrio.sound & 2; cleared when the music does not start
 0x6fc5c map_no               # CONFIRMED (code): stage_map_index(), or rand() % 22 when out of range
@@ -411,9 +405,9 @@
 0x56074 stuck4               # CONFIRMED (code): the same for racer 4
 0x6fbc0 stats                # CONFIRMED: 48-byte stats record per racer (discoveries.md); +4 heading
 0x57a58 anims_inited         # CONFIRMED (code): set by init_anims; every raceanim.c set function checks it
-0x57798 anim_list            # SPECULATIVE: passed to fn_25a9d by init_anims and to every set function
-0x750ac anim_img_path        # LIKELY: fn_218e4 builds the path of "rc.img" here
-0x74fe4 anim_ind_path        # LIKELY: fn_218e4 builds the path of "rc.ind" here
+0x57798 anim_list            # SPECULATIVE: passed to init_animations by init_anims and to every set function
+0x750ac anim_img_path        # LIKELY: file_path builds the path of "rc.img" here
+0x74fe4 anim_ind_path        # LIKELY: file_path builds the path of "rc.ind" here
 0x57620 object_anims         # STRONGLY SUPPORTED: -1-terminated anim list, anims 4-21 and 86 (shadows, mine, smoke, boost, signs, cactus, rockets, explosion, start lights); loaded first by main.c, before the drive sets
 0x57670 rc_drive_anims       # STRONGLY SUPPORTED: -1-terminated anim list, anims 2, 3 (RedCat driving); main.c logs "RC Drive Anims initialised" after loading it; switch_anims frees it on a crash
 0x5767c bull_drive_anims     # STRONGLY SUPPORTED: -1-terminated anim list, anim 0 (Brutus driving); main.c logs "BULL Drive Anims initialised" after loading it; switch_anims frees it on a crash
@@ -421,44 +415,37 @@
 0x5768c rc_crash_anims       # STRONGLY SUPPORTED: -1-terminated anim list, anims 22-53 (RedCat wreck); switch_anims frees racer 0 (RedCat)'s drive set and loads this one when it crashes
 0x57710 bull_crash_anims     # STRONGLY SUPPORTED: -1-terminated anim list, anims 54-69 (Brutus wreck); switch_anims frees racer 2 (Brutus)'s drive set and loads this one when it crashes
 0x57754 muis_crash_anims     # STRONGLY SUPPORTED: -1-terminated anim list, anims 70-85 (Snitch wreck); switch_anims frees racer 4 (Snitch)'s drive set and loads this one when it crashes
-0x15c66 load_object_anims    # CONFIRMED (code): pages in the images of object_anims: disable_mem_images, mem_images_reset, mem_images_add_set, load_mem_images from rc.img/rc.ind (2000 on failure)
-0x15cf1 free_object_anims    # CONFIRMED (code): frees the images of object_anims: mem_images_reset, mem_images_add_set, disable_mem_images
-0x15d34 load_object_anims_half # CONFIRMED (code): pages in half of the images of object_anims: disable_mem_images, mem_images_reset, mem_images_add_set_half, load_mem_images from rc.img/rc.ind (2000 on failure)
-0x15dbf free_object_anims_half # CONFIRMED (code): frees half of the images of object_anims: mem_images_reset, mem_images_add_set_half, disable_mem_images
-0x15e02 load_rc_drive_anims  # CONFIRMED (code): pages in the images of rc_drive_anims: disable_mem_images, mem_images_reset, mem_images_add_set, load_mem_images from rc.img/rc.ind (2000 on failure)
-0x15e8d free_rc_drive_anims  # CONFIRMED (code): frees the images of rc_drive_anims: mem_images_reset, mem_images_add_set, disable_mem_images
-0x15ed0 load_rc_drive_anims_half # CONFIRMED (code): pages in half of the images of rc_drive_anims: disable_mem_images, mem_images_reset, mem_images_add_set_half, load_mem_images from rc.img/rc.ind (2000 on failure)
-0x15f5b free_rc_drive_anims_half # CONFIRMED (code): frees half of the images of rc_drive_anims: mem_images_reset, mem_images_add_set_half, disable_mem_images
-0x15f9e load_bull_drive_anims # CONFIRMED (code): pages in the images of bull_drive_anims: disable_mem_images, mem_images_reset, mem_images_add_set, load_mem_images from rc.img/rc.ind (2000 on failure)
-0x16029 free_bull_drive_anims # CONFIRMED (code): frees the images of bull_drive_anims: mem_images_reset, mem_images_add_set, disable_mem_images
-0x1606c load_bull_drive_anims_half # CONFIRMED (code): pages in half of the images of bull_drive_anims: disable_mem_images, mem_images_reset, mem_images_add_set_half, load_mem_images from rc.img/rc.ind (2000 on failure)
-0x160f7 free_bull_drive_anims_half # CONFIRMED (code): frees half of the images of bull_drive_anims: mem_images_reset, mem_images_add_set_half, disable_mem_images
-0x1613a load_muis_drive_anims # CONFIRMED (code): pages in the images of muis_drive_anims: disable_mem_images, mem_images_reset, mem_images_add_set, load_mem_images from rc.img/rc.ind (2000 on failure)
-0x161c5 free_muis_drive_anims # CONFIRMED (code): frees the images of muis_drive_anims: mem_images_reset, mem_images_add_set, disable_mem_images
-0x16208 load_muis_drive_anims_half # CONFIRMED (code): pages in half of the images of muis_drive_anims: disable_mem_images, mem_images_reset, mem_images_add_set_half, load_mem_images from rc.img/rc.ind (2000 on failure)
-0x16293 free_muis_drive_anims_half # CONFIRMED (code): frees half of the images of muis_drive_anims: mem_images_reset, mem_images_add_set_half, disable_mem_images
-0x162d6 load_rc_crash_anims  # CONFIRMED (code): pages in the images of rc_crash_anims: disable_mem_images, mem_images_reset, mem_images_add_set, load_mem_images from rc.img/rc.ind (2000 on failure)
-0x16361 free_rc_crash_anims  # CONFIRMED (code): frees the images of rc_crash_anims: mem_images_reset, mem_images_add_set, disable_mem_images
-0x163a4 load_rc_crash_anims_half # CONFIRMED (code): pages in half of the images of rc_crash_anims: disable_mem_images, mem_images_reset, mem_images_add_set_half, load_mem_images from rc.img/rc.ind (2000 on failure)
-0x1642f free_rc_crash_anims_half # CONFIRMED (code): frees half of the images of rc_crash_anims: mem_images_reset, mem_images_add_set_half, disable_mem_images
-0x16472 load_bull_crash_anims # CONFIRMED (code): pages in the images of bull_crash_anims: disable_mem_images, mem_images_reset, mem_images_add_set, load_mem_images from rc.img/rc.ind (2000 on failure)
-0x164fd free_bull_crash_anims # CONFIRMED (code): frees the images of bull_crash_anims: mem_images_reset, mem_images_add_set, disable_mem_images
-0x16540 load_bull_crash_anims_half # CONFIRMED (code): pages in half of the images of bull_crash_anims: disable_mem_images, mem_images_reset, mem_images_add_set_half, load_mem_images from rc.img/rc.ind (2000 on failure)
-0x165cb free_bull_crash_anims_half # CONFIRMED (code): frees half of the images of bull_crash_anims: mem_images_reset, mem_images_add_set_half, disable_mem_images
-0x1660e load_muis_crash_anims # CONFIRMED (code): pages in the images of muis_crash_anims: disable_mem_images, mem_images_reset, mem_images_add_set, load_mem_images from rc.img/rc.ind (2000 on failure)
-0x16699 free_muis_crash_anims # CONFIRMED (code): frees the images of muis_crash_anims: mem_images_reset, mem_images_add_set, disable_mem_images
-0x166dc load_muis_crash_anims_half # CONFIRMED (code): pages in half of the images of muis_crash_anims: disable_mem_images, mem_images_reset, mem_images_add_set_half, load_mem_images from rc.img/rc.ind (2000 on failure)
-0x16767 free_muis_crash_anims_half # CONFIRMED (code): frees half of the images of muis_crash_anims: mem_images_reset, mem_images_add_set_half, disable_mem_images
-0x25a9d fn_25a9d             # SPECULATIVE: animation library, called by raceanim.c
+0x15c66 load_object_anims    # CONFIRMED (code): pages in the images of object_anims: disable_mem_images, RESET_ANIM_BASE, ADD_ARRAY_TO_ANIM_BASE, load_mem_images from rc.img/rc.ind (2000 on failure)
+0x15cf1 free_object_anims    # CONFIRMED (code): frees the images of object_anims: RESET_ANIM_BASE, ADD_ARRAY_TO_ANIM_BASE, disable_mem_images
+0x15d34 load_object_anims_half # CONFIRMED (code): pages in half of the images of object_anims: disable_mem_images, RESET_ANIM_BASE, ADD_DEMI_ARRAY_TO_ANIM_BASE, load_mem_images from rc.img/rc.ind (2000 on failure)
+0x15dbf free_object_anims_half # CONFIRMED (code): frees half of the images of object_anims: RESET_ANIM_BASE, ADD_DEMI_ARRAY_TO_ANIM_BASE, disable_mem_images
+0x15e02 load_rc_drive_anims  # CONFIRMED (code): pages in the images of rc_drive_anims: disable_mem_images, RESET_ANIM_BASE, ADD_ARRAY_TO_ANIM_BASE, load_mem_images from rc.img/rc.ind (2000 on failure)
+0x15e8d free_rc_drive_anims  # CONFIRMED (code): frees the images of rc_drive_anims: RESET_ANIM_BASE, ADD_ARRAY_TO_ANIM_BASE, disable_mem_images
+0x15ed0 load_rc_drive_anims_half # CONFIRMED (code): pages in half of the images of rc_drive_anims: disable_mem_images, RESET_ANIM_BASE, ADD_DEMI_ARRAY_TO_ANIM_BASE, load_mem_images from rc.img/rc.ind (2000 on failure)
+0x15f5b free_rc_drive_anims_half # CONFIRMED (code): frees half of the images of rc_drive_anims: RESET_ANIM_BASE, ADD_DEMI_ARRAY_TO_ANIM_BASE, disable_mem_images
+0x15f9e load_bull_drive_anims # CONFIRMED (code): pages in the images of bull_drive_anims: disable_mem_images, RESET_ANIM_BASE, ADD_ARRAY_TO_ANIM_BASE, load_mem_images from rc.img/rc.ind (2000 on failure)
+0x16029 free_bull_drive_anims # CONFIRMED (code): frees the images of bull_drive_anims: RESET_ANIM_BASE, ADD_ARRAY_TO_ANIM_BASE, disable_mem_images
+0x1606c load_bull_drive_anims_half # CONFIRMED (code): pages in half of the images of bull_drive_anims: disable_mem_images, RESET_ANIM_BASE, ADD_DEMI_ARRAY_TO_ANIM_BASE, load_mem_images from rc.img/rc.ind (2000 on failure)
+0x160f7 free_bull_drive_anims_half # CONFIRMED (code): frees half of the images of bull_drive_anims: RESET_ANIM_BASE, ADD_DEMI_ARRAY_TO_ANIM_BASE, disable_mem_images
+0x1613a load_muis_drive_anims # CONFIRMED (code): pages in the images of muis_drive_anims: disable_mem_images, RESET_ANIM_BASE, ADD_ARRAY_TO_ANIM_BASE, load_mem_images from rc.img/rc.ind (2000 on failure)
+0x161c5 free_muis_drive_anims # CONFIRMED (code): frees the images of muis_drive_anims: RESET_ANIM_BASE, ADD_ARRAY_TO_ANIM_BASE, disable_mem_images
+0x16208 load_muis_drive_anims_half # CONFIRMED (code): pages in half of the images of muis_drive_anims: disable_mem_images, RESET_ANIM_BASE, ADD_DEMI_ARRAY_TO_ANIM_BASE, load_mem_images from rc.img/rc.ind (2000 on failure)
+0x16293 free_muis_drive_anims_half # CONFIRMED (code): frees half of the images of muis_drive_anims: RESET_ANIM_BASE, ADD_DEMI_ARRAY_TO_ANIM_BASE, disable_mem_images
+0x162d6 load_rc_crash_anims  # CONFIRMED (code): pages in the images of rc_crash_anims: disable_mem_images, RESET_ANIM_BASE, ADD_ARRAY_TO_ANIM_BASE, load_mem_images from rc.img/rc.ind (2000 on failure)
+0x16361 free_rc_crash_anims  # CONFIRMED (code): frees the images of rc_crash_anims: RESET_ANIM_BASE, ADD_ARRAY_TO_ANIM_BASE, disable_mem_images
+0x163a4 load_rc_crash_anims_half # CONFIRMED (code): pages in half of the images of rc_crash_anims: disable_mem_images, RESET_ANIM_BASE, ADD_DEMI_ARRAY_TO_ANIM_BASE, load_mem_images from rc.img/rc.ind (2000 on failure)
+0x1642f free_rc_crash_anims_half # CONFIRMED (code): frees half of the images of rc_crash_anims: RESET_ANIM_BASE, ADD_DEMI_ARRAY_TO_ANIM_BASE, disable_mem_images
+0x16472 load_bull_crash_anims # CONFIRMED (code): pages in the images of bull_crash_anims: disable_mem_images, RESET_ANIM_BASE, ADD_ARRAY_TO_ANIM_BASE, load_mem_images from rc.img/rc.ind (2000 on failure)
+0x164fd free_bull_crash_anims # CONFIRMED (code): frees the images of bull_crash_anims: RESET_ANIM_BASE, ADD_ARRAY_TO_ANIM_BASE, disable_mem_images
+0x16540 load_bull_crash_anims_half # CONFIRMED (code): pages in half of the images of bull_crash_anims: disable_mem_images, RESET_ANIM_BASE, ADD_DEMI_ARRAY_TO_ANIM_BASE, load_mem_images from rc.img/rc.ind (2000 on failure)
+0x165cb free_bull_crash_anims_half # CONFIRMED (code): frees half of the images of bull_crash_anims: RESET_ANIM_BASE, ADD_DEMI_ARRAY_TO_ANIM_BASE, disable_mem_images
+0x1660e load_muis_crash_anims # CONFIRMED (code): pages in the images of muis_crash_anims: disable_mem_images, RESET_ANIM_BASE, ADD_ARRAY_TO_ANIM_BASE, load_mem_images from rc.img/rc.ind (2000 on failure)
+0x16699 free_muis_crash_anims # CONFIRMED (code): frees the images of muis_crash_anims: RESET_ANIM_BASE, ADD_ARRAY_TO_ANIM_BASE, disable_mem_images
+0x166dc load_muis_crash_anims_half # CONFIRMED (code): pages in half of the images of muis_crash_anims: disable_mem_images, RESET_ANIM_BASE, ADD_DEMI_ARRAY_TO_ANIM_BASE, load_mem_images from rc.img/rc.ind (2000 on failure)
+0x16767 free_muis_crash_anims_half # CONFIRMED (code): frees half of the images of muis_crash_anims: RESET_ANIM_BASE, ADD_DEMI_ARRAY_TO_ANIM_BASE, disable_mem_images
 0x26782 init_mem_images      # SPECULATIVE: animation library, called by raceanim.c [renamed from fn_26782 2026-12-05: CONFIRMED by RKLEUR debug info C:\PROTMOD\WINLIB\mgl2\fg2\rcimgret.c, 520 bytes byte-identical (tools/modmatch.py)]
-0x218e4 fn_218e4             # SPECULATIVE: animation library, called by raceanim.c
-0x2643f use_mem_images       # LIKELY: loads the images listed in mem_images from rc.img/rc.ind (rcimgret.c; opens both "rb", seeks the index); nonzero on failure [renamed from load_mem_images 2026-12-05: CONFIRMED by RKLEUR debug info C:\PROTMOD\WINLIB\mgl2\fg2\rcimgret.c, 719 bytes byte-identical (tools/modmatch.py)]
+0x2643f use_mem_images       # LIKELY: loads the images listed in anim_base from rc.img/rc.ind (rcimgret.c; opens both "rb", seeks the index); nonzero on failure [renamed from load_mem_images 2026-12-05: CONFIRMED by RKLEUR debug info C:\PROTMOD\WINLIB\mgl2\fg2\rcimgret.c, 719 bytes byte-identical (tools/modmatch.py)]
 0x2670e disable_mem_images   # CONFIRMED (code): frees each listed image's frames[] buffer and clears it; its own error string names it 'disable_mem_images' (rcimgret.c)
-0x1bcb7 mem_images_reset     # STRONGLY SUPPORTED: count 0x5fe00 = 0, the 10000 mem_images entries = -1, 0x5fe04 = 1 (stdlib.c; checked by 'anim base not properly reset')
-0x1bce0 mem_images_add_anim  # CONFIRMED (code): appends each frame's image of one anim to mem_images unless already listed; "too many mem_images" past 10000 (stdlib.c)
-0x5fe00 mem_images_count     # CONFIRMED (code): entries used in mem_images
-0x1bd71 mem_images_add_set   # CONFIRMED (code): for each anim index of a -1-terminated set, mem_images_add_anim(&anim_list[i])
-0x1bda1 mem_images_add_set_half # CONFIRMED (code): as mem_images_add_set, but first gives every odd frame its even neighbour's image (frames 2k+1 = 2k), so a set pages in half the images
 0x19391 hud_count            # CONFIRMED (code): draws boosts (13) or rockets (23) as two digits at (389|494, 415); any other value draws with uninitialised locals
 0x15166 draw_hud_counts      # CONFIRMED (code): hud_count(13) and hud_count(23), the boosts and rockets counters; called once by init_game
 0x18886 range_sign           # CONFIRMED (code): -1 below lo, 1 above hi, else 0; called twice by ground_check (0x18962, 0x18a31)
@@ -491,16 +478,16 @@
 0x3211f fg_setdacs           # CONFIRMED: Fastgraph 4.03 FG32.LIB SETDACS.ASM (public _fg_setdacs, cdecl, rrr_libmap row libmatch): returns unless the video mode >= 13, waits on 0x3da bit 3, then cli/mov dl,0xc8 and 3 outsb per colour from [ebp+0x10] to 0x3c8/9/a, ecx = [ebp+0xc] colours from [ebp+8]; WINLIB pal.c calls it (0, n, rgb)
 0x368c2 fg_getdacs           # CONFIRMED: Fastgraph 4.03 FG32.LIB GETDACS.ASM (public _fg_getdacs, cdecl, rrr_libmap row libmatch): same shape, index write to 0xc7 then 3 insb per colour from 0x3c7/8/9; WINLIB GET_VGA_PALETTE calls it (0, n, rgb)
 0x7fcb0 snd_data_fp        # CONFIRMED 2026-12-05 by use and by RKLEUR/topo's SOUNDLIB fileio.c globals (`_file_begin_pos`, `_file_end_pos`, `_snd_res_fp`, `_snd_data_fp`, `_files`, the order of RRR's run 0x7fca4-0x7fcb7): the data file init_snd_fileio opens second (0x22f51) and snd_src_fopen returns. Was res_fp (SPECULATIVE, read as WINLIB's)
-0x600d0 xvga_mem_images  # STRONGLY SUPPORTED: REKEN debug info names four globals for WINLIB rcimgret.c (`_xvga_mem_images`, `_max_mem_image_ptr`, `_mem_image_usage`, `_alloc_mem_images_ok`) at 2:0x6fdc/0x6fe0/0x6fe2/0x6fe6 in a 0xc-byte data run (wdbg.py) - dword, word, dword, word - which is exactly RRR's block 0x600d0-0x600db, and the rcimgret.c code here touches only those four; alias of frames
-0x600d4 max_mem_image_ptr  # STRONGLY SUPPORTED: as xvga_mem_images; the record count alloc_mem_images 0x2631f stores (0x26321), the loops compare their 16-bit counter against (0x26365/0x263a0) and free_mem_images 0x2637c leaves at -1 (0x263b9); alias of anim_err
-0x600d6 mem_image_usage    # STRONGLY SUPPORTED: as xvga_mem_images; nothing in these four functions reads or writes it (src/ calls it anim_bytes); alias of anim_bytes
+0x600d0 xvga_mem_images  # STRONGLY SUPPORTED: REKEN debug info names four globals for WINLIB rcimgret.c (`_xvga_mem_images`, `_max_mem_image_ptr`, `_mem_image_usage`, `_alloc_mem_images_ok`) at 2:0x6fdc/0x6fe0/0x6fe2/0x6fe6 in a 0xc-byte data run (wdbg.py) - dword, word, dword, word - which is exactly RRR's block 0x600d0-0x600db, and the rcimgret.c code here touches only those four; alias of frames | was frames: LIKELY: 12-byte anim frame records (image, short w, short h)
+0x600d4 max_mem_image_ptr  # STRONGLY SUPPORTED: as xvga_mem_images; the record count alloc_mem_images 0x2631f stores (0x26321), the loops compare their 16-bit counter against (0x26365/0x263a0) and free_mem_images 0x2637c leaves at -1 (0x263b9); alias of anim_err | was anim_err: SPECULATIVE: printed with "not enough memory for animation data"
+0x600d6 mem_image_usage    # STRONGLY SUPPORTED: as xvga_mem_images; nothing in these four functions reads or writes it (src/ calls it mem_image_usage); alias of anim_bytes | was anim_bytes: LIKELY: long printed as 'Drive Anims initialised ok using %ld bytes'
 0x600da alloc_mem_images_ok # STRONGLY SUPPORTED: as xvga_mem_images; the word alloc_mem_images sets to 1 last (0x2636e); no src/ name for this address
-0x600c8 max_object_ptr   # STRONGLY SUPPORTED: REKEN debug info names seven globals for WINLIB rcobj.c (`_object_cycle`, `_max_object_ptr`, `_max_anim_ptr`, `_init_animation_ok`, `_alloc_object_ok`, `_xvga_objects`, `_xvga_anims`) at 2:0x6fd0/0x6fd4/0x6fd6/0x6fd8/0x6fda (dword then four words) and 2:0x274d0/0x274d4 (wdbg.py globals); RRR's rcobj.c code (0x25a11-0x25c55) uses a word at 0x600c8 as the object-slot bound (ALIGN_OBJECT 0x25a15), a word at 0x600ca as the animation count (0x25ae8) and a word at 0x600cc as its ready flag (0x25b4c) - same three, same order, same sizes; alias of num_objects
+0x600c8 max_object_ptr   # STRONGLY SUPPORTED: REKEN debug info names seven globals for WINLIB rcobj.c (`_object_cycle`, `_max_object_ptr`, `_max_anim_ptr`, `_init_animation_ok`, `_alloc_object_ok`, `_xvga_objects`, `_xvga_anims`) at 2:0x6fd0/0x6fd4/0x6fd6/0x6fd8/0x6fda (dword then four words) and 2:0x274d0/0x274d4 (wdbg.py globals); RRR's rcobj.c code (0x25a11-0x25c55) uses a word at 0x600c8 as the object-slot bound (ALIGN_OBJECT 0x25a15), a word at 0x600ca as the animation count (0x25ae8) and a word at 0x600cc as its ready flag (0x25b4c) - same three, same order, same sizes; alias of num_objects | was num_objects: LIKELY: short, clear_objects' loop bound over the object slots
 0x600ca max_anim_ptr     # STRONGLY SUPPORTED: as max_object_ptr; init_animations 0x25a9d stores the counted length there (0x25ae8) and its copy loop compares BX against it (0x25b43); no src/ name for this address
 0x600ce alloc_object_ok  # STRONGLY SUPPORTED: as max_object_ptr 0x600c8; REKEN lists `_alloc_object_ok` immediately after `_init_animation_ok` in the same rcobj.c data run (wdbg.py), and RRR's rcobj.c writes a word 1 past 0x600cc - alloc_objects 0x25c44 `mov word [0x600ce],1` after its init loop; no src/ name for this address
 0x600cc init_animation_ok # STRONGLY SUPPORTED: as max_object_ptr; the word init_animations sets to 1 last (0x25b4c); no src/ name for this address
-0x804b8 xvga_objects     # STRONGLY SUPPORTED: as max_object_ptr; REKEN's two record pointers are adjacent (2:0x274d0, 2:0x274d4) and so are RRR's object-slot pointer 0x804b8 (16-byte slots, ALIGN_OBJECT 0x25a39) and the animation-record pointer 0x804bc that init_animations copies into; alias of objects
-0x804bc xvga_anims       # STRONGLY SUPPORTED: as xvga_objects; the destination of init_animations' 8-byte copy loop (0x25b16 `mov ecx,[0x804bc]`); alias of animset
+0x804b8 xvga_objects     # STRONGLY SUPPORTED: as max_object_ptr; REKEN's two record pointers are adjacent (2:0x274d0, 2:0x274d4) and so are RRR's object-slot pointer 0x804b8 (16-byte slots, ALIGN_OBJECT 0x25a39) and the animation-record pointer 0x804bc that init_animations copies into; alias of objects | was objects: CONFIRMED: pointer to the 16-byte object slots (objects_tick)
+0x804bc xvga_anims       # STRONGLY SUPPORTED: as xvga_objects; the destination of init_animations' 8-byte copy loop (0x25b16 `mov ecx,[0x804bc]`); alias of animset | was animset: SPECULATIVE: pointer to a block whose +0x2b4 is the start-light frame list
 0x322bb fg_makegif       # CONFIRMED: Fastgraph 4.03 FG32.LIB MAKEGIF.ASM (public _fg_makegif, rrr_libmap row `libmatch` 0x322bb-0x32c76); WINLIB rcpcx.c save_gif_file 0x23cbe calls it cdecl with five pushed arguments (`add esp,0x14`), like fg_makepcx 0x20d1f
 0x80038 depth            # STRONGLY SUPPORTED: REKEN debug info names three data globals for WINLIB rcpcx.c after its palette - `_depth`, `_width`, `_image_bytes` - adjacent at 2:0x27028/0x2702c/0x27030 (wdbg.py globals); RRR's rcpcx.c block (0x23290-0x23f2c) uses three adjacent dwords 0x80038/0x8003c/0x80040, the first clamped to the screen height (UNPACK_PCC_FILE_SCREEN 0x23555, 0x2378f), the second to the screen width (0x237a3) and the third loaded from the word at 0x7fcfa (0x237b3). Same three, same order; no src/ name for these addresses. `width` 0x8003c and `image_bytes` 0x80040 are not used in src/ yet
 0x57b18 racer_top_speeds    # CONFIRMED (code): int[] read as [map_no] into stats[].top_speed (+0x2c,
@@ -520,8 +507,8 @@
 0x1ae36 peek_next_module       # CONFIRMED (code): next_module(0, world, groep). Never called: no call/jmp and no pointer to it in either object [renamed from next_module_of 2026-12-05: STRONGLY SUPPORTED by similarity, REKEN infio.c peek_next_module, same instruction sequence, 14 B both; tools/simnames.py, analysis/rrr_simnames.txt]
 0x17e87 spawn_puffs          # CONFIRMED (code): heap.c; count exhaust/dust puffs around a racer (anim 7 / 17 by the third argument, life 6)
 0x185d4 fire_rocket          # CONFIRMED: the rocket key fires it (discoveries.md); a rocket_tick object 25 px ahead along the racer's heading, life 100
-0x55fd8 key_right            # STRONGLY SUPPORTED (code): player_tick stores key_pressed(keymap[6]) here (0x11fcd)
-0x55fdc key_left             # STRONGLY SUPPORTED (code): player_tick stores key_pressed(keymap[3]) here (0x11fdd)
+0x55fd8 key_right            # STRONGLY SUPPORTED (code): player_tick stores KEYISPRESSED(keymap[6]) here (0x11fcd)
+0x55fdc key_left             # STRONGLY SUPPORTED (code): player_tick stores KEYISPRESSED(keymap[3]) here (0x11fdd)
 0x1430e hit_test             # CONFIRMED: hit_test(a, b, size), discoveries.md (9 call sites)
 0x200b0 pixel_printf         # LIKELY: rctools.c (its errors 'ascii x/y size <?= 0 ???', 'trying to print beyond screen limits %d'); sprintf into a 0x90-byte buffer then rcascii 0x24dbe; args (x, y, fmt, ...) from the pushes and the callee's [esp+0xa0]/[esp+0xa4] screen-limit checks [renamed from rcascii_printf 2026-12-05: CONFIRMED by topo debug info D:\doslib\rctools.c, 272 bytes byte-identical (tools/modmatch.py)]
 0x57c18 world_names          # CONFIRMED (data): char*[6] "De Welkomstrace ".."De Laatste Kans", 16 chars padded; podium's "Punten Totaal voor %s"
@@ -535,48 +522,48 @@
 0x7191c waypoint_count2      # CONFIRMED: Brutus's (discoveries.md: count [0x7191c])
 0x71dd4 waypoint_count4      # CONFIRMED: Snitch's (discoveries.md: count [0x71dd4])
 0x55fec wait2                # LIKELY: script action 4 (wait) sets it for Brutus, bull_tick 0x12c9d only calls ai_waypoint_action with it set; cleared when the player is past script2[].f14
-0x55fd0 key_forward           # CONFIRMED (code): player_crash_tick 0x195a0 = key_pressed(keymap[5]); with key_back it selects steer_tbl row 0 (0x19869)
-0x55fd4 key_back              # CONFIRMED (code): key_pressed(keymap[4]) (0x195b0); selects steer_tbl row 2 (0x1987a)
-0x55fe0 player_drives        # LIKELY: a steering key is held (set 0x19668 when key_forward/back/left/right) [was v55fe0 until 2026-12-23]
-0x55fe4 rocket_key           # LIKELY: rocket key held, key_pressed(keymap[0]) (0x195da) [was v55fe4 until 2026-12-23]
-0x55fe8 boost_key            # LIKELY: boost key held, key_pressed(keymap[1]) (0x195d0) [was v55fe8 until 2026-12-23]
-0x55fc4 player_bounced       # LIKELY: the player bounced off a racer last frame (set after racer_bounce 0x14534, 0x19b03) [was v55fc4 until 2026-12-23]
-0x55fc8 rocket_fired         # LIKELY: a rocket was fired since the rocket key went down (0x1973d) [was v55fc8 until 2026-12-23]
-0x55fcc boost_used           # LIKELY: the boost was applied since the boost key went down (0x197be) [was v55fcc until 2026-12-23]
+0x55fd0 key_forward           # CONFIRMED (code): player_crash_tick 0x195a0 = KEYISPRESSED(keymap[5]); with key_back it selects steer_tbl row 0 (0x19869)
+0x55fd4 key_back              # CONFIRMED (code): KEYISPRESSED(keymap[4]) (0x195b0); selects steer_tbl row 2 (0x1987a)
+0x55fe0 player_drives        # LIKELY: a steering key is held (set 0x19668 when key_forward/back/left/right) [was v55fe0 until 2026-12-23; name ours]
+0x55fe4 rocket_key           # LIKELY: rocket key held, KEYISPRESSED(keymap[0]) (0x195da) [was v55fe4 until 2026-12-23; name ours]
+0x55fe8 boost_key            # LIKELY: boost key held, KEYISPRESSED(keymap[1]) (0x195d0) [was v55fe8 until 2026-12-23; name ours]
+0x55fc4 player_bounced       # LIKELY: the player bounced off a racer last frame (set after racer_bounce 0x14534, 0x19b03) [was v55fc4 until 2026-12-23; name ours]
+0x55fc8 rocket_fired         # LIKELY: a rocket was fired since the rocket key went down (0x1973d) [was v55fc8 until 2026-12-23; name ours]
+0x55fcc boost_used           # LIKELY: the boost was applied since the boost key went down (0x197be) [was v55fcc until 2026-12-23; name ours]
 0x56030 steer_tbl             # CONFIRMED: int[3][3], [key_forward?2:0+key_back?..][key_left/key_right] -> heading step into turn_tbl, -1 = none (0x19889)
-0x75174 player_puff_count    # LIKELY: player throttle counter, 0-3 then reset (player_crash_tick 0x1981b), the same role as v71918/v71ddc for racers 2/4 [was v75174 until 2026-12-23]
-0x55ff4 bull_bounced         # LIKELY: racer 2 bounced from a racer last frame (set after racer_bounce 0x14534 in bull_crash_tick 0x1a2e5) [was v55ff4 until 2026-12-23]
-0x55ff8 bull_drives          # LIKELY: racer 2 drives (bull_crash_tick 0x19e1d) [was v55ff8 until 2026-12-23]
-0x55ffc bull_brakes          # LIKELY: racer 2 brakes (bull_crash_tick 0x19fda) [was v55ffc until 2026-12-23]
-0x56000 bull_turns_right     # LIKELY: racer 2 turns right (bull_crash_tick 0x1a03b) [was v56000 until 2026-12-23]
-0x56004 bull_turns_left      # LIKELY: racer 2 turns left (bull_crash_tick 0x1a006) [was v56004 until 2026-12-23]
-0x56008 bull_no_limiter      # LIKELY: racer 2's speed limiter is off (bull_crash_tick 0x19e57) [was v56008 until 2026-12-23]
-0x5600c bull_may_act         # LIKELY: racer 2 may drop/boost (bull_crash_tick 0x19ea9) [was v5600c until 2026-12-23]
-0x71918 bull_puff_count      # LIKELY: racer 2's puff counter (bull_crash_tick 0x19fab) [was v71918 until 2026-12-23]
-0x56018 muis_drives          # LIKELY: racer 4 drives (set by muis_crash_tick 0x1a5b9 when lights are done and he has not finished) [was v56018 until 2026-12-23]
-0x5601c muis_brakes          # LIKELY: racer 4 brakes (muis_tick 0x132c8, muis_crash_tick 0x1a77c) [was v5601c until 2026-12-23]
-0x56020 muis_turns_right     # LIKELY: racer 4 turns right, heading + 0x1f (muis_crash_tick 0x1a7d9) [was v56020 until 2026-12-23]
-0x56024 muis_turns_left      # LIKELY: racer 4 turns left, heading + 1 (muis_crash_tick 0x1a7a4) [was v56024 until 2026-12-23]
-0x56028 muis_no_limiter      # LIKELY: racer 4's speed limiter is off (set 0x1a5f4, read 0x1a82b) [was v56028 until 2026-12-23]
-0x5602c muis_may_act         # LIKELY: racer 4 may drop/boost (read by muis_tick, muis_crash_tick 0x1a646) [was v5602c until 2026-12-23]
-0x71ddc muis_puff_count      # LIKELY: racer 4's puff counter; counts to 3 and spawn_puffs(1,4,100) resets it [was v71ddc until 2026-12-23]
+0x75174 player_puff_count    # LIKELY: player throttle counter, 0-3 then reset (player_crash_tick 0x1981b), the same role as bull_puff_count/v71ddc for racers 2/4 [was v75174 until 2026-12-23; name ours]
+0x55ff4 bull_bounced         # LIKELY: racer 2 bounced from a racer last frame (set after racer_bounce 0x14534 in bull_crash_tick 0x1a2e5) [was v55ff4 until 2026-12-23; name ours]
+0x55ff8 bull_drives          # LIKELY: racer 2 drives (bull_crash_tick 0x19e1d) [was v55ff8 until 2026-12-23; name ours]
+0x55ffc bull_brakes          # LIKELY: racer 2 brakes (bull_crash_tick 0x19fda) [was v55ffc until 2026-12-23; name ours]
+0x56000 bull_turns_right     # LIKELY: racer 2 turns right (bull_crash_tick 0x1a03b) [was v56000 until 2026-12-23; name ours]
+0x56004 bull_turns_left      # LIKELY: racer 2 turns left (bull_crash_tick 0x1a006) [was v56004 until 2026-12-23; name ours]
+0x56008 bull_no_limiter      # LIKELY: racer 2's speed limiter is off (bull_crash_tick 0x19e57) [was v56008 until 2026-12-23; name ours]
+0x5600c bull_may_act         # LIKELY: racer 2 may drop/boost (bull_crash_tick 0x19ea9) [was v5600c until 2026-12-23; name ours]
+0x71918 bull_puff_count      # LIKELY: racer 2's puff counter (bull_crash_tick 0x19fab) [was v71918 until 2026-12-23; name ours]
+0x56018 muis_drives          # LIKELY: racer 4 drives (set by muis_crash_tick 0x1a5b9 when lights are done and he has not finished) [was v56018 until 2026-12-23; name ours]
+0x5601c muis_brakes          # LIKELY: racer 4 brakes (muis_tick 0x132c8, muis_crash_tick 0x1a77c) [was v5601c until 2026-12-23; name ours]
+0x56020 muis_turns_right     # LIKELY: racer 4 turns right, heading + 0x1f (muis_crash_tick 0x1a7d9) [was v56020 until 2026-12-23; name ours]
+0x56024 muis_turns_left      # LIKELY: racer 4 turns left, heading + 1 (muis_crash_tick 0x1a7a4) [was v56024 until 2026-12-23; name ours]
+0x56028 muis_no_limiter      # LIKELY: racer 4's speed limiter is off (set 0x1a5f4, read 0x1a82b) [was v56028 until 2026-12-23; name ours]
+0x5602c muis_may_act         # LIKELY: racer 4 may drop/boost (read by muis_tick, muis_crash_tick 0x1a646) [was v5602c until 2026-12-23; name ours]
+0x71ddc muis_puff_count      # LIKELY: racer 4's puff counter; counts to 3 and spawn_puffs(1,4,100) resets it [was v71ddc until 2026-12-23; name ours]
 0x56010 wait4                # LIKELY: the same for Snitch (muis_tick 0x1355f, script4[].f14)
 0x57c94 script2_action       # CONFIRMED: script2 entry +4 = action (ai_waypoint_action 0x1af83 switches on it: -1/0 nothing, 1 rocket, 2 drop, 3 boost, 4 wait)
 
 # Davilex SOUNDLIB and WINLIB (C:\PROTMOD\...), names from REKEN.EXE's debug info: rrr_libmap.tsv rows
 # owned soundlib/winlib, whose module is byte for byte REKEN's (tools/modmatch.py). Where src/ already
 # had a name for the address, this second line is an alias (objmatch.py reads both; the first one is shown).
-0x1bc7f check_arg_strs       # CONFIRMED: REKEN debug info, WINLIB stdlib.c (56 bytes, same bytes as REKEN); alias of has_arg
-0x1bcb7 RESET_ANIM_BASE      # CONFIRMED: REKEN debug info, WINLIB stdlib.c (41 bytes, same bytes as REKEN); alias of mem_images_reset
-0x1bce0 ADD_ANIM_BASE        # CONFIRMED: REKEN debug info, WINLIB stdlib.c (145 bytes, same bytes as REKEN); alias of mem_images_add_anim
-0x1bd71 ADD_ARRAY_TO_ANIM_BASE # CONFIRMED: REKEN debug info, WINLIB stdlib.c (48 bytes, same bytes as REKEN); alias of mem_images_add_set
-0x1bda1 ADD_DEMI_ARRAY_TO_ANIM_BASE # CONFIRMED: REKEN debug info, WINLIB stdlib.c (118 bytes, same bytes as REKEN); alias of mem_images_add_set_half
-0x1be17 DO_USER_EXIT         # CONFIRMED: REKEN debug info, WINLIB stdlib.c (42 bytes, same bytes as REKEN); alias of user_exit
-0x5fe00 anim_base_ptr      # STRONGLY SUPPORTED: REKEN debug info names exactly three globals for WINLIB stdlib.c (wdbg.py globals: `_anim_base_ptr`, `_reset_anim_base_ok`, `_anim_base`) and RRR's stdlib.c code (0x1bcb7-0x1be17) touches exactly three; this is the one RESET_ANIM_BASE zeroes and ADD_ANIM_BASE counts against 10000; alias of mem_images_count
+0x1bc7f check_arg_strs       # CONFIRMED: REKEN debug info, WINLIB stdlib.c (56 bytes, same bytes as REKEN); alias of has_arg | was has_arg: STRONGLY SUPPORTED: (opt, short argc, argv): index of argv[i] equal to opt (stricmp), i >= 1, else 0
+0x1bcb7 RESET_ANIM_BASE      # CONFIRMED: REKEN debug info, WINLIB stdlib.c (41 bytes, same bytes as REKEN); alias of mem_images_reset | was mem_images_reset: STRONGLY SUPPORTED: count 0x5fe00 = 0, the 10000 anim_base entries = -1, 0x5fe04 = 1 (stdlib.c; checked by 'anim base not properly reset')
+0x1bce0 ADD_ANIM_BASE        # CONFIRMED: REKEN debug info, WINLIB stdlib.c (145 bytes, same bytes as REKEN); alias of mem_images_add_anim | was mem_images_add_anim: CONFIRMED (code): appends each frame's image of one anim to anim_base unless already listed; "too many anim_base" past 10000 (stdlib.c)
+0x1bd71 ADD_ARRAY_TO_ANIM_BASE # CONFIRMED: REKEN debug info, WINLIB stdlib.c (48 bytes, same bytes as REKEN); alias of mem_images_add_set | was mem_images_add_set: CONFIRMED (code): for each anim index of a -1-terminated set, ADD_ANIM_BASE(&anim_list[i])
+0x1bda1 ADD_DEMI_ARRAY_TO_ANIM_BASE # CONFIRMED: REKEN debug info, WINLIB stdlib.c (118 bytes, same bytes as REKEN); alias of mem_images_add_set_half | was mem_images_add_set_half: CONFIRMED (code): as ADD_ARRAY_TO_ANIM_BASE, but first gives every odd frame its even neighbour's image (frames 2k+1 = 2k), so a set pages in half the images
+0x1be17 DO_USER_EXIT         # CONFIRMED: REKEN debug info, WINLIB stdlib.c (42 bytes, same bytes as REKEN); alias of user_exit | was user_exit: CONFIRMED: exit(code) for MOTOR.EXE
+0x5fe00 anim_base_ptr      # STRONGLY SUPPORTED: REKEN debug info names exactly three globals for WINLIB stdlib.c (wdbg.py globals: `_anim_base_ptr`, `_reset_anim_base_ok`, `_anim_base`) and RRR's stdlib.c code (0x1bcb7-0x1be17) touches exactly three; this is the one RESET_ANIM_BASE zeroes and ADD_ANIM_BASE counts against 10000; alias of mem_images_count | was mem_images_count: CONFIRMED (code): entries used in anim_base
 0x5fe04 reset_anim_base_ok # STRONGLY SUPPORTED: as anim_base_ptr; the byte RESET_ANIM_BASE sets to 1 and ADD_ANIM_BASE tests, its error text being "anim base not properly reset."
-0x7552c anim_base          # STRONGLY SUPPORTED: as anim_base_ptr; the -1-terminated list itself; alias of mem_images
+0x7552c anim_base          # STRONGLY SUPPORTED: as anim_base_ptr; the -1-terminated list itself; alias of mem_images | was mem_images: CONFIRMED (code): -1-terminated list of RC image numbers to page in/out; count at 0x5fe00, filled by ADD_ANIM_BASE, reset by RESET_ANIM_BASE
 0x1c5b5 DSPOut               # CONFIRMED: REKEN debug info, SOUNDLIB dma6.c (47 bytes, same bytes as REKEN)
-0x1c5e4 set_dsp_vars         # CONFIRMED: REKEN debug info, SOUNDLIB dma6.c (155 bytes, same bytes as REKEN); alias of fn_1c5e4
+0x1c5e4 set_dsp_vars         # CONFIRMED: REKEN debug info, SOUNDLIB dma6.c (155 bytes, same bytes as REKEN); alias of fn_1c5e4 | was fn_1c5e4: LIKELY: sets the SB port, irq, dma (sound_init's 'error setting soundblaster dsp variables')
 0x1c67f dsp_version          # CONFIRMED: REKEN debug info, SOUNDLIB dma6.c (182 bytes, same bytes as REKEN)
 0x1c735 dsp_stereop          # CONFIRMED: REKEN debug info, SOUNDLIB dma6.c (179 bytes, same bytes as REKEN)
 0x1c7e8 disp_dsp_info        # CONFIRMED: REKEN debug info, SOUNDLIB dma6.c (115 bytes, same bytes as REKEN)
@@ -591,8 +578,8 @@
 0x1cb63 add_fx2              # CONFIRMED: REKEN debug info, SOUNDLIB dma6.c (157 bytes, same bytes as REKEN)
 0x1cc00 register_mod         # CONFIRMED: REKEN debug info, SOUNDLIB dma6.c (154 bytes, same bytes as REKEN)
 0x1cc9a add_stereo_fx        # CONFIRMED: REKEN debug info, SOUNDLIB dma6.c (165 bytes, same bytes as REKEN)
-0x1cd3f track_busyp          # CONFIRMED: REKEN debug info, SOUNDLIB dma6.c (35 bytes, same bytes as REKEN); alias of mix_track_free
-0x1cd62 add_track_fx         # CONFIRMED: REKEN debug info, SOUNDLIB dma6.c (160 bytes, same bytes as REKEN); alias of mix_add_track
+0x1cd3f track_busyp          # CONFIRMED: REKEN debug info, SOUNDLIB dma6.c (35 bytes, same bytes as REKEN); alias of mix_track_free | was mix_track_free: CONFIRMED: irq7.c track table 0x7f16c (0x12 bytes) +0 free flag
+0x1cd62 add_track_fx         # CONFIRMED: REKEN debug info, SOUNDLIB dma6.c (160 bytes, same bytes as REKEN); alias of mix_add_track | was mix_add_track: CONFIRMED: data, size, vol (+0xe), stereo flag (+0xf)
 0x1ce02 stop_track_fx        # CONFIRMED: REKEN debug info, SOUNDLIB dma6.c (41 bytes, same bytes as REKEN); alias of mix_stop_track
 0x1ce2b get_track_fx_progress # CONFIRMED: REKEN debug info, SOUNDLIB dma6.c (128 bytes, same bytes as REKEN)
 0x1ceab set_vol_fx2          # CONFIRMED: REKEN debug info, SOUNDLIB dma6.c (60 bytes, same bytes as REKEN)
@@ -638,9 +625,9 @@
 0x1e715 check_sound_fx       # CONFIRMED: REKEN debug info, SOUNDLIB sndbuf.c (40 bytes, same bytes as REKEN)
 0x1e73d add_sound_fx         # CONFIRMED: REKEN debug info, SOUNDLIB sndbuf.c (619 bytes, same bytes as REKEN)
 0x1e9a8 add_stereo_sound_fx  # CONFIRMED: REKEN debug info, SOUNDLIB sndbuf.c (603 bytes, same bytes as REKEN)
-0x1ec03 play_sound_fx        # CONFIRMED: REKEN debug info, SOUNDLIB sndbuf.c (874 bytes, same bytes as REKEN); src/ called it sndbuf_play until 2026-11-30, renamed when src/lib/sndbuf.c was written
+0x1ec03 play_sound_fx        # CONFIRMED: REKEN debug info, SOUNDLIB sndbuf.c (874 bytes, same bytes as REKEN); src/ called it play_sound_fx until 2026-11-30, renamed when src/lib/sndbuf.c was written | was sndbuf_play: CONFIRMED: sndbuf.c: loads the sample if not cached, then add_track_fx
 0x1ef6d free_all_snds        # CONFIRMED: REKEN debug info, SOUNDLIB sndbuf.c (71 bytes, same bytes as REKEN)
-0x1f063 debugmsg             # CONFIRMED: REKEN debug info, WINLIB rctools.c (114 bytes, same bytes as REKEN); alias of debug_printf
+0x1f063 debugmsg             # CONFIRMED: REKEN debug info, WINLIB rctools.c (114 bytes, same bytes as REKEN); alias of debug_printf | was debug_printf: LIKELY: progress messages ('Map and images loaded ok.\n')
 0x1f0d5 ALT_X_PRESSED        # CONFIRMED: REKEN debug info, WINLIB rctools.c (125 bytes, same bytes as REKEN)
 0x1f329 xvga_clear_screen    # CONFIRMED: REKEN debug info, WINLIB rctools.c (62 bytes, same bytes as REKEN)
 0x1f46d free_xvga_screen_buffer # CONFIRMED: REKEN debug info, WINLIB rctools.c (29 bytes, same bytes as REKEN)
@@ -652,8 +639,8 @@
 0x1f675 SET_TEXT_MODE        # CONFIRMED: REKEN debug info, WINLIB rctools.c (11 bytes, same bytes as REKEN)
 0x1f83f alloc_xvga_sprites   # CONFIRMED: REKEN debug info, WINLIB rctools.c (167 bytes, same bytes as REKEN)
 0x1fa08 set_mem_layers       # CONFIRMED: REKEN debug info, WINLIB rctools.c (12 bytes, same bytes as REKEN)
-0x1fa1b compile_sprite       # CONFIRMED: REKEN debug info, WINLIB rctools.c (121 bytes, same bytes as REKEN); alias of tile_to_xvga
-0x1fa94 draw_bk_image        # CONFIRMED: REKEN debug info, WINLIB rctools.c (39 bytes, same bytes as REKEN); alias of draw_tile
+0x1fa1b compile_sprite       # CONFIRMED: REKEN debug info, WINLIB rctools.c (121 bytes, same bytes as REKEN); alias of tile_to_xvga | was tile_to_xvga: LIKELY: (src, dst, w=32, h=40) per tileset tile
+0x1fa94 draw_bk_image        # CONFIRMED: REKEN debug info, WINLIB rctools.c (39 bytes, same bytes as REKEN); alias of draw_tile | was draw_tile: LIKELY: (tile, x, y), draw_view's tile loop, x += 32, y += 40
 0x1fabb draw_bk_image_ptr    # CONFIRMED: REKEN debug info, WINLIB rctools.c (27 bytes, same bytes as REKEN)
 0x201c0 buffer_printf        # CONFIRMED: REKEN debug info, WINLIB rctools.c (350 bytes, same bytes as REKEN)
 0x2031e calc_word_length     # CONFIRMED: REKEN debug info, WINLIB rctools.c (36 bytes, same bytes as REKEN)
@@ -667,7 +654,7 @@
 0x208b1 yn_message           # CONFIRMED: REKEN debug info, WINLIB rctools.c (719 bytes, same bytes as REKEN)
 0x20cdf fast_snd_exit        # CONFIRMED: REKEN debug info, SOUNDLIB easy.c (17 bytes, same bytes as REKEN)
 0x217bf is_cdrom_drive       # CONFIRMED: REKEN debug info, WINLIB filepath.c (86 bytes, same bytes as REKEN)
-0x218e4 file_path            # CONFIRMED: REKEN debug info, WINLIB filepath.c (171 bytes, same bytes as REKEN); alias of fn_218e4
+0x218e4 file_path            # CONFIRMED: REKEN debug info, WINLIB filepath.c (171 bytes, same bytes as REKEN); alias of fn_218e4 | was fn_218e4: SPECULATIVE: animation library, called by raceanim.c
 0x23290 xvga_set_palette     # CONFIRMED: REKEN debug info, WINLIB rcpcx.c (14 bytes, same bytes as REKEN)
 0x2329e FADE_AWAY            # CONFIRMED: REKEN debug info, WINLIB rcpcx.c (156 bytes, same bytes as REKEN)
 0x2333a FADE_IN              # CONFIRMED: REKEN debug info, WINLIB rcpcx.c (185 bytes, same bytes as REKEN)
@@ -693,7 +680,7 @@
 0x2593d WN_UNSET             # CONFIRMED: REKEN debug info, WINLIB rcascii.c (41 bytes, same bytes as REKEN)
 0x25966 WN_SET               # CONFIRMED: REKEN debug info, WINLIB rcascii.c (171 bytes, same bytes as REKEN)
 0x25a11 ALIGN_OBJECT         # CONFIRMED: REKEN debug info, WINLIB rcobj.c (140 bytes, same bytes as REKEN)
-0x25a9d init_animations      # CONFIRMED: REKEN debug info, WINLIB rcobj.c (192 bytes, same bytes as REKEN); alias of fn_25a9d
+0x25a9d init_animations      # CONFIRMED: REKEN debug info, WINLIB rcobj.c (192 bytes, same bytes as REKEN); alias of fn_25a9d | was fn_25a9d: SPECULATIVE: animation library, called by raceanim.c
 0x25b5d alloc_animations     # CONFIRMED: REKEN debug info, WINLIB rcobj.c (96 bytes, same bytes as REKEN)
 0x25bbd alloc_objects        # CONFIRMED: REKEN debug info, WINLIB rcobj.c (152 bytes, same bytes as REKEN)
 0x2631f alloc_mem_images     # CONFIRMED: REKEN debug info, WINLIB rcimgret.c (93 bytes, same bytes as REKEN)
@@ -705,14 +692,14 @@
 0x269c9 newint9              # CONFIRMED: REKEN debug info, WINLIB int9v2.c (111 bytes, same bytes as REKEN)
 0x26a38 INSTALLINT9          # CONFIRMED: REKEN debug info, WINLIB int9v2.c (59 bytes, same bytes as REKEN)
 0x26a73 UNINSTALLINT9        # CONFIRMED: REKEN debug info, WINLIB int9v2.c (43 bytes, same bytes as REKEN)
-0x26a9e KEYISPRESSED         # CONFIRMED: REKEN debug info, WINLIB int9v2.c (87 bytes, same bytes as REKEN); alias of key_pressed
+0x26a9e KEYISPRESSED         # CONFIRMED: REKEN debug info, WINLIB int9v2.c (87 bytes, same bytes as REKEN); alias of key_pressed | was key_pressed: CONFIRMED: (scancode on stack, ret 4) -> key state array 0x804c0
 0x26af5 CALCNOTEFREQ         # CONFIRMED: REKEN debug info, WINLIB beep.c (100 bytes, same bytes as REKEN)
 0x26b59 SPEAKERON            # CONFIRMED: REKEN debug info, WINLIB beep.c (12 bytes, same bytes as REKEN)
 0x26b65 SETLATCH             # CONFIRMED: REKEN debug info, WINLIB beep.c (13 bytes, same bytes as REKEN)
 0x26b72 SPEAKEROFF           # CONFIRMED: REKEN debug info, WINLIB beep.c (12 bytes, same bytes as REKEN)
 0x26b7e PLAYFREQ             # CONFIRMED: REKEN debug info, WINLIB beep.c (73 bytes, same bytes as REKEN)
 0x26bc7 PLAYNOTE             # CONFIRMED: REKEN debug info, WINLIB beep.c (36 bytes, same bytes as REKEN)
-0x26beb WAITMILLISEC         # CONFIRMED: REKEN debug info, WINLIB beep.c (44 bytes, same bytes as REKEN); alias of delay_ms
+0x26beb WAITMILLISEC         # CONFIRMED: REKEN debug info, WINLIB beep.c (44 bytes, same bytes as REKEN); alias of delay_ms | was delay_ms: LIKELY: start lights wait 0x5dc/1000/500 between lamps
 0x2935f rev_blt_char         # CONFIRMED: REKEN debug info, WINLIB mouse.c (41 bytes, same bytes as REKEN)
 0x29388 xvga_check_mouse_buttons # CONFIRMED: REKEN debug info, WINLIB mouse.c (78 bytes, same bytes as REKEN)
 0x294a6 g_bk_mouse_get       # CONFIRMED: REKEN debug info, WINLIB mouse.c (133 bytes, same bytes as REKEN)
@@ -841,7 +828,7 @@
 0x84dc4 store_file2            # STRONGLY SUPPORTED: REKEN's rcbutton.c `_store_file2` (2:0x27518; REKEN leaves 20 bytes here, RRR 24 before the count) - the second pending name (0x2e3b5, 0x2e4c6)
 0x84ddc max_current_buttons    # STRONGLY SUPPORTED: REKEN's rcbutton.c `_max_current_buttons` (2:0x2752c) - the record count: ACTIVATE_BUTTONS 0x2e52f/0x2e4db stores it, every rcbutton.c loop bounds itself with `cmp xx, word [0x84ddc]`
 0x60a54 xvgalib                # SPECULATIVE: REKEN's rcbutton.c `_xvgalib` (2:0x06fe8) - the word that gates installing 'xvgalib.img'/'xvgalib.ind': ACTIVATE_BUTTONS runs INIT_BUTTON_INDEX on the pending pair and clears it when it is set (0x2e4bf, 0x2e4cb), activate_xvga_buttons_ sets it when it is clear (0x2e382, 0x2e3e0)
-0x293d6 xvga_get_mouse_pos     # CONFIRMED: REKEN's handle_mouse_ 0x1fd91 (same bytes as RRR's 0x29bb9 but fixups) calls xvga_get_mouse_pos_ 0x1f5da at this call's place (0x29bfa); RRR's body is its own variant (unknown row), calls Fastgraph fg_mousepos(x, y, &buttons) and clamps x against screen_w
+0x293d6 xvga_get_mouse_pos     # CONFIRMED: REKEN's handle_mouse_ 0x1fd91 (same bytes as RRR's 0x29bb9 but fixups) calls xvga_get_mouse_pos_ 0x1f5da at this call's place (0x29bfa); RRR's body is its own variant (unknown row), calls Fastgraph fg_mousepos(x, y, &buttons) and clamps x against scr_x_size
 0x29b85 update_mouse_cursor    # CONFIRMED: REKEN's handle_mouse_ calls update_mouse_cursor_ 0x1fd42 at this call's place (0x29c1d); RRR's body is its own variant (unknown row 0x29b84)
 0x29790 set_bk_mouse           # STRONGLY SUPPORTED: REKEN's SET_MOUSE_OFF calls set_bk_mouse_ 0x1f9a4 at the place RRR's calls this; both gate on _mouse_anim_set and rcs_mouse+0xe and call g_bk_mouse_set(rcs_mouse.x, rcs_mouse.y); RRR increments word 0x60430 where REKEN zeroes _ms_set, so a variant
 0x297c1 get_bk_mouse           # STRONGLY SUPPORTED: REKEN's SET_MOUSE_ON calls get_bk_mouse_ 0x1f9d7 at the place RRR's calls this; it copies _xvga_mx/_xvga_my into rcs_mouse.x/.y and calls g_bk_mouse_get; RRR's variant
@@ -867,14 +854,14 @@
 0x600e0 read_keys_int9         # CONFIRMED: REKEN's int9v2.c `_read_keys_int9` (2:0x06ffc), KEYISPRESSED 0x26aae: consult the interrupt's keys[]; 1 in the game's _DATA
 0x600e4 use_old_int9p          # CONFIRMED: REKEN's int9v2.c `_use_old_int9p` (2:0x07000): newint9_ chains to oldvect when set (0x269d8), USE_KEYBUFFER stores its flag here
 0x600e8 installed              # CONFIRMED: REKEN's int9v2.c `_installed` (2:0x07004), INSTALLINT9/UNINSTALLINT9
-0x804c0 mouse_keys             # CONFIRMED: REKEN's int9v2.c `_mouse_keys` (2:0x27530, 256 ints) in the same fixup slots of EMPTY_KEY_BUFFER/KEYISPRESSED; the array src/ calls keystate
+0x804c0 mouse_keys             # CONFIRMED: REKEN's int9v2.c `_mouse_keys` (2:0x27530, 256 ints) in the same fixup slots of EMPTY_KEY_BUFFER/KEYISPRESSED; the array src/ calls mouse_keys | was keystate: CONFIRMED: key state per scancode (KEYISPRESSED, joystick_to_keys)
 0x808c0 keys                   # CONFIRMED: REKEN's int9v2.c `_keys` (2:0x27930, 256 ints): newint9_'s make/break state per scan code
 0x80cc0 oldvect                # CONFIRMED: REKEN's int9v2.c `_oldvect` (2:0x27d30): the INT 9 vector INSTALLINT9 replaces (far pointer, offset + selector 0x80cc4)
 0x26ee8 _GETDS                # CONFIRMED: cstrt386 ___GETDSStart_ (rrr_libmap row, REKEN debug info): `mov ds,cs:[0x26ef1]; ret`, which WCC calls at the head of an __interrupt function (int9v2.c newint9_ 0x269d3), external __GETDS
 0x1f604 xvga_do_screen_update  # CONFIRMED: REKEN's rctools.c `xvga_do_screen_update_` 0x1f604 is called in the same slot of rcascii.c's set_screen_ 0x24254 and WN_UNSET 0x25950 (reverse-engineering/tools/slotmap.py)
 0x1f3dc xvga_store_screen      # CONFIRMED: REKEN's rctools.c `xvga_store_screen_` in the same slot of WN_SET 0x259d1
 0x1f367 xvga_restore_screen    # CONFIRMED: REKEN's rctools.c `xvga_restore_screen_` in the same slot of WN_UNSET 0x2594b
-0x2425d blt_char               # CONFIRMED: REKEN's rcascii.c `blt_char_` is called in the same slot of every rcascii.c text and window function (tools/slotmap.py); src/ calls it draw_frame
+0x2425d blt_char               # CONFIRMED: REKEN's rcascii.c `blt_char_` is called in the same slot of every rcascii.c text and window function (tools/slotmap.py); src/ calls it blt_char | was draw_frame: CONFIRMED: (dst, img, x, y, w, h), w and h on the stack; start_lights' lamps; -> 0x32c78 (discoveries.md HUD). The axis roles from its own head, 0x24271-0x2427e: `movsx eax,[0x7f95e]; imul eax,ecx; lea ecx,[ebx+eax]` - ECX scales by the screen width so it is the row, EBX is the column; 0x24294-0x242c8 then clamps EBX against the 0x80484/0x8048c pair and ECX against 0x80488/0x80490.
 0x60078 ascii_y_offset         # CONFIRMED: REKEN's rcascii.c `_ascii_y_offset` (2:0x06f6c), short, G_WRITE_TEXT2 0x24d3e
 0x6007c xvga_current_set_ptr   # CONFIRMED: REKEN's rcascii.c `_xvga_current_set_ptr` (2:0x06f70), load_wn_set_ 0x254a2: tile pointers at +0x14
 0x60088 wn_sorts               # CONFIRMED: REKEN's rcascii.c `_wn_sorts` (2:0x06f74): 0x1e-byte window styles (corner[4], top[2], bottom[2], left[2], right[2], fill[3])
@@ -901,15 +888,15 @@
 0x2e70e fg_vbdefine            # CONFIRMED: REKEN `_fg_vbdefine` (enable_vb_ 0x1f5d7)
 0x2e785 fg_vbopen              # CONFIRMED: REKEN `_fg_vbopen` (enable_vb_ 0x1f5e5)
 0x29c95 vsprintf               # CONFIRMED: REKEN `vsprintf_` in the same slot of debugmsg_ (0x1f0a8); clib (rrr_libmap row)
-0x1be78 fatal_exit             # CONFIRMED: REKEN's name for src/'s rc_error, in the same slot of ALT_X_PRESSED (0x1f0fe)
+0x1be78 fatal_exit             # CONFIRMED: REKEN's name for src/'s fatal_exit, in the same slot of ALT_X_PRESSED (0x1f0fe) | was rc_error: STRONGLY SUPPORTED: every '%s(%d) : ...' failure goes here
 0x2764c malloc                 # CONFIRMED: REKEN `malloc_` in the same slot of init_screen_buffer_ (0x1f52e); also _nmalloc
 0x2a090 free                   # CONFIRMED: REKEN `free_` in the same slot of free_xvga_screen_buffer_ (0x1f485); also _nfree
 0x5feb8 xvga_wrap_on           # CONFIRMED: REKEN's rctools.c `_xvga_wrap_on` (2:0x06e7c), message_ 0x2074c: centred or left-aligned text
 0x5febc xvga_sprites_alloc     # CONFIRMED: REKEN's rctools.c `_xvga_sprites_alloc` (2:0x06e80), byte, alloc_xvga_sprites_
-0x5fec0 xvga_sprites           # CONFIRMED: REKEN's rctools.c `_xvga_sprites` (2:0x06e84) in the same slot of alloc_xvga_sprites_; src/'s sprites
+0x5fec0 xvga_sprites           # CONFIRMED: REKEN's rctools.c `_xvga_sprites` (2:0x06e84) in the same slot of alloc_xvga_sprites_; src/'s sprites | was sprites: LIKELY: pointer to 16-byte sprite slots ([0x5fec0]+8 sprite mode, discoveries)
 0x5fecc ok                     # CONFIRMED: REKEN's rctools.c `_ok` (2:0x06e90): the OK button record message_ activates
 0x5fef8 jn                     # CONFIRMED: REKEN's rctools.c `_jn` (2:0x06ebc): the two Ja/Nee button records of yn_message_
-0x5ff3c debug_file_ok          # CONFIRMED: REKEN's rctools.c `_debug_file_ok` (2:0x06f00), debugmsg_ 0x1f06c; src/'s debug_on
+0x5ff3c debug_file_ok          # CONFIRMED: REKEN's rctools.c `_debug_file_ok` (2:0x06f00), debugmsg_ 0x1f06c; src/'s debug_file_ok | was debug_on: STRONGLY SUPPORTED: check_arg_strs("/DEBUG") != 0
 0x5ff40 xvga_bs_ok             # CONFIRMED: REKEN's rctools.c `_xvga_bs_ok` (2:0x06f04), short, EXIT_XVGA_LIB 0x1f65e
 0x5ff4e screen_alloc_ok        # CONFIRMED: REKEN's rctools.c `_screen_alloc_ok` (2:0x06f0e; RRR has 4 more bytes before it)
 0x5ff52 vb_enabled             # CONFIRMED: REKEN's rctools.c `_vb_enabled` (2:0x06f12), disable_vb_/enable_vb_
@@ -925,7 +912,7 @@
 0x7f950 mem_bk_ptr             # CONFIRMED: REKEN's rctools.c `_mem_bk_ptr` (2:0x26c30): 10-byte records, +0 the compiled tile routine draw_bk_image_ calls
 0x7f958 words                  # CONFIRMED: REKEN's rctools.c `_words` (2:0x26c40): calc_line_length_'s word count
 0x7f95a foto_nr                # CONFIRMED: REKEN's rctools.c `_foto_nr` (2:0x26c42): ALT_X_PRESSED's screenshot number
-0x7f964 max_sprite_ptr         # CONFIRMED: REKEN's rctools.c `_max_sprite_ptr` (2:0x26c4c), alloc_xvga_sprites_; src/'s num_sprites
+0x7f964 max_sprite_ptr         # CONFIRMED: REKEN's rctools.c `_max_sprite_ptr` (2:0x26c4c), alloc_xvga_sprites_; src/'s max_sprite_ptr | was num_sprites: LIKELY: highest valid sprite number in draw_view's check
 0x1c5af get_sb_init_status     # CONFIRMED: REKEN debug info, SOUNDLIB dma6.c (same bytes as REKEN at -0x1764; under rrr_libmap.tsv's 16-byte floor)
 0x1d2a0 get_mixer_frequency    # CONFIRMED: REKEN debug info, SOUNDLIB dma6.c (same bytes as REKEN at -0x1764; under rrr_libmap.tsv's 16-byte floor)
 0x1d2a6 set_mixer_frequency    # CONFIRMED: REKEN debug info, SOUNDLIB dma6.c (same bytes as REKEN at -0x1764; under rrr_libmap.tsv's 16-byte floor)
@@ -948,7 +935,7 @@
 0x5fe5b dma_buffer_toggle      # CONFIRMED: REKEN's dma6.c `_dma_buffer_toggle` (wdbg.py module 22; _DATA at +0x1903c, _BSS at +0x18d18)
 0x5fe5f special_teller         # CONFIRMED: REKEN's dma6.c `_special_teller` (wdbg.py module 22; _DATA at +0x1903c, _BSS at +0x18d18)
 0x5fe63 dma_page_flip          # CONFIRMED: REKEN's dma6.c `_dma_page_flip` (wdbg.py module 22; _DATA at +0x1903c, _BSS at +0x18d18)
-0x5fe67 max_tracks             # CONFIRMED: REKEN's dma6.c `_max_tracks` (wdbg.py module 22; _DATA at +0x1903c, _BSS at +0x18d18)
+0x5fe67 max_tracks             # CONFIRMED: REKEN's dma6.c `_max_tracks` (wdbg.py module 22; _DATA at +0x1903c, _BSS at +0x18d18) | was num_tracks: LIKELY: 4 before easy_init, which checks it is 0..8
 0x5fe6b volumes                # CONFIRMED: REKEN's dma6.c `_volumes` (wdbg.py module 22; _DATA at +0x1903c, _BSS at +0x18d18)
 0x5fe93 dma_mode               # CONFIRMED: REKEN's dma6.c `_dma_mode` (wdbg.py module 22; _DATA at +0x1903c, _BSS at +0x18d18)
 0x5fe95 dma_busy               # CONFIRMED: REKEN's dma6.c `_dma_busy` (wdbg.py module 22; _DATA at +0x1903c, _BSS at +0x18d18)
@@ -1196,11 +1183,11 @@
 0x1fa02 set_load_modus           # CONFIRMED: topo D:\doslib\rctools.c / RKLEUR rctools.c function order, 6 bytes between dealloc_mem_bk and set_mem_layers; stores make_derived_charsp 0x5ff58
 0x1fa14 get_mem_layers           # CONFIRMED: topo D:\doslib\rctools.c / RKLEUR rctools.c function order, 7 bytes after set_mem_layers
 0x20645 TOGGLE_MSG_COLORS        # CONFIRMED: topo D:\doslib\rctools.c / RKLEUR rctools.c function order, 12 bytes between SET_MSG_COLORS and message_
-0x5feba src_map                  # CONFIRMED: topo D:\doslib\rctools.c global, `_src_map` (RRR's rctools.c _DATA run from xvga_wrap_on 0x5feb8 and BSS run from msg_bk_clr 0x7f8f0 have topo's order and sizes; the code uses it so)
+0x5feba src_map                  # CONFIRMED: topo D:\doslib\rctools.c global, `_src_map` (RRR's rctools.c _DATA run from xvga_wrap_on 0x5feb8 and BSS run from msg_bk_clr 0x7f8f0 have topo's order and sizes; the code uses it so) | was v5feba: SPECULATIVE: short set to 1 before the map loads
 0x5febd xvga_map_alloc           # CONFIRMED: topo D:\doslib\rctools.c global, `_xvga_map_alloc`, byte; alloc_xvga_map sets it (RRR's rctools.c _DATA run from xvga_wrap_on 0x5feb8 and BSS run from msg_bk_clr 0x7f8f0 have topo's order and sizes; the code uses it so)
 0x5febe xvga_map_alloc2          # CONFIRMED: topo D:\doslib\rctools.c global, `_xvga_map_alloc2` (RRR's rctools.c _DATA run from xvga_wrap_on 0x5feb8 and BSS run from msg_bk_clr 0x7f8f0 have topo's order and sizes; the code uses it so)
 0x5febf bk_images_alloc          # CONFIRMED: topo D:\doslib\rctools.c global, `_bk_images_alloc` (RRR's rctools.c _DATA run from xvga_wrap_on 0x5feb8 and BSS run from msg_bk_clr 0x7f8f0 have topo's order and sizes; the code uses it so)
-0x5fec4 xvga_map                 # CONFIRMED: topo D:\doslib\rctools.c global, `_xvga_map`, alloc_xvga_map's malloc (RRR's rctools.c _DATA run from xvga_wrap_on 0x5feb8 and BSS run from msg_bk_clr 0x7f8f0 have topo's order and sizes; the code uses it so)
+0x5fec4 xvga_map                 # CONFIRMED: topo D:\doslib\rctools.c global, `_xvga_map`, alloc_xvga_map's malloc (RRR's rctools.c _DATA run from xvga_wrap_on 0x5feb8 and BSS run from msg_bk_clr 0x7f8f0 have topo's order and sizes; the code uses it so) | was map: CONFIRMED (code): map cells, 6 bytes each, +0 = tile number (draw_view)
 0x5fec8 xvga_map2                # CONFIRMED: topo D:\doslib\rctools.c global, `_xvga_map2` (RRR's rctools.c _DATA run from xvga_wrap_on 0x5feb8 and BSS run from msg_bk_clr 0x7f8f0 have topo's order and sizes; the code uses it so)
 0x5ff3e pressed                  # CONFIRMED: topo D:\doslib\rctools.c global, `_pressed` (RRR's rctools.c _DATA run from xvga_wrap_on 0x5feb8 and BSS run from msg_bk_clr 0x7f8f0 have topo's order and sizes; the code uses it so)
 0x5ff42 fg_vgainit               # CONFIRMED: topo D:\doslib\rctools.c global, `_fg_vgainit`, fg_svgainit's argument in INIT_XVGA_LIB (RRR's rctools.c _DATA run from xvga_wrap_on 0x5feb8 and BSS run from msg_bk_clr 0x7f8f0 have topo's order and sizes; the code uses it so)
@@ -1217,15 +1204,15 @@
 0x7f928 xvga_map_filename        # CONFIRMED: topo D:\doslib\rctools.c global, `_xvga_map_filename` char[20]; XVGA_LIB_USE's first argument (RRR's rctools.c _DATA run from xvga_wrap_on 0x5feb8 and BSS run from msg_bk_clr 0x7f8f0 have topo's order and sizes; the code uses it so)
 0x7f93c map_x_size2              # CONFIRMED: topo D:\doslib\rctools.c global, `_map_x_size2` (RRR's rctools.c _DATA run from xvga_wrap_on 0x5feb8 and BSS run from msg_bk_clr 0x7f8f0 have topo's order and sizes; the code uses it so)
 0x7f940 map_y_size2              # CONFIRMED: topo D:\doslib\rctools.c global, `_map_y_size2` (RRR's rctools.c _DATA run from xvga_wrap_on 0x5feb8 and BSS run from msg_bk_clr 0x7f8f0 have topo's order and sizes; the code uses it so)
-0x7f944 map_x_size               # CONFIRMED: topo D:\doslib\rctools.c global, `_map_x_size` (alias of map_w) (RRR's rctools.c _DATA run from xvga_wrap_on 0x5feb8 and BSS run from msg_bk_clr 0x7f8f0 have topo's order and sizes; the code uses it so)
-0x7f948 map_y_size               # CONFIRMED: topo D:\doslib\rctools.c global, `_map_y_size` (alias of map_h) (RRR's rctools.c _DATA run from xvga_wrap_on 0x5feb8 and BSS run from msg_bk_clr 0x7f8f0 have topo's order and sizes; the code uses it so)
+0x7f944 map_x_size               # CONFIRMED: topo D:\doslib\rctools.c global, `_map_x_size` (alias of map_w) (RRR's rctools.c _DATA run from xvga_wrap_on 0x5feb8 and BSS run from msg_bk_clr 0x7f8f0 have topo's order and sizes; the code uses it so) | was map_w: CONFIRMED (code): map width in cells (row stride of map)
+0x7f948 map_y_size               # CONFIRMED: topo D:\doslib\rctools.c global, `_map_y_size` (alias of map_h) (RRR's rctools.c _DATA run from xvga_wrap_on 0x5feb8 and BSS run from msg_bk_clr 0x7f8f0 have topo's order and sizes; the code uses it so) | was map_h: CONFIRMED (code): map height in cells (camera_start's clamp)
 0x7f95c image_bitmap_start       # CONFIRMED: topo D:\doslib\rctools.c global, `_image_bitmap_start` (RRR's rctools.c _DATA run from xvga_wrap_on 0x5feb8 and BSS run from msg_bk_clr 0x7f8f0 have topo's order and sizes; the code uses it so)
 0x7f960 max_sprite_image_ptr     # CONFIRMED: topo D:\doslib\rctools.c global, `_max_sprite_image_ptr` (RRR's rctools.c _DATA run from xvga_wrap_on 0x5feb8 and BSS run from msg_bk_clr 0x7f8f0 have topo's order and sizes; the code uses it so)
 0x7f966 image_bitmap_size        # CONFIRMED: topo D:\doslib\rctools.c global, `_image_bitmap_size` (RRR's rctools.c _DATA run from xvga_wrap_on 0x5feb8 and BSS run from msg_bk_clr 0x7f8f0 have topo's order and sizes; the code uses it so)
 0x7f968 max_mem_bk_ptr           # CONFIRMED: topo D:\doslib\rctools.c global, `_max_mem_bk_ptr`; alloc_mem_bk stores the count (RRR's rctools.c _DATA run from xvga_wrap_on 0x5feb8 and BSS run from msg_bk_clr 0x7f8f0 have topo's order and sizes; the code uses it so)
 0x7f96a max_image_ptr            # CONFIRMED: topo D:\doslib\rctools.c global, `_max_image_ptr` (RRR's rctools.c _DATA run from xvga_wrap_on 0x5feb8 and BSS run from msg_bk_clr 0x7f8f0 have topo's order and sizes; the code uses it so)
-0x1fad6 load_xvga_map_images_mem # STRONGLY SUPPORTED: topo/RKLEUR rctools.c order (load_xvga_map_images_mem_, load_xvga_map_, load_xvga_map2_ between draw_bk_image_ptr_ and scrprintf_); RRR's bytes differ from theirs (davilex-diff 0x1fad6-0x1fe94); its strings say "load xvga_map_images"
-0x1fc4c load_xvga_map            # STRONGLY SUPPORTED: as load_xvga_map_images_mem (alias of load_map)
+0x1fad6 load_xvga_map_images_mem # STRONGLY SUPPORTED: topo/RKLEUR rctools.c order (load_xvga_map_images_mem_, load_xvga_map_, load_xvga_map2_ between draw_bk_image_ptr_ and scrprintf_); RRR's bytes differ from theirs (davilex-diff 0x1fad6-0x1fe94); its strings say "load xvga_map_images" | was load_xvga_map_images: CONFIRMED: named in its own error string (rctools.c line 0x2f7)
+0x1fc4c load_xvga_map            # STRONGLY SUPPORTED: as load_xvga_map_images_mem (alias of load_map) | was load_map: STRONGLY SUPPORTED: 'Kaart bestand kon niet geopend worden.' (rctools.c)
 0x1fd7a load_xvga_map2           # STRONGLY SUPPORTED: as load_xvga_map_images_mem; the map2 globals
 0x246af get_current_ascii_set    # CONFIRMED: RKLEUR debug info C:\PROTMOD\WINLIB\mgl2\fg2\rcascii.c function order (buffer_blt_char_, get_current_ascii_set_, SET_CURRENT_ASCII_SET, allocate_ascii_set_, SET_ASCII_FG_COLOR, SET_ASCII_BK_COLOR, SET_ASCII_COLOR, load_ascii_set_, G_WRITE_TEXT2); 6 bytes returning xvga_current_set_ptr
 0x246b5 SET_CURRENT_ASCII_SET    # CONFIRMED: RKLEUR debug info C:\PROTMOD\WINLIB\mgl2\fg2\rcascii.c function order (buffer_blt_char_, get_current_ascii_set_, SET_CURRENT_ASCII_SET, allocate_ascii_set_, SET_ASCII_FG_COLOR, SET_ASCII_BK_COLOR, SET_ASCII_COLOR, load_ascii_set_, G_WRITE_TEXT2); pascal, one argument; its strings
@@ -1239,7 +1226,7 @@
 0x80490 clip_by                  # CONFIRMED: RKLEUR rcascii.c `_clip_by`; RRR's rcascii.c _DATA (0x60078) and BSS (0x80044) runs have RKLEUR's order and sizes
 0x804b4 ascii_bk_color           # CONFIRMED: RKLEUR rcascii.c `_ascii_bk_color`; RRR's rcascii.c _DATA (0x60078) and BSS (0x80044) runs have RKLEUR's order and sizes
 0x804b6 ascii_fg_color           # CONFIRMED: RKLEUR rcascii.c `_ascii_fg_color`; RRR's rcascii.c _DATA (0x60078) and BSS (0x80044) runs have RKLEUR's order and sizes
-0x23ce4 get_pixel_xy             # CONFIRMED: RKLEUR rcpcx.c order (get_pixel_xy_ between save_gif_file_ and get_pakket_); 23 bytes, returns a screen_buf pixel; get_pakket and write_pcx_line call it
+0x23ce4 get_pixel_xy             # CONFIRMED: RKLEUR rcpcx.c order (get_pixel_xy_ between save_gif_file_ and get_pakket_); 23 bytes, returns a xvga_screen pixel; get_pakket and write_pcx_line call it
 0x2a18b __get_errno_ptr          # CONFIRMED: Watcom clib module errno, `mov eax,0x80d08; ret` (its first public, returns &errno)
 0x2a191 __get_doserrno_ptr       # CONFIRMED: the same module's second public, 6 bytes on, returns &_doserrno 0x80d0c; load_pcx_file indexes sys_errlist with _doserrno (was read as errno until the 2026-12-23 link)
 0x64f5c sys_errlist              # STRONGLY SUPPORTED: Watcom clib `sys_errlist[]`, indexed by errno in load_pcx_file 0x23705 for its "%s" (STDLIB.H strerror table)
@@ -1268,9 +1255,9 @@
 0x7fc8c smk_fp                   # CONFIRMED: RKLEUR smacker.c `_smk_fp`; RRR's smacker.c _DATA (0x6004c, 0x20) and BSS (0x7f988) runs have RKLEUR's order and sizes
 0x5fe05 fatal_format             # SPECULATIVE name; CONFIRMED role: stdlib.c _DATA char* to "\afatale fout: %s.\n", fatal_exit's printf format (0x1bee2)
 0x5fe09 fatal_heading            # SPECULATIVE name; CONFIRMED role: stdlib.c _DATA char* to "Het programma kon niet verder gaan vanwege de volgende fout:\n", logged by fatal_exit (0x1bf17)
-0x1be78 fatal_exit               # CONFIRMED: topo's D:\doslib\stdlib.c fatal_exit_ follows do_exit_proc_ (this slot); REKEN's name too (src/ callers spell it rc_error)
+0x1be78 fatal_exit               # CONFIRMED: topo's D:\doslib\stdlib.c fatal_exit_ follows do_exit_proc_ (this slot); REKEN's name too (src/ callers spell it fatal_exit)
 0x217b9 get_cd_drive             # CONFIRMED: RKLEUR, topo and REKEN filepath.c get_cd_drive_, first of the module (before is_cdrom_drive_); 6 bytes returning cd_drive
-0x21815 locate_cd_rom            # CONFIRMED: RKLEUR, topo and REKEN filepath.c locate_cd_rom_, between is_cdrom_drive_ and file_path_ (src/ called it cd_check); RRR's own variant
+0x21815 locate_cd_rom            # CONFIRMED: RKLEUR, topo and REKEN filepath.c locate_cd_rom_, between is_cdrom_drive_ and file_path_ (src/ called it locate_cd_rom); RRR's own variant | was cd_check: superseded: see locate_cd_rom below
 0x60038 cd_directory             # CONFIRMED: the siblings' filepath.c `_cd_directory`; first of RRR's filepath.c _DATA
 0x6003c cd_not_found_msg         # SPECULATIVE name; CONFIRMED role: filepath.c _DATA char* to "CD-ROM drive niet gevonden!\n", printed by locate_cd_rom
 0x60040 cd_wrong_msg             # SPECULATIVE name; CONFIRMED role: filepath.c _DATA char* to "Incorrecte CD-ROM gevonden!\n", printed by locate_cd_rom

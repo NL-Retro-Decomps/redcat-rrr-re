@@ -47,10 +47,10 @@ int load_overdracht(void)
     rrrio.version = 3;
     rrrio.damage = 100;
     rrrio.boosts = 5;
-    rrrio.f10 = 0;
+    rrrio.unused10 = 0;
     rrrio.rockets = 10;
-    rrrio.f18 = 0;
-    rrrio.f1c = 0;
+    rrrio.unused18 = 0;
+    rrrio.unused1c = 0;
     rrrio.fuel = 75;
     rrrio.stage = 0;
     rrrio.groep = 6;
@@ -75,14 +75,14 @@ int load_overdracht(void)
     rrrio.start_order[0] = 0;
     rrrio.start_order[1] = 2;
     rrrio.start_order[2] = 4;
-    rrrio.f208[0] = 0;
-    rrrio.f208[1] = 0;
-    rrrio.f208[2] = 0;
+    rrrio.waypoints[0] = 0;
+    rrrio.waypoints[1] = 0;
+    rrrio.waypoints[2] = 0;
     rrrio.points[0] = 0;
     rrrio.points[1] = 0;
     rrrio.points[2] = 0;
-    rrrio.f220 = 0;
-    rrrio.f224 = 0;
+    rrrio.joy_rocket = 0;
+    rrrio.joy_boost = 0;
     save_overdracht();
     return 0;
 }

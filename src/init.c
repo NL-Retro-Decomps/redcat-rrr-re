@@ -29,9 +29,9 @@
  * per-map table (0x57b18) indexed by map_no. get_obj_2_pos_direction gets EAX = body number,
  * EDX/EBX = the target x/y (open question 30).
  *
- * The player's stats block is written drops, top_speed, fuel, boosts, f10, vx, f14, vy, rockets,
- * vz, DAMAGE, f24 (finding 2 below): the game's bytes load and store the fields in that order,
- * and the scoreboard stomp from the trailing f24 store is what makes the damage test reload.
+ * The player's stats block is written drops, top_speed, fuel, boosts, unused10, vx, unused14, vy, rockets,
+ * vz, DAMAGE, action (finding 2 below): the game's bytes load and store the fields in that order,
+ * and the scoreboard stomp from the trailing action store is what makes the damage test reload.
  *
  * The player's fuel is computed into `i` (the loop counter, dead by then) BEFORE the drops store:
  * that puts the `rrrio.fuel << 16` product in EBX and the boosts load after it, as in the game
@@ -47,14 +47,14 @@
  *      ScoreMove/ScoreAssign record the register holding each cell, TryRegOp replaces the
  *      test's load with it - 1630 B). What stops the forwarding is a store to the SAME BASE
  *      after the damage store in source order: ScoreKillInfo/ScoreStomp (scinfo.c) frees every
- *      entry whose base symbol matches, so `stats[b].f24 = 0;` after the damage store kills
- *      the entry even though the scheduler puts f24 back at 0x14b4c in the bytes. The test
+ *      entry whose base symbol matches, so `stats[b].action = 0;` after the damage store kills
+ *      the entry even though the scheduler puts action back at 0x14b4c in the bytes. The test
  *      then reloads from memory, the game's `cmp [eax+0x28],0`. CONFIRMED by probe
  *      (.work/pi/iofwd v17: a same-base store after the damage store forces the reload;
  *      a call, a different-base store, volatile, labels and do-while do not). The original
- *      source may have had another statement there; f24 = 0 last is a stand-in whose bytes
+ *      source may have had another statement there; action = 0 last is a stand-in whose bytes
  *      are indistinguishable (SPECULATIVE which store the game wrote).
- *   Mutations: delete the f24 line = 1620 B (the test forwards, differs at +596); delete the
+ *   Mutations: delete the action line = 1620 B (the test forwards, differs at +596); delete the
  *   do-while = 1635 B, 2 rows at +1201 (MUIS). History of the 2-row hunt: nearmiss.txt.
  * -------------------------------------------------------------------------------------------- */
 
@@ -137,14 +137,14 @@ void init_objects(void)
     stats[bodies[0].stats].top_speed = 0x100000;
     stats[bodies[0].stats].fuel = i;
     stats[bodies[0].stats].boosts = rrrio.boosts;
-    stats[bodies[0].stats].f10 = rrrio.f18;
+    stats[bodies[0].stats].unused10 = rrrio.unused18;
     bodies[0].vx = 0;
-    stats[bodies[0].stats].f14 = rrrio.f1c;
+    stats[bodies[0].stats].unused14 = rrrio.unused1c;
     bodies[0].vy = 0;
     stats[bodies[0].stats].rockets = rrrio.rockets;
     bodies[0].vz = 0;
     stats[bodies[0].stats].damage = rrrio.damage;
-    stats[bodies[0].stats].f24 = 0;
+    stats[bodies[0].stats].action = 0;
     if (stats[bodies[0].stats].damage <= 0 || stats[bodies[0].stats].fuel <= 0)
         crash0 = 1;
     xvga_objects[2].anim = 0;
@@ -156,13 +156,13 @@ void init_objects(void)
     bodies[2].stats = 1;
     stats[1].fuel = 0x640000;
     stats[1].boosts = 3;
-    stats[1].f18 = 3;
+    stats[1].pickups22 = 3;
     stats[1].rockets = 3;
     stats[1].drops = 3;
     stats[1].mass = 0x5a0000;
     stats[bodies[2].stats].heading = get_obj_2_pos_direction(2,
         waypoint2[waypoint_index2].x, waypoint2[waypoint_index2].y);
-    stats[bodies[2].stats].f24 = 0;
+    stats[bodies[2].stats].action = 0;
     stats[bodies[2].stats].damage = 100;
     bodies[2].vx = 0;
     stats[bodies[2].stats].top_speed = racer_top_speeds[map_no];
@@ -178,13 +178,13 @@ void init_objects(void)
     bodies[4].stats = 2;
     stats[2].fuel = 0x640000;
     stats[2].boosts = 3;
-    stats[2].f18 = 3;
+    stats[2].pickups22 = 3;
     stats[2].rockets = 3;
     stats[2].drops = 3;
     stats[2].mass = 0x3c0000;
     stats[bodies[4].stats].heading = get_obj_2_pos_direction(4,
         waypoint4[waypoint_index4].x, waypoint4[waypoint_index4].y);
-    stats[bodies[4].stats].f24 = 0;
+    stats[bodies[4].stats].action = 0;
     stats[bodies[4].stats].damage = 100;
     stats[bodies[4].stats].top_speed = racer_top_speeds[map_no];
     bodies[4].vx = 0;
@@ -489,16 +489,16 @@ void race_end(int quit)
         else
             rrrio.fuel = (short)(stats[bodies[0].stats].fuel >> 16);
         rrrio.boosts = stats[bodies[0].stats].boosts;
-        rrrio.f18 = stats[bodies[0].stats].f10;
-        rrrio.f1c = stats[bodies[0].stats].f14;
+        rrrio.unused18 = stats[bodies[0].stats].unused10;
+        rrrio.unused1c = stats[bodies[0].stats].unused14;
         rrrio.rockets = stats[bodies[0].stats].rockets;
         if (stats[bodies[0].stats].damage < 0)
             rrrio.damage = 0;
         else
             rrrio.damage = stats[bodies[0].stats].damage;
-        rrrio.f208[0] = waypoint_index0;
-        rrrio.f208[1] = waypoint_index2;
-        rrrio.f208[2] = waypoint_index4;
+        rrrio.waypoints[0] = waypoint_index0;
+        rrrio.waypoints[1] = waypoint_index2;
+        rrrio.waypoints[2] = waypoint_index4;
         rrrio.race_done = 1;
         rrrio.start_order[0] = finish_order[0];
         rrrio.start_order[1] = finish_order[1];

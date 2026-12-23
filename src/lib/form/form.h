@@ -14,7 +14,7 @@ typedef struct {
 typedef struct {
     short x, y, h, w;           /* in characters */
     short sort;                 /* +8 */
-    short f0a, f0c;
+    short unused0a, unused0c;
 } wn_t;                         /* 0xe; rcascii.c uses the first five */
 
 struct fm_s;
@@ -40,8 +40,8 @@ typedef struct fm_s {
     short     n;                /* +0x12 */
 } fm_s;                         /* 0x14, also of a choice list */
 
-typedef struct { short delay, frame; } step_s;
-typedef struct { short n, f2; step_s *steps; } anim_s;
+typedef struct { short mode, frame; } step_s;
+typedef struct { short n, used; step_s *steps; } anim_s;
 typedef struct { char *img; short w, h, cx, cy; } image_s;
 
 extern anim_s  *xvga_anims;

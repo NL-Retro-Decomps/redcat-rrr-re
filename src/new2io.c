@@ -113,7 +113,7 @@ void MB_EXTRA_FAST_SCREEN_UPDATE(short dy, short dx)
         case 2: {
             int wv = ww - ox;
 
-            { int u_ = wv; wv = u_; }   /* compiles to nothing, but gives the game's registers: a stand-in */
+            { int copy = wv; wv = copy; }   /* compiles to nothing, but gives the game's registers: a stand-in */
             BLT_SPRITE(xvga_screen, xvga_sprites[n].img + ox + xvga_sprites[n].w * oy, cx, cy, wv, hh - oy,
                         xvga_sprites[n].w - wv, scr_x_size);
             break;

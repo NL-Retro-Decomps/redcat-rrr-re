@@ -109,7 +109,7 @@ int determine_object_order(void)
     reset_order();
     for (i = 0; i < 306; i++)
         if (!add_to_order(i, (1000 - (bodies[i].x >> 16)) * 10 + (bodies[i].y >> 16) * -1000
-                          + (bodies[i].z >> 16) * -1 - bodies[i].f1c))
+                          + (bodies[i].z >> 16) * -1 - bodies[i].order_bias))
             fatal_exit(" %s(%d) : illegal add_to_order", "order.c", 135);
     for (i = 0; i < 306; i++)
         if (!in_order(i))

@@ -27,14 +27,14 @@
    - the y difference is held in `dy` with one copy inside the expression. The copy emits nothing; it
      raises the difference's use count, which gives y EBX and z EAX. A holder for z alone loads z
      first (the game loads y first), and `dy` as its own statement costs 60 rows.
-   - `tmp1` and the copy of `v_` are the same kind of allocator prop: 86 and 10 rows without them. */
+   - `impact` and the copy of `bounce` are the same kind of allocator prop: 86 and 10 rows without them. */
 int player_tick(short n)
 {
     int hz;
     short k;
     unsigned f;
     unsigned want;
-    int t, vv, m, d, go, h, g, tmp1;
+    int t, vv, m, d, go, h, g, impact;
 
     want = 0;
     key_forward = 0;
@@ -43,7 +43,7 @@ int player_tick(short n)
     key_left = 0;
     player_drives = 0;
     rocket_key = 0;
-    bodies[n].f1c = 0;
+    bodies[n].order_bias = 0;
     boost_key = 0;
     xvga_sprites[xvga_objects[n].sprite].mode = 1;
     m = 0x1f;
@@ -79,16 +79,16 @@ int player_tick(short n)
     if (go) {
         switch (want) {
         case 0:
-            stats[bodies[n].stats].f24 = 0;
+            stats[bodies[n].stats].action = 0;
             break;
         case 3:
             bodies[n].speed += d << 4;
-            stats[bodies[n].stats].f24 = want;
+            stats[bodies[n].stats].action = want;
             stats[bodies[n].stats].boosts--;
             break;
         }
     } else if (!finished0) {
-        f = stats[bodies[n].stats].f24;
+        f = stats[bodies[n].stats].action;
         if (f <= 0) {
             if (rocket_key) {
                 if (!rocket_fired) {
@@ -165,9 +165,9 @@ int player_tick(short n)
     g = ground_check(n);
     bodies[n].z += bodies[n].vz;
     if (bodies[n].vz > -0x140000) {
-        int v_ = fixmul(0x4000, abs(bodies[n].vz)) + 0x4000;
-        { int c_ = v_; v_ = c_; }
-        bodies[n].vz -= v_;
+        int bounce = fixmul(0x4000, abs(bodies[n].vz)) + 0x4000;
+        { int copy = bounce; bounce = copy; }
+        bodies[n].vz -= bounce;
     }
     if ((g * 1000) << 16 > bodies[n].z) {
         bodies[n].vx -= fixmul(bodies[n].vx, 0x2666);
@@ -193,7 +193,7 @@ int player_tick(short n)
     } else if (racer_contact(n, 2)) {
         if (!player_bounced) {
             racer_bounce(n, 2);
-            play_fx(13, (short)(tmp1 = abs(bodies[n].speed) >> 16) * 10);
+            play_fx(13, (short)(impact = abs(bodies[n].speed) >> 16) * 10);
             if (rand() % 100 >= 20)
                 play_fx(4, 0);
             player_bounced = 1;
@@ -229,11 +229,11 @@ int player_tick(short n)
         struct animstep *steps = set[an].steps;
         k = steps[fr].frame;
     }
-    xvga_objects[n].x = (short)(bodies[n].x >> 16) - xvga_mem_images[k].f8 - 16;
+    xvga_objects[n].x = (short)(bodies[n].x >> 16) - xvga_mem_images[k].cx - 16;
     {
-        int dy, c_;
-        xvga_objects[n].y = (short)(dy = (bodies[n].y >> 16) - (bodies[n].z >> 16), c_ = dy, dy = c_)
-                       - xvga_mem_images[k].fa;
+        int dy, copy;
+        xvga_objects[n].y = (short)(dy = (bodies[n].y >> 16) - (bodies[n].z >> 16), copy = dy, dy = copy)
+                       - xvga_mem_images[k].cy;
     }
     return 0;
 }

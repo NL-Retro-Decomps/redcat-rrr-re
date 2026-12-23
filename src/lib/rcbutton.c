@@ -39,7 +39,7 @@
    CONFIRMED: the button record's field roles - SET_BUTTON 0x2e2af passes +0x0a/+0x0c as x/y and
    +0x0e-+0x0a / +0x10-+0x0c as w/h to blt_char (so the x and y names below are exchanged), and handle_buttons_ 0x2e614 compares its two
    parameters against +0x0a..+0x0e (first parameter, EAX) and +0x0c..+0x10 (second, EDX) and writes
-   keystate[[+0x06]] = 1 and returns +0x06. So +0x06 is a key code, +0x08 the animation-table index,
+   mouse_keys[[+0x06]] = 1 and returns +0x06. So +0x06 is a key code, +0x08 the animation-table index,
    +0x0a y1, +0x0c x1, +0x0e y2, +0x10 x2.
    CONFIRMED: ferror() is Watcom's macro `(fp)->_flag & _SFERR` (H/STDIO.H 135, 252) and the FILE
    struct puts _flag at +0xc - every 'read/write error' call in this module is gated on
@@ -74,7 +74,7 @@ typedef union { int all; short id; char *name; } button_id_u;   /* +0x00: init_m
 typedef struct {
     button_id_u u;  /* +0x00 */
     short  type;      /* +0x04: 0/1 memory, 2/3 indexed, 4 animation, 5 not shown */
-    short  key;       /* +0x06, handle_buttons_'s keystate index */
+    short  key;       /* +0x06, handle_buttons_'s mouse_keys index */
     short  anim;      /* +0x08, index into the animation's image table */
     short  y1;        /* +0x0a */
     short  x1;        /* +0x0c */
@@ -119,8 +119,8 @@ extern void  get_bk_mouse(void);  /* 0x297c1, draws it again */
 /* 0x804bc: 8-byte records, +0x04 a pointer to a table of dwords whose +0x02 word is an image index.
    0x600d0: 12-byte records, +0x00 the sample/address, +0x04 and +0x06 offsets. Both names and both
    layouts are SPECULATIVE apart from those fields, which 0x2dd86-0x2ddd3 reads exactly this way. */
-typedef struct { int a00; void *tab; } anim_rec;         /* 8 bytes */
-typedef struct { void *bits; short w04; short w06; void *a08; } img_rec;   /* 12 bytes (0x2dda3 imul 0xc) */
+typedef struct { short count, used; void *steps; } anim_rec;         /* 8 bytes */
+typedef struct { void *bits; short w, h, cx, cy; } img_rec;   /* 12 bytes (0x2dda3 imul 0xc) */
 extern anim_rec *xvga_anims;                             /* 0x804bc */
 extern img_rec  *xvga_mem_images;                        /* 0x600d0 */
 
@@ -159,10 +159,10 @@ int init_mem_button(button_s *b)
             break;
         case 4:
             {
-                short n = ((short *)xvga_anims[b[i].u.id].tab)[b[i].anim * 2 + 1];
+                short n = ((short *)xvga_anims[b[i].u.id].steps)[b[i].anim * 2 + 1];
                 b[i].bits = xvga_mem_images[n].bits;
-                b[i].y2 = b[i].y1 + xvga_mem_images[n].w04;
-                b[i].x2 = b[i].x1 + xvga_mem_images[n].w06;
+                b[i].y2 = b[i].y1 + xvga_mem_images[n].w;
+                b[i].x2 = b[i].x1 + xvga_mem_images[n].h;
             }
             i++;
             break;
@@ -336,11 +336,11 @@ void free_active_buttons(void)
 void _pascal SET_BUTTON(button_s *b)
 {
     if (b->type == 4) {
-        int n = ((short *)xvga_anims[b->u.id].tab)[b->anim * 2 + 1];
+        int n = ((short *)xvga_anims[b->u.id].steps)[b->anim * 2 + 1];
 
         b->bits = xvga_mem_images[n].bits;
-        b->y2 = b->y1 + xvga_mem_images[n].w04;
-        b->x2 = b->x1 + xvga_mem_images[n].w06;
+        b->y2 = b->y1 + xvga_mem_images[n].w;
+        b->x2 = b->x1 + xvga_mem_images[n].h;
     }
     if (!b->bits)
         fatal_exit("%s(%d) : attempting to read NULL button to screen", "rcbutton.c", 284);

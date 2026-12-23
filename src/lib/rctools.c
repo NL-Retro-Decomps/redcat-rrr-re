@@ -69,26 +69,27 @@ void set_edi(char *p);
 typedef struct {
     tile_fn *fn;      /* +0 */
     short    w, h;    /* +4, +6 alloc_mem_bk sets 0x20, 0x28 */
-    short    f8;
+    short    unused08;
 } mem_bk_rec;         /* 10 bytes (draw_bk_image_ 0x1fa98 `imul ecx,ecx,0xa`) */
 
 typedef struct {
-    short a0, a2, a4, a6;
-    short f08;
-    short a0a, a0c, a0e;
+    short x, y;
+    void *img;
+    short mode;
+    short w, h, unused0e;
 } xvga_sprite;        /* 16 bytes */
 
 /* A button record as rcbutton.c reads it (0x16 bytes); see message_ for the field roles. */
 typedef struct {
     int   id;
     short type, key, anim;
-    short f0a, f0c, f0e, f10;
+    short x1, y1, x2, y2;
     void *bits;
 } button_rec;
 
 typedef struct {
     short x, y, h, w, sort;
-    int   f0a;
+    int   unused0a;
 } msg_wn_t;           /* 14 bytes: REKEN's _msg_wn 2:0x06f1b .. _msg_clr_set 2:0x06f29 */
 
 /* The module's own variables, under REKEN's names. */
@@ -105,10 +106,10 @@ extern void __pascal SET_ASCII_FG_COLOR(short c);             /* 0x24879, rcasci
 extern void __pascal SET_ASCII_BK_COLOR(short c);             /* 0x24942, rcascii.c */
 extern int  write_buffer_text_xysize(char *buf, int x, int y, int w, int h, char *text); /* 0x24fe3 */
 short image_bitmap_start;                   /* 0x7f95c, unused */
-short scr_x_size;                           /* 0x7f95e, src/'s scr_x_size */
+short scr_x_size;                           /* 0x7f95e */
 short max_sprite_image_ptr;                 /* 0x7f960, unused */
 short scr_y_size;                           /* 0x7f962 */
-short max_sprite_ptr;                       /* 0x7f964, src/'s max_sprite_ptr */
+short max_sprite_ptr;                       /* 0x7f964 */
 short image_bitmap_size;                    /* 0x7f966, unused */
 short max_mem_bk_ptr;                       /* 0x7f968 */
 short max_image_ptr;                        /* 0x7f96a, unused */
@@ -117,10 +118,10 @@ char *xvga_buffer_screen;                   /* 0x7f94c */
 #endif
 mem_bk_rec *mem_bk_ptr;                     /* 0x7f950 */
 #ifndef INTRO
-char *xvga_screen;                          /* 0x7f954, src/'s xvga_screen */
+char *xvga_screen;                          /* 0x7f954 */
 #endif
-int map_x_size;                             /* 0x7f944, src/'s map_x_size */
-int map_y_size;                             /* 0x7f948, src/'s map_y_size */
+int map_x_size;                             /* 0x7f944 */
+int map_y_size;                             /* 0x7f948 */
 extern void __pascal G_WRITE_WORD(char *s);                   /* 0x250b6, rcascii.c */
 extern void __pascal G_SET_TEXTPOSITION(short x, short y);    /* 0x2539b, rcascii.c */
 extern void __pascal WN_UNSET(void *w);                       /* 0x2593d, rcascii.c */
@@ -182,7 +183,7 @@ char xvga_sprites_alloc = 0;                /* 0x5febc */
 char xvga_map_alloc = 0;                    /* 0x5febd */
 char xvga_map_alloc2 = 0;                   /* 0x5febe */
 char bk_images_alloc = 0;                   /* 0x5febf, unused */
-xvga_sprite *xvga_sprites = 0;              /* 0x5fec0, src/'s sprites */
+xvga_sprite *xvga_sprites = 0;              /* 0x5fec0 */
 void *xvga_map = 0;                         /* 0x5fec4 */
 void *xvga_map2 = 0;                        /* 0x5fec8 */
 static button_rec ok[2] = {                  /* 0x5fecc: Enter; a record without a type ends the list */
@@ -193,7 +194,7 @@ static button_rec jn[3] = {                  /* 0x5fef8: J and N */
     { 3, 3, 0x31, 0, 200, 80 }
 };
 static short pressed = 0;                   /* 0x5ff3a, unused */
-int debug_file_ok = 1;                      /* 0x5ff3c, src/'s debug_file_ok */
+int debug_file_ok = 1;                      /* 0x5ff3c */
 static short xvga_bs_ok = 0;                /* 0x5ff40 */
 int fg_vgainit = 0;                         /* 0x5ff42 */
 int fg_enable_mouse = 1;                    /* 0x5ff46 */
@@ -559,12 +560,12 @@ int alloc_xvga_sprites(short n)
     if (xvga_sprites == NULL)
         return 2000;
     for (i = 0; i < max_sprite_ptr; i++) {
-        xvga_sprites[i].a0 = 0;
-        xvga_sprites[i].a2 = 0;
-        xvga_sprites[i].a0e = 0;
-        xvga_sprites[i].f08 = 1;
-        xvga_sprites[i].a0a = 0;
-        xvga_sprites[i].a0c = 0;
+        xvga_sprites[i].x = 0;
+        xvga_sprites[i].y = 0;
+        xvga_sprites[i].unused0e = 0;
+        xvga_sprites[i].mode = 1;
+        xvga_sprites[i].w = 0;
+        xvga_sprites[i].h = 0;
     }
     xvga_sprites_alloc = 1;
     return 0;
@@ -1066,7 +1067,7 @@ int message(char *fmt, ...)
     va_start(args, fmt);
     vsprintf(buf, fmt, args);
     va_end(args);
-    msg_wn.f0a = 0;
+    msg_wn.unused0a = 0;
     if (strlen(buf) + 2 > 30)
         msg_wn.w = 32;
     else
@@ -1083,10 +1084,10 @@ int message(char *fmt, ...)
         print_wrapped(msg_wn.x + 1, msg_wn.y + 1, msg_wn.x + msg_wn.w, buf);
     activate_xvga_buttons(ok);
     t = msg_wn.y * (short)xvga_ascii_ysize + (msg_wn.h - 3) * (short)xvga_ascii_ysize;
-    ok[0].f0c = t - 2;
-    ok[0].f0a = (scr_x_size - 62) / 2;
-    ok[0].f10 = t + 31;
-    ok[0].f0e = ok[0].f0a + 62;
+    ok[0].y1 = t - 2;
+    ok[0].x1 = (scr_x_size - 62) / 2;
+    ok[0].y2 = t + 31;
+    ok[0].x2 = ok[0].x1 + 62;
     show_active_buttons();
     EMPTY_KEY_BUFFER();
     for (;;) {
@@ -1128,7 +1129,7 @@ int yn_message(char *fmt, ...)
     va_start(args, fmt);
     vsprintf(buf, fmt, args);
     va_end(args);
-    msg_wn.f0a = 0;
+    msg_wn.unused0a = 0;
     if (strlen(buf) + 2 > 30)
         msg_wn.w = 32;
     else
@@ -1147,14 +1148,14 @@ int yn_message(char *fmt, ...)
         print_wrapped(msg_wn.x + 1, msg_wn.y + 1, msg_wn.x + msg_wn.w, buf);
     activate_xvga_buttons(jn);
     t = msg_wn.y * (short)xvga_ascii_ysize + (msg_wn.h - 3) * (short)xvga_ascii_ysize;
-    jn[0].f0c = t - 2;
-    jn[0].f0a = (scr_x_size - 144) / 2;
-    jn[0].f10 = t + 31;
-    jn[1].f10 = t + 31;
-    jn[0].f0e = jn[0].f0a + 62;
-    jn[1].f0c = jn[0].f0c;
-    jn[1].f0a = (scr_x_size - 144) / 2 + 82;
-    jn[1].f0e = jn[1].f0a + 62;
+    jn[0].y1 = t - 2;
+    jn[0].x1 = (scr_x_size - 144) / 2;
+    jn[0].y2 = t + 31;
+    jn[1].y2 = t + 31;
+    jn[0].x2 = jn[0].x1 + 62;
+    jn[1].y1 = jn[0].y1;
+    jn[1].x1 = (scr_x_size - 144) / 2 + 82;
+    jn[1].x2 = jn[1].x1 + 62;
     show_active_buttons();
     EMPTY_KEY_BUFFER();
     for (;;) {

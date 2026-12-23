@@ -61,7 +61,7 @@ int spawn_puffs(int count, int racer, int kind)
         bodies[n].vx = 0;
         bodies[n].vy = 0;
         bodies[n].vz = 0;
-        bodies[n].f24 = 6;
+        bodies[n].timer = 6;
     }
     return 0;
 }
@@ -90,7 +90,7 @@ int explode_objects(int count, int racer)
         bodies[n].vx = 0;
         bodies[n].vy = 0;
         bodies[n].vz = 0;
-        bodies[n].f24 = 18;
+        bodies[n].timer = 18;
         play_fx(1, abs((bodies[n].x >> 16) - (bodies[camera_racer].x >> 16))
                  + abs((bodies[n].y >> 16) - (bodies[camera_racer].y >> 16)));
     }
@@ -121,7 +121,7 @@ int spawn_trail(int count, int racer)
         bodies[n].vx = 0;
         bodies[n].vy = 0;
         bodies[n].vz = bodies[racer].vz;
-        bodies[n].f24 = 6;
+        bodies[n].timer = 6;
     }
     return 0;
 }
@@ -167,7 +167,7 @@ int new_cactus(int x, int y)
     bodies[n].vx = 0;
     bodies[n].vy = 0;
     bodies[n].vz = 0;
-    bodies[n].f24 = -1;
+    bodies[n].timer = -1;
     bodies[n].x = x + 0x100000;
     bodies[n].y = y - 0xa0000;
     return n;
@@ -211,7 +211,7 @@ int new_mine(int x, int y)
     xvga_objects[n].callback = (void (*)(void))mine_tick;
     xvga_objects[n].anim = 6;
     xvga_objects[n].frame = rand() % xvga_anims[xvga_objects[n].anim].count;
-    bodies[n].f24 = 10;
+    bodies[n].timer = 10;
     bodies[n].z = 0;
     bodies[n].vx = 0;
     bodies[n].vy = 0;
@@ -264,7 +264,7 @@ int new_bomb(int x, int y)
     bodies[n].vz = 0;
     bodies[n].x = x;
     bodies[n].y = y;
-    bodies[n].f24 = (rand() & 0xff) + 100;
+    bodies[n].timer = (rand() & 0xff) + 100;
     return n;
 }
 
@@ -288,7 +288,7 @@ int fire_rocket(int racer)
     bodies[n].z = bodies[racer].z + 0x140000;
     bodies[n].vx = fixmul(0x190000, cos_tbl[stats[bodies[racer].stats].heading]);
     bodies[n].vy = fixmul(0x190000, sin_tbl[stats[bodies[racer].stats].heading]);
-    bodies[n].f24 = 100;
+    bodies[n].timer = 100;
     return n;
 }
 
@@ -322,7 +322,7 @@ int spawn_dropped_object(int racer, int kind)
     bodies[n].y = bodies[racer].y + fixmul(0x190000, sin_tbl[bodies[n].stats]);
     bodies[n].z = 0x280000;
     bodies[n].speed = 0x190000;
-    bodies[n].f24 = 150;
+    bodies[n].timer = 150;
     return n;
 }
 

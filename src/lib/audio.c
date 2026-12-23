@@ -36,12 +36,12 @@ int sample_freq;                        /* 0x844f0, REKEN's _sample_freq */
    then `movsx edx,byte [edx+...]` (the sample data, signed bytes) and 0x2a41e
    `cmp dword [edx+0x2d],0` (the loop flag). Field names other than those are ours. */
 typedef struct instrument {
-    unsigned char pad[0x1d];        /* Watcom packs to 1 byte: 0x1d is unaligned */
-    unsigned f1d;                   /* 0x1d sample end, in the same 8.8 scale as channel_s.pos */
-    unsigned f21;                   /* 0x21 loop length, subtracted while pos >= it */
-    int f25;                        /* 0x25, not touched here */
+    unsigned char unused00[0x1d];        /* Watcom packs to 1 byte: 0x1d is unaligned */
+    unsigned length_8;              /* 0x1d sample end, in the same 8.8 scale as channel_s.pos */
+    unsigned loop_length_8;         /* 0x21 loop length, subtracted while pos >= it */
+    short volume, finetune;         /* 0x25, not touched here */
     signed char *data;              /* 0x29 the sample, signed 8-bit */
-    int f2d;                        /* 0x2d nonzero = play (loop), zero = the note has finished */
+    int loop_end;                   /* 0x2d nonzero = play (loop), zero = the note has finished */
 } instrument;                       /* 0x31 */
 
 /* The channel record, as audio.c sees it: the stride is player.c's 0x5c (0x2a299 `add eax,0x5c`,
@@ -53,7 +53,7 @@ typedef struct instrument {
    `mov [eax+0x18],ebx` and 0x2a5f1 `mov [eax+0x20],ecx`), pitch 0x1c (set_current_pitch 0x2a5fb
    `mov [eax+0x1c],edx` then `mov [eax+0xc],edx`) and 0x34 (reset_note 0x2a5e7).
    The comparisons on 0x08 are unsigned (0x2a37f `jae`, 0x2a438 `jb`, and 0x2a39b `shr edx,8` for the
-   sample index), so pos, f1d and f21 are unsigned. player.c names some of these offsets differently
+   sample index), so pos, length_8 and loop_length_8 are unsigned. player.c names some of these offsets differently
    (its own view of the same record); field names other than the offsets are ours. */
 typedef struct channel_s {
     instrument *ins;                /* 0x00 current instrument record */
@@ -61,13 +61,13 @@ typedef struct channel_s {
                                        (unsigned: the switch tests it with jb/jbe, 0x2a361/0x2a367) */
     unsigned pos;                   /* 0x08 position in the sample, 8.8 */
     int step;                       /* 0x0c = step_table[pitch], the sample step */
-    int pad10;                      /* 0x10 */
+    int finetune;                   /* 0x10 */
     int volume;                     /* 0x14, clamped 0..0x3f by set_current_volume */
-    int f18;                        /* 0x18 reset_note's third parameter (also its pitch argument) */
-    int pitch;                      /* 0x1c index into step_table */
-    int f20;                        /* 0x20 reset_note's second parameter */
+    int pitch;                      /* 0x18 reset_note's third parameter (also its pitch argument) */
+    int played_pitch;               /* 0x1c index into step_table */
+    int note;                       /* 0x20 reset_note's second parameter */
     int pad24[4];                   /* 0x24-0x33 */
-    int f34;                        /* 0x34 zeroed by reset_note */
+    int vibrato_pos;                /* 0x34 zeroed by reset_note */
     int pad38[9];                   /* 0x38-0x58, not touched here */
 } channel_s;                        /* 0x5c */
 
@@ -138,7 +138,7 @@ static void readjust_pitch(channel_s *c)
     int i;
 
     for (i = 0; i < 4; i++)
-        c[i].step = step_table[c[i].pitch];
+        c[i].step = step_table[c[i].played_pitch];
 }
 
 /* EAX = freq, EDX = the channel array or 0. The tail `call create_step_table` (0x2a281) then
@@ -248,20 +248,20 @@ void mod_resample(channel_s *c, int n)
             ch = &c[j];
             switch (ch->state) {
             case 1:
-                if (ch->pos < ch->ins->f1d) {
+                if (ch->pos < ch->ins->length_8) {
                     ACCUM1
                     ch->pos += ch->step;
                     break;
                 }
                 ch->state = 2;
-                ch->pos -= ch->ins->f1d;
+                ch->pos -= ch->ins->length_8;
             case 2:
-                if (!ch->ins->f2d) {
+                if (!ch->ins->loop_end) {
                     ch->state = 0;
                     break;
                 }
-                while (ch->pos >= ch->ins->f21)
-                    ch->pos -= ch->ins->f21;
+                while (ch->pos >= ch->ins->loop_length_8)
+                    ch->pos -= ch->ins->loop_length_8;
                 ACCUM
                 ch->pos += ch->step;
                 break;
@@ -295,19 +295,19 @@ void mod_resample_silence(int n)
         fatal_exit(" %s(%d) : output buffer overflow\n", "audio.c", 240);
 }
 
-void reset_note(channel_s *c, int v, int p)
+void reset_note(channel_s *c, int note, int pitch)
 {
     c->pos = 0;
     c->state = 1;
-    c->f34 = 0;
-    c->f18 = p;
-    c->f20 = v;
-    set_current_pitch(c, p);
+    c->vibrato_pos = 0;
+    c->pitch = pitch;
+    c->note = note;
+    set_current_pitch(c, pitch);
 }
 
 void set_current_pitch(channel_s *c, int pitch)
 {
-    c->pitch = pitch;
+    c->played_pitch = pitch;
     c->step = step_table[pitch];
 }
 

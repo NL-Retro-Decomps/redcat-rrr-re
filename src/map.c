@@ -173,13 +173,13 @@ void cell_effect(int n, int x, int y, int r)
             play_fx(2, abs((bodies[n].x >> 16) - (bodies[obj].x >> 16))
                      + abs((bodies[n].y >> 16) - (bodies[obj].y >> 16)));
             free_object(obj);
-            stats[bodies[n].stats].f18++;
+            stats[bodies[n].stats].pickups22++;
             xvga_map[(x + y * map_x_size) * 6 + 4] = 0;
         }
         break;
     case 12:
         obj = xvga_map[(y * map_x_size + x) * 6 + 1];
-        if (bodies[n].z < 0x140000 && bodies[obj].f24 <= 0) {
+        if (bodies[n].z < 0x140000 && bodies[obj].timer <= 0) {
             play_fx(1, abs((bodies[n].x >> 16) - (bodies[obj].x >> 16))
                      + abs((bodies[n].y >> 16) - (bodies[obj].y >> 16)));
             explode_objects(1, obj);
@@ -212,7 +212,7 @@ void cell_effect(int n, int x, int y, int r)
                 play_fx(23, 0);
             stats[bodies[n].stats].damage -= 2;
         } else if (bodies[n].z < 0x1e0000) {
-            bodies[xvga_map[(y * map_x_size + x) * 6 + 1]].f24 = 5;
+            bodies[xvga_map[(y * map_x_size + x) * 6 + 1]].timer = 5;
             stats[bodies[n].stats].damage--;
             xvga_map[(y * map_x_size + x) * 6 + 4] = 0;
             play_fx(25, 0);
@@ -224,7 +224,7 @@ void cell_effect(int n, int x, int y, int r)
                 play_fx(23, 0);
             stats[bodies[n].stats].damage -= 2;
         } else if (bodies[n].z < 0x1e0000) {
-            bodies[xvga_map[(y * map_x_size + x) * 6 + 1]].f24 = 5;
+            bodies[xvga_map[(y * map_x_size + x) * 6 + 1]].timer = 5;
             stats[bodies[n].stats].damage--;
             xvga_map[(y * map_x_size + x) * 6 + 4] = 0;
             play_fx(25, 0);

@@ -13,7 +13,7 @@
    instructions. */
 /* 2026-11-26 (latest): 32 -> 6. Four text changes that each cost rows alone and only pay together,
    under a new declaration order (unsigned want; int go; int m; unsigned f; int d; int h; short k;):
-   (1) the f24 chain switches on the field itself, `switch (stats[bodies[n].stats].f24)`, with the
+   (1) the action chain switches on the field itself, `switch (stats[bodies[n].stats].action)`, with the
    field unsigned in rrr.h (a cast on an int field scores the same); `f` stays for the go == 0 arm
    only (without it: 57 at best over all 720 orders); (2) the want chain is a switch too; (3) both
    abs() pairs are body - waypoint; (4) the heading test is `h - heading`. With the `f` local in the
@@ -47,13 +47,13 @@
    below 6: the arm's stores chained (`vx = vy = speed = 0`, `vy = speed = 0`), a `struct body *`
    and a `struct object *` local inside the arm, four store orders (the speed store first ties at 6
    with the same bytes, the frame store first costs 36 and third 31), `0x46 + (heading >> 1)`,
-   `- (frames[k].f8 + 16)`, `(int)` casts on the cos_tbl index, on the sin_tbl index, on fixmul's
-   speed argument, on the animset step index, on the f24 switch and on `= (short)2`, `short k;`
+   `- (frames[k].cx + 16)`, `(int)` casts on the cos_tbl index, on the sin_tbl index, on fixmul's
+   speed argument, on the animset step index, on the action switch and on `= (short)2`, `short k;`
    declared first, `int d` before `unsigned f`, `if (lights_done && !finished4)` for the nested
    pair, `wait4 != 0`, `muis_puff_count++` after the speed store, braces on the muis_turns_left store, `default:
-   break;` on the f24 switch; and the ones that cost rows: heading test as `h != -1 && h - ...` 10,
+   break;` on the action switch; and the ones that cost rows: heading test as `h != -1 && h - ...` 10,
    the frame store third in the arm 31, the y clamp as two ifs 173, the x clamp as two ifs 125, the
-   vz subtraction as one expression 109, `frames[k].f8 + 16` 60, chained arm stores 60-103, the arm
+   vz subtraction as one expression 109, `frames[k].cx + 16` 60, chained arm stores 60-103, the arm
    pointer locals 25-67, `short k;` first 19.
    Round 2, 2026-11-28 (.work/pi/mct3/v.py, v2.py, 22 variants, nothing below 6): a NEW input was
    opened and is CONFIRMED inert for this pair - the `#pragma aux` clobber set of `fixmul`. Redefining
@@ -74,7 +74,7 @@
    0x1a4e8/0x1a50b, costs 5, and `h - heading` 35 (16 forms x 61 declaration orders,
    .work/probe/mc9). Re-tried under the new tail (all 288 declaration orders, .work/probe/mca): the
    want chain as a switch 52, with `h - heading` 43; `h - heading` alone 67.
-   Earlier: 46 -> 40. The f24 chain is a switch: the game's `test; jbe A; cmp 3; je B;
+   Earlier: 46 -> 40. The action chain is a switch: the game's `test; jbe A; cmp 3; je B;
    jmp join` with both arms out of line (0x1a63b-0x1a644) is how WCC lowers `switch (f) { case 0:
    ... case 3: ... }` on an unsigned f, and that block now matches. The want chain is the same
    kind of switch (0x1a699-0x1a6a2), and written as one it matches too, but it costs elsewhere (42
@@ -83,14 +83,14 @@
    Earlier the same day: 67 -> 46 rows with two text changes found in place (inplace.py, .work/probe/mc2-mc6):
    the declarations `short k; int go, d, m, h; unsigned want, f;` (16 of 576 orders x chain
    spellings reach 46; the old order gave go/m each other's stack slot once the chains moved) and
-   the want chain as `if (!want) f24 = 0; else if (want == 3) {...}` - want is unsigned, so this is
+   the want chain as `if (!want) action = 0; else if (want == 3) {...}` - want is unsigned, so this is
    the old `want > 0` test negated. The arithmetic heading test `h - heading` does give the game's
-   `sub` at 0x1a589 but costs 1 row overall. Left: the f24 and want chains' out-of-line arms (the
-   f24 spellings nest/eq3first/!f/switch: 46-71), the sprites base in EBP, the tail's registers.
+   `sub` at 0x1a589 but costs 1 row overall. Left: the action and want chains' out-of-line arms (the
+   action spellings nest/eq3first/!f/switch: 46-71), the sprites base in EBP, the tail's registers.
    Earlier: */
 /* differs (now 6 rows, see the top note; the text below is the 67-row state):
    67 rows, one block-placement decision plus register homes. The game puts both arms of
-   the f24 chain and of the want chain out of line (test + jbe arm, cmp 3 + je body, jmp join at
+   the action chain and of the want chain out of line (test + jbe arm, cmp 3 + je body, jmp join at
    0x1a63d-0x1a644 and 0x1a699-0x1a6a2) and keeps both bodies as jump targets; ours puts the bodies
    in the fall-through slot. 36 spellings of the two chains (11 x 5 minus duplicates, solo-compiled,
    .work/probe/mct/sweep.py) do not move it; nor do five (short) casts that try to force the game's
@@ -107,7 +107,7 @@ int muis_crash_tick(short n)
     int h;
     short k;
 
-    bodies[n].f1c = 0;
+    bodies[n].order_bias = 0;
     xvga_sprites[xvga_objects[n].sprite].mode = 1;
     go = 0;
     m = 0x1f;
@@ -140,7 +140,7 @@ int muis_crash_tick(short n)
     if (muis_drives || muis_brakes)
         muis_no_limiter = 1;
     if (!finished4 && !wait4) {
-        switch (stats[bodies[n].stats].f24) {
+        switch (stats[bodies[n].stats].action) {
         case 0:
             if (muis_may_act && stats[bodies[n].stats].boosts
                     && bodies[n].speed < 0x170000) {
@@ -158,16 +158,16 @@ int muis_crash_tick(short n)
         if (go) {
             switch (want) {
             case 0:
-                stats[bodies[n].stats].f24 = 0;
+                stats[bodies[n].stats].action = 0;
                 break;
             case 3:
                 bodies[n].speed += d << 4;
-                stats[bodies[n].stats].f24 = want;
+                stats[bodies[n].stats].action = want;
                 stats[bodies[n].stats].boosts--;
                 break;
             }
         } else {
-            f = stats[bodies[n].stats].f24;
+            f = stats[bodies[n].stats].action;
             if (f <= 0) {
             if (muis_drives) {
                 if (bodies[n].speed < stats[bodies[n].stats].top_speed) {
@@ -200,14 +200,14 @@ int muis_crash_tick(short n)
         bodies[n].vx = fixmul(bodies[n].speed, cos_tbl[stats[bodies[n].stats].heading]);
         bodies[n].vy = fixmul(bodies[n].speed, sin_tbl[stats[bodies[n].stats].heading]);
     } else {
-        int v_ = n;
-        { int c_ = v_; v_ = c_; }
-        bodies[v_].vx = 0;
-        bodies[v_].vy = 0;
-        bodies[v_].speed = 0;
+        int nr = n;
+        { int copy = nr; nr = copy; }
+        bodies[nr].vx = 0;
+        bodies[nr].vy = 0;
+        bodies[nr].speed = 0;
         {
-            struct object *p_ = xvga_objects;
-            p_[v_].frame = 2;
+            struct object *objs = xvga_objects;
+            objs[nr].frame = 2;
         }
     }
     bodies[n].z += bodies[n].vz;
@@ -238,7 +238,7 @@ int muis_crash_tick(short n)
         bodies[n].y = 0;
     xvga_objects[n].anim = (stats[bodies[n].stats].heading >> 1) + 0x46;
     k = xvga_anims[xvga_objects[n].anim].steps[xvga_objects[n].frame].frame;
-    xvga_objects[n].x = (short)(bodies[n].x >> 16) - xvga_mem_images[k].f8 - 16;
-    xvga_objects[n].y = (short)((bodies[n].y >> 16) - (bodies[n].z >> 16)) - xvga_mem_images[k].fa;
+    xvga_objects[n].x = (short)(bodies[n].x >> 16) - xvga_mem_images[k].cx - 16;
+    xvga_objects[n].y = (short)((bodies[n].y >> 16) - (bodies[n].z >> 16)) - xvga_mem_images[k].cy;
     return 0;
 }

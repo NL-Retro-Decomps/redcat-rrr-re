@@ -39,7 +39,7 @@ typedef struct {
     u32  Width;           /* +0x04 */
     u32  Height;          /* +0x08 */
     u32  Frames;          /* +0x0c */
-    u32  f10[22];
+    u32  rest[22];        /* +0x10: fields of RAD's the wrapper leaves alone */
     u32  NewPalette;      /* +0x68 */
     unsigned char Palette[772];  /* +0x6c */
     u32  PalType;         /* +0x370 */
