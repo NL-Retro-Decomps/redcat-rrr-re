@@ -11,13 +11,15 @@
 # 2026-12-05: no line has an empty status any more; the first OPEN line is the near-miss work
 # item. clear_repeats 0x35524 was SKIPped 2026-12-05 after its 4th session. MATCH 2026-12-13.
 
-0 0x11bb4 BLT_SPRITE  ASM: one of the game's own assembly modules, nothing to match in C. Evidence:
+0 0x11bb4 BLT_SPRITE  MATCH 2026-12-23 (src/cpy732.asm, assembled with WASM; src/asmenc.inc writes the original assembler's
+   encodings). Before that, ASM: one of the game's own assembly modules, nothing to match in C. Evidence:
    one of only two `enter` stack frames in all of 0x10010-0x1B915 (with TRANS_ASM 0x17d94 -
    capstone scan, research/discoveries.md "Executables"); it re-reads its arguments from EBP every
    row, keeps the loop counters in registers, and pads with four-NOP alignment runs, none of which
    -3r -s -ox produces (every other function of the range addresses its arguments through ESP).
    Prototype in src/rrr.h, called by MB_EXTRA_FAST_SCREEN_UPDATE in src/new2io.c; name evidence in rrr_names.txt.
-0 0x17d94 TRANS_ASM  ASM: same class as BLT_SPRITE 0x11bb4 (the other `enter` frame of the
+0 0x17d94 TRANS_ASM  MATCH 2026-12-23 (src/trans.asm, assembled with WASM; src/asmenc.inc writes the original assembler's
+   encodings). Before that, ASM: same class as BLT_SPRITE 0x11bb4 (the other `enter` frame of the
    range, EBP-relative arguments re-read per row, NOP padding) - dst = trans[dst*256 + src], skips
    0xFF, trans 0x70f90. Assembly module, not C, so not a match to chase.
 
