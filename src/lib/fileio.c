@@ -66,6 +66,9 @@ int xvga_src_fseek(FILE *fp, long offset, short whence)
         debugmsg("no copy\n");
         return fseek(fp, offset, whence);
     }
+    /* the literal is in the game (0x52fd9) and nothing refers to it: the original had a statement
+       here that compiles to no code. What it was is not known; this unused local is a stand-in. */
+    { char *msg; msg = "%s(%d) : null ptr assignment !"; }
     pos = file_begin_pos + offset;
     switch (whence) {
     case SEEK_CUR:

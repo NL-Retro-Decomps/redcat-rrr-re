@@ -59,10 +59,17 @@ def modules(data):
             break
 
 
+def easy_omf(recs):
+    """Phar Lap's 80386 OMF (a COMENT "80386" says so; Watcom's 386inite is one): every offset and
+    length is 4 bytes whatever the record type, and location 5 is the 32-bit offset"""
+    return any(t == 0x88 and b'80386' in b for t, b in recs)
+
+
 def code_of(recs, only_code=True):
     """the module's segments as {segname: (bytearray, mask)}; mask 1 = a byte the linker fills.
     only_code=False keeps the data segments too (their group class is the second name of 0x98/0x99)."""
     lnames, segs, out = [None], [None], {}
+    easy = easy_omf(recs)
     last = None
     for t, b in recs:
         if t == 0x96:
@@ -81,8 +88,9 @@ def code_of(recs, only_code=True):
             segs.append((lnames[ln] if ln < len(lnames) else '?', lnames[cl] if cl < len(lnames) else '?'))
         elif t in (0xA0, 0xA1):
             si, p = index(b, 0)
-            off = struct.unpack_from('<I' if t == 0xA1 else '<H', b, p)[0]
-            p += 4 if t == 0xA1 else 2
+            wide = easy or t == 0xA1
+            off = struct.unpack_from('<I' if wide else '<H', b, p)[0]
+            p += 4 if wide else 2
             name, cls = segs[si]
             if only_code and (cls or '').upper() != 'CODE':
                 last = None
@@ -106,6 +114,7 @@ def code_of(recs, only_code=True):
                         _, p = index(b, p)
                     continue
                 loc = (c >> 2) & 15
+                loc = 9 if easy and loc == 5 else loc
                 ofs = ((c & 3) << 8) | b[p + 1]
                 p += 2
                 fd = b[p]
@@ -130,6 +139,7 @@ def fixups_of(recs, only_code=True):
     [(seg, offset, loc, selfrel, kind, name, disp)];
     kind 'seg' (name = segment), 'grp' (name = group) or 'ext' (name = external symbol)"""
     lnames, segs, grps, exts, out = [None], [None], [None], [None], []
+    easy = easy_omf(recs)
     threads = {}
     last = None
     for t, b in recs:
@@ -171,7 +181,9 @@ def fixups_of(recs, only_code=True):
                     p += {0x81: 3, 0x84: 4, 0x88: 5}.get(v, 1)
         elif t in (0xA0, 0xA1):
             si, p = index(b, 0)
-            off = struct.unpack_from('<I' if t == 0xA1 else '<H', b, p)[0]
+            wide = easy or t == 0xA1
+            off = struct.unpack_from('<I' if wide else '<H', b, p)[0]
+            p += 4 if wide else 2
             last = (segs[si][0], off) if not only_code or (segs[si][1] or '').upper() == 'CODE' else None
         elif t in (0x9C, 0x9D):
             p = 0
@@ -188,6 +200,7 @@ def fixups_of(recs, only_code=True):
                     continue
                 selfrel = not c & 0x40
                 loc = (c >> 2) & 15
+                loc = 9 if easy and loc == 5 else loc
                 ofs = ((c & 3) << 8) | b[p + 1]
                 p += 2
                 fd = b[p]

@@ -141,7 +141,10 @@
     it knows about the callee - which also removes that candidate explanation from open questions
     25, 28, 29 and 31.
 27. **Open: where the original modules start and end inside
-    0x10010-0x1B915.** New lever (2026-11-23): Watcom shares an epilogue
+    0x10010-0x1B915.** 2026-12-23: every src/ file is now one contiguous run and
+    the whole program links byte-identical, so our split is a possible one;
+    that does not prove it is Davilex's (any seam between two functions that
+    share nothing links the same). rrr.c lost 0x1467c-0x148da to objects.c. New lever (2026-11-23): Watcom shares an epilogue
     between two functions only inside one object, and the game shares one
     only 6 times in the whole C range (discoveries.md "The game's own C is
     many objects"). So a function whose epilogue the game gives it own must
@@ -740,6 +743,9 @@ and 0x80cd4/0x80cd6 once. It decides nothing for the bytes (both spellings compi
 names in src/lib/mouse.c and what rcbutton.c's record fields are called.
 
 ## What used the string "null ptr assignment !" in both fileio.c modules? (2026-12-05)
+**Partly answered 2026-12-23.** `{ char *msg; msg = "..."; }` with msg never used keeps the literal and leaves no
+code: both modules MATCH and both CONST segments are identical in place. That proves the string's position (after
+"no copy", before "fseeking past end"), not the original statement, which stays unknown. The text below is history.
 Both RRR fileio.c modules (WINLIB 0x52fd9, SOUNDLIB 0x531ec) have `%s(%d) : null ptr assignment !`
 in CONST between the fseek function's "no copy"/"could not open" strings and its "fseeking past end
 or begin" string, and no code in RRR.EXE pushes either address. WCC 10.5 drops the literal of code it

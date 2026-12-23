@@ -18,6 +18,14 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-23: all 50 `src/` modules link into a byte-identical RRR.EXE - baseline 520 -> 526, data 22269 ->
+   23769 of 23769 (100%).** `src/check.sh && reverse-engineering/tools/link/linkall.sh` -> `50 src/ modules, 143
+   library modules`, `LINK: 419179 of 419179` (before: 8 src/ modules). 153,325 of the 201,760 code bytes come from
+   real objects (98,940 from `src/`), 48,435 still from the game: Smacker, emu387, doscalls/cpy.asm, BLT_SPRITE,
+   TRANS_ASM, small clib pieces. Mutations that fail the link: `set_extended`'s old case order (419171), map.c without
+   its tables (381308), `errno` for `_doserrno` in rcpcx.c (blob.py refuses). Next candidates: the two assembly
+   routines as source, doscalls.asm/cpy.asm, or REKEN.
+
 0. **2026-12-23: player_crash_tick 0x19497 MATCH - baseline 519 -> 520. No C near miss is left in `RRR.EXE`.** 145 of 147
    game functions (the other 2 are assembly), 375 of 375 `src/lib/`, 0 WRONG, DATA 22269/23161. Check:
    `src/check.sh 2>&1 | grep -c ' MATCH at'` = 520. Mutations that fail it: `if (f <= 0)` for the switch (90 rows), no empty

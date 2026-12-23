@@ -86,7 +86,7 @@
 0x1e9a8	0x1ec03	603	soundlib	reken	C:\PROTMOD\SOUNDLIB\wc32\mod\sndbuf.c add_stereo_sound_fx_
 0x1ec03	0x1ef6d	874	soundlib	reken	C:\PROTMOD\SOUNDLIB\wc32\mod\sndbuf.c play_sound_fx_
 0x1ef6d	0x1efb4	71	soundlib	reken	C:\PROTMOD\SOUNDLIB\wc32\mod\sndbuf.c free_all_snds_
-0x1efb4	0x1efc0	12	emu	libmatch	386inite
+0x1efb4	0x1efc0	12	unknown	-	
 0x1efc0	0x1f063	163	clib	libmatch	__stos
 0x1f063	0x1f0d5	114	winlib	reken	C:\PROTMOD\WINLIB\mgl2\fg2\rctools.c debugmsg_
 0x1f0d5	0x1f152	125	winlib	reken	C:\PROTMOD\WINLIB\mgl2\fg2\rctools.c ALT_X_PRESSED

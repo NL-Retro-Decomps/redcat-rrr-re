@@ -223,6 +223,7 @@ class RealObj:
         self.path, self.addr, self.dat = path, addr, dat
         segs, pubs, exts = info(path)
         self.exts = set(exts)
+        self.segnames = {n for n, c, z in segs}
         texts = [s for s in segs if s[1].upper() == 'CODE']
         if len(texts) != 1:
             raise SystemExit('%s: %d code segments, want 1' % (path, len(texts)))
@@ -244,6 +245,33 @@ class RealObj:
             self.datas.append((nm, cls, size, dat[nm]))
             self.dpubs[nm] = sorted((dat[nm] + o, n) for s, o, n in pubs if s == nm)
         (_, self.recs), = list(L.modules(open(path, 'rb').read()))
+        self.pubat = {n: self.addr + o for s, o, n in pubs if s == self.text}
+        self.pubat.update((n, dat[s] + o) for s, o, n in pubs if s in dat)
+        self.segidx = {s[0]: i + 1 for i, s in reversed(list(enumerate(segs)))}
+        self.alias = []                            # (segment, offset, name) publics added on the way in
+
+    def add_alias(self, nm, t):
+        """make `nm` a public of this object at game address t, if t is inside it"""
+        for seg, lo, size in [(self.text, self.addr, self.size)] + [(n, at, sz) for n, c, sz, at in self.datas]:
+            if lo <= t < lo + size:
+                self.alias.append((seg, t - lo, nm))
+                self.pubat[nm] = t
+                return True
+        return False
+
+    def image(self):
+        """the object file, with a PUBDEF per alias in front of its MODEND. The names a caller uses
+        are ours: one address can have several (rc_error and fatal_exit), and the program does not
+        hold them, so an alias changes no linked byte."""
+        raw = open(self.path, 'rb').read()
+        if not self.alias:
+            return raw
+        p = 0
+        while raw[p] not in (0x8A, 0x8B):
+            p += 3 + struct.unpack_from('<H', raw, p + 1)[0]
+        extra = b''.join(rec(0x91, bytes([0, self.segidx[seg]]) + name(nm) + struct.pack('<I', off) + b'\0')
+                         for seg, off, nm in self.alias)
+        return raw[:p] + extra + raw[p:]
 
     def needs(self, code, cbase, data, dbase):
         """{external name: game address} from the game's bytes at this object's fixup sites"""
@@ -435,16 +463,23 @@ def main():
     need = {}
     for o in objs:
         for nm, t in o.needs(code, cbase, data, dbase).items():
-            if any(nm in x.names for x in objs):
+            at = {x.pubat[nm] for x in objs if nm in x.pubat}
+            if at:                                 # defined by a real object: at the right address?
+                if at != {t}:
+                    raise SystemExit('%s: %s is at %#x in the game, but defined at %s'
+                                     % (o.path, nm, t, ' '.join('%#x' % a for a in sorted(at))))
+                continue
+            if any(x.add_alias(nm, t) for x in objs):
                 continue
             if need.setdefault(nm, t) != t:
-                raise SystemExit('%s needed at %#x and %#x' % (nm, need[nm], t))
+                raise SystemExit('%s: %s needed at %#x and %#x' % (o.path, nm, need[nm], t))
 
     # externals the real objects LIST but no fixup references: WLINK still wants them defined.
     # Take the address from the LIB module that defines the name, anchoring that module's segment
     # with the game addresses already read back for its sibling names in the same segment.
     listed = set().union(*(o.exts for o in objs)) if objs else set()
-    dead = sorted(nm for nm in listed if nm not in need and not any(nm in x.names for x in objs))
+    dead = sorted(nm for nm in listed if nm not in need and not any(nm in x.names or nm in x.pubat for x in objs))
+    absent = {}                                    # absolute publics: name -> value
     if dead:
         byname, bymod = {}, {}
         for lib in libs:
@@ -463,6 +498,10 @@ def main():
             if len(cands) != 1:
                 raise SystemExit('%s: no fixup references it and %d LIB modules define it' % (nm, len(cands)))
             key, sn, off = cands[0]
+            if sn is None:                         # an absolute symbol (fltused): a marker, no address
+                absent[nm] = off
+                print('dead EXTDEF %s: %s/%s absolute %#x' % (nm, key[0], key[1], off))
+                continue
             bases = {need[n2] - o2 for n2, s2, o2 in bymod[key] if s2 == sn and n2 in need}
             if not bases:
                 raise SystemExit('%s: %s of %s is not anchored by any sibling the link reads back'
@@ -519,6 +558,10 @@ def main():
             if kind == 'seg':
                 segrefs.setdefault(nm, set()).add(id(o))
     oidx = {id(o): i for i, (k, o) in enumerate(order) if k == 'obj'}
+    # 386inite (code 0x27794) declares XIB, XI, XIE, YIB, YI, YIE as segments, ahead of inirt386 and in
+    # the middle of the XI run: with it in the link the first object names all six in that order.
+    xi_named = any('XIB' in o.segnames and o.text in o.segnames and
+                   any(nm == 'XI' for nm, _, _, _ in o.datas) for o in objs)
 
     def window(parts):
         """(after, before): the FILES positions the parts may be fed between"""
@@ -532,7 +575,7 @@ def main():
                 elif end <= lo:
                     after = max(after, oidx[id(o)])
             for nm in (name + 'B', name + 'E'):   # XIB/XIE-style names, not the run's own name
-                if nm in segrefs:
+                if nm in segrefs and not xi_named:
                     after = max(after, min(oidx[i] for i in segrefs[nm] if i in oidx))
         if after >= before:
             raise SystemExit('--dseg %s@%x cannot reach the link order: it must follow %s but precede %s'
@@ -617,7 +660,7 @@ def main():
     for n, (kind, x) in enumerate(order):
         if kind == 'obj':                          # copied next to the blobs: WLINK runs there under Wine
             fn = 'O_%x.OBJ' % x.addr
-            open(os.path.join(out, fn), 'wb').write(open(x.path, 'rb').read())
+            open(os.path.join(out, fn), 'wb').write(x.image())
             files.append(fn)
         else:
             lo, hi = x
@@ -632,6 +675,8 @@ def main():
                 lead = []
                 for nm, cls, a0, a1 in regs:
                     if nm == 'XI':
+                        if xi_named:
+                            lead += [(x, 'DATA') for x in ('XIB', 'XI', 'XIE', 'YIB', 'YI', 'YIE')]
                         break
                     if (nm, cls) not in lead:
                         lead.append((nm, cls))
@@ -646,6 +691,9 @@ def main():
                 ob.extdef([nm for nm, i in sorted(extmap.items(), key=lambda q: q[1])])
             pubs = [('blob_%x' % lo, 0)] + sorted((nm, t - lo) for nm, t in need.items() if lo <= t < hi)
             ob.pubdef(0, text, pubs)
+            if not n and absent:                   # base group 0, segment 0, frame 0
+                ob.out.append(rec(0x91, b'\0\0\0\0' + b''.join(
+                    name(nm) + struct.pack('<I', v) + b'\0' for nm, v in sorted(absent.items()))))
 
             def tgt(s, text=text):
                 r = targets[s]
