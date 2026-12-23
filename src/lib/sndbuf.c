@@ -103,8 +103,6 @@ extern int max_tracks;            /* 0x5fe67, src/rrr.h */
 
 extern void fatal_exit(char *fmt, ...);     /* 0x1be78, WINLIB rctools.c: (fmt, file, line, ...) */
 extern void debugmsg(char *fmt, ...); /* 0x1f063, WINLIB rctools.c (debugmsg in REKEN) */
-extern void debugmsg(const char *fmt, ...);  /* 0x1f063 too: play_sound_fx calls it by REKEN's name,
-                                                 cdecl; undeclared it compiled as a register call */
 extern int  check_free_fx(void);          /* 0x1cb3c, dma6.c */
 extern short busy_fx(char *start, char *end);       /* 0x1cf21, dma6.c: the callers test AX (0x1e571,
                                            0x1e5de) and check_sound_fx cwde's it (0x1e73a) */
@@ -385,7 +383,13 @@ int add_stereo_sound_fx(short file, unsigned char vol, unsigned char stereo, uns
     return 0;
 }
 
+#ifdef PORT     /* port/orig: a modern compiler does not leave track in the register for it */
+extern int track_busyp(int track);
+#define TRACK_BUSYP(track) track_busyp(track)
+#else
 extern int track_busyp(void);                     /* 0x1cd3f, dma6.c */
+#define TRACK_BUSYP(track) track_busyp()
+#endif
 extern void add_track_fx(int track, char *start, char *end, unsigned char vol, unsigned char stereo,
                          int x, int y);           /* 0x1cd62, dma6.c */
 
@@ -425,7 +429,7 @@ int play_sound_fx(int track, int sample, unsigned char vol)
                  sample, max_snd_info_ptr);
         return 0xbc4;
     }
-    if (track_busyp())
+    if (TRACK_BUSYP(track))
         return 0;
     i = check_snd_buff(sample);
     if (i != -1) {

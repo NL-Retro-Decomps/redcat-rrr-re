@@ -80,8 +80,11 @@ typedef struct {
 } xvga_sprite;        /* 16 bytes */
 
 /* A button record as rcbutton.c reads it (0x16 bytes); see message_ for the field roles. */
+#ifndef button_id               /* port/orig makes it as wide as a pointer: rcbutton.c also keeps a name in it */
+#define button_id int
+#endif
 typedef struct {
-    int   id;
+    button_id id;
     short type, key, anim;
     short x1, y1, x2, y2;
     void *bits;
@@ -556,7 +559,7 @@ int alloc_xvga_sprites(short n)
     if (xvga_sprites_alloc)
         DEALLOC_XVGA_SPRITES();
     max_sprite_ptr = n;
-    xvga_sprites = malloc(n * 16);
+    xvga_sprites = malloc(n * sizeof *xvga_sprites);
     if (xvga_sprites == NULL)
         return 2000;
     for (i = 0; i < max_sprite_ptr; i++) {

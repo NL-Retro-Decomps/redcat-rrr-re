@@ -54,6 +54,45 @@ if(SDL2_FOUND)
   )
   target_include_directories(redcat PRIVATE ${SDL2_INCLUDE_DIRS})
   target_link_libraries(redcat PRIVATE rccore ${SDL2_LIBRARIES})
+
+  # REKEN.EXE from the original source: src/ as it is, on orig/'s stand-in for DOS and the PC.
+  set(RC_SRC ${CMAKE_CURRENT_SOURCE_DIR}/../src)
+  set(REKEN_ORIGINAL
+    ${RC_SRC}/reken/main.c ${RC_SRC}/reken/infio.c ${RC_SRC}/reken/gfx.c
+    ${RC_SRC}/reken/module1.c ${RC_SRC}/reken/module2.c ${RC_SRC}/reken/module3.c
+    ${RC_SRC}/reken/module4.c ${RC_SRC}/reken/menuanim.c ${RC_SRC}/reken/logic.c
+    ${RC_SRC}/reken/somdata.c ${RC_SRC}/reken/invoer.c
+    ${RC_SRC}/lib/beep.c ${RC_SRC}/lib/dma6.c ${RC_SRC}/lib/easy.c ${RC_SRC}/lib/fileio.c
+    ${RC_SRC}/lib/filepath.c ${RC_SRC}/lib/int9v2.c ${RC_SRC}/lib/mouse.c ${RC_SRC}/lib/pal.c
+    ${RC_SRC}/lib/rcascii.c ${RC_SRC}/lib/rcbutton.c ${RC_SRC}/lib/rcimgret.c
+    ${RC_SRC}/lib/rcobj.c ${RC_SRC}/lib/rcpcx.c ${RC_SRC}/lib/rctools.c
+    ${RC_SRC}/lib/sfileio.c ${RC_SRC}/lib/sndbuf.c ${RC_SRC}/lib/stdlib.c
+  )
+  # char is unsigned in Watcom C, and the matched code leans on 1996's rules throughout
+  set(RC_ORIGINAL_OPTIONS
+    "SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/orig/watcom.h" -std=gnu89 -funsigned-char
+    -fno-strict-aliasing -fwrapv -fno-builtin -w -Wno-int-conversion
+    -Wno-incompatible-pointer-types)
+  add_library(reken_original OBJECT ${REKEN_ORIGINAL} orig/asm.c)
+  target_include_directories(reken_original PRIVATE orig/include orig ${RC_SRC}/reken)
+  target_compile_definitions(reken_original PRIVATE REKEN main=reken_main)
+  target_compile_options(reken_original PRIVATE ${RC_ORIGINAL_OPTIONS})
+  set_source_files_properties(${RC_SRC}/lib/dma6.c ${RC_SRC}/lib/int9v2.c
+    PROPERTIES COMPILE_DEFINITIONS RC_HARDWARE)
+  add_executable(reken orig/main_reken.c orig/dospc.c orig/dosfile.c $<TARGET_OBJECTS:reken_original>)
+  target_include_directories(reken PRIVATE orig ${SDL2_INCLUDE_DIRS})
+  target_link_libraries(reken PRIVATE ${SDL2_LIBRARIES})
+
+  # Its sum generators alone, for tools/check_reken.py; the rest of what they name is never called
+  add_library(reken_gen_modules OBJECT
+    ${RC_SRC}/reken/module1.c ${RC_SRC}/reken/module2.c ${RC_SRC}/reken/module3.c
+    ${RC_SRC}/reken/module4.c ${RC_SRC}/reken/logic.c)
+  target_include_directories(reken_gen_modules PRIVATE orig/include orig ${RC_SRC}/reken)
+  target_compile_definitions(reken_gen_modules PRIVATE REKEN)
+  target_compile_options(reken_gen_modules PRIVATE ${RC_ORIGINAL_OPTIONS}
+    "SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/orig/reken_gen.h")
+  add_executable(reken_gen EXCLUDE_FROM_ALL orig/reken_gen.c $<TARGET_OBJECTS:reken_gen_modules>)
+  target_link_options(reken_gen PRIVATE -no-pie -Wl,--unresolved-symbols=ignore-all)
 else()
   message(STATUS "SDL2 not found: building rccore and rc_dump only")
 endif()

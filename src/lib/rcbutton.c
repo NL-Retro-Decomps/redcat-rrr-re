@@ -67,7 +67,10 @@ extern char *file_path(char *path, const char *name);    /* 0x218e4, WINLIB file
    `imul eax,eax,0x16`), +0x00 is tested as a dword (0x2dd15) and read as a short (0x2dd83), +0x04
    is the type word the switch dispatches on, +0x08/+0x0a/+0x0c/+0x0e/+0x10 are shorts and +0x12 is
    a dword. The names are ours. */
-typedef union { int all; short id; char *name; } button_id_u;   /* +0x00: init_mem_button tests the whole dword
+#ifndef button_id               /* port/orig makes it as wide as a pointer: rcbutton.c also keeps a name in it */
+#define button_id int
+#endif
+typedef union { button_id all; short id; char *name; } button_id_u;   /* +0x00: init_mem_button tests the whole dword
                                                      (0x2dd15), the two ACTIVATE entry points and
                                                      SET_BUTTON use the low word (0x2e43d, 0x2e4ec,
                                                      0x2e2ba, 0x2e0c5) */

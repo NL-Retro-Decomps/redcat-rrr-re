@@ -410,6 +410,11 @@ int track_busyp(int track)
 }
 
 /* 0x1cd62. The target addresses volumes as _dma_mode-0x28, so index it from dma_mode. */
+#ifdef PORT
+#define TRACK_VOLUME volumes[max_tracks]
+#else
+#define TRACK_VOLUME ((unsigned *)&dma_mode)[max_tracks - 10]
+#endif
 int add_track_fx(int track, unsigned char *data, int len, unsigned char vol, unsigned char stereo,
                  unsigned char left, unsigned char right)
 {
@@ -423,10 +428,10 @@ int add_track_fx(int track, unsigned char *data, int len, unsigned char vol, uns
         snd_buffer[track].right = right;
         snd_buffer[track].len = len;
         snd_buffer[track].data = data;
-        if (vol < ((unsigned *)&dma_mode)[max_tracks - 10])
+        if (vol < TRACK_VOLUME)
             snd_buffer[track].vol = vol;
         else
-            snd_buffer[track].vol = ((unsigned *)&dma_mode)[max_tracks - 10];
+            snd_buffer[track].vol = TRACK_VOLUME;
         snd_buffer[track].free = 0;
         return 0;
     }
@@ -507,7 +512,11 @@ short busy_fx(unsigned char *data, unsigned char *end)
 unsigned char InitDMADSP(dma_rec *d, int rate)
 {
     unsigned short addr, count, page_port;
+#ifdef PORT
+    unsigned int mask;          /* the dword store below needs the room */
+#else
     unsigned short mask;
+#endif
     unsigned short off;
     int ch = dma_channel_8;
     unsigned short page;

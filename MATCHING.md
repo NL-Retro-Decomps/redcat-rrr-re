@@ -783,6 +783,10 @@ offset 0xNN that nothing gives a meaning to. Renaming rules:
 - [generic] When two modules read one record, compare their views before naming: read.c, which fills the
   tracker's records, showed that player.c's "pitch" at +0x27 was the finetune.
 
+**`#ifdef PORT`.** The port compiles `src/` too (`port/orig/`, `port/README.md`), 64-bit and with another compiler. Where a spelling only
+works with Watcom (a stand-in, a mistake of the original that crashes, an open order of evaluation), the port's version goes in an
+`#ifdef PORT`; the original's stays the other branch, untouched. `sizeof` instead of a number needs none, if the check stays at its count.
+
 ## 8. What is left
 
 - The game's own C, function by function (`PROGRESS.md`).

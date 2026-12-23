@@ -147,7 +147,7 @@ short alloc_animations(short count)
     short i;
 
     max_anim_ptr = count;
-    xvga_anims = malloc(count * 8);
+    xvga_anims = malloc(count * sizeof *xvga_anims);
     if (!xvga_anims)
         return 2000;
     for (i = 0; i < count; i++) {
@@ -174,7 +174,7 @@ short alloc_objects(short count)
     short r;
 
     max_object_ptr = count;
-    xvga_objects = malloc(count * 16);
+    xvga_objects = malloc(count * sizeof *xvga_objects);
     if (!xvga_objects) {
         fatal_exit("%s(%d) : out of memory alloc objects", "rcobj.c", 110);
         r = 2000;
