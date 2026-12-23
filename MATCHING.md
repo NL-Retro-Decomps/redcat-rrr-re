@@ -615,6 +615,10 @@ cos_sin_init_frames.txt`, 2026-11-27).
   `sar edx, 0x10; movsx ebp, dx`. Keep the game-faithful spelling in the search set even when
   it looks worse.
 
+- [generic] **One local reused for two jobs keeps the size right.** REKEN's handleform is 20 bytes short with a variable
+  each for the old cursor place and the old field, and the right size with one `old`. When a near miss has the wrong
+  length and every order of the locals gives the same best score, merge or split locals before more orders.
+- [generic] **`push reg` of an int where ours has `movsx`:** the caller's prototype has an int (KEYISPRESSED in REKEN).
 - [generic] **Pascal library calls clobber EBX and ECX.** A caller that spills a flag to the stack while EBX or ECX look free
   is calling a `__pascal` (upper-case, undecorated) function: declare it so before trying anything else (REKEN gfx.c: 4
   functions).

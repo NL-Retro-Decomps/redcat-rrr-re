@@ -9,7 +9,8 @@ address: bytes with the fixup bytes masked, and the 32-bit absolute fixups at th
 game's LE fixups. A function of the same name is tried first, then any of the same length from 20 bytes
 (shorter ones agree by accident: a 6-byte setter is any 6-byte setter). Where a fixup points is not
 checked here. A static
-function has no name in the debug info: its bytes count with the public one before it.
+function has no name in the debug info: its bytes count with the public one before it. Bytes ahead of a
+module's first public (invoer.c's string initialisers) are left out.
 
 As a module: main() prints one line per module; functions() gives [(address, size, module, name, by)]
 with by = 'OBJECT:function' that has the same bytes, or None.
@@ -95,7 +96,7 @@ def functions():
     for mod, rs in sorted(ranges.items()):
         for lo, hi, name in rs:
             starts = sorted(a for a in pubs.get(mod, {}) if lo <= a < hi) or [lo]
-            for a, b in zip([lo] + starts[1:], starts[1:] + [hi]):
+            for a, b in zip(starts, starts[1:] + [hi]):
                 fn = pubs.get(mod, {}).get(a, '?')
                 cand = ours.get(fn.strip('_').lower(), []) + (bylen.get(b - a, []) if b - a >= 20 else [])
                 by = next((f[0] for f in cand if same(f, a, b - a)), None)
