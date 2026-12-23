@@ -2287,3 +2287,26 @@ CONFIRMED by `linkall.sh` and `linkreken.sh` (both files identical with these ob
   int in RRR.EXE (short does not match there).
 - STRONGLY SUPPORTED: the "null ptr assignment !" string without a reference in both fseek functions is a check on fp
   that WCC drops. With `if (!fp)` in the source, RRR's snd_src_fseek matches without any stand-in.
+
+## INTRO.EXE and RRRMENU.EXE against what we have (2026-12-23)
+
+`tools/progmap.py PROG` gives every code byte an owner: functions of RRR, REKEN, RKLEUR and topo and the Watcom and
+Fastgraph libraries, byte for byte with fixups masked. Control: 0.3% of RRR.EXE and of REKEN.EXE stays new. Rows:
+`analysis/intro_progmap.tsv`, `analysis/rrrmenu_progmap.tsv`. "Near" is a similarity of 0.80 or more, a guide only.
+
+| | INTRO | RRRMENU |
+|---|---|---|
+| code bytes | 145456 | 184112 |
+| found exactly in our two games or the libraries | 92.8% | 83.3% |
+| near one of our functions | 8081 | 4807 |
+| only in topo or RKLEUR (names, no source here) | 193 | 5752 |
+| new | 2165 | 20195 |
+
+- INTRO's own code is 0x10010-0x10736, 1830 bytes. Its main (0x106d8) and the function that sets up and plays the
+  film (0x105b7) are new, 383 bytes together. The rest of the work is another version of rctools.c (about 17 functions near
+  ours, one new one of 1191 bytes at 0x147b8) and of smacker.c (13 near), both already in src/lib/.
+- RRRMENU's own code is 0x10010-0x137d5: 33 pieces, 9297 bytes, are new; the largest are 0x1118f (bediening_screen, 2109)
+  and 0x11bf7 (menu_loop, 1468). main.c, infio.c and somdata.c share functions with RRR and REKEN.
+- RRRMENU also has Davilex's form library, which neither game has: fm2.c, cl2.c (0x20e05-0x22fe2) and stredit.c
+  (0x30b5a-0x31ab0). CONFIRMED by their names in the error strings; topo's debug info names about half of the functions.
+- Both have smacker.c in the same older style and radmal.i's "not enough memory, start op met /N..." text (0x1937f, 0x161f9).

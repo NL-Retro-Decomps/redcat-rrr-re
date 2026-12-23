@@ -1,0 +1,780 @@
+# start	end	bytes	class	found in	name, or best ratio and its name   (tools/progmap.py rrrmenu)
+0x10000	0x102e7	743	startup	lib	cstrt386
+0x102e7	0x10300	25	new	-	0.43 reken:davilex:rcpcx.c load_pcx_chunk_
+0x10300	0x1034d	77	near	-	0.96 rrr:rrr:check_track
+0x1034d	0x103ce	129	near	-	0.90 rrr:rrr:play_track
+0x103ce	0x10627	601	near	-	0.97 reken:reken:main.c install_sound_manager_
+0x10627	0x1062d	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x1062d	0x10656	41	reken	reken	main.c init_animation_
+0x10656	0x1080a	436	new	-	0.47 reken:reken:main.c INIT_TEST
+0x1080a	0x1083f	53	rrr	rrr	banner
+0x1083f	0x10844	5	new	-	0.00 
+0x10844	0x10865	33	rrr	rrr	goodbye
+0x10865	0x1099b	310	new	-	0.39 reken:reken:main.c INIT_TEST
+0x1099b	0x10a04	105	new	-	0.22 rrr:davilex:radclose
+0x10a04	0x10a38	52	new	-	0.64 rrr:davilex:exit_snd
+0x10a38	0x10a5e	38	new	-	0.67 rrr:davilex:exit_snd
+0x10a5e	0x10a84	38	new	-	0.67 rrr:davilex:exit_snd
+0x10a84	0x10add	89	new	-	0.34 rrr:clib:__parse_tz
+0x10add	0x10b4f	114	new	-	0.32 rrr:rrr:load_shade_tables
+0x10b4f	0x10bb9	106	new	-	0.51 reken:reken:main.c init_animation_
+0x10bb9	0x10bfe	69	new	-	0.50 rrr:davilex:exit_snd
+0x10bfe	0x10c18	26	new	-	0.38 rrr:clib:__restore_int_ctrl_break
+0x10c18	0x10d67	335	new	-	0.27 rrr:rrr:add_to_order
+0x10d67	0x10db8	81	new	-	0.31 rrr:clib:__restore_int_ctrl_break
+0x10db8	0x10e2d	117	new	-	0.31 reken:reken:module2.c erasegoedemultibox_
+0x10e2d	0x10e69	60	new	-	0.56 reken:davilex:stdlib.c do_exit_proc_
+0x10e69	0x11056	493	new	-	0.34 reken:reken:module1.c handlemodule1_
+0x11056	0x1111a	196	new	-	0.27 reken:reken:gfx.c restore_teken_frame_
+0x1111a	0x1118f	117	new	-	0.47 rrr:davilex:load_pcc_palette
+0x1118f	0x119cc	2109	new	-	0.19 rrr:rrr:init_game
+0x119cc	0x11bf7	555	new	-	0.31 rrr:davilex:yn_message
+0x11bf7	0x121b3	1468	new	-	0.20 rrr:davilex:buffer_play_smack_sound_xy
+0x121b3	0x12217	100	rrr	rrr	init_anims
+0x12217	0x122a2	139	near	-	0.97 rrr:rrr:load_object_anims
+0x122a2	0x1232d	139	near	-	0.97 rrr:rrr:load_object_anims
+0x1232d	0x12364	55	rrr	rrr	save_overdracht
+0x12364	0x12548	484	reken	reken	infio.c load_overdracht_
+0x12548	0x125b4	108	reken	reken	infio.c do_get_next_module_
+0x125b4	0x125ca	22	rrr	rrr	get_next_module
+0x125ca	0x125d8	14	rrr	rrr	peek_next_module
+0x125d8	0x125fb	35	rrr	rrr	get_current_track
+0x125fb	0x12639	62	rrr	rrr	last_track
+0x12639	0x12673	58	rrr	rrr	first_track
+0x12673	0x12722	175	new	-	0.30 rrr:davilex:scrprintf
+0x12722	0x1294e	556	new	-	0.18 reken:reken:module3.c playmodule3help_
+0x1294e	0x12990	66	new	-	0.48 rrr:rrr:banner
+0x12990	0x12ab8	296	new	-	0.33 rrr:davilex:init_snd
+0x12ab8	0x12afd	69	reken	reken	somdata.c get_date_
+0x12afd	0x12d09	524	reken	reken	somdata.c load_somdata_
+0x12d09	0x12e12	265	reken	reken	somdata.c save_somdata_
+0x12e12	0x12e8d	123	new	-	0.38 rrr:davilex:fill_pattern
+0x12e8d	0x12ed7	74	near	-	0.97 reken:reken:somdata.c somdata_perc_
+0x12ed7	0x12f44	109	reken	reken	somdata.c get_first_perc_
+0x12f44	0x12fb4	112	reken	reken	somdata.c get_next_perc_
+0x12fb4	0x12ff0	60	near	-	0.82 reken:reken:somdata.c module_count_
+0x12ff0	0x130f0	256	davilex	rrr	
+0x130f0	0x13181	145	new	-	0.29 rrr:math:_Bin2String
+0x13181	0x13199	24	davilex	rrr	
+0x13199	0x131a4	11	padding	-	
+0x131a4	0x13285	225	new	-	0.47 rrr:rrr:high_load
+0x13285	0x133b9	308	new	-	0.29 rrr:davilex:activate_xvga_buttons
+0x133b9	0x1357e	453	new	-	0.42 reken:reken:module3.c backupmemory_
+0x1357e	0x136eb	365	rrr	rrr	high_score
+0x136eb	0x137d5	234	rrr	rrr	high_load
+0x137d5	0x137e8	19	near	-	0.91 rrr:clib:sprintf
+0x137e8	0x13818	48	clib	rrr	sprintf
+0x13818	0x13a9a	642	clib	lib	fopen
+0x13a9a	0x13b1c	130	clib	lib	find386
+0x13b1c	0x13b3d	33	clib	rrr	mkdir
+0x13b3d	0x13b75	56	davilex	rrr	has_arg
+0x13b75	0x13b9e	41	davilex	rrr	mem_images_reset
+0x13b9e	0x13c2f	145	davilex	rrr	mem_images_add_anim
+0x13c2f	0x13c5f	48	davilex	rrr	mem_images_add_set
+0x13c5f	0x13cd5	118	davilex	rrr	mem_images_add_set_half
+0x13cd5	0x13cff	42	davilex	rrr	user_exit
+0x13cff	0x13d24	37	davilex	reken	stdlib.c do_exit_proc_
+0x13d24	0x13e01	221	davilex	reken	stdlib.c fatal_exit_
+0x13e01	0x13e48	71	clib	rrr	_stricmp
+0x13e48	0x13ea9	97	clib	rrr	getenv
+0x13ea9	0x13f67	190	clib	rrr	strstr
+0x13f67	0x14142	475	clib	rrr	fread
+0x14142	0x14285	323	clib	lib	fclose
+0x14285	0x14445	448	clib	rrr	fwrite
+0x14445	0x1444b	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x1444b	0x1447a	47	davilex	rrr	DSPOut
+0x1447a	0x14515	155	davilex	rrr	fn_1c5e4
+0x14515	0x145cb	182	davilex	rrr	dsp_version
+0x145cb	0x1467e	179	davilex	rrr	dsp_stereop
+0x1467e	0x146f1	115	davilex	rrr	disp_dsp_info
+0x146f1	0x1471a	41	davilex	rrr	set_play_mode
+0x1471a	0x14816	252	davilex	rrr	dsp_start
+0x14816	0x14823	13	new	-	0.50 rrr:davilex:fast_snd_exit
+0x14823	0x1489e	123	davilex	rrr	dsp_set_time_const
+0x1489e	0x14915	119	davilex	rrr	dsp_set_rate
+0x14915	0x14996	129	davilex	rrr	dsp_set_data_length
+0x14996	0x149d2	60	davilex	rrr	INIT_FXS
+0x149d2	0x149f9	39	davilex	rrr	check_free_fx
+0x149f9	0x14a96	157	davilex	rrr	add_fx2
+0x14a96	0x14b30	154	davilex	rrr	register_mod
+0x14b30	0x14bd5	165	davilex	rrr	add_stereo_fx
+0x14bd5	0x14bf8	35	davilex	rrr	mix_track_free
+0x14bf8	0x14c98	160	davilex	rrr	mix_add_track
+0x14c98	0x14cc1	41	davilex	rrr	mix_stop_track
+0x14cc1	0x14d41	128	davilex	rrr	get_track_fx_progress
+0x14d41	0x14d7d	60	davilex	rrr	set_vol_fx2
+0x14d7d	0x14db7	58	davilex	rrr	get_vol_fx2
+0x14db7	0x14de8	49	davilex	rrr	busy_fx
+0x14de8	0x14ef6	270	davilex	rrr	InitDMADSP
+0x14ef6	0x14f27	49	davilex	rrr	same_pagep
+0x14f27	0x15010	233	davilex	rrr	AllocateDMABuffer
+0x15010	0x15084	116	davilex	rrr	alloc_dma_buffer
+0x15084	0x150bb	55	davilex	rrr	SB_RESET_CARD
+0x150bb	0x15118	93	davilex	rrr	sb_init_card
+0x15118	0x15136	30	davilex	rrr	init_dma
+0x15136	0x1513c	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x1513c	0x15142	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x15142	0x151bf	125	davilex	rrr	mixer_voice_volume
+0x151bf	0x1523c	125	davilex	rrr	mixer_master_volume
+0x1523c	0x152b9	125	davilex	rrr	mixer_midi_volume
+0x152b9	0x15336	125	davilex	rrr	mixer_line_volume
+0x15336	0x153b3	125	davilex	rrr	mixer_cd_volume
+0x153b3	0x15421	110	davilex	rrr	mixer_set_stereo
+0x15421	0x154eb	202	davilex	rrr	mixer_set_output_gain
+0x154eb	0x155b5	202	davilex	rrr	mixer_set_input_gain
+0x155b5	0x1567f	202	davilex	rrr	mixer_set_treble
+0x1567f	0x15749	202	davilex	rrr	mixer_set_bass
+0x15749	0x15896	333	davilex	rrr	load_wave_file
+0x15896	0x158f7	97	davilex	rrr	get_wave_info_file
+0x158f7	0x15936	63	davilex	rrr	get_frequency_file
+0x15936	0x15978	66	davilex	rrr	check_stereo_file
+0x15978	0x1597e	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x1597e	0x15984	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x15984	0x15c3f	699	davilex	reken	dma6.c newirq7_mono_rm_
+0x15c3f	0x15e18	473	davilex	rrr	newirq7_stereo_rm
+0x15e18	0x15f85	365	davilex	rrr	init_irq7
+0x15f85	0x16096	273	davilex	rrr	exit_irq7
+0x16096	0x160d2	60	davilex	rrr	MASK_IRQ7
+0x160d2	0x16149	119	davilex	rrr	UNMASK_IRQ7
+0x16149	0x16158	15	davilex	rrr	set_snd_interval
+0x16158	0x16240	232	davilex	rrr	init_snd
+0x16240	0x1625b	27	davilex	rrr	exit_snd
+0x1625b	0x16371	278	davilex	rrr	init_buffer_snd_system
+0x16371	0x163b1	64	davilex	rrr	check_snd_buff
+0x163b1	0x163e7	54	davilex	rrr	get_free_snd_buff
+0x163e7	0x16441	90	davilex	rrr	flush_snd_buffs
+0x16441	0x164b5	116	davilex	rrr	get_infreq_snd_buff
+0x164b5	0x164f2	61	davilex	rrr	get_unclaimed_file
+0x164f2	0x165ab	185	davilex	rrr	claim_snd_file
+0x165ab	0x165d3	40	davilex	rrr	check_sound_fx
+0x165d3	0x1683e	619	davilex	rrr	add_sound_fx
+0x1683e	0x16a99	603	davilex	rrr	add_stereo_sound_fx
+0x16a99	0x16e03	874	davilex	rrr	sndbuf_play
+0x16e03	0x16e4c	73	sibling	topo	sndbuf.c free_all_snds_
+0x16e4c	0x16e50	4	padding	-	
+0x16e50	0x16ef3	163	clib	lib	__stos
+0x16ef3	0x16f65	114	davilex	rrr	debug_printf
+0x16f65	0x16fe2	125	davilex	rrr	ALT_X_PRESSED
+0x16fe2	0x17088	166	davilex	reken	rctools.c XVGA_LIB_USE
+0x17088	0x1708e	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x1708e	0x17094	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x17094	0x1709a	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x1709a	0x170a0	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x170a0	0x170a6	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x170a6	0x170ac	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x170ac	0x171a9	253	davilex	reken	rctools.c INIT_XVGA_LIB
+0x171a9	0x171e7	62	davilex	rrr	xvga_clear_screen
+0x171e7	0x1725c	117	davilex	reken	rctools.c xvga_restore_screen_
+0x1725c	0x172ed	145	davilex	reken	rctools.c xvga_store_screen_
+0x172ed	0x1730a	29	davilex	rrr	free_xvga_screen_buffer
+0x1730a	0x17377	109	davilex	reken	rctools.c xvga_set_screen_
+0x17377	0x17395	30	davilex	rrr	check_screen
+0x17395	0x173f9	100	davilex	rrr	init_screen_buffer
+0x173f9	0x17420	39	davilex	rrr	disable_vb
+0x17420	0x17484	100	davilex	rrr	enable_vb
+0x17484	0x174ca	70	davilex	reken	rctools.c xvga_do_screen_update_
+0x174ca	0x174f5	43	davilex	rrr	EXIT_XVGA_LIB
+0x174f5	0x17500	11	new	-	0.50 rrr:davilex:check_screen
+0x17500	0x17576	118	davilex	reken	rctools.c alloc_xvga_map_
+0x17576	0x175c7	81	davilex	reken	rctools.c DEALLOC_XVGA_MAP
+0x175c7	0x1763b	116	davilex	reken	rctools.c alloc_xvga_map2_
+0x1763b	0x1768c	81	davilex	reken	rctools.c DEALLOC_XVGA_MAP2
+0x1768c	0x176bf	51	davilex	reken	rctools.c DEALLOC_XVGA_SPRITES
+0x176bf	0x17766	167	davilex	rrr	alloc_xvga_sprites
+0x17766	0x17809	163	davilex	reken	rctools.c alloc_mem_bk_
+0x17809	0x1786a	97	davilex	reken	rctools.c dealloc_mem_bk_
+0x1786a	0x17870	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x17870	0x1787c	12	new	-	0.33 rrr:clib:strerror
+0x1787c	0x17883	7	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x17883	0x178fc	121	davilex	rrr	tile_to_xvga
+0x178fc	0x17923	39	davilex	rrr	draw_tile
+0x17923	0x1793e	27	davilex	rrr	draw_bk_image_ptr
+0x1793e	0x17a9e	352	davilex	reken	rctools.c load_xvga_map_images_mem_
+0x17a9e	0x17bcc	302	davilex	reken	rctools.c load_xvga_map_
+0x17bcc	0x17ce6	282	davilex	reken	rctools.c load_xvga_map2_
+0x17ce6	0x17de5	255	davilex	reken	rctools.c scrprintf_
+0x17de5	0x17f29	324	davilex	reken	rctools.c scr_printf_
+0x17f29	0x18052	297	davilex	reken	rctools.c pixel_printf_
+0x18052	0x181b0	350	davilex	rrr	buffer_printf
+0x181b0	0x181d4	36	davilex	rrr	calc_word_length
+0x181d4	0x181f6	34	davilex	rrr	calc_space_length
+0x181f6	0x18264	110	davilex	rrr	calc_line_length
+0x18264	0x182d8	116	davilex	rrr	calc_nr_of_lines
+0x182d8	0x183da	258	davilex	rrr	print_centered_wrapped
+0x183da	0x1848c	178	davilex	rrr	print_wrapped
+0x1848c	0x184d7	75	davilex	rrr	SET_MSG_COLORS
+0x184d7	0x184e3	12	new	-	0.75 rrr:smacker:Smacker player 2.1e-2.1j (called from smacker.c 56 times)
+0x184e3	0x18743	608	davilex	rrr	message
+0x18743	0x18a12	719	davilex	rrr	yn_message
+0x18a12	0x18b52	320	davilex	reken	easy.c fast_snd_init_
+0x18b52	0x18b63	17	near	-	1.00 rrr:davilex:fast_snd_exit
+0x18b63	0x18b92	47	clib	lib	exit
+0x18b92	0x18b98	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x18b98	0x18bee	86	davilex	rrr	is_cdrom_drive
+0x18bee	0x18cb6	200	davilex	reken	filepath.c locate_cd_rom_
+0x18cb6	0x18d61	171	davilex	rrr	fn_218e4
+0x18d61	0x18e0e	173	davilex	reken	fileio.c init_fileio_
+0x18e0e	0x18eb0	162	davilex	reken	fileio.c xvga_src_fseek_
+0x18eb0	0x18ef7	71	davilex	reken	fileio.c xvga_src_filelength_
+0x18ef7	0x1905f	360	davilex	reken	fileio.c xvga_src_fopen_
+0x1905f	0x19077	24	davilex	rrr	snd_src_fclose
+0x19077	0x190c7	80	davilex	rrr	exit_fileio
+0x190c7	0x1913b	116	davilex	reken	fileio.c init_snd_fileio_
+0x1913b	0x191bd	130	davilex	reken	fileio.c snd_src_fseek_
+0x191bd	0x191e5	40	davilex	reken	fileio.c snd_src_filelength_
+0x191e5	0x1932f	330	davilex	reken	fileio.c snd_src_fopen_
+0x1932f	0x19347	24	davilex	rrr	snd_src_fclose
+0x19347	0x19379	50	davilex	reken	fileio.c exit_snd_fileio_
+0x19379	0x1937f	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x1937f	0x193d3	84	new	-	0.61 rrr:davilex:RADMALLOC
+0x193d3	0x193df	12	new	-	0.57 rrr:davilex:SET_MOUSE_PRESS_1_ANIM
+0x193df	0x1940f	48	near	-	0.87 rrr:davilex:radopen
+0x1940f	0x1943f	48	new	-	0.58 rrr:davilex:radread
+0x1943f	0x1944d	14	davilex	rrr	radseekbegin
+0x1944d	0x19464	23	davilex	rrr	radseekcur
+0x19464	0x1946c	8	new	-	0.29 rrr:rrr:draw_hud_counts
+0x1946c	0x19494	40	davilex	rrr	radclose
+0x19494	0x1949f	11	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x1949f	0x194aa	11	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x194aa	0x194b5	11	new	-	0.80 rrr:davilex:DEACTIVATE_BUTTONS
+0x194b5	0x19648	403	near	-	0.98 rrr:davilex:buffer_play_smack
+0x19648	0x197fb	435	near	-	0.99 rrr:davilex:get_buffer_play_smack
+0x197fb	0x19801	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x19801	0x19897	150	near	-	0.95 rrr:davilex:open_smack
+0x19897	0x198fd	102	near	-	0.92 rrr:davilex:close_smack
+0x198fd	0x19946	73	near	-	0.88 rrr:davilex:get_smack_max_frames
+0x19946	0x1998c	70	near	-	0.88 rrr:davilex:get_smack_framecount
+0x1998c	0x19ba4	536	near	-	0.99 rrr:davilex:buffer_play_smack_frames
+0x19ba4	0x19d62	446	near	-	0.99 rrr:davilex:buffer_play_smack_xy
+0x19d62	0x1a291	1327	new	-	0.78 rrr:davilex:buffer_play_smack_sound_xy
+0x1a291	0x1a452	449	near	-	0.99 rrr:davilex:get_buffer_play_smack_xy
+0x1a452	0x1a481	47	clib	rrr	time
+0x1a481	0x1a4bb	58	clib	lib	rand
+0x1a4bb	0x1a4c9	14	davilex	rrr	xvga_set_palette
+0x1a4c9	0x1a565	156	davilex	rrr	FADE_AWAY
+0x1a565	0x1a61e	185	davilex	rrr	FADE_IN
+0x1a61e	0x1a6a1	131	davilex	reken	rcpcx.c read_pcx_line_
+0x1a6a1	0x1a720	127	davilex	reken	rcpcx.c read_pcx_line2_
+0x1a720	0x1a75c	60	davilex	rrr	SET_PCX_PALETTE
+0x1a75c	0x1a79c	64	davilex	reken	rcpcx.c UNPACK_PCX_FILE_SCREEN
+0x1a79c	0x1a7ed	81	davilex	rrr	UNPACK_PCC_FILE_SCREEN
+0x1a7ed	0x1a85e	113	davilex	reken	rcpcx.c load_pcc_palette_
+0x1a85e	0x1a8ad	79	davilex	reken	rcpcx.c bgetc_
+0x1a8ad	0x1a911	100	davilex	reken	rcpcx.c read_pcx_line_buffer_
+0x1a911	0x1a962	81	davilex	reken	rcpcx.c unpack_chunk_buffer_
+0x1a962	0x1a9ba	88	davilex	reken	rcpcx.c unpack_pcc_file_buffer_
+0x1a9ba	0x1a9ea	48	davilex	rrr	UNPACK_PCC_FILE_BUFFER2
+0x1a9ea	0x1a9fb	17	davilex	rrr	UNPACK_PCC_BUFFER_BUFFER
+0x1a9fb	0x1abae	435	davilex	reken	rcpcx.c load_pcx_file_
+0x1abae	0x1abdd	47	davilex	reken	rcpcx.c load_pcx_chunk_
+0x1abdd	0x1acbd	224	davilex	reken	rcpcx.c load_pcc_file_buffer_
+0x1acbd	0x1ad2e	113	davilex	reken	rcpcx.c create_pcc_buffer_
+0x1ad2e	0x1ae20	242	davilex	reken	rcpcx.c load_pcc_file_buffer2_
+0x1ae20	0x1aec1	161	davilex	reken	rcpcx.c load_pcc_buffer_buffer_
+0x1aec1	0x1afd2	273	davilex	reken	rcpcx.c load_pcc_file_
+0x1afd2	0x1b016	68	davilex	rrr	save_pcx_file
+0x1b016	0x1b03c	38	davilex	rrr	save_gif_file
+0x1b03c	0x1b054	24	davilex	reken	rcpcx.c get_pixel_xy_
+0x1b054	0x1b0c2	110	davilex	reken	rcpcx.c get_pakket_
+0x1b0c2	0x1b14f	141	davilex	reken	rcpcx.c write_pcx_line_
+0x1b14f	0x1b16f	32	davilex	reken	rcpcx.c pack_pcx_file_
+0x1b16f	0x1b26f	256	davilex	reken	rcpcx.c special_save_pcx_file_
+0x1b26f	0x1b276	7	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x1b276	0x1b27d	7	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x1b27d	0x1b3ba	317	davilex	reken	rcascii.c restore_blt_char_
+0x1b3ba	0x1b3ef	53	davilex	rrr	set_screen
+0x1b3ef	0x1b528	313	davilex	reken	rcascii.c blt_char_
+0x1b528	0x1b650	296	davilex	reken	rcascii.c buffer_blt_char_
+0x1b650	0x1b656	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x1b656	0x1b7ab	341	davilex	reken	rcascii.c SET_CURRENT_ASCII_SET
+0x1b7ab	0x1b81a	111	davilex	reken	rcascii.c allocate_ascii_set_
+0x1b81a	0x1b8e5	203	davilex	reken	rcascii.c SET_ASCII_FG_COLOR
+0x1b8e5	0x1b9b0	203	davilex	reken	rcascii.c SET_ASCII_BK_COLOR
+0x1b9b0	0x1ba41	145	davilex	reken	rcascii.c SET_ASCII_COLOR
+0x1ba41	0x1bc5a	537	davilex	reken	rcascii.c load_ascii_set_
+0x1bc5a	0x1bd65	267	davilex	rrr	G_WRITE_TEXT2
+0x1bd65	0x1be7e	281	davilex	rrr	pixel_write_text
+0x1be7e	0x1bf8a	268	davilex	rrr	g_write_buffer_text
+0x1bf8a	0x1c052	200	davilex	reken	rcascii.c write_buffer_text_xysize_
+0x1c052	0x1c05e	12	new	-	0.44 rrr:davilex:USE_KEYBUFFER
+0x1c05e	0x1c128	202	davilex	rrr	G_WRITE_WORD
+0x1c128	0x1c1ba	146	davilex	rrr	G_CLEAR_SCREEN
+0x1c1ba	0x1c214	90	davilex	rrr	G_CLEAR_LINE
+0x1c214	0x1c277	99	davilex	rrr	G_CLEAR_STONE_LINE
+0x1c277	0x1c2ce	87	davilex	rrr	G_CLEAR_SLOT
+0x1c2ce	0x1c343	117	davilex	rrr	G_CLEAR_STONE_SLOT
+0x1c343	0x1c37b	56	davilex	reken	rcascii.c G_SET_TEXTPOSITION
+0x1c37b	0x1c40c	145	davilex	reken	rcascii.c pixel_set_textposition_
+0x1c40c	0x1c5c7	443	davilex	rrr	load_wn_set
+0x1c5c7	0x1c8e5	798	davilex	rrr	RAW_WN_SET
+0x1c8e5	0x1c90e	41	davilex	rrr	WN_UNSET
+0x1c90e	0x1c9b9	171	davilex	rrr	WN_SET
+0x1c9b9	0x1ca52	153	fastgraph	rrr	fg_initjoy
+0x1ca52	0x1ca74	34	clib	rrr	printf
+0x1ca74	0x1cd03	655	startup	rrr	_cstart
+0x1cd03	0x1cd05	2	new	-	0.00 
+0x1cd05	0x1cd40	59	startup	rrr	__do_exit_with_msg_
+0x1cd40	0x1cd49	9	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x1cd49	0x1cd4c	3	new	-	0.00 
+0x1cd4c	0x1cd73	39	davilex	rrr	EMPTY_KEY_BUFFER
+0x1cd73	0x1cd8b	24	davilex	rrr	USE_KEYBUFFER
+0x1cd8b	0x1cdfa	111	davilex	rrr	newint9
+0x1cdfa	0x1ce35	59	davilex	rrr	INSTALLINT9
+0x1ce35	0x1ce60	43	davilex	rrr	UNINSTALLINT9
+0x1ce60	0x1ceb7	87	davilex	rrr	key_pressed
+0x1ceb7	0x1cf43	140	davilex	rrr	ALIGN_OBJECT
+0x1cf43	0x1d003	192	davilex	rrr	fn_25a9d
+0x1d003	0x1d063	96	davilex	rrr	alloc_animations
+0x1d063	0x1d0fb	152	davilex	rrr	alloc_objects
+0x1d0fb	0x1d4cf	980	davilex	reken	rcobj.c DO_OBJECT_ANIM_CYCLE
+0x1d4cf	0x1d55b	140	davilex	reken	rcobj.c INIT_OBJECTS
+0x1d55b	0x1d64d	242	davilex	reken	rcobj.c set_object_anim_
+0x1d64d	0x1d7c3	374	davilex	reken	rcobj.c hide_object_
+0x1d7c3	0x1d820	93	davilex	rrr	alloc_mem_images
+0x1d820	0x1d875	85	davilex	rrr	free_mem_images
+0x1d875	0x1d890	27	davilex	rrr	mc_compare
+0x1d890	0x1d8e3	83	davilex	rrr	scan_ahead
+0x1d8e3	0x1dbff	796	davilex	reken	rcimgret.c use_mem_images_
+0x1dbff	0x1dc73	116	davilex	reken	rcimgret.c disable_mem_images_
+0x1dc73	0x1de7b	520	davilex	reken	rcimgret.c init_mem_images_
+0x1de7b	0x1dea4	41	davilex	rrr	rev_blt_char
+0x1dea4	0x1def2	78	davilex	rrr	xvga_check_mouse_buttons
+0x1def2	0x1df4a	88	davilex	reken	mouse.c xvga_get_mouse_pos_
+0x1df4a	0x1dfa1	87	davilex	reken	mouse.c set_mouse_anim_frame_
+0x1dfa1	0x1dfa7	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x1dfa7	0x1dfad	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x1dfad	0x1dfb9	12	new	-	0.44 rrr:clib:heapen
+0x1dfb9	0x1e03e	133	davilex	rrr	g_bk_mouse_get
+0x1e03e	0x1e0ce	144	davilex	rrr	g_bk_mouse_set
+0x1e0ce	0x1e2bc	494	davilex	reken	mouse.c g_fg_mouse_set_
+0x1e2bc	0x1e2ef	51	davilex	reken	mouse.c set_bk_mouse_
+0x1e2ef	0x1e354	101	davilex	reken	mouse.c get_bk_mouse_
+0x1e354	0x1e384	48	davilex	rrr	TMP_SET_MOUSE_OFF
+0x1e384	0x1e3b1	45	davilex	rrr	SET_MOUSE_ON
+0x1e3b1	0x1e3de	45	davilex	rrr	SET_MOUSE_OFF
+0x1e3de	0x1e4d4	246	davilex	reken	mouse.c SET_MOUSE_ANIM
+0x1e4d4	0x1e4e1	13	new	-	0.86 rrr:davilex:SET_MOUSE_PRESS_1_ANIM
+0x1e4e1	0x1e4f7	22	davilex	rrr	SET_MOUSE_PRESS_1_ANIM
+0x1e4f7	0x1e504	13	new	-	0.86 rrr:davilex:SET_MOUSE_PRESS_1_ANIM
+0x1e504	0x1e51a	22	davilex	rrr	SET_MOUSE_PRESS_1_ANIM
+0x1e51a	0x1e520	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x1e520	0x1e659	313	davilex	reken	mouse.c INIT_MOUSE_SYSTEM
+0x1e659	0x1e65a	1	new	-	0.00 
+0x1e65a	0x1e6a9	79	davilex	reken	mouse.c update_mouse_cursor_
+0x1e6a9	0x1e798	239	sibling	rkleur	mouse.c handle_mouse_
+0x1e798	0x1e7fc	100	davilex	rrr	CALCNOTEFREQ
+0x1e7fc	0x1e808	12	davilex	rrr	SPEAKERON
+0x1e808	0x1e815	13	davilex	rrr	SETLATCH
+0x1e815	0x1e821	12	davilex	rrr	SPEAKEROFF
+0x1e821	0x1e86a	73	davilex	rrr	PLAYFREQ
+0x1e86a	0x1e88e	36	davilex	rrr	PLAYNOTE
+0x1e88e	0x1e8ba	44	davilex	rrr	delay_ms
+0x1e8ba	0x1e8bd	3	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x1e8bd	0x1e9c1	260	davilex	rrr	init_mem_button
+0x1e9c1	0x1ea56	149	davilex	rrr	INIT_BUTTON_INDEX
+0x1ea56	0x1ebd7	385	davilex	reken	rcbutton.c load_button_pcc_
+0x1ebd7	0x1ee03	556	davilex	rrr	load_index_button
+0x1ee03	0x1ee80	125	davilex	rrr	free_active_buttons
+0x1ee80	0x1ef3a	186	davilex	rrr	SET_BUTTON
+0x1ef3a	0x1f080	326	davilex	rrr	activate_xvga_buttons
+0x1f080	0x1f112	146	davilex	rrr	ACTIVATE_BUTTONS
+0x1f112	0x1f126	20	davilex	rrr	DEACTIVATE_BUTTONS
+0x1f126	0x1f1e5	191	davilex	rrr	show_active_buttons
+0x1f1e5	0x1f23c	87	davilex	rrr	handle_buttons
+0x1f23c	0x1f253	23	fastgraph	rrr	fg_button
+0x1f253	0x1f2a9	86	fastgraph	rrr	fg_getxjoy
+0x1f2a9	0x1f2ff	86	fastgraph	rrr	fg_getyjoy
+0x1f2ff	0x1f46e	367	fastgraph	rkleur	SETCOLOR.ASM _fg_setcolor
+0x1f46e	0x1f485	23	fastgraph	rkleur	MOVE.ASM _fg_move
+0x1f485	0x20ba5	5920	fastgraph	rkleur	DRAW.ASM _fg_draw
+0x20ba5	0x20c03	94	clib	lib	localtim
+0x20c03	0x20c70	109	clib	reken	atoi atoi_
+0x20c70	0x20cf2	130	clib	rrr	_nfree
+0x20cf2	0x20dd5	227	clib	rrr	_nmalloc
+0x20dd5	0x20dec	23	sibling	rkleur	fm2.c strlen2_
+0x20dec	0x20e05	25	sibling	rkleur	fm2.c ignore_fieldp_
+0x20e05	0x20e29	36	sibling	rkleur	fm2.c image_fieldp_
+0x20e29	0x20ee0	183	new	-	0.24 rrr:davilex:enable_vb
+0x20ee0	0x20f3a	90	new	-	0.28 rrr:davilex:set_mouse_alloc_buffer_size
+0x20f3a	0x20f87	77	sibling	rkleur	fm2.c fm_goto_field_
+0x20f87	0x20fb8	49	sibling	rkleur	fm2.c fm_first_field_
+0x20fb8	0x20fed	53	sibling	rkleur	fm2.c fm_last_field_
+0x20fed	0x21010	35	sibling	rkleur	fm2.c calc_word_length_
+0x21010	0x21031	33	sibling	rkleur	fm2.c calc_space_length_
+0x21031	0x21386	853	new	-	0.18 rrr:davilex:buffer_play_smack
+0x21386	0x21430	170	new	-	0.35 rrr:davilex:fn_25a9d
+0x21430	0x21446	22	sibling	rkleur	fm2.c calc_max_fields_
+0x21446	0x21470	42	sibling	rkleur	fm2.c calc_max_buttons_
+0x21470	0x215a1	305	sibling	rkleur	fm2.c handle_fm_slots_
+0x215a1	0x21616	117	new	-	0.31 rrr:davilex:xvga_src_fclose
+0x21616	0x21694	126	new	-	0.28 rrr:davilex:fload
+0x21694	0x21723	143	new	-	0.23 reken:reken:gfx.c teken_frame_
+0x21723	0x2179a	119	new	-	0.22 rrr:davilex:ACTIVATE_BUTTONS
+0x2179a	0x217ac	18	new	-	0.38 rrr:davilex:EXIT_XVGA_LIB
+0x217ac	0x217d5	41	new	-	0.05 rrr:emu:_int7_pl3
+0x217d5	0x21822	77	new	-	0.31 reken:reken:somdata.c get_date_
+0x21822	0x21834	18	new	-	0.38 rrr:davilex:EXIT_XVGA_LIB
+0x21834	0x218aa	118	new	-	0.21 rrr:davilex:ACTIVATE_BUTTONS
+0x218aa	0x218bc	18	new	-	0.38 rrr:davilex:EXIT_XVGA_LIB
+0x218bc	0x218e5	41	new	-	0.09 rrr:clib:strncpy
+0x218e5	0x21932	77	new	-	0.31 reken:reken:somdata.c get_date_
+0x21932	0x21944	18	new	-	0.38 rrr:davilex:EXIT_XVGA_LIB
+0x21944	0x2196d	41	new	-	0.06 rrr:davilex:MASK_IRQ7
+0x2196d	0x21a79	268	sibling	rkleur	fm2.c SET_FM
+0x21a79	0x21afd	132	sibling	rkleur	fm2.c SET_SCREEN_FM
+0x21afd	0x21b3c	63	sibling	rkleur	fm2.c search_image_cl_field_
+0x21b3c	0x21b5c	32	sibling	rkleur	fm2.c UNSET_FM
+0x21b5c	0x21b70	20	sibling	rkleur	fm2.c UNSET_SCREEN_FM
+0x21b70	0x21f1a	938	new	-	0.15 reken:reken:module3.c showkaartjes_
+0x21f1a	0x21fc6	172	sibling	rkleur	fm2.c handle_bonje_fm_
+0x21fc6	0x222a4	734	sibling	rkleur	fm2.c handle_fm_
+0x222a4	0x225f6	850	new	-	0.23 reken:reken:module2.c handlemodule2_
+0x225f6	0x22643	77	sibling	rkleur	fm2.c fm_goto_field_
+0x22643	0x22674	49	sibling	rkleur	fm2.c fm_first_field_
+0x22674	0x226a9	53	sibling	rkleur	fm2.c fm_last_field_
+0x226a9	0x2283c	403	sibling	rkleur	cl2.c do_question_
+0x2283c	0x22bca	910	sibling	rkleur	cl2.c alloc_cl_
+0x22bca	0x22c2e	100	sibling	rkleur	cl2.c calc_max_cl_buttons_
+0x22c2e	0x22d36	264	sibling	rkleur	cl2.c set_cl_
+0x22d36	0x22d5a	36	sibling	rkleur	cl2.c unset_cl_
+0x22d5a	0x22fe2	648	sibling	rkleur	cl2.c handle_cl_
+0x22fe2	0x232bc	730	new	-	0.72 rrr:clib:__prtf
+0x232bc	0x233fa	318	clib	rrr	getprintspecs
+0x233fa	0x23459	95	clib	rrr	evalflags
+0x23459	0x2347d	36	clib	rrr	far_strlen
+0x2347d	0x234a0	35	clib	rrr	far_other_strlen
+0x234a0	0x234fe	94	clib	rrr	fmt4hex
+0x234fe	0x235fa	252	clib	rrr	FixedPoint_Format
+0x235fa	0x23ae3	1257	clib	rrr	formstring
+0x23ae3	0x23afb	24	clib	rrr	zupstr
+0x23afb	0x23b09	14	clib	rrr	_tolower
+0x23b09	0x23b3d	52	clib	lib	seterrno
+0x23b3d	0x23daf	626	clib	lib	open
+0x23daf	0x23eac	253	clib	lib	allocfp
+0x23eac	0x23fea	318	clib	lib	fseek
+0x23fea	0x2401c	50	clib	topo	chktty __chktty_
+0x2401c	0x2402f	19	clib	rrr	__doserror
+0x2402f	0x24030	1	new	-	0.00 
+0x24030	0x240ac	124	clib	lib	dosret
+0x240ac	0x240e5	57	fastgraph	rrr	fg_mousefin
+0x240e5	0x24983	2206	fastgraph	rrr	fg_setmode
+0x24983	0x24996	19	near	-	0.91 rrr:clib:sprintf
+0x24996	0x249ac	22	clib	reken	vsprintf vsprintf_
+0x249ac	0x249ff	83	clib	rrr	_strnicmp
+0x249ff	0x24a76	119	clib	rrr	__ioalloc
+0x24a76	0x24a95	31	clib	rrr	__qread
+0x24a95	0x24bf9	356	clib	lib	fgetc
+0x24bf9	0x24bff	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x24bff	0x24cd8	217	clib	rrr	__flush
+0x24cd8	0x24d08	48	new	-	0.59 rrr:clib:ftell
+0x24d08	0x24d4b	67	clib	rrr	_lseek
+0x24d4b	0x24d80	53	clib	rrr	__close
+0x24d80	0x24d85	5	new	-	0.00 
+0x24d85	0x24df9	116	clib	rrr	__qwrite
+0x24df9	0x24dff	6	new	-	0.67 rrr:clib:__set_EINVAL
+0x24dff	0x24e05	6	new	-	0.67 rrr:clib:__set_EINVAL
+0x24e05	0x24ea9	164	clib	rrr	fputc
+0x24ea9	0x24eaf	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x24eaf	0x24eb5	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x24eb5	0x24eef	58	davilex	rrr	create_step_table
+0x24eef	0x24efa	11	new	-	0.36 rrr:davilex:do_portaslide
+0x24efa	0x24f1b	33	davilex	rrr	readjust_pitch
+0x24f1b	0x24f26	11	new	-	0.80 rrr:davilex:DEACTIVATE_BUTTONS
+0x24f26	0x24f52	44	davilex	rrr	mod_set_track_onoff
+0x24f52	0x24f9f	77	davilex	rrr	mod_toggle_track_onoff
+0x24f9f	0x251d0	561	davilex	rrr	mod_resample
+0x251d0	0x25242	114	davilex	rrr	mod_resample_silence
+0x25242	0x25269	39	davilex	rrr	reset_note
+0x25269	0x25277	14	davilex	rrr	set_current_pitch
+0x25277	0x2528f	24	davilex	rrr	set_current_volume
+0x2528f	0x25310	129	davilex	rrr	setup_audio
+0x25310	0x2532e	30	davilex	rrr	close_audio
+0x2532e	0x2534b	29	clib	reken	fchop __CHP
+0x2534b	0x253c0	117	davilex	rrr	fload
+0x253c0	0x2540c	76	davilex	rrr	floadlow
+0x2540c	0x25416	10	new	-	0.33 rrr:rrr:draw_hud_counts
+0x25416	0x2545f	73	davilex	rrr	realalloc
+0x2545f	0x25465	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x25465	0x254be	89	davilex	rrr	setvbuffersize
+0x254be	0x2552c	110	davilex	rrr	realfree
+0x2552c	0x25563	55	davilex	rrr	AllocLowMem
+0x25563	0x25581	30	davilex	rrr	FreeLowMem
+0x25581	0x255a8	39	davilex	rrr	RealPtr
+0x255a8	0x255d3	43	davilex	rrr	MEMORYMOVE
+0x255d3	0x25605	50	davilex	rrr	MEMORYSET
+0x25605	0x256df	218	davilex	rrr	TPRINT
+0x256df	0x25701	34	davilex	rrr	TEXTCURSOR
+0x25701	0x25706	5	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x25706	0x2583d	311	davilex	rrr	DBUG
+0x2583d	0x258a8	107	davilex	rrr	CHANGEDIRECTORY
+0x258a8	0x25964	188	davilex	reken	doscalls.asm _CD_INIT
+0x25964	0x25b83	543	davilex	rrr	INWINDOWS
+0x25b83	0x25fef	1132	davilex	rrr	SETVOLUME
+0x25fef	0x2606d	126	davilex	rrr	INSTALLSERVICEROUTINE
+0x2606d	0x2612e	193	davilex	rrr	RESTORESERVICEROUTINE
+0x2612e	0x26147	25	startup	rrr	_chain_intr
+0x26147	0x261b3	108	davilex	rrr	init_channel
+0x261b3	0x261d8	37	davilex	rrr	mod_init_player
+0x261d8	0x26287	175	davilex	rrr	setup_effect
+0x26287	0x2629b	20	davilex	rrr	adjust_sync
+0x2629b	0x2632d	146	davilex	rrr	mod_play_once
+0x2632d	0x26340	19	new	-	0.44 rrr:smacker:Smacker player 2.1e-2.1j (called from smacker.c 56 times)
+0x26340	0x26382	66	davilex	rrr	mod_poll_song
+0x26382	0x26397	21	davilex	rrr	mod_get_snd_buffer_size
+0x26397	0x26423	140	davilex	rrr	mod_play_song
+0x26423	0x26455	50	clib	rrr	_dos_getvect
+0x26455	0x26482	45	clib	rrr	_dos_setvect
+0x26482	0x26492	16	clib	reken	putch putch_
+0x26492	0x2649c	10	new	-	0.33 rrr:rrr:draw_hud_counts
+0x2649c	0x264c1	37	clib	rrr	strncpy
+0x264c1	0x264e2	33	clib	rrr	fprintf
+0x264e2	0x267ef	781	fastgraph	rrr	fg_initpm
+0x267ef	0x287b6	8135	fastgraph	rrr	fg_svgainit
+0x287b6	0x28961	427	fastgraph	rrr	fg_erase
+0x28961	0x2897f	30	fastgraph	rrr	fg_vbinit
+0x2897f	0x28980	1	padding	-	
+0x28980	0x28998	24	startup	rrr	memset
+0x28998	0x28a1e	134	fastgraph	rrr	fg_vbclose
+0x28a1e	0x28a95	119	fastgraph	rrr	fg_vbdefine
+0x28a95	0x28bd9	324	fastgraph	rrr	fg_vbopen
+0x28bd9	0x29331	1880	fastgraph	rrr	fg_vbpaste
+0x29331	0x2933f	14	clib	rrr	_toupper
+0x2933f	0x2937a	59	clib	rrr	_access
+0x2937a	0x29489	271	clib	lib	splitpat
+0x29489	0x29688	511	clib	lib	makepath
+0x29688	0x296c5	61	clib	rrr	filelength
+0x296c5	0x296dc	23	clib	rrr	rewind
+0x296dc	0x297d7	251	clib	lib	read
+0x297d7	0x297e0	9	padding	-	
+0x297e0	0x29860	128	smacker	rrr	SMACKWRAPCOPY
+0x29860	0x29980	288	smacker	rrr	SMACKWAIT
+0x29980	0x29990	16	near	-	1.00 rrr:smacker:Smacker player 2.1e-2.1j (called from smacker.c 56 times)
+0x29990	0x29a30	160	smacker	rrr	SMACKVOLUMEPAN
+0x29a30	0x29aa0	112	smacker	rrr	SMACKSOUNDINTRACK
+0x29aa0	0x29d20	640	smacker	rrr	SMACKTOBUFFERRECT
+0x29d20	0x29d50	48	smacker	rrr	SMACKGOTO
+0x29d50	0x29e8c	316	smacker	rrr	SMACKGETTRACKDATA
+0x29e8c	0x2a1f0	868	smacker	rrr	SMACKCOLORREMAP
+0x2a1f0	0x2a210	32	smacker	rrr	SMACKCOLORTRANS
+0x2a210	0x2a430	544	smacker	rrr	SMACKTOBUFFER
+0x2a430	0x2a990	1376	smacker	rrr	SMACKTOSCREEN
+0x2a990	0x2a9d0	64	smacker	rrr	PutWidths
+0x2a9d0	0x2aa80	176	smacker	rrr	SMACKNEXTFRAME
+0x2aa80	0x2ab80	256	smacker	rrr	SMACKSUMMARY
+0x2ab80	0x2aca0	288	smacker	rrr	timeframe
+0x2aca0	0x2ad80	224	smacker	rrr	SMACKDOFRAME
+0x2ad80	0x2adf0	112	smacker	rrr	doskip
+0x2adf0	0x2b080	656	smacker	rrr	soundnext
+0x2b080	0x2b1d0	336	smacker	rrr	SMACKCLOSE
+0x2b1d0	0x2b3e0	528	smacker	rrr	SMACKSOUNDONOFF
+0x2b3e0	0x2b400	32	smacker	rrr	SMACKFRAMERATE
+0x2b400	0x2b410	16	smacker	rrr	Smacker player 2.1e-2.1j (called from smacker.c 56 times)
+0x2b410	0x2bc60	2128	smacker	rrr	SMACKOPEN
+0x2bc60	0x2bc90	48	smacker	rrr	GetFirstTrack
+0x2bc90	0x2bf10	640	smacker	rrr	soundopen
+0x2bf10	0x2c270	864	smacker	rrr	setuptheframe
+0x2c270	0x2c4e0	624	smacker	rrr	gotoframe
+0x2c4e0	0x2c520	64	smacker	rrr	readframe
+0x2c520	0x2c7d0	688	smacker	rrr	blockread
+0x2c7d0	0x2c8e0	272	smacker	rrr	backgroundload
+0x2c8e0	0x2c909	41	smacker	rrr	smkmalloc
+0x2c909	0x2c9e4	219	fastgraph	rrr	fg_getmode
+0x2c9e4	0x2caa7	195	clib	rrr	__getctime
+0x2caa7	0x2cbfb	340	clib	rrr	mktime
+0x2cbfb	0x2cc39	62	fastgraph	rrr	fg_setdacs
+0x2cc39	0x2ccd0	151	fastgraph	rrr	fg_measure
+0x2ccd0	0x2cd1d	77	fastgraph	rrr	fg_stall
+0x2cd1d	0x2cd58	59	davilex	rrr	RESET_VGA_PALETTE
+0x2cd58	0x2cd6f	23	davilex	rrr	GET_VGA_PALETTE
+0x2cd6f	0x2cd80	17	davilex	rrr	SET_VGA_PALETTE
+0x2cd80	0x2cd97	23	clib	rrr	strerror
+0x2cd97	0x2d80f	2680	fastgraph	rrr	fg_makepcx
+0x2d80f	0x2e1cb	2492	fastgraph	reken	MAKEGIF.ASM _fg_makegif
+0x2e1cb	0x2e1cc	1	padding	-	
+0x2e1cc	0x2e221	85	davilex	rrr	trans_cpy
+0x2e221	0x2e2b1	144	clib	lib	fprtf
+0x2e2b1	0x2e300	79	startup	rrr	_CMain
+0x2e300	0x2e39a	154	startup	lib	inirt386
+0x2e39a	0x2e45b	193	startup	rrr	__Init_Argv
+0x2e45b	0x2e54e	243	new	-	0.26 rrr:startup:_SplitParms
+0x2e54e	0x2ea05	1207	clib	lib	qsort
+0x2ea05	0x2eaaa	165	fastgraph	rrr	fg_mousebut
+0x2eaaa	0x2eb31	135	fastgraph	rrr	fg_mousepos
+0x2eb31	0x2f929	3576	fastgraph	rrr	fg_mouseini
+0x2f929	0x2f9b7	142	fastgraph	rrr	fg_mouselim
+0x2f9b7	0x2fa5d	166	fastgraph	rrr	fg_mousemov
+0x2fa5d	0x2fa5e	1	padding	-	
+0x2fa5e	0x2fa63	5	new	-	0.00 
+0x2fa63	0x2fe33	976	clib	lib	tzset
+0x2fe33	0x2ff73	320	clib	lib	gmtime
+0x2ff73	0x303ba	1095	clib	lib	timeutil
+0x303ba	0x3045d	163	near	-	0.94 rrr:clib:_MemAllocator
+0x3045d	0x30462	5	new	-	0.00 
+0x30462	0x3056d	267	clib	rrr	_MemFree
+0x3056d	0x305ac	63	new	-	0.69 rrr:clib:__unlink
+0x305ac	0x30608	92	clib	rrr	__FreeDPMIBlocks
+0x30608	0x30707	255	clib	rrr	__ReAllocDPMIBlock
+0x30707	0x3077b	116	clib	rrr	__LinkUpNewMHeap
+0x3077b	0x307cb	80	clib	rrr	__LastFree
+0x307cb	0x3089c	209	clib	rrr	RationalAlloc
+0x3089c	0x3094c	176	clib	rrr	__CreateNewNHeap
+0x3094c	0x30a98	332	clib	rrr	__ExpandDGROUP
+0x30a98	0x30b15	125	near	-	0.96 rrr:clib:__AdjustAmount
+0x30b15	0x30b18	3	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x30b18	0x30b5a	66	sibling	rkleur	stredit.c get_char_
+0x30b5a	0x30baa	80	new	-	0.50 rrr:davilex:mod_set_track_onoff
+0x30baa	0x30bad	3	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x30bad	0x30bed	64	sibling	rkleur	stredit.c compute_xy_
+0x30bed	0x30c21	52	sibling	rkleur	stredit.c check_str_
+0x30c21	0x30c42	33	sibling	rkleur	stredit.c uncheck_str_
+0x30c42	0x30c50	14	sibling	rkleur	stredit.c goto_xy_
+0x30c50	0x30cca	122	sibling	rkleur	stredit.c G_FILL_GAP
+0x30cca	0x30d6c	162	sibling	rkleur	stredit.c display_string_
+0x30d6c	0x30db1	69	sibling	rkleur	stredit.c HANDLE_CURSOR
+0x30db1	0x30dc6	21	sibling	rkleur	stredit.c change_state1_to_state2_
+0x30dc6	0x30dea	36	sibling	rkleur	stredit.c change_state2_to_state1_
+0x30dea	0x313d8	1518	new	-	0.13 rrr:rrr:install_sound_manager
+0x313d8	0x31427	79	sibling	rkleur	stredit.c EXIT_NUM_EDIT
+0x31427	0x31464	61	sibling	rkleur	stredit.c INIT_NUM_EDIT
+0x31464	0x3170a	678	new	-	0.17 rrr:davilex:load_wave_file
+0x3170a	0x31aa4	922	new	-	0.11 rrr:rrr:main
+0x31aa4	0x31b2e	138	clib	lib	itoa
+0x31b2e	0x31b40	18	clib	rrr	noefgfmt
+0x31b40	0x31bca	138	clib	lib	ltoa
+0x31bca	0x31bf1	39	clib	rrr	isatty
+0x31bf1	0x31c5b	106	clib	lib	iomode
+0x31c5b	0x31c6c	17	clib	rrr	tell
+0x31c6c	0x31ce3	119	clib	rrr	__InitFiles
+0x31ce3	0x31d4c	105	clib	lib	ioexit
+0x31d4c	0x31e20	212	clib	rrr	__setenvp
+0x31e20	0x31e54	52	clib	lib	flushall
+0x31e54	0x31e71	29	clib	rrr	getche
+0x31e71	0x31e92	33	clib	rrr	unlink
+0x31e92	0x31ef9	103	clib	rrr	setvbuf
+0x31ef9	0x31efa	1	new	-	0.00 
+0x31efa	0x31f0b	17	davilex	rrr	do_slide
+0x31f0b	0x31f25	26	davilex	rrr	set_upslide
+0x31f25	0x31f42	29	davilex	rrr	set_downslide
+0x31f42	0x31f7a	56	davilex	rrr	do_vibrato
+0x31f7a	0x31fa5	43	davilex	rrr	set_vibrato
+0x31fa5	0x31fc2	29	davilex	rrr	do_arpeggio
+0x31fc2	0x320b9	247	davilex	rrr	set_arpeggio
+0x320b9	0x320ca	17	davilex	rrr	do_slidevol
+0x320ca	0x320eb	33	davilex	rrr	set_slidevol
+0x320eb	0x3210e	35	davilex	rrr	do_retrig
+0x3210e	0x32132	36	davilex	rrr	do_latestart
+0x32132	0x32189	87	davilex	rrr	do_cut
+0x32189	0x322d5	332	davilex	rrr	set_extended
+0x322d5	0x32310	59	davilex	rrr	do_portamento
+0x32310	0x3233e	46	davilex	rrr	set_portamento
+0x3233e	0x3234f	17	near	-	1.00 rrr:davilex:do_portaslide
+0x3234f	0x32372	35	davilex	rrr	set_portaslide
+0x32372	0x32389	23	new	-	0.46 rrr:clib:_exit
+0x32389	0x3239d	20	davilex	rrr	set_speed
+0x3239d	0x323c4	39	davilex	rrr	set_skip
+0x323c4	0x323d8	20	davilex	rrr	set_fastskip
+0x323d8	0x323e5	13	davilex	rrr	set_offset
+0x323e5	0x323f7	18	davilex	rrr	set_volume
+0x323f7	0x32467	112	near	-	1.00 rrr:davilex:mod_init_effects
+0x32467	0x324d2	107	davilex	rrr	find_note
+0x324d2	0x3252b	89	davilex	rrr	set_pattern
+0x3252b	0x32541	22	davilex	rrr	clear_repeats
+0x32541	0x32564	35	davilex	rrr	reset_repeats
+0x32564	0x325d9	117	davilex	rrr	init_automaton
+0x325d9	0x3261b	66	davilex	rrr	advance_pattern
+0x3261b	0x3271c	257	davilex	rrr	next_tick
+0x3271c	0x32977	603	startup	lib	dosinite
+0x32977	0x3297c	5	new	-	0.29 rrr:davilex:DEACTIVATE_BUTTONS
+0x3297c	0x32980	4	new	-	0.33 rrr:davilex:DEACTIVATE_BUTTONS
+0x32980	0x329bb	59	startup	rrr	__init_8087
+0x329bb	0x32a01	70	near	-	0.88 rrr:startup:__chk8087
+0x32a01	0x32ace	205	clib	lib	mbncnt
+0x32ace	0x32da1	723	clib	lib	mbscat
+0x32da1	0x32e2d	140	clib	lib	mbconv
+0x32e2d	0x32f68	315	clib	lib	isdbcs
+0x32f68	0x330f3	395	clib	lib	mbsinc
+0x330f3	0x330ff	12	davilex	rrr	
+0x330ff	0x33100	1	padding	-	
+0x33100	0x331b0	176	smacker	rrr	DEFSMACKTIMERSETUP
+0x331b0	0x331c0	16	davilex	rrr	
+0x331c0	0x331e0	32	smacker	rrr	DEFWINSMACKTIMERREAD
+0x331e0	0x3321d	61	smacker	rrr	DEFSMACKTIMERREAD
+0x3321d	0x3325b	62	fastgraph	rrr	fg_waitfor
+0x3325b	0x3329e	67	fastgraph	rrr	fg_getdacs
+0x3329e	0x332a7	9	new	-	0.33 rrr:davilex:DEACTIVATE_BUTTONS
+0x332a7	0x332b2	11	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x332b2	0x33340	142	clib	lib	clock
+0x33340	0x33350	16	clib	lib	heapen
+0x33350	0x334e3	403	clib	lib	sbrk386
+0x334e3	0x334fa	23	clib	rkleur	kbhit kbhit_
+0x334fa	0x336ed	499	clib	rkleur	strtod strtod_
+0x336ed	0x33708	27	near	-	1.00 rrr:clib:__setEFGfmt
+0x33708	0x3372a	34	clib	lib	xmsg
+0x3372a	0x3372f	5	new	-	0.00 
+0x3372f	0x3383b	268	davilex	rrr	play_mod_v2
+0x3383b	0x33946	267	davilex	rrr	play_mod
+0x33946	0x33960	26	near	-	1.00 reken:davilex:tracker.c stop_mod_
+0x33960	0x33cd8	888	emu	rrr	#
+0x33cd8	0x33cfc	36	emu	rrr	_int7_pl3
+0x33cfc	0x33d48	76	emu	rrr	_int7_X32VM
+0x33d48	0x36b86	11838	emu	rrr	_int7
+0x36b86	0x36cb3	301	startup	lib	hook387
+0x36cb3	0x36cb4	1	new	-	0.00 
+0x36cb4	0x36cdb	39	startup	rrr	_init_80x87
+0x36cdb	0x36d1a	63	clib	rrr	strncat
+0x36d1a	0x36d1f	5	new	-	0.00 
+0x36d1f	0x36e3b	284	startup	lib	inirmsel
+0x36e3b	0x36e89	78	clib	rrr	intdos
+0x36e89	0x36e8a	1	padding	-	
+0x36e8a	0x36fb6	300	clib	lib	amodf386
+0x36fb6	0x37114	350	math	lib	scale
+0x37114	0x3721d	265	near	-	0.90 rrr:clib:_EFG_Format
+0x3721d	0x3727c	95	clib	rrr	forcedecpt
+0x3727c	0x3728a	14	clib	rkleur	cnvs2d __cnvs2d_
+0x3728a	0x372b0	38	startup	rrr	__EnterWVIDEO
+0x372b0	0x372cb	27	davilex	rrr	checkgetc
+0x372cb	0x372ef	36	davilex	rrr	getstring
+0x372ef	0x3730f	32	davilex	rrr	getushort
+0x3730f	0x37327	24	davilex	rrr	lread
+0x37327	0x37452	299	davilex	rrr	fill_sample_info
+0x37452	0x374b8	102	davilex	rrr	fill_song_info
+0x374b8	0x3756d	181	davilex	rrr	fill_event
+0x3756d	0x375b4	71	davilex	rrr	fill_pattern
+0x375b4	0x375cf	27	davilex	rrr	read_sample
+0x375cf	0x37650	129	davilex	rrr	new_song
+0x37650	0x37691	65	davilex	rrr	release_song
+0x37691	0x37784	243	davilex	rrr	check_signature
+0x37784	0x378fe	378	davilex	rrr	mod_read_song
+0x378fe	0x37cdc	990	clib	lib	intxa386
+0x37cdc	0x37ea2	454	math	lib	i64ts386
+0x37ea2	0x37ea4	2	padding	-	
+0x37ea4	0x385c0	1820	clib	lib	chipd32
+0x385c0	0x385f9	57	math	lib	leadzero
+0x385f9	0x385ff	6	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x385ff	0x386a2	163	clib	rkleur	ftos DoEFormat_
+0x386a2	0x38705	99	clib	rkleur	ftos DoFFormat_
+0x38705	0x38776	113	clib	rkleur	ftos AdjField_
+0x38776	0x389c1	587	new	-	0.51 rrr:math:_FtoS
+0x389c1	0x38a16	85	clib	rrr	verify_pentium_fdiv_bug
+0x38a16	0x38aa8	146	math	rrr	__Nan_Inf
+0x38aa8	0x38b17	111	math	lib	log387
+0x38b17	0x38b53	60	clib	rkleur	floor floor_
+0x38b53	0x38d30	477	clib	rkleur	cvt __cvt_
+0x38d30	0x38d6c	60	math	rrr	__log87_err
+0x38d6c	0x38d85	25	clib	rkleur	modf387 modf_
+0x38d85	0x38df4	111	clib	rkleur	frexp frexp_
+0x38df4	0x38ed9	229	math	lib	math2err
+0x38ed9	0x38f56	125	math	lib	_matherr
+0x38f56	0x38f5b	5	new	-	0.00 
+0x38f5b	0x38f7a	31	clib	rrr	__get_std_stream
+0x38f7a	0x38ff5	123	clib	rrr	fputs
+0x38ff5	0x38ff8	3	new	-	0.40 rrr:davilex:DEACTIVATE_BUTTONS
+0x38ff8	0x39000	8	new	-	0.67 rrr:davilex:
+0x39000	0x39490	1168	fastgraph	rkleur	unsmack.ASM
+0x39490	0x394a0	16	fastgraph	rkleur	unsmack.ASM _SmackGetSizeTables
+0x394a0	0x3c120	11392	fastgraph	rkleur	unsmack.ASM _SmackDoTables
+0x3c120	0x3c4f0	976	fastgraph	rkleur	unsmack.ASM _Unsmack
+0x3c4f0	0x3cd20	2096	fastgraph	rkleur	unsmack.ASM _SmackDoPCM
+0x3cd20	0x3cd40	32	fastgraph	rkleur	unsmack.ASM _SmackGetSizeDeltas
+0x3cd40	0x3ce60	288	fastgraph	rkleur	unsmack.ASM _SmackGetRect
+0x3ce60	0x3cf30	208	fastgraph	rkleur	unsmack.ASM _SmackRemapTables
