@@ -383,7 +383,16 @@
 0x1d8e3 use_mem_images
 0x1dbff disable_mem_images
 0x1dc73 init_mem_images
+0x1de7b rev_blt_char           # mouse.c
+0x1dea4 xvga_check_mouse_buttons # mouse.c
 0x1def2 xvga_get_mouse_pos
+0x1df4a set_mouse_anim_frame   # mouse.c
+0x1dfa1 set_mouse_anim_status  # mouse.c
+0x1dfa7 get_mouse_anim_status  # mouse.c
+0x1dfad set_mouse_hotspot      # mouse.c
+0x1dfb9 g_bk_mouse_get         # mouse.c
+0x1e03e g_bk_mouse_set         # mouse.c
+0x1e0ce g_fg_mouse_set         # mouse.c
 0x1e2bc set_bk_mouse
 0x1e2ef get_bk_mouse
 0x1e354 TMP_SET_MOUSE_OFF      # mouse.c
@@ -391,9 +400,14 @@
 0x1e384 SET_MOUSE_ON
 0x1e3b1 SET_MOUSE_OFF
 0x1e3de SET_MOUSE_ANIM
+0x1e4d4 SET_MOUSE_ANIM_CTRL    # mouse.c
+0x1e4e1 SET_MOUSE_PRESS_1_ANIM # mouse.c
+0x1e4f7 SET_MOUSE_DELAY        # mouse.c
+0x1e504 SET_MOUSE_PRESS_2_ANIM # mouse.c
 0x1e51a check_mouse_installed  # mouse.c
 0x1e520 INIT_MOUSE_SYSTEM
 0x1e659 EXIT_MOUSE_SYSTEM
+0x1e65a update_mouse_cursor    # mouse.c
 0x1e6a9 handle_mouse
 0x1e798 CALCNOTEFREQ
 0x1e7fc SPEAKERON

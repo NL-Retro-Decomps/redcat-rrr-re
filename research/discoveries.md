@@ -2312,6 +2312,9 @@ Fastgraph libraries, byte for byte with fixups masked. Control: 0.3% of RRR.EXE 
 - **smacker.c exists in three versions (CONFIRMED, all byte-identical from one source):** INTRO's is the oldest, RRRMENU's is that
   one with every message one source line further down (the last function nine) and debug messages around the return from mode
   0x13, and RRR and REKEN share the newest.
+- **handle_mouse's odd double test is explained (STRONGLY SUPPORTED).** RRR, REKEN and INTRO test handle_buttons' result with
+  `!= 0` and then, pointlessly, `< 0`. In RRRMENU (CONFIRMED, byte-identical) `handle_fm_slots` is called between the two: below 0
+  is a clicked field of a form. The other games have the same function without that call.
 - **The form library, rebuilt (CONFIRMED: 56 functions and all data byte-identical, `src/lib/form/`).** A form (fm2.c) is a list of
   30-byte fields ending at text = NULL, optional buttons and a window. Field types: 0 text, 1 toggle, 2 text chosen from a
   list, 3 picture chosen from a list, 6-8 no input, 9 a number. cl2.c shows such a list to choose from; `do_question` builds
