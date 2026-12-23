@@ -6,11 +6,8 @@
    Status 2026-12-17: 24 of 24 MATCH (read_pcx_line and read_pcx_line2 last, both a byte register
    choice, src/nearmiss.txt). The module's globals (header, the palette, depth, width,
    image_bytes) are defined here.
-   REKEN.EXE's version (2026-12-23): 27 of 29 functions the same; write_pcx_line and pack_pcx_file differ only in a jump
-   distance until all fit. Open: load_pcc_file_buffer2 and load_pcc_file, one and two bytes short. The game keeps the
-   header's fields out of EAX there. About 3,000 variants (dead statements, dropped checks and calls, result variables,
-   nested ifs, a header pointer) came no closer than 6 and 4 rows, and those needed copies of header fields onto
-   themselves. linkreken.sh takes this module from the game until they fit. */
+   REKEN.EXE's version: all 29 functions, 2026-12-23. The last two, load_pcc_file_buffer2 and load_pcc_file, return a
+   short there: the return value then takes EAX later and the header's fields stay out of it. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <errno.h>
@@ -642,7 +639,7 @@ char *create_pcc_buffer(char *name, int *w, int *h)
 
 /* 0x23a77. A PCC file into an existing w x h buffer; line 435 is the game's. The size message
    passes no file and line, so its %s takes w (the game's own bug). */
-int load_pcc_file_buffer2(char *name, char *buf, int w, int h)
+PIXEL load_pcc_file_buffer2(char *name, char *buf, int w, int h)
 {
     FILE *f;
 
@@ -682,7 +679,7 @@ int load_pcc_buffer_buffer(char *src, char *buf, int w, int h)
 #endif
 
 /* 0x23b68. A PCC file onto the screen buffer at (x, y), -1 centring; line 469 is the game's. */
-int load_pcc_file(char *name, int x, int y)
+PIXEL load_pcc_file(char *name, int x, int y)
 {
     FILE *f;
 
