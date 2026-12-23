@@ -77,8 +77,13 @@ Early. What exists:
   generator output for `tools/check_reken.py`, which compares it seed by
   seed with REKEN.EXE's own code run under Unicorn.
 
-Not ported yet: the menu's joystick set-up and the exercises' mouse
-pointer.
+The menu and the exercises draw the original's paw as the mouse pointer. As
+in the original it stays whole on the screen, clicks where its middle is (10
+pixels right of and below its top left; a Memory card at the top left), and is
+gone, with the mouse not read, while a prize, a verdict, Help or an animation
+runs. The race and the films have no pointer.
+
+Not ported yet: the menu's joystick set-up.
 
 ### Frame rate
 

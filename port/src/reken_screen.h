@@ -54,6 +54,7 @@ typedef struct {
     int pressed_anim, pressed_x, pressed_y, pressed_ms;
     int shown_fuel, shown_repair, shown_boosts, shown_rockets;
     int stopped;
+    int mouse_x, mouse_y;
     /* module 2 */
     int bar_x;                  /* [0x53c74]: 61 for groep 3..5, else 131 */
     int bar_frame[3];           /* anims 28..30; -1 = not drawn */
@@ -106,6 +107,7 @@ void rc_exercise_start(rc_exercise *x, const rc_session *s, int module,
                        uint32_t seed);
 void rc_exercise_tick(rc_exercise *x, int ms);
 void rc_exercise_key(rc_exercise *x, int key);
+void rc_exercise_mouse(rc_exercise *x, int sx, int sy);
 void rc_exercise_click(rc_exercise *x, int sx, int sy);
 void rc_exercise_draw(rc_exercise *x);
 

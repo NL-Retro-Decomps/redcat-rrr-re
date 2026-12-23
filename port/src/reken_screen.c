@@ -30,6 +30,7 @@ const char *const rc_reken_sound_names[RC_RSND_COUNT] = {
 #define SCREEN_H 480
 
 /* Anims (table 0x4660c) and where module 1 draws them */
+#define A_POINTER 0             /* the paw, 0x45d64 */
 #define A_DIGIT_SMALL 1         /* boosts and rockets, 0x18d03 */
 #define A_DIGIT_FUEL 3          /* fuel, 0x18dad */
 #define A_REPAIR 4              /* repair bar, 0x18c17 */
@@ -437,6 +438,8 @@ int rc_exercise_load(rc_exercise *x, const rc_archive *reken,
         if (d)
             rc_sprite_parse(&x->img[i], d, size);
     }
+    x->mouse_x = SCREEN_W / 2;
+    x->mouse_y = SCREEN_H / 2;
     return 0;
 }
 
@@ -1227,14 +1230,36 @@ void rc_exercise_key(rc_exercise *x, int key)
     }
 }
 
+/* When the pointer is on the screen.  REKEN takes it away (SET_MOUSE_OFF
+   0x1fa99) and does not read the mouse during the introduction, the prize,
+   the verdict, Help and whatever moves; handleform (0x1847e) and the
+   modules' input loops have it. */
+static int pointer_on(const rc_exercise *x)
+{
+    return x->state == ST_INPUT || x->state == ST_PRESS_OK ||
+           x->state == ST_DONE;
+}
+
+void rc_exercise_mouse(rc_exercise *x, int sx, int sy)
+{
+    rc_pointer_clamp(image(x, A_POINTER, 0), &sx, &sy);
+    x->mouse_x = sx;
+    x->mouse_y = sy;
+}
+
 /* Module 3: a click on the grid (0x14967) picks the card under it; the gaps
-   between cards do nothing. */
+   between cards do nothing.  The grid as a button (0x14e91) is tested at the
+   hotspot, the card at the pointer's top left; C's division makes a click up
+   to 10 pixels left of or above the grid count for the first card. */
 static void memory_click(rc_exercise *x, int sx, int sy)
 {
     const rc_grid *g = rc_module3_grid(x->r.level);
     int col, row, cell, first;
 
-    if (x->state != ST_INPUT || sx < g->x || sy < g->y)
+    if (x->state != ST_INPUT ||
+        sx + RC_HOTSPOT < g->x || sy + RC_HOTSPOT < g->y ||
+        sx + RC_HOTSPOT > g->x + g->cols * (g->w + g->gap_x) ||
+        sy + RC_HOTSPOT > g->y + g->rows * (g->h + g->gap_y))
         return;
     col = (sx - g->x) / (g->w + g->gap_x);
     row = (sy - g->y) / (g->h + g->gap_y);
@@ -1275,13 +1300,18 @@ void rc_exercise_click(rc_exercise *x, int sx, int sy)
             x->module == 2 ? (int)(sizeof buttons2 / sizeof *b) :
                              (int)(sizeof buttons1 / sizeof *b), i;
 
+    rc_exercise_mouse(x, sx, sy);
+    if (!pointer_on(x))
+        return;
+    sx = x->mouse_x + RC_HOTSPOT;
+    sy = x->mouse_y + RC_HOTSPOT;
     /* groep 3..5 have no x and : (module4_init zeroes them) */
     if (x->module == 4 && x->r.level >= 3)
         n = BUTTON4_TIMES;
     for (i = 0; i < n; i++) {
         int dx = x->module == 2 && i < 3 ? x->bar_x :
                  x->module == 4 && i == BUTTON4_EQUALS ? x->equals_x : 0;
-        /* the corners are taken as inside (LIKELY; 0x24117 not read) */
+        /* the corners are inside (handle_buttons 0x248a6) */
         if (sx >= b[i].x0 + dx && sx <= b[i].x1 + dx &&
             sy >= b[i].y0 && sy <= b[i].y1) {
             rc_exercise_key(x, b[i].key);
@@ -1289,7 +1319,7 @@ void rc_exercise_click(rc_exercise *x, int sx, int sy)
         }
     }
     if (x->module == 3)
-        memory_click(x, sx, sy);
+        memory_click(x, x->mouse_x, x->mouse_y);
 }
 
 static void draw_gauges(rc_exercise *x)         /* 0x18d8a */
@@ -1496,7 +1526,7 @@ static void draw_big(rc_exercise *x)            /* 0x14fe3, 0x161d3 */
     }
 }
 
-void rc_exercise_draw(rc_exercise *x)
+static void draw_screen(rc_exercise *x)
 {
     const int m3 = x->module == 3;
     char s[16];
@@ -1553,4 +1583,11 @@ void rc_exercise_draw(rc_exercise *x)
                    PANEL_Y + (PANEL_H - f->h) / 2, x->help_text, -1, 1);
     } else if (x->module == 1)
         draw_sum(x);
+}
+
+void rc_exercise_draw(rc_exercise *x)
+{
+    draw_screen(x);
+    if (pointer_on(x))
+        rc_pointer_draw(image(x, A_POINTER, 0), x->fb, x->mouse_x, x->mouse_y);
 }
