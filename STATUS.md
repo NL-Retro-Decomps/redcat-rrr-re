@@ -18,10 +18,16 @@ Short: where the project stands, and what is next. History is in git; no diary.
 
 ## Next
 
+0. **2026-12-23: doscalls.asm (15 public functions, 3,074 B) and cpy.asm (85 B) written - baseline 528 -> 544.**
+   All the Davilex code identified in RRR.EXE is now source. `src/lib/doscalls.asm`, `src/lib/cpy.asm`. Check:
+   `src/check.sh 2>&1 | grep -c ' MATCH at'` = 544; `linkall.sh` = 54 src/ modules, 419179 of 419179. Mutation that fails
+   both: `mov our_ds, ds` for `STSEG_`. 45,064 code bytes are still the game's own in the link: Smacker, emu387, small clib
+   pieces, 1,300 B not identified. Next candidates: REKEN.EXE, the stand-ins in src/, checking port/ against src/.
+
 0. **2026-12-23: BLT_SPRITE 0x11bb4 and TRANS_ASM 0x17d94 written as assembly - baseline 526 -> 528, 147 of 147: the
    game's own code is complete.** `src/cpy732.asm`, `src/trans.asm` (topo's module names), WASM, `src/asmenc.inc`. Check:
    `src/check.sh 2>&1 | grep -c ' MATCH at'` = 528; `linkall.sh` = 52 src/ modules, 419179 of 419179. Mutation that fails
-   both: a plain `je` for one `JE_`. Next: doscalls.asm and cpy.asm (0x2a8a1-0x2b4a6), the last Davilex code not in src/.
+   both: a plain `je` for one `JE_`. Next: the item above.
 
 0. **2026-12-23: all 50 `src/` modules link into a byte-identical RRR.EXE - baseline 520 -> 526, data 22269 ->
    23769 of 23769 (100%).** `src/check.sh && reverse-engineering/tools/link/linkall.sh` -> `50 src/ modules, 143

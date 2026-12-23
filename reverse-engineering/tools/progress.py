@@ -338,7 +338,7 @@ def main():
          'byte for byte the same as the copy in REKEN, Kleurboek (RKLEUR) or Stedentocht (topo), named by that program\'s debug info; C to rebuild'),
         ('davilex-diff', 'Davilex WINLIB/SOUNDLIB functions that differ from every sibling\'s copy (REKEN, RKLEUR, topo)',
          'owned by their source-file strings, not byte-matched; C to rebuild'),
-        ('davilex-asm', 'Davilex assembly (doscalls.asm, cpy.asm)', 'byte for byte the same as REKEN\'s copy'),
+        ('davilex-asm', 'Davilex assembly (doscalls.asm, cpy.asm)', 'byte for byte the same as REKEN\'s copy; rebuilt from `src/lib/doscalls.asm` and `src/lib/cpy.asm`'),
         ('fastgraph', 'Fastgraph V4.03 (the upper-case *.ASM modules)', 'byte for byte against Fastgraph 4.03\'s FG32.LIB and FG32DPMI.LIB (29 modules); commercial, linked from the LIB'),
         ('smacker', 'Smacker player 2.1e-2.1j (RAD)', 'shared byte for byte with INTRO, RRRMENU and install, called only from smacker.c; the decompressor core equals the 2.1g SMACKW32.DLL; named by RKLEUR\'s and topo\'s debug info (RAD\'s D:\\DEVEL\\PROJECTS\\SMACK\\*.c); the DOS SDK LIB is not found'),
         ('unknown', 'Not identified yet', 'nothing matched'),

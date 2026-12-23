@@ -765,8 +765,8 @@
 0x2a78b realalloc            # CONFIRMED: REKEN debug info, SOUNDLIB support.c (73 bytes, same bytes as REKEN)
 0x2a7da setvbuffersize       # CONFIRMED: REKEN debug info, SOUNDLIB support.c (89 bytes, same bytes as REKEN)
 0x2a833 realfree             # CONFIRMED: REKEN debug info, SOUNDLIB support.c (110 bytes, same bytes as REKEN)
-0x2a8a4 _AllocLowMem         # CONFIRMED: rrr_libmap.tsv davilex-asm row, REKEN debug info C:\PROTMOD\SOUNDLIB\...\doscalls.asm _AllocLowMem (55 bytes, int 0x31 AX=0x100, stores the selector as a word at [ebp+0xc], returns the linear address or 0); called by realalloc 0x2a7ac
-0x2a8db _FreeLowMem          # CONFIRMED: rrr_libmap.tsv davilex-asm row, REKEN debug info doscalls.asm _FreeLowMem (30 bytes, int 0x31 AX=0x101 on the selector in DX); called by realfree 0x2a85b
+0x2a8a4 AllocLowMem          # CONFIRMED: rrr_libmap.tsv davilex-asm row, REKEN debug info C:\PROTMOD\SOUNDLIB\...\doscalls.asm _AllocLowMem (55 bytes, int 0x31 AX=0x100, stores the selector as a word at [ebp+0xc], returns the linear address or 0); called by realalloc 0x2a7ac
+0x2a8db FreeLowMem           # CONFIRMED: rrr_libmap.tsv davilex-asm row, REKEN debug info doscalls.asm _FreeLowMem (30 bytes, int 0x31 AX=0x101 on the selector in DX); called by realfree 0x2a85b
 0x2b4bf init_channel         # CONFIRMED: REKEN debug info, SOUNDLIB player.c (108 bytes, same bytes as REKEN)
 0x2b52b mod_init_player      # CONFIRMED: REKEN debug info, SOUNDLIB player.c (37 bytes, same bytes as REKEN)
 0x2b550 setup_effect         # CONFIRMED: REKEN debug info, SOUNDLIB player.c (175 bytes, same bytes as REKEN)
@@ -1310,3 +1310,5 @@
 0x2b6a5 mod_toggle_suspension    # CONFIRMED: REKEN, RKLEUR and topo player.c mod_toggle_suspension_, 13 bytes
 0x2b6b2 mod_set_suspend          # STRONGLY SUPPORTED: REKEN player.c mod_set_suspend_, 6 bytes, right after it
 0x2e541 DEACTIVATE_BUTTONS       # CONFIRMED: RKLEUR and topo rcbutton.c DEACTIVATE_BUTTONS, the same 20 bytes
+0x2aa79 GETHEARTBEAT             # CONFIRMED: REKEN debug info doscalls.asm _GETHEARTBEAT, 5 bytes: returns the BIOS tick count at 0x46c
+0x2aca8 cd_request               # SPECULATIVE name (the debug info has none): int 2Fh 1510h, MSCDEX device driver request; nothing calls it

@@ -2140,3 +2140,10 @@ All CONFIRMED by `tools/link/linkall.sh` (byte-identical RRR.EXE with these in, 
 - CONFIRMED: BLT_SPRITE and TRANS_ASM rebuild byte for byte from assembly. Their assembler was not WASM as run here (10.6,
   default options): it takes the `reg, r/m` encoding and pads short forward jumps with 4 NOPs. LIKELY MASM or TASM.
   Their code starts on dword boundaries (0x17d92 is 2 padding bytes), as a `segment dword` does.
+- CONFIRMED: doscalls.asm and cpy.asm rebuild byte for byte too, with one more habit of the same assembler: no size prefix
+  on moves between a segment register and memory. doscalls.asm keeps its data in the code segment: SETVOLUME's 512-byte
+  table 0x2acfb (256 used), the timer interrupt's variables 0x2af51-0x2af64 and its 1,024-byte stack 0x2af65-0x2b364.
+- CONFIRMED (code): INSTALLSERVICEROUTINE(f, hz) programs timer channel 0 with 1193180 / hz and calls f from the interrupt;
+  for hz <= 18 the divisor is 0 and the old BIOS handler is never chained to.
+- CONFIRMED (one case): in RRR.EXE's fixup table doscalls.asm's only forward absolute reference, 0x2b3b3 (`mov ebx, offset
+  timer`), comes before 0x2b399-0x2b3a8. LIKELY the mark of a one-pass assembler, like the NOPs.

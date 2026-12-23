@@ -30,8 +30,8 @@ extern short  lowmemselect[256];/* 0x848f4, read through movsx (0x2a853) so sign
    size up to 16-byte paragraphs, asks DOS (int 0x31 AX=0x100) for a block, stores its selector as a
    WORD at the second argument and returns the linear address, or 0; FreeLowMem(sel) is int 0x31
    AX=0x101 (0x2a8a4-0x2a8db and 0x2a8db-0x2a8f9, CONFIRMED from their bytes). */
-extern void *__cdecl _AllocLowMem(unsigned long size, short *sel);   /* 0x2a8a4 */
-extern void  __cdecl _FreeLowMem(int sel);                           /* 0x2a8db */
+extern void *__cdecl AllocLowMem(unsigned long size, short *sel);   /* 0x2a8a4 */
+extern void  __cdecl FreeLowMem(int sel);                           /* 0x2a8db */
 
 extern void debug_printf(char *fmt, ...);   /* 0x1f063, WINLIB rctools.c (debugmsg in REKEN) */
 
@@ -103,7 +103,7 @@ void *realalloc(unsigned long size)
     void *p = 0;
 
     if (lowmemcount < 256) {
-        p = _AllocLowMem(size, &lowmemselect[lowmemcount]);
+        p = AllocLowMem(size, &lowmemselect[lowmemcount]);
         if (p)
             lowmemloc[lowmemcount++] = p;
     }
@@ -136,7 +136,7 @@ void realfree(void *p)
 
     for (i = 0; i < lowmemcount; i++) {
         if (p == lowmemloc[i]) {
-            _FreeLowMem(lowmemselect[i]);
+            FreeLowMem(lowmemselect[i]);
             lowmemcount--;
             lowmemloc[i] = lowmemloc[lowmemcount];
             lowmemselect[i] = lowmemselect[lowmemcount];
