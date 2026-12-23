@@ -2269,3 +2269,15 @@ CONFIRMED by `linkall.sh` and `linkreken.sh` (both files identical with these ob
 - commands.c has an empty set_nothing next to do_nothing (one `ret` for both) and an unused `cycle`; its vibrato table is a
   64-step sine, 512 high. notes.c's pitch_table is 16 tunings of 84 notes, not one table and a second copy.
 - Davilex's assembler puts a forward reference at the front of its block, not of the module (tools/wc/fwdfix.py).
+
+## WINLIB modules in REKEN.EXE's older version (2026-12-23)
+
+CONFIRMED by `linkall.sh` and `linkreken.sh` (both files identical with these objects in):
+
+- mouse.c: REKEN has no clipping toggle, 12000 bytes for the background (RRR 20000), and ms_set as a flag. Its three
+  background/cursor functions limit y with the screen's width, not its height; RRR's version has that corrected.
+- rcimgret.c: REKEN's use_mem_images sorts the list and reads each run of consecutive images with one seek.
+- fileio.c, both of them: REKEN gives the data file a 0x8000 buffer and copies data_fp's FILE into the caller's when
+  seeking. Without a resource file WINLIB's reports an error and SOUNDLIB's has no test; neither then opens from disk.
+- STRONGLY SUPPORTED: the "null ptr assignment !" string without a reference in both fseek functions is a check on fp
+  that WCC drops. With `if (!fp)` in the source, RRR's snd_src_fseek matches without any stand-in.

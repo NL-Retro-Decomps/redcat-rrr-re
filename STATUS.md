@@ -25,12 +25,10 @@ Short: where the project stands, and what is next. History is in git; no diary.
    Then module2.c (20 of 20, choose a sum): 121 of 139, data 14250 of 14250.
    Then module4.c (17 of 17, "24 spel"): 138 of 139, data 15558 of 15558. All modules are written; left: handleform.
    **The whole REKEN.EXE links: `src/reken/check.sh && reverse-engineering/tools/link/linkreken.sh` = 348706 of 348706
-   bytes, debug info included,** with 181 of its 200 modules as real objects (10 of our 11 own ones, 12 Davilex modules from
-   src/lib/, 159 from Watcom 10.6 and Fastgraph). RRR.EXE's data is 29421 of 29421 now that commands.c and notes.c hold
-   their tables. Open: invoer.c (handleform), and 15 Davilex modules, which are other versions than RRR.EXE's; the
-   difference goes behind `#ifdef REKEN` in src/lib/, which linkreken.sh compiles with -dREKEN. OUTDIR/carve.log has the
-   reason for each. Closest in size: rctools (2 bytes), rcobj (2), beep (3), filepath (7), tracker (8), audio (12),
-   rcbutton (same size, 10 bytes differ).
+   bytes, debug info included,** with 194 of its 200 modules as real objects. RRR.EXE's data is 29730 of 29730. Open:
+   invoer.c (handleform), rcpcx (20 of 29 functions differ from RRR.EXE's version or are only in REKEN), rcascii (13 of
+   30, no clipping), cstrt386, emu387 and the empty seg386. The difference goes behind `#ifdef REKEN` in src/lib/, which
+   linkreken.sh compiles with -dREKEN. OUTDIR/carve.log has the reason for each.
 
 0. **2026-12-23: REKEN's invoer.c written: 8 of 9 MATCH - baseline 43 -> 51 of 139, data 10607 of 10607.** Near miss:
    `handleform` 0x1847e, 4 rows (its comment has the cause and what was tried). Check: `src/reken/check.sh | grep -c 'MATCH

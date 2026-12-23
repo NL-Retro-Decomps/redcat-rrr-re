@@ -637,6 +637,13 @@ cos_sin_init_frames.txt`, 2026-11-27).
   names declared LATER first; inside a block by a hash of the name. So a variable that sits too early or late was declared
   elsewhere in the file (`start` in somdata.c, `snd_fx2` in main.c: right before the first function that uses them), and
   one in the wrong class has another size (`username` is not 256 bytes). Initialised variables keep their declaration order.
+- [generic] **A string nothing refers to can be a dropped check.** `if (!p) error("...")` after p has been used gives no
+  code, but the string stays and the registers change. Try it before volatile casts and dummy copies (fileio.c, sfileio.c).
+- [generic] **A dead store can swap registers.** `n = 0;` before both arms of an if set n gave REKEN's
+  load_xvga_map_images_mem its index and pointer registers (3 -> 0 rows, after about 1,300 other variants).
+- [generic] **_BSS order goes per block of 25 symbols.** Prototypes, externs, variables, typedefs and function locals count,
+  parameters do not. Later blocks come first; inside a block a hash of the name decides. So an extra header or prototype
+  moves variables: vary the includes and the place of the declarations (mouse.c, fileio.c needs <malloc.h> for RRR).
 - [generic] **Two versions of one library module:** put the difference behind `#ifdef REKEN` in src/lib/. src/check.sh compiles
   the file without it for RRR.EXE, linkreken.sh with -dREKEN. Both links have to stay identical.
 - [generic] **`extern` hides an unchecked variable.** Declare every _BSS variable where the game defines it, unused ones too;
