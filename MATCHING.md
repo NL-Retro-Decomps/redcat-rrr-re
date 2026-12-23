@@ -637,6 +637,8 @@ cos_sin_init_frames.txt`, 2026-11-27).
   names declared LATER first; inside a block by a hash of the name. So a variable that sits too early or late was declared
   elsewhere in the file (`start` in somdata.c, `snd_fx2` in main.c: right before the first function that uses them), and
   one in the wrong class has another size (`username` is not 256 bytes). Initialised variables keep their declaration order.
+- [generic] **Two versions of one library module:** put the difference behind `#ifdef REKEN` in src/lib/. src/check.sh compiles
+  the file without it for RRR.EXE, linkreken.sh with -dREKEN. Both links have to stay identical.
 - [generic] **`extern` hides an unchecked variable.** Declare every _BSS variable where the game defines it, unused ones too;
   the debug info's list gives names, order and which are `static`. linkreken.sh compares all of that.
 - [generic] **Which constant gets a register in a loop is a count.** With two constants used equally often Watcom keeps the

@@ -47,7 +47,7 @@ typedef struct automaton {
     long fc1;                   /* 0xC1 */
 } automaton;
 
-extern long errorvalue;   /* 0x84df4, REKEN's automato.c _errorvalue */
+long errorvalue;   /* 0x84df4, REKEN's automato.c _errorvalue */
 extern long error;        /* 0x84ec8, REKEN's tracker.c _error */
 
 /* CONFIRMED (2026-11-30, .work/pi/set_pattern/v.py): the two error paths are written as two separate
@@ -59,7 +59,7 @@ extern long error;        /* 0x84ec8, REKEN's tracker.c _error */
    0x354f9, then the 32-bit compare with `limit` 0x35505); `b * 1536` is the game's `shl/sub/shl 9` chain
    at 0x35509-0x35512. The positive-test forms (`if (step < n) {...} errorvalue = -1;`) keep the body
    first and cost 13-40 rows. */
-void set_pattern(automaton *a)
+static void set_pattern(automaton *a)
 {
     short step = a->step;
 
@@ -87,14 +87,14 @@ void set_pattern(automaton *a)
    `cmp edx,ebx; jle`). Compiled on its own (a decomp scratch) the lea's base/index order differed
    ([edx+ecx] against the game's [ecx+edx]); in its module it is the game's. Was: a 7-row SKIP after
    ~45 spellings (src/nearmiss.txt). */
-void clear_repeats(automaton *a, int i, int n)
+static void clear_repeats(automaton *a, int i, int n)
 {
     long j = i;
     for (; j <= n; j++)
         a->repeat[j] = 0;
 }
 
-void reset_repeats(automaton *a)
+static void reset_repeats(automaton *a)
 {
     clear_repeats(a, 0, a->pattern->n);
     a->repeat[a->pattern->n] = 1;
@@ -123,7 +123,7 @@ void init_automaton(automaton *a, char *data)
    16-bit `inc word [edx]` of a->step and the compare re-reads step into BX (`mov bx,[edx]` 0x355dc,
    `cmp bx,word [eax]` 0x355df); without the local the inc comes first and EAX is never freed (3 rows).
    `if (++a->step >= p->n)` compiles to the same bytes, so the statement split is unproven. */
-void advance_pattern(automaton *a)
+static void advance_pattern(automaton *a)
 {
     pattern *p = a->pattern;
 

@@ -85,38 +85,38 @@ extern void mod_poll_song(int n);                     /* 0x2b6b8, player.c */
 extern short mod_stereo;                              /* 0x60442 */
 
 int dma_buffer_size = 0x4000;                                     /* 0x5fe10 */
-unsigned char irq_masks[8] = { 1, 2, 4, 8, 0x10, 0x20, 0x40, 0x80 };
-unsigned char irq_unmasks[8] = { 0xff, 0xfd, 0xfb, 0xf7, 0xef, 0xdf, 0xbf, 0x7f };
-int sb_addresses[8] = { 0x210, 0x220, 0x230, 0x240, 0x250, 0x260, 0x270, 0x280 }; /* 0x5fe24 */
-int std_add = 1;                                                  /* 0x5fe44 */
-unsigned irq_nr = 5;                                              /* 0x5fe48 */
-int dma_channel_8 = 1;                                            /* 0x5fe4c */
-int dma_channel_16 = 5;                                           /* 0x5fe50 */
-unsigned char dma_masks[3] = { 6, 5, 3 };                         /* 0x5fe54 */
-int sb_init_ok = 0;                                               /* 0x5fe57 */
-int dma_buffer_toggle = 0;                                        /* 0x5fe5b */
+static unsigned char irq_masks[8] = { 1, 2, 4, 8, 0x10, 0x20, 0x40, 0x80 };
+static unsigned char irq_unmasks[8] = { 0xff, 0xfd, 0xfb, 0xf7, 0xef, 0xdf, 0xbf, 0x7f };
+static int sb_addresses[8] = { 0x210, 0x220, 0x230, 0x240, 0x250, 0x260, 0x270, 0x280 }; /* 0x5fe24 */
+static int std_add = 1;                                                  /* 0x5fe44 */
+static unsigned irq_nr = 5;                                              /* 0x5fe48 */
+static int dma_channel_8 = 1;                                            /* 0x5fe4c */
+static int dma_channel_16 = 5;                                           /* 0x5fe50 */
+static unsigned char dma_masks[3] = { 6, 5, 3 };                         /* 0x5fe54 */
+static int sb_init_ok = 0;                                               /* 0x5fe57 */
+static int dma_buffer_toggle = 0;                                        /* 0x5fe5b */
 int special_teller = 0;                                           /* 0x5fe5f */
 int dma_page_flip = 0;                                            /* 0x5fe63 */
 int max_tracks = 4;                                               /* 0x5fe67 */
 unsigned volumes[10] = { 1, 256, 128, 85, 64, 1, 1, 1, 1, 0 };    /* 0x5fe6b */
 unsigned short dma_mode = 1;                                      /* 0x5fe93 */
 int dma_busy = 0;                                                 /* 0x5fe95 */
-int mixer_frequency = -1;                                         /* 0x5fe99 */
-int chain_yes = 0;                                                /* 0x5fe9d */
+static int mixer_frequency = -1;                                         /* 0x5fe99 */
+static int chain_yes = 0;                                                /* 0x5fe9d */
 int rm_teller = 0;                                                /* 0x5fea1 */
 int pm_teller = 0;                                                /* 0x5fea5 */
-int rwm_irq_busyp = 0;                                            /* 0x5fea9 */
-int irq7_set = 0;                                                 /* 0x5fead */
-char irq_status_byte_ok = 0;                                      /* 0x5feb1 */
+static int rwm_irq_busyp = 0;                                            /* 0x5fea9 */
+static int irq7_set = 0;                                                 /* 0x5fead */
+static char irq_status_byte_ok = 0;                                      /* 0x5feb1 */
 int sb_interval = 10;                                             /* 0x5feb2 */
 
-realptr dma_buff_ptr;                                             /* 0x7f878 */
-unsigned dsp_h;                                                   /* 0x7f87c */
-unsigned dsp_l;                                                   /* 0x7f880 */
-unsigned dsp_ver;                                                 /* 0x7f884 */
+static realptr dma_buff_ptr;                                             /* 0x7f878 */
+static unsigned dsp_h;                                                   /* 0x7f87c */
+static unsigned dsp_l;                                                   /* 0x7f880 */
+static unsigned dsp_ver;                                                 /* 0x7f884 */
 dma_rec dma;                                                      /* 0x7f894 */
-unsigned short spec_seg;                                          /* 0x7f8ae */
-unsigned short spec_off;                                          /* 0x7f8b0 */
+static unsigned short spec_seg;                                          /* 0x7f8ae */
+static unsigned short spec_off;                                          /* 0x7f8b0 */
 
 #define SB          sb_addresses[std_add]
 #define DSP_WAIT()  while (inp(SB + 0xc) & 0x80)
@@ -987,7 +987,7 @@ short check_stereo_file(char *name)
 
 #line 200 "irq7.c"
 
-int irq_status_word;                                              /* 0x7f874 */
+static int irq_status_word;                                              /* 0x7f874 */
 void (__interrupt __far *oldirq7)();                              /* 0x7f888 */
 void (__interrupt __far *checkirq7)();                            /* 0x7f88e */
 

@@ -19,11 +19,11 @@
 int mouse_keys_restore = 1;                  /* 0x600dc */
 int read_keys_int9 = 1;                      /* 0x600e0 */
 int use_old_int9p = 0;                       /* 0x600e4: chain to the BIOS handler too */
-int installed = 0;                           /* 0x600e8 */
+static int installed = 0;                           /* 0x600e8 */
 
 int mouse_keys[256];                         /* 0x804c0 (src/rrr.h's keystate) */
 int keys[256];                               /* 0x808c0 */
-void (__interrupt __far *oldvect)();         /* 0x80cc0 */
+static void (__interrupt __far *oldvect)();         /* 0x80cc0 */
 
 /* 0x2698a */
 void __pascal EMPTY_KEY_BUFFER(void)
