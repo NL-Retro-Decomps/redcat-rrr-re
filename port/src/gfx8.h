@@ -77,4 +77,12 @@ void rc_map_free(rc_map *m);
 extern const char *const rc_map_files[RC_NUM_MAPS];
 extern const char *const rc_map_tilesets[RC_NUM_MAPS];
 
+/* The mouse pointer of the menu and the exercises (mouse.c in REKEN.EXE and
+   RRRMENU.EXE): its image has its top left at the mouse and is kept whole
+   on the screen (xvga_get_mouse_pos, REKEN 0x1f5da), and a click tests the
+   buttons this far right of and below it (handle_mouse 0x1fd91). */
+#define RC_HOTSPOT 10
+void rc_pointer_clamp(const rc_sprite *p, int *x, int *y);
+void rc_pointer_draw(const rc_sprite *p, uint8_t *fb, int x, int y);
+
 #endif

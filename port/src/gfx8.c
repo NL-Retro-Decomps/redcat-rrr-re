@@ -188,3 +188,30 @@ const char *const rc_map_tilesets[RC_NUM_MAPS] = {
     "track2.img", "track2.img", "track2.img", "track2.img",
     "track2.img", "track2.img", "track2.img",
 };
+
+void rc_pointer_clamp(const rc_sprite *p, int *x, int *y)
+{
+    if (*x > 640 - p->w)
+        *x = 640 - p->w;
+    if (*x < 0)
+        *x = 0;
+    if (*y > 480 - p->h)
+        *y = 480 - p->h;
+    if (*y < 0)
+        *y = 0;
+}
+
+void rc_pointer_draw(const rc_sprite *p, uint8_t *fb, int x, int y)
+{
+    int i, j;
+
+    if (!p->pixels)
+        return;
+    rc_pointer_clamp(p, &x, &y);
+    for (j = 0; j < p->h && y + j < 480; j++)
+        for (i = 0; i < p->w && x + i < 640; i++) {
+            uint8_t c = p->pixels[j * p->w + i];
+            if (c != RC_SPRITE_CLEAR)
+                fb[(y + j) * 640 + x + i] = c;
+        }
+}

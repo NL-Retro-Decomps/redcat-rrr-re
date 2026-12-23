@@ -594,9 +594,26 @@ static void race_sound_start(void)
         race_music_start();
 }
 
+/* where the mouse is, for a screen that starts with its pointer */
+static int mouse_now(int *x, int *y)
+{
+    int wx, wy;
+    float lx, ly;
+
+    if (!g.win || SDL_GetMouseFocus() != g.win)
+        return 0;
+    SDL_GetMouseState(&wx, &wy);
+    SDL_RenderWindowToLogical(g.ren, wx, wy, &lx, &ly);
+    *x = (int)lx;
+    *y = (int)ly;
+    return 1;
+}
+
 /* REKEN.EXE: the next module of the world, or back to the menu. */
 static void to_reken(int module)
 {
+    int x, y;
+
     if (module < 0)
         module = rc_pick_module(&g.session);
     if (module < 0) {
@@ -605,6 +622,8 @@ static void to_reken(int module)
     }
     audio_setup(&g.bank_reken, 2, 22050);
     rc_exercise_start(&g.ex, &g.session, module, (uint32_t)time(NULL));
+    if (mouse_now(&x, &y))
+        rc_exercise_mouse(&g.ex, x, y);
     g.logged_sum = 0;
     g.exercising = 1;
 }
@@ -615,8 +634,12 @@ static void to_reken(int module)
    RRRMENU files Start! is taken at once. */
 static void to_menu(void)
 {
+    int x, y;
+
     if (g.have_menu) {
         rc_menu_start(&g.mainmenu, &g.session, (uint32_t)time(NULL));
+        if (mouse_now(&x, &y))
+            rc_menu_mouse(&g.mainmenu, x, y);
         audio_setup(&g.bank_menu, 2, 11025);
         g.menu_sound = g.mainmenu.sound;
         g.in_menu = 1;
@@ -784,8 +807,10 @@ static void exercise_frame(void)
             int k = exercise_key(e.key.keysym.sym);
             if (k)
                 rc_exercise_key(&g.ex, k);
-        } else if (e.type == SDL_MOUSEBUTTONDOWN &&
-                   e.button.button == SDL_BUTTON_LEFT)
+        } else if (e.type == SDL_MOUSEMOTION)
+            rc_exercise_mouse(&g.ex, e.motion.x, e.motion.y);
+        else if (e.type == SDL_MOUSEBUTTONDOWN &&
+                 e.button.button == SDL_BUTTON_LEFT)
             rc_exercise_click(&g.ex, e.button.x, e.button.y);
     }
     rc_exercise_tick(&g.ex, (int)(now - g.last_tick));
@@ -1410,6 +1435,7 @@ int main(int argc, char **argv)
                              SCREEN_W * 2, SCREEN_H * 2, SDL_WINDOW_RESIZABLE);
     g.ren = SDL_CreateRenderer(g.win, -1, SDL_RENDERER_PRESENTVSYNC);
     SDL_RenderSetLogicalSize(g.ren, SCREEN_W, SCREEN_H);
+    SDL_ShowCursor(SDL_DISABLE);        /* the screens draw their own */
     g.tex = SDL_CreateTexture(g.ren, SDL_PIXELFORMAT_ARGB8888,
                               SDL_TEXTUREACCESS_STREAMING, SCREEN_W, SCREEN_H);
     g.last_tick = SDL_GetTicks();

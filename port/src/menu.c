@@ -928,8 +928,12 @@ void rc_menu_click(rc_menu *m, int x, int y)
 {
     size_t i;
 
-    if (m->modal)                       /* the pointer is hidden */
+    /* the pointer is hidden, and the mouse not read */
+    if (m->modal || m->state == ST_KEYS || m->state == ST_KEYS_WAIT)
         return;
+    rc_pointer_clamp(&m->img[28], &x, &y);
+    x += RC_HOTSPOT;
+    y += RC_HOTSPOT;
     if (m->state == ST_HIGH) {          /* 0x455ee: Enter, the screen */
         rc_menu_key(m, 0x1c);
         return;
@@ -949,6 +953,7 @@ void rc_menu_click(rc_menu *m, int x, int y)
 
 void rc_menu_mouse(rc_menu *m, int x, int y)
 {
+    rc_pointer_clamp(&m->img[28], &x, &y);
     if (x != m->mouse_x || y != m->mouse_y)
         idle_wait(m);
     m->mouse_x = x;
@@ -1000,17 +1005,8 @@ void rc_menu_tick(rc_menu *m, int ms)
 
 void rc_menu_draw(rc_menu *m)
 {
-    const rc_sprite *p = &m->img[28];   /* the paw (anim 8) */
-    int i, j;
-
     memcpy(m->fb, m->screen, sizeof m->fb);
     if (m->state == ST_KEYS || m->state == ST_KEYS_WAIT || m->modal)
         return;                 /* 0x1e3b1 hides it there */
-    for (j = 0; j < p->h; j++)
-        for (i = 0; i < p->w; i++) {
-            int c = p->pixels[j * p->w + i];
-            int X = m->mouse_x + i, Y = m->mouse_y + j;
-            if (c != 0xff && X >= 0 && X < W && Y >= 0 && Y < H)
-                m->fb[Y * W + X] = (uint8_t)c;
-        }
+    rc_pointer_draw(&m->img[28], m->fb, m->mouse_x, m->mouse_y);  /* anim 8 */
 }
