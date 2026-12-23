@@ -53,6 +53,7 @@ WC=$PWD/.work/watcom/dos/C106/WATCOM src/check.sh      # 10.6; default is the 10
 
 10.6's `LIB386\DOS\CLIB3R.LIB` (1996-02-29) is the one RRR, REKEN and INTRO link - compare libraries,
 not objects, with `tools/wc/libmatch.py` (118/113/98 modules vs 10.5's 108/104/89).
+RRRMENU.EXE is the exception (2026-12-23): it links 10.5's clib (110 modules vs 10.6's 100), CONFIRMED by linkrrrmenu.sh.
 
 ## Use
 

@@ -21,7 +21,7 @@ from libobj import info, raw_modules  # noqa: E402
 
 PY = os.path.join(os.path.dirname(ROOT), '.work', 'venv', 'bin', 'python')
 PROG = os.environ.get('LINKPROG', 'RRR')
-LIB_START = {'RRR': 0x1B916}.get(PROG, 0x10736)
+LIB_START = {'RRR': 0x1B916, 'RRRMENU': 0x137D5}.get(PROG, 0x10736)
 
 
 def main():

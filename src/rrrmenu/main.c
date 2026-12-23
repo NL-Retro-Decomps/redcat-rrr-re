@@ -10,7 +10,7 @@ int            music_on = 1;                            /* 0x44704 */
 char           set1[1309] = "rrrfont.img";              /* 0x44708: ascii sets, the name first */
 char           set2[1309] = "rrrfont.img";              /* 0x44c25 */
 int            new_overdracht = 0;                      /* 0x45142 */
-char           CD_DIRECTORY[30] = "d:\\MOVIE";          /* 0x45146 */
+static char    CD_DIRECTORY[30] = "d:\\MOVIE";          /* 0x45146; static: filepath.c has cd_directory, and WLINK ignores case */
 char          *snd_filenames[11] = {                    /* 0x45164 */
     "CHKSND.WAV", "KNOPPR.WAV", "RC4.WAV", "WHIZZ.WAV", "RAPPORT.WAV", "BEDIEN1.WAV",
     "REDCAT.WAV", "TRACK1.WAV", "TRACK2.WAV", "RCEND.WAV", "MENU.WAV"

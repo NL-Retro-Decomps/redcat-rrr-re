@@ -1,0 +1,9 @@
+format os2 le
+option osname='DOS/4G'
+option stub=WSTUB105.EXE
+option quiet, map, nodefaultlibs
+name RRRMENU.EXE
+option modname=rrrmenu
+@FILES.LNK
+segment type code preload
+segment type data preload

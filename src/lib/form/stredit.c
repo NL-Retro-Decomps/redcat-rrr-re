@@ -11,8 +11,7 @@
 
 int message(char *fmt, ...);
 
-int sound_toggle = 0;                           /* 0x50074 */
-int form_insert_cursor = '_';
+int form_insert_cursor = '_';                   /* 0x50078 */
 int form_overwrite_cursor = '|';
 int gcx = 0, gcy = 0;
 int cursorx = 0, cursory = 0;
