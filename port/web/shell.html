@@ -165,7 +165,7 @@
   // ?arg=...&arg=... gives the program options, for testing
   const given = new URLSearchParams(location.search).getAll('arg');
   const chain = PROGRAM === 'game' ? Programs.motor(given)
-              : { begin: [PROGRAM, PROGRAM === 'redcat' ? ['/data', ...given] : given], next: () => null };
+              : { begin: [PROGRAM, given], next: () => null };
   let args;
 
   function run() {

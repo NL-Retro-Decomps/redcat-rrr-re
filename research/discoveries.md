@@ -1447,7 +1447,7 @@ one entry each. No line numbers or local names for any C function, game or libra
   `0x45908[L]` (L = level, 4 for level 3) and calls its generator, drawn
   again while the target is above 50: × `0x151c6`, : `0x1530f`, +
   `0x154bf`, − `0x155ed`, with number tables `0x45950`, factors
-  `0x45a40`, dividends `0x45b30` (values in `port/src/reken.c`). The
+  `0x45a40`, dividends `0x45b30` (values in `src/reken/module4.c`). The
   numbers are then rotated left by rand() % count. count is 3 for levels
   4 and 5 (groep 4, 5), else 4 (`0x17e18`, [0x45c30]); with 3 the fourth
   slot holds −1 and stays empty.

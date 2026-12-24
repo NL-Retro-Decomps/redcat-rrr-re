@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Compare the port's sum generators and prize choice with REKEN.EXE's own
+"""Compare the sum generators and prize choice of src/reken, as the port compiles them, with REKEN.EXE's own
 code, run under Unicorn (reverse-engineering/tools/emu.py), seed by seed.
 
-usage: check_reken.py <reken_sim binary> [seeds per case]
+usage: check_reken.py <reken_gen binary> [seeds per case]
 Needs .work/le/reken.* (see AGENTS.md "Setup") and unicorn.
 """
 import multiprocessing

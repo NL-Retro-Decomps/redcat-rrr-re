@@ -1,5 +1,5 @@
-/* reken_gen: the sum generators and the prize choice of the original source, without a screen, in
-   reken_sim's output format:
+/* reken_gen: the sum generators and the prize choice of the original source, without a screen, a
+   line per seed:
      reken_gen gen <type 0..3> <level 0..5> <seed> <count>
      reken_gen gen2|gen3|gen4 <level 0..5> <seed> <count>
      reken_gen prize <fuel> <repair> <boosts> <rockets> <seed> <count>
