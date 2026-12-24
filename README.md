@@ -106,6 +106,8 @@ The other options are in [`port/README.md`](port/README.md).
 
 ### In the browser
 
+Play it at <https://redcat-rrr.beroports.nl/>, with your own copy of the game, or build the page yourself:
+
 ```sh
 port/web/build.sh    # needs Emscripten (emcc)
 port/web/serve.sh    # then open http://localhost:8080/game.html
