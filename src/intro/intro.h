@@ -22,7 +22,7 @@ void set_play_mode(unsigned mode);
 void set_mixer_frequency(int f);
 void set_snd_interval(int n);
 int  fast_snd_init(int nbuffs, int n, int *ids, char **names, int sample);
-int  locate_cd_rom(int drive, char *name);
+void locate_cd_rom(int drive, char *name);
 char *file_path(char *buf, char *name);
 int  init_fileio(char *ind, char *img);
 int  init_snd_fileio(char *ind, char *img);

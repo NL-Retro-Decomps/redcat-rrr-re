@@ -2458,3 +2458,20 @@ podium, sums, S, menu without the question, Einde, DOS prompt. The port's `motor
 
 [generic] A key that goes down and up at once (a touch keyboard, a test tool) can fall between two looks of a game that polls key states: the
 port keeps every key down for 60 ms. Emscripten: a program's own FS.syncfs is cut off when it exits; let the page write after the exit.
+
+## The original source's port of the intro against INTRO.EXE in DOSBox-X (2026-12-24)
+
+CONFIRMED by looking up each screen of the original among all the pictures the port shows (6 bits a colour): of 161 usable screens, with and
+without sound, 140 are a picture of the port in all 64,000 pixels, and the other 21 were caught while the next picture was being copied (every
+row is of one of two neighbours). The film keeps its pace to the end: the port stays 0.6 s (with sound) and 0.35 s (without) ahead, which is
+the original's start. Enter and Space end it when released (Esc: from the code, tried in the port only).
+
+- RAD's player reads the BIOS tick as its clock (DEFSMACKTIMERREAD, RRR.EXE 0x35ef0: ticks * 2742 / 50 ms), and a frame is due a whole period
+  after the tick the one before it came at (SMACKWAIT, 0x2ed30). So without sound INTRO's 15 frames a second take two ticks each: the film lasts
+  123 s, not 75. With sound `buffer_play_smack_sound_xy` follows the sound's position and SMACKWAIT is not used. CONFIRMED (code, and the pace
+  in DOSBox-X). The menu's end film (20 a second) takes the same path.
+- INTRO.EXE ends with 0 whatever happened, and MOTOR goes on to the menu. In the port a closed window therefore ends a program with 255,
+  the menu's Einde. CONFIRMED for the codes
+
+[generic] Comparing a film: let the port write every picture it shows, and look the original's screens up in that set. It tells a wrong pixel
+from a wrong moment, and the times of the hits give the pace.

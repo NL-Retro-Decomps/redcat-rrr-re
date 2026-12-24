@@ -34,7 +34,8 @@ typedef struct {
     u32 pitch;
     int drawn;                  /* a frame the game has not been given the rectangle of */
     int frame;
-    unsigned started;
+    int waited;                 /* this frame's wait is over */
+    u32 period, due;            /* hundredths of a ms; due -1: not set yet */
 } player;
 
 /* decode the next frame: its palette is there before the game asks for its picture */
@@ -76,7 +77,8 @@ Smack *SMACKOPEN(char *name, u32 flags, u32 extrabuf)
     p->smk.Width = (u32)smk_width(p->film);
     p->smk.Height = (u32)smk_height(p->film);
     p->smk.Frames = (u32)smk_frames(p->film);
-    p->started = dospc_ms();
+    p->period = (u32)(smk_frame_ms(p->film) * 100 + 0.5);
+    p->due = (u32)-1;
     next_frame(p);
     return &p->smk;
 }
@@ -123,16 +125,34 @@ void SMACKNEXTFRAME(Smack *s)
     player *p = (player *)s;
 
     p->frame++;
+    p->waited = 0;
     next_frame(p);
 }
 
-/* 1 as long as it is too early for the next frame */
+/* RAD's clock (DEFSMACKTIMERREAD, RRR.EXE 0x35ef0): the BIOS ticks, in ms */
+static u32 timer_read(void)
+{
+    return (u32)(dospc_ms() / 54.9254) * 2742 / 50;
+}
+
+/* 1 as long as it is too early for the next frame. As RRR.EXE 0x2ed30 does it: a frame is due a period after
+   the tick the one before it came at, so a film of 15 frames a second gets two ticks, 110 ms, a frame. */
 u32 SMACKWAIT(Smack *s)
 {
     player *p = (player *)s;
+    u32 now, due;
 
-    if (dospc_ms() - p->started >= (unsigned)(p->frame * smk_frame_ms(p->film)))
+    if (p->waited)
         return 0;
+    now = timer_read() * 100;
+    if (p->due == (u32)-1)
+        p->due = now + p->period;
+    else if (now >= p->due) {
+        due = p->due + p->period;
+        p->due = now - due > p->period ? now + p->period : due;         /* unsigned: also when due is still to come */
+        p->waited = p->period != 0;
+        return 0;
+    }
     dospc_wait(1);
     return 1;
 }
