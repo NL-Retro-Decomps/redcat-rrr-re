@@ -662,18 +662,36 @@ void compile_sprite(unsigned char *src, unsigned char *dst, int w, int h)
     *dst = 0xc3;
 }
 
+#ifdef PORT         /* does what compile_sprite's code does, for a processor that cannot run it */
+static void run_tile(void (*fn)(), char *to)
+{
+    unsigned char *code = (unsigned char *)fn;
+
+    for (; *code == 0xc7; code += 10)
+        memcpy(to + *(int *)(code + 2), code + 6, 4);
+}
+#endif
+
 /* 0x1fa94. Runs compiled tile n at (x, y) of the screen buffer. */
 void draw_bk_image(int n, int x, int y)
 {
+#ifdef PORT
+    run_tile(mem_bk_ptr[n].fn, xvga_screen + x + y * scr_x_size);
+#else
     set_edi(xvga_screen + x + y * scr_x_size);
     mem_bk_ptr[n].fn();
+#endif
 }
 
 /* 0x1fabb. The same into another buffer of the given pitch. */
 void draw_bk_image_ptr(char *buf, int n, int x, int y, int pitch)
 {
+#ifdef PORT
+    run_tile(mem_bk_ptr[n].fn, buf + x + y * pitch);
+#else
     set_edi(buf + x + y * pitch);
     mem_bk_ptr[n].fn();
+#endif
 }
 
 /* 0x1fad6. The background tiles from an image file: a word count, then 32 x 40 pixels a tile, each

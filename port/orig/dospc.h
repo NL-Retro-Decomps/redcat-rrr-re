@@ -8,6 +8,7 @@ struct dospc_options {
     const char *test;           /* a script (see dospc.c): no window or sound, simulated time */
     int seed;                   /* -1: the game's own */
     int fullscreen;
+    int fps;                    /* how many pictures of the race a second; 0: as fast as it goes */
 };
 
 int  dospc_init(const struct dospc_options *o);

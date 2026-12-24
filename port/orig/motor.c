@@ -4,8 +4,7 @@
 
      motor [--save dir] [--scale n] [--fullscreen] <game data dir> [/NI] [the programs' own options]
 
-   /NI: no intro. The other options go to every program, as MOTOR passes its own on. The race is still the
-   hand-written one (redcat --stage). */
+   /NI: no intro. The other options go to every program, as MOTOR passes its own on. */
 #include <SDL.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -88,29 +87,20 @@ int main(int argc, char **argv)
             save = "";
     }
     for (;;) {
-        int race = !intro && code == 40;
-
         n = 0;
-        if (race) {
-            args[n++] = "redcat";
-            args[n++] = data;
-            args[n++] = "--stage";
-        } else
-            args[n++] = intro ? "intro" : code == 43 ? "reken" : "rrrmenu";
+        args[n++] = intro ? "intro" : code == 40 ? "rrr" : code == 43 ? "reken" : "rrrmenu";
         args[n++] = "--save";
         args[n++] = save;
         args[n++] = "--scale";
         args[n++] = scale;
         if (full)
             args[n++] = "--fullscreen";
-        if (!race) {
-            args[n++] = data;
-            for (i = 0; i < nown; i++)
-                args[n++] = own[i];
-            if (!intro && code == 42 && first) {
-                args[n++] = "/1";
-                first = 0;
-            }
+        args[n++] = data;
+        for (i = 0; i < nown; i++)
+            args[n++] = own[i];
+        if (!intro && code == 42 && first) {
+            args[n++] = "/1";
+            first = 0;
         }
         args[n] = NULL;
         i = run(args);
@@ -119,7 +109,7 @@ int main(int argc, char **argv)
             continue;
         }
         if (i != 40 && i != 42 && i != 43)
-            return i < 0;       /* 255: Einde, or the window was closed (redcat: 0) */
+            return i < 0;       /* 255: Einde, or the window was closed */
         code = i;
     }
 }

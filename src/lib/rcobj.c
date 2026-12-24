@@ -24,7 +24,7 @@ typedef struct {
     short sprite;           /* +2 */
     short x, y;             /* +4, +6 */
     short anim, frame;      /* +8, +0xa */
-    void (*callback)(int);  /* +0xc called with the object number (0x25d21 `mov eax,esi`) */
+    int (*callback)(int);   /* +0xc called with the object number (0x25d21 `mov eax,esi`) */
 } object;
 typedef struct {
     short  x;               /* +0 */

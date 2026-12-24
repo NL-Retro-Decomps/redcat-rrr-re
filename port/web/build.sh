@@ -64,7 +64,7 @@ original() {
             emcc '"$(echo $flags)"' $h -c $f -o '"$obj"'/$(basename $f .c).o'
     name=$(echo "$1" | tr a-z A-Z)
     [ ! -f orig/$1_data.c ] || emcc $flags -c orig/$1_data.c -o "$obj/$1_data.o"
-    emcc -O2 -std=gnu99 -Iorig "-DORIGINAL_NAME=\"$name\"" "-DORIGINAL_MAIN=$1_main" -DORIGINAL_RETURNS=$4 \
+    emcc -O2 -std=gnu99 -Iorig $(echo "$3" | tr ' ' '\n' | grep FPS) "-DORIGINAL_NAME=\"$name\"" "-DORIGINAL_MAIN=$1_main" -DORIGINAL_RETURNS=$4 \
         orig/main.c orig/dospc.c orig/dosfile.c $5 "$obj"/*.o \
         $LINK -sASYNCIFY -sASYNCIFY_STACK_SIZE=65536 -Wl,--fatal-warnings \
         -sEXPORT_NAME=program_$1 -o "$OUT/$1.js"
@@ -73,6 +73,7 @@ original() {
 original reken REKEN_ORIGINAL "-I../src/reken -DREKEN" void & reken=$!
 original rrrmenu RRRMENU_ORIGINAL "-I../src/rrrmenu -I../src/lib/form -DREKEN -DRRRMENU" int "orig/smack.c src/smacker.c"
 original intro INTRO_ORIGINAL "-I../src/intro -DREKEN -DINTRO" int "orig/smack.c src/smacker.c"
+original rrr RRR_ORIGINAL "-I../src -Dxvga_lib_pal=palette -DORIGINAL_FPS=30" int "orig/smack.c src/smacker.c"
 wait $reken
 page game       # all of them, as MOTOR.EXE runs them
 
