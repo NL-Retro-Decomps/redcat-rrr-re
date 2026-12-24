@@ -106,7 +106,7 @@ On a touch screen the page puts buttons beside the picture, or below it when the
 steering, gas, brake, Boost and Raket in the race, Esc and OK elsewhere, and Type, which opens the device's keyboard for the
 name question. They send the scan codes of keys (`dospc_key` in `orig/dospc.c`); the race's are read from RRRIO.INF, so keys changed
 in Bediening keep working. The menus and the sums take taps on the picture. A key on a real keyboard hides the buttons, a touch brings
-them back. Tested in emulated phones (Chromium, WebKit), not on a real one.
+them back. Tested in emulated phones (Chromium, WebKit) and on one real phone.
 
 The page wears the look of retrodecomps.nl and the Grachten Racer site: the
 same colours, Bungee and Barlow type and bevelled buttons, in light and dark.
