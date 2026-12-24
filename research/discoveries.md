@@ -2475,3 +2475,35 @@ the original's start. Enter and Space end it when released (Esc: from the code, 
 
 [generic] Comparing a film: let the port write every picture it shows, and look the original's screens up in that set. It tells a wrong pixel
 from a wrong moment, and the times of the hits give the pace.
+
+## The original source's port of the race against RRR.EXE's machine code (2026-12-24)
+
+CONFIRMED with `port/tools/check_race.py`: RRR.EXE's code from main (0x111e8) runs in Unicorn, with only the DOS and PC functions replaced at
+their addresses, next to the port with the same RRRIO.INF, seed and keys. A driver program steers RedCat along the waypoints. With sound calls,
+up to 4000 pictures a track, the logs are identical on all 23 tracks: the screen at every copy, palette, sounds, films, all objects, the
+draw order and the saved files. On 22 tracks that is a whole race up to the podium, three of them with the winner's film. A second run with other
+seeds (1500 pictures) is identical too. Not compared: real time (the race has no clock of its own) and the sound as heard.
+
+- `draw_bk_image` runs its tiles: the game compiles every tile to machine code when loading. The port reads that code (`run_tile`,
+  `src/lib/rctools.c`). CONFIRMED
+- The C library sets the 387 to 53 bits of precision (0x33769, control word 0x127f at 0x6c368), so `float` expressions are calculated in
+  double. CONFIRMED
+
+Mistakes in RRR.EXE itself, CONFIRMED (code, and caught by the address sanitizer in the port). The port lays the neighbouring data out in the
+same way (`src/rrr.h`), so they have the same effect:
+
+- `ground_check` 0x1889d turns `stats[bodies[n].stats]` for every object that hits a wall. Only racers have stats. Most other objects have -1
+  there, the end of `bodies`; a rocket keeps its heading, 0 to 31, in that field, so from heading 4 on it overwrites a `next` link of the draw order,
+  and with heading 3 `sound_enabled` (0x6fc54).
+- `first_track` 0x1aea5 reads `stage_table[-1]` in the first world: hud.c's last drawn values, -1, so only the world's first race counts as first.
+- The race starts with `set_mixer_frequency(34, handles, names, 11025)`, a function of one argument: it gets the 34, not the rate.
+  The port passes 11025.
+
+[generic] Comparing a port with an original full of chance: do not film both, run the original's code in an emulator with its system calls
+replaced, feed both the same seed and input, and compare a log line by line. 15 ms a picture; slow `fread`/`fgetc` hooks are worth a few lines
+of machine code.
+[generic] Unicorn starts with the 387 at 24 bits and with null segments. Set the control word the program's start-up sets (a heading came out
+one step off once in 1200 pictures), and a flat 32-bit stack segment, or code that pushes through it goes wrong.
+[generic] `gcc -flto -Wlto-type-mismatch -r -flinker-output=nolto-rel` over all objects lists every function and variable that two files declare
+differently. On 64 bits such a difference cuts pointers off, and in WebAssembly it stops the program.
+[generic] An out-of-range index that the original survives is data layout, not luck: put what lies there in one struct with the table.

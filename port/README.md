@@ -85,23 +85,28 @@ runs. The race and the films have no pointer.
 
 ### From the original source
 
-The port is being rebuilt on the original's own source (`src/`), program by program. Done so far: REKEN.EXE, the exercises,
-RRRMENU.EXE, the menu, and INTRO.EXE, the film before it. They are programs of their own next to `redcat`, which still uses the hand-written versions. `motor` plays the whole
-game with them:
+All four programs of the original also run here from their own source (`src/`): RRR.EXE, the race, REKEN.EXE, the exercises,
+RRRMENU.EXE, the menu, and INTRO.EXE, the film before it. `motor` plays the whole game with them. `redcat`, described above, is the
+earlier version, written by hand; it shares no code with them but the Smacker decoder.
 
 ```sh
 <build dir>/motor [--save <dir>] [--scale n] [--fullscreen] <game data dir> [/NI] [/NOMUSIC]
 <build dir>/intro <game data dir> [/NOSOUND]
 <build dir>/reken --save <dir for saves> <game data dir> [G3..G8] [M1..M4]
 <build dir>/rrrmenu --save <dir for saves> <game data dir> [/1] [/NOMUSIC]
+<build dir>/rrr --save <dir for saves> [--fps N] <game data dir> [/NOSOUND] [/NOMUSIC] [/STEREO] [/DAVILEX /DEBUG]
 ```
 
 `motor` (`orig/motor.c`) does what MOTOR.EXE did: the intro (not with `/NI`), then the menu, and after that whatever the exit code of the
 last program names: 40 the race, 43 the exercises, 42 the menu, anything else ends the game. Each program is a process of its own, because
 the originals count on starting with clean variables; the window closes and opens in between. `/1` is what MOTOR passes the menu the
-first time: it then asks who is playing. The race is still the hand-written one, `redcat --stage`.
+first time: it then asks who is playing.
 
-`src/reken/`, `src/rrrmenu/`, `src/intro/` and `src/lib/` are compiled as they are, on a stand-in for what they expect:
+The race reads which track to run from RRRIO.INF in the save folder, which the menu writes. Before the first race of a world the story is
+told over the loading screen; S, Esc, Enter or Space skips it. The race shows 30 pictures a second (`--fps`, see Frame rate; 0 is as fast
+as possible).
+
+`src/` is compiled as it is, on a stand-in for what they expect:
 
 | file | what |
 |---|---|
@@ -110,13 +115,22 @@ first time: it then asks who is playing. The race is still the hand-written one,
 | `orig/dosfile.c` | files (read from the save and game folders, written to the save folder) and C library functions |
 | `orig/asm.c` | the assembly routines in C |
 | `orig/smack.c` | RAD's Smacker calls, on the port's own decoder (`src/smacker.c`) and with RAD's clock |
-| `orig/rrrmenu_data.c`, `orig/intro_data.c` | variables of RRRMENU.EXE and INTRO.EXE that no decompiled file defines |
+| `orig/rrr_data.c`, `orig/rrrmenu_data.c`, `orig/intro_data.c` | variables that no decompiled file defines; the race's come out of RRR.EXE with `tools/gen_race_data.py` |
+| `orig/race_trace.c` | only for `tools/check_race.py`: a driver, and a log of everything the race does |
 
 The original keyboard handler and sound mixer run unchanged. Where `src/` leans on Watcom's habits it has an `#ifdef PORT`; the original
 build does not see it, and the `check.sh` scripts keep it so.
 `reverse-engineering/tools/duel.py` plays an original in DOSBox-X and its port with the same keys and compares every screen.
 
-In the browser `game.html` plays the whole game and `intro.html`, `reken.html` and `rrrmenu.html` one program, next to `redcat.html` (`web/build.sh`
+The race has too much chance and speed for that. `tools/check_race.py` runs RRR.EXE's own machine code in an emulator (Unicorn) and the
+port with the same seed and the same keys, and compares every picture, sound, film, saved file and the state of all objects:
+
+```sh
+cmake --build <build dir> --target race_trace
+.work/venv/bin/python port/tools/check_race.py --sound [--map 0,5] [--pictures 1200] <build dir>/race_trace <new output dir>
+```
+
+In the browser `game.html` plays the whole game and `intro.html`, `reken.html`, `rrrmenu.html` and `rrr.html` one program, next to `redcat.html` (`web/build.sh`
 builds them all). `web/programs.js` loads the programs one after the other into the same page, each with clean memory. The original waits in loops, which would freeze a
 page; Asyncify pauses the program where `dospc.c` waits. The page passes options on: `reken.html?arg=G6&arg=M2`. WebAssembly
 stops at a call of a function that two files declare differently, so `build.sh` treats that as an error.

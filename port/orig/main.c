@@ -6,18 +6,24 @@
        --scale N      window size
        --fullscreen   (F11 switches)
        --seed N       the sums' random seed
-       --test SCRIPT  see dospc.c */
+       --test SCRIPT  see dospc.c
+       --fps N        rrr: pictures of the race a second (default 30); the original has no limit, and the race
+                      goes faster with it (research/discoveries.md "The race: speed") */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "dospc.h"
 
+#ifndef ORIGINAL_FPS
+#define ORIGINAL_FPS 0
+#endif
+
 ORIGINAL_RETURNS ORIGINAL_MAIN(int argc, char **argv);
 
 int main(int argc, char **argv)
 {
-    struct dospc_options o = { "RedCat's Razende Rekenrace", 1, NULL, -1, 0 };
+    struct dospc_options o = { "RedCat's Razende Rekenrace", 1, NULL, -1, 0, ORIGINAL_FPS };
 #ifdef __EMSCRIPTEN__           /* the page's folders (web/programs.js); the page passes only options */
     const char *data = "/data", *save = "/save";
 #else
@@ -33,6 +39,8 @@ int main(int argc, char **argv)
             o.scale = atoi(argv[++i]);
         else if (i + 1 < argc && strcmp(argv[i], "--seed") == 0)
             o.seed = atoi(argv[++i]);
+        else if (i + 1 < argc && strcmp(argv[i], "--fps") == 0)
+            o.fps = atoi(argv[++i]);
         else if (strcmp(argv[i], "--fullscreen") == 0)
             o.fullscreen = 1;
         else if (i + 1 < argc && strcmp(argv[i], "--test") == 0)

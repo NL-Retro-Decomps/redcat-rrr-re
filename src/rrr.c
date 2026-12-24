@@ -234,11 +234,11 @@ int get_obj_2_pos_direction(int racer, int x, int y)
 
     dx = bodies[racer].x * (1.0 / 65536) - x * (1.0 / 65536);
     dy = bodies[racer].y * (1.0 / 65536) - y * (1.0 / 65536);
-    d = sqrt(dx * dx + dy * dy);
+    d = sqrt(AS_DOUBLE(dx) * dx + AS_DOUBLE(dy) * dy);
     if (d == 0)
         return 0;
-    i = (int)((dx / d + 1) * 16.0) % 33;
-    j = (int)((dy / d + 1) * 16.0) % 33;
+    i = (int)((AS_DOUBLE(dx) / d + 1) * 16.0) % 33;
+    j = (int)((AS_DOUBLE(dy) / d + 1) * 16.0) % 33;
     return dir_tbl[i][j];
 }
 
@@ -253,11 +253,11 @@ int aim_at_player(int racer, int target)
 
     dx = bodies[racer].x * (1.0 / 65536) - bodies[racer].x * (1.0 / 65536);
     dy = bodies[racer].y * (1.0 / 65536) - bodies[racer].y * (1.0 / 65536);
-    d = sqrt(dx * dx + dy * dy);
+    d = sqrt(AS_DOUBLE(dx) * dx + AS_DOUBLE(dy) * dy);
     if (d == 0)
         return 0;
-    i = (int)((dx / d + 1) * 16.0) % 33;
-    j = (int)((dy / d + 1) * 16.0) % 33;
+    i = (int)((AS_DOUBLE(dx) / d + 1) * 16.0) % 33;
+    j = (int)((AS_DOUBLE(dy) / d + 1) * 16.0) % 33;
     return dir_tbl[i][j];
 }
 

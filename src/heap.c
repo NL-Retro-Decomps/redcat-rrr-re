@@ -49,10 +49,10 @@ int spawn_puffs(int count, int racer, int kind)
         xvga_objects[n].period = 2;
         if (kind > 50) {
             xvga_objects[n].anim = 7;
-            xvga_objects[n].callback = (void (*)(void))smoke_tick;
+            xvga_objects[n].callback = (int (*)(int))smoke_tick;
         } else {
             xvga_objects[n].anim = 17;
-            xvga_objects[n].callback = (void (*)(void))explosion_tick;
+            xvga_objects[n].callback = (int (*)(int))explosion_tick;
         }
         xvga_objects[n].frame = 0;
         bodies[n].x = ((rand() & 15) - 7 << 16) + bodies[racer].x;
@@ -81,7 +81,7 @@ int explode_objects(int count, int racer)
         if (n == -1)
             return -1;
         xvga_objects[n].period = 1;
-        xvga_objects[n].callback = (void (*)(void))explosion_tick;
+        xvga_objects[n].callback = (int (*)(int))explosion_tick;
         xvga_objects[n].anim = 17;
         xvga_objects[n].frame = 0;
         bodies[n].x = bodies[racer].x;
@@ -112,7 +112,7 @@ int spawn_trail(int count, int racer)
         if (n == -1)
             return -1;
         xvga_objects[n].period = 1;
-        xvga_objects[n].callback = (void (*)(void))trail_tick;
+        xvga_objects[n].callback = (int (*)(int))trail_tick;
         xvga_objects[n].anim = 3;
         xvga_objects[n].frame = stats[bodies[racer].stats].heading;
         bodies[n].x = bodies[racer].x;
@@ -137,7 +137,7 @@ int new_boost_pickup(int x, int y)
     if (n == -1)
         return -1;
     xvga_objects[n].period = 2;
-    xvga_objects[n].callback = (void (*)(void))boost_pickup_tick;
+    xvga_objects[n].callback = (int (*)(int))boost_pickup_tick;
     xvga_objects[n].anim = 8;
     xvga_objects[n].frame = rand() % xvga_anims[xvga_objects[n].anim].count;
     bodies[n].z = 0;
@@ -160,7 +160,7 @@ int new_cactus(int x, int y)
     if (n == -1)
         return -1;
     xvga_objects[n].period = 1;
-    xvga_objects[n].callback = (void (*)(void))cactus_tick;
+    xvga_objects[n].callback = (int (*)(int))cactus_tick;
     xvga_objects[n].anim = 12;
     xvga_objects[n].frame = 0;
     bodies[n].z = 0;
@@ -184,7 +184,7 @@ int new_orb_pickup(int x, int y)
     if (n == -1)
         return -1;
     xvga_objects[n].period = 2;
-    xvga_objects[n].callback = (void (*)(void))orb_pickup_tick;
+    xvga_objects[n].callback = (int (*)(int))orb_pickup_tick;
     xvga_objects[n].anim = 9;
     xvga_objects[n].frame = rand() % xvga_anims[xvga_objects[n].anim].count;
     bodies[n].z = 0;
@@ -208,7 +208,7 @@ int new_mine(int x, int y)
         return -1;
     debugmsg("object %d created mijn \n", n);
     xvga_objects[n].period = 3;
-    xvga_objects[n].callback = (void (*)(void))mine_tick;
+    xvga_objects[n].callback = (int (*)(int))mine_tick;
     xvga_objects[n].anim = 6;
     xvga_objects[n].frame = rand() % xvga_anims[xvga_objects[n].anim].count;
     bodies[n].timer = 10;
@@ -232,7 +232,7 @@ int new_sign(int x, int y, int anim)
     if (n == -1)
         return -1;
     xvga_objects[n].period = 3;
-    xvga_objects[n].callback = (void (*)(void))sign_tick;
+    xvga_objects[n].callback = (int (*)(int))sign_tick;
     xvga_objects[n].anim = anim;
     xvga_objects[n].frame = rand() % xvga_anims[xvga_objects[n].anim].count;
     bodies[n].z = 0;
@@ -255,7 +255,7 @@ int new_bomb(int x, int y)
     if (n == -1)
         return -1;
     xvga_objects[n].period = 3;
-    xvga_objects[n].callback = (void (*)(void))bomb_tick;
+    xvga_objects[n].callback = (int (*)(int))bomb_tick;
     xvga_objects[n].anim = 5;
     xvga_objects[n].frame = rand() % xvga_anims[xvga_objects[n].anim].count;
     bodies[n].z = 0;
@@ -279,7 +279,7 @@ int fire_rocket(int racer)
     if (n == -1)
         return -1;
     xvga_objects[n].period = 1;
-    xvga_objects[n].callback = (void (*)(void))rocket_tick;
+    xvga_objects[n].callback = (int (*)(int))rocket_tick;
     xvga_objects[n].anim = 15;
     xvga_objects[n].frame = stats[bodies[racer].stats].heading;
     bodies[n].stats = stats[bodies[racer].stats].heading;
@@ -310,11 +310,11 @@ int spawn_dropped_object(int racer, int kind)
         return -1;
     xvga_objects[n].period = 1;
     if (kind == 2)
-        xvga_objects[n].callback = (void (*)(void))dropped2_tick;
+        xvga_objects[n].callback = (int (*)(int))dropped2_tick;
     else if (kind == 0)
-        xvga_objects[n].callback = (void (*)(void))dropped0_tick;
+        xvga_objects[n].callback = (int (*)(int))dropped0_tick;
     else
-        xvga_objects[n].callback = (void (*)(void))dropped4_tick;
+        xvga_objects[n].callback = (int (*)(int))dropped4_tick;
     xvga_objects[n].anim = 16;
     xvga_objects[n].frame = stats[bodies[racer].stats].heading;
     bodies[n].stats = stats[bodies[racer].stats].heading;

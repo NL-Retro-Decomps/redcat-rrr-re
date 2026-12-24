@@ -123,7 +123,7 @@ void init_objects(void)
     xvga_objects[0].anim = 2;
     xvga_objects[0].frame = 0;
     xvga_objects[0].period = 1;
-    xvga_objects[0].callback = (void (*)(void))player_tick;
+    xvga_objects[0].callback = (int (*)(int))player_tick;
     bodies[0].z = 0;
     bodies[0].speed = 0;
     bodies[0].stats = 0;
@@ -150,7 +150,7 @@ void init_objects(void)
     xvga_objects[2].anim = 0;
     xvga_objects[2].frame = 0;
     xvga_objects[2].period = 1;
-    xvga_objects[2].callback = (void (*)(void))bull_tick;
+    xvga_objects[2].callback = (int (*)(int))bull_tick;
     bodies[2].z = 0;
     bodies[2].speed = 0;
     bodies[2].stats = 1;
@@ -172,7 +172,7 @@ void init_objects(void)
     xvga_objects[4].frame = 0;
     xvga_objects[4].period = 1;
     do { } while (0);
-    xvga_objects[4].callback = (void (*)(void))muis_tick;
+    xvga_objects[4].callback = (int (*)(int))muis_tick;
     bodies[4].z = 0;
     bodies[4].speed = 0;
     bodies[4].stats = 2;
@@ -193,7 +193,7 @@ void init_objects(void)
     xvga_objects[1].anim = 4;
     xvga_objects[1].frame = 0;
     xvga_objects[1].period = 1;
-    xvga_objects[1].callback = (void (*)(void))follower_tick;
+    xvga_objects[1].callback = (int (*)(int))follower_tick;
     bodies[1].x = bodies[0].x;
     bodies[1].y = bodies[0].y;
     bodies[1].z = bodies[0].y;
@@ -201,7 +201,7 @@ void init_objects(void)
     xvga_objects[3].anim = 4;
     xvga_objects[3].frame = 0;
     xvga_objects[3].period = 1;
-    xvga_objects[3].callback = (void (*)(void))follower_tick;
+    xvga_objects[3].callback = (int (*)(int))follower_tick;
     bodies[3].x = bodies[2].x;
     bodies[3].y = bodies[2].y;
     bodies[3].z = bodies[2].y;
@@ -209,7 +209,7 @@ void init_objects(void)
     xvga_objects[5].anim = 4;
     xvga_objects[5].frame = 0;
     xvga_objects[5].period = 1;
-    xvga_objects[5].callback = (void (*)(void))follower_tick;
+    xvga_objects[5].callback = (int (*)(int))follower_tick;
     bodies[5].x = bodies[4].x;
     bodies[5].y = bodies[4].y;
     bodies[5].z = bodies[4].y;
@@ -218,7 +218,7 @@ void init_objects(void)
         xvga_objects[i].anim = 7;
         xvga_objects[i].frame = 0;
         xvga_objects[i].period = -1;
-        xvga_objects[i].callback = (void (*)(void))free_object_tick;
+        xvga_objects[i].callback = (int (*)(int))free_object_tick;
         bodies[i].stats = -1;
         bodies[i].x = 0;
         bodies[i].y = 0;
@@ -233,19 +233,19 @@ void start_crash(int racer)
     switch (racer) {
     case 0:
         stats[bodies[racer].stats].top_speed -= 0x20000;
-        xvga_objects[racer].callback = (void (*)(void))player_crash_tick;
+        xvga_objects[racer].callback = (int (*)(int))player_crash_tick;
         xvga_objects[racer].frame = 0;
         xvga_objects[racer].anim = stats[bodies[racer].stats].heading + 22;
         break;
     case 2:
         stats[bodies[racer].stats].top_speed -= 0x20000;
-        xvga_objects[racer].callback = (void (*)(void))bull_crash_tick;
+        xvga_objects[racer].callback = (int (*)(int))bull_crash_tick;
         xvga_objects[racer].frame = 0;
         xvga_objects[racer].anim = (stats[bodies[racer].stats].heading >> 1) + 54;
         break;
     case 4:
         stats[bodies[racer].stats].top_speed -= 0x20000;
-        xvga_objects[racer].callback = (void (*)(void))muis_crash_tick;
+        xvga_objects[racer].callback = (int (*)(int))muis_crash_tick;
         xvga_objects[racer].frame = 0;
         xvga_objects[racer].anim = (stats[bodies[racer].stats].heading >> 1) + 70;
         break;

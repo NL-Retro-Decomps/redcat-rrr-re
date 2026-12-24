@@ -7,10 +7,9 @@
 
 /* ---- _DATA 0x55400-0x55fb3, in address order (Watcom packs it, no alignment) ----------------- */
 
-/* the two ascii sets: 1309 bytes each, the name first; the rest (zero here) is LIKELY filled by
-   the font loader load_ascii_set. Their real type is not known. */
-char           ascii_set12[1309] = "ascii12.img";       /* 0x55400 */
-char           ascii_set20[1309] = "ascii20.img";       /* 0x5591d */
+/* the two ascii sets: 1309 bytes each, the name first; load_ascii_set fills in the rest */
+char           ascii_set12[sizeof(struct ascii_set)] = "ascii12.img";       /* 0x55400 */
+char           ascii_set20[sizeof(struct ascii_set)] = "ascii20.img";       /* 0x5591d */
 
 /* sndman.c's */
 static char    CD_DIRECTORY[30] = "d:\\MOVIE";            /* 0x55e3a */
@@ -271,7 +270,11 @@ int install_sound_manager(short argc, char **argv)
         set_play_mode(1);
     else
         set_play_mode(0);
+#ifdef PORT         /* rrr.h: only the last argument is one */
+    set_mixer_frequency(11025);
+#else
     set_mixer_frequency(34, snd_fx2, snd_filenames, 11025);
+#endif
     max_tracks = 4;
     if (fast_snd_init(30, 34, snd_fx2, snd_filenames, 33)) {
         fatal_exit("Soundblaster initialisatie fout. Probeer andere instellingen!");
@@ -368,7 +371,7 @@ void init_game(char **argv, int argc)
     if (check_arg_strs("/V", argc, argv))
         set_fg_driver(1);
     set_fg_video_mode(25);
-    INIT_XVGA_LIB(480, 640);
+    INIT_XVGA_LIB(640, 480);
     init_smack();
     init_fileio(file_path(buffer1, "rcs.ind"), file_path(buffer2, "rcs.img"));
     init_snd_fileio(file_path(buffer1, "sndrcs.ind"), file_path(buffer2, "sndrcs.img"));

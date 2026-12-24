@@ -7,6 +7,7 @@
 /* The real headers first, with the compiler's own struct layout and `long`. */
 #include <ctype.h>
 #include <errno.h>
+#include <math.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -116,6 +117,8 @@ int  _bios_keybrd(int service);
 #define __interrupt
 #define __far
 #define far
+#define jn rc_jn                        /* a table of rctools.c, a function of math.h */
+#define wait4 rc_wait4                  /* a variable of the race, a function of Unix */
 #pragma pack(1)
 #define long int                        /* 32 bits, also where a long has 64 */
 

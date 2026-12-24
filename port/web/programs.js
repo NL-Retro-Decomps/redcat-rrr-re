@@ -64,15 +64,14 @@ const Programs = (() => {
   }
 
   // MOTOR.EXE's dispatcher (file image 0x2ff): the code a program ends with names the next one. It goes on
-  // whatever the intro returned. The race is still the hand-written one.
+  // whatever the intro returned.
   function motor(options) {
-    const own = options.filter((o) => o.toUpperCase() !== '/NI' && !o.startsWith('--'));
-    const race = options.filter((o) => o.startsWith('--'));        // redcat's own, for tests: --finish
+    const own = options.filter((o) => o.toUpperCase() !== '/NI');
     const intro = !options.some((o) => o.toUpperCase() === '/NI');
     let first = true, begun = !intro;
     const next = (code) => {
       if (!begun) { begun = true; code = 42; }
-      if (code === 40) return ['redcat', ['/data', '--stage', ...race]];
+      if (code === 40) return ['rrr', own];
       if (code === 43) return ['reken', own];
       if (code !== 42) return null;
       const args = first ? [...own, '/1'] : own;

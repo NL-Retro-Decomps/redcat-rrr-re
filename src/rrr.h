@@ -52,7 +52,7 @@ struct object {
     short x, y;                 /* +4, +6 */
     short anim;                 /* +8 */
     short frame;                /* +10 */
-    void (*callback)(void);     /* +12 */
+    int (*callback)(int);       /* +12: called with its own number */
 };
 
 /* a sprite slot, 16 bytes, at [sprites] */
@@ -76,6 +76,16 @@ struct body {
     int timer;                  /* +0x24: ticks left: fuse, lifetime or cooldown */
 };
 
+/* an ascii set (src/lib/rcascii.c, which has it as ascii_set_hdr) */
+struct ascii_set {
+    char  name[20];
+    char *img[256];             /* +0x14 */
+    short fg, bk;               /* +0x414 */
+    short xsize, ysize;         /* +0x418 */
+    char  unused41c;
+    char  used[256];            /* +0x41d */
+};
+
 /* ---- functions not rebuilt yet --------------------------------------------------------------- */
 
 void hide_object(int n);
@@ -92,15 +102,19 @@ void set_play_mode(int stereo);
    to front to land the game's EAX,ECX,EBX,EDX; the registers holding the values do not change.
    watcom-levers.md, open question 26. */
 #pragma aux set_mixer_frequency parm [edx][ebx][ecx][eax] modify exact [eax];
+#ifdef PORT
+void set_mixer_frequency(int rate);         /* src/lib/dma6.c */
+#else
 void set_mixer_frequency(int n, int *handles, char **names, int rate);
-void mixer_voice_volume(int v);
-void mixer_master_volume(int v);
-void mixer_midi_volume(int v);
-void mixer_cd_volume(int v);
+#endif
+int mixer_voice_volume(int v);
+int mixer_master_volume(int v);
+int mixer_midi_volume(int v);
+int mixer_cd_volume(int v);
 int play_sound_fx(int track, int sample, unsigned char vol);  /* 0x1ec03, sndbuf.c; RRR's own code
                                                  calls it from main.c */
-void disable_vb(void);
-void enable_vb(void);
+int disable_vb(void);
+int enable_vb(void);
 int fast_snd_init(int nbuffs, int n, int *ids, char **names, int sample);   /* 0x20b80 */
 void __cdecl fg_makepcx(int x0, int x1, int y0, int y1, char *name);   /* 0x20d1f, Fastgraph */
 void goodbye(void);
@@ -109,14 +123,13 @@ void set_fg_mouse(int on);
 void locate_cd_rom(char *dir, char *name);                     /* 0x21815 */
 void set_fg_driver(int n);
 void set_fg_video_mode(int mode);
-void INIT_XVGA_LIB(int h, int w);
-#pragma aux INIT_XVGA_LIB parm routine [] modify [eax ecx edx];
+void __pascal INIT_XVGA_LIB(int w, int h);
 void init_smack(void);
-int file_path(void *p, char *name);   /* 0x218e4, WINLIB filepath.c; the definition is src/lib/filepath.c (char *file_path(char *, const char *)); the placeholder types here are kept: init_fileio of main.c 373 takes its result as a FILE * */
-void init_fileio(int ind, int img);
-void init_snd_fileio(int ind, int img);
+char *file_path(void *p, char *name);  /* 0x218e4, WINLIB filepath.c */
+int init_fileio(char *ind, char *img);
+int init_snd_fileio(char *ind, char *img);
 void xvga_clear_screen(int color);
-void load_pcx_file(char *name, int flags);
+int load_pcx_file(char *name, int flags);
 void xvga_store_screen(void);
 short load_shade_tables(char *name);
 void init_trans_tables(void);
@@ -124,7 +137,7 @@ int save_shade_tables(char *name);
 short load_ascii_set(char *name);
 void SET_CURRENT_ASCII_SET(char *name);
 #pragma aux SET_CURRENT_ASCII_SET parm routine [] modify [eax ecx edx];
-void pixel_printf(int x, int y, char *fmt, ...);   /* 0x200b0: rctools.c, sprintf + rcascii */
+int pixel_printf(int x, int y, char *fmt, ...);   /* 0x200b0: rctools.c, sprintf + rcascii */
 void SET_ASCII_FG_COLOR(int color);
 #pragma aux SET_ASCII_FG_COLOR parm routine [] modify [eax ecx edx];
 void SET_ASCII_BK_COLOR(int color);
@@ -156,7 +169,7 @@ void find_bonus_objects(void);
 int first_track(void);
 int KEYISPRESSED(int scancode);
 #pragma aux KEYISPRESSED parm routine [] modify [eax ecx edx];
-void stop_track_fx(int track);
+int stop_track_fx(int track);
 void draw_hud_counts(void);
 int switch_anims(void);
 void DO_OBJECT_ANIM_CYCLE(void);
@@ -217,7 +230,9 @@ extern long           mem_image_usage;           /* 0x600d6 */
 extern char           buffer1[];
 extern char           buffer2[];
 extern int            stereo;               /* 0x6fc50 */
+#ifndef PORT
 extern int            sound_enabled;        /* 0x6fc54 */
+#endif
 extern int            music_on;             /* 0x6fc58 */
 extern int            map_no;               /* 0x6fc5c */
 extern int            tile_y, tile_x, scroll_y, scroll_x;
@@ -256,14 +271,18 @@ struct order {                              /* 16 bytes: the draw-order list, 30
     int     prev;                               /* +0xc */
 };
 extern unsigned char *xvga_map;                  /* 0x5fec4: 6 bytes per cell, +0 tile */
+#ifndef PORT
 extern struct order   order[306];           /* 0x6fc6c */
+#endif
 extern int            order_head;           /* 0x70f8c */
 extern unsigned char *trans;                /* 0x70f90 */
 extern unsigned       map_x_size;                /* 0x7f944: map size in cells */
 extern unsigned       map_y_size;                /* 0x7f948 */
 extern short          max_sprite_ptr;          /* 0x7f964 */
+#ifndef PORT
 extern int            turn_tbl[32][32];     /* 0x71de0: [target][current] -> next heading */
 extern int            merge_tbl[32][32];    /* 0x72de0 */
+#endif
 extern int            cos_tbl[32];          /* 0x73de0 */
 extern int            sin_tbl[32];          /* 0x73e60 */
 extern int            dir_tbl[33][33];      /* 0x73ee0: heading by (dy, dx) + 16 */
@@ -278,7 +297,9 @@ struct stats {                              /* 48 bytes per racer (discoveries.m
     int     damage;                             /* +0x28 */
     int     top_speed;                          /* +0x2c */
 };
+#ifndef PORT
 extern struct stats   stats[];              /* 0x6fbc0 */
+#endif
 extern int            key_forward, key_back;  /* 0x55fd0, 0x55fd4: keymap[5]/keymap[4] held, set by
                                            player_crash_tick 0x195a0 and read by player_tick */
 extern int            player_drives;             /* 0x55fe0: a steering key is held this frame */
@@ -296,9 +317,14 @@ extern int            bull_drives, bull_brakes, bull_turns_right, bull_turns_lef
 extern int            muis_drives, muis_brakes, muis_turns_right, muis_turns_left, muis_no_limiter, muis_may_act;
                                         /* 0x56018-0x5602c: racer 4's tick state, read only by
                                            muis_tick 0x130f8 and muis_crash_tick 0x1a42a */
-extern int            bull_puff_count, muis_puff_count;   /* 0x71918, 0x71ddc: racer 2/4's puff counter (spawn_puffs) */
+extern int            bull_puff_count;      /* 0x71918: racer 2's puff counter (spawn_puffs) */
+#ifndef PORT
+extern int            muis_puff_count;      /* 0x71ddc: racer 4's */
+#endif
 extern int            stuck2, stuck4;       /* 0x56070, 0x56074 */
+#ifndef PORT
 extern int            stage_table[][5];     /* 0x57b8c: map per [world][stage], 0 = no race */
+#endif
 extern int            snd_fx2[34];      /* 0x6c980 */
 extern char           newfilename[];             /* 0x6ca08 */
 extern short          rwm_volume2;            /* 0x6fc60 */
@@ -308,7 +334,22 @@ extern short          rwm_geluid;            /* 0x6fc66 */
 extern struct sprite *xvga_sprites;              /* 0x5fec0 */
 extern int            free_objects;         /* 0x57a5c */
 extern short          max_object_ptr;          /* 0x600c8 */
+#ifndef PORT
 extern struct body    bodies[];             /* 0x6cbf0 */
+#else
+/* The game reads and writes beside these tables, so in the port what lies there is the same (port/orig/rrr_data.c).
+   ground_check 0x1889d turns stats[bodies[n].stats] for every object that hits a wall, but only a racer has stats:
+   others have -1 there, the end of bodies, and a rocket its heading, 0..31, which from 3 on is sound_enabled or a
+   `next` of order. What it finds there, -1 to 305, it then looks up in turn_tbl.
+   first_track 0x1aea5 reads stage_table[-1] in the first world. */
+extern struct body    *const bodies;
+extern struct stats   *const stats;
+extern struct order   *const order;
+extern int            (*const turn_tbl)[32], (*const merge_tbl)[32], (*const stage_table)[5];
+extern int            *const sound_enabled_at, *const muis_puff_count_at;
+#define sound_enabled   (*sound_enabled_at)
+#define muis_puff_count (*muis_puff_count_at)
+#endif
 extern struct rrrio   rrrio;                /* 0x75178 */
 extern struct object *xvga_objects;              /* 0x804b8 */
 
@@ -330,28 +371,26 @@ unsigned char lookup_color(unsigned char r, unsigned char g, unsigned char b);
 
 /* raceanim.c and the animation library it calls */
 extern int            anims_inited;         /* 0x57a58 */
-extern char           anim_list[];          /* 0x57798 */
+extern struct animset anim_list[];          /* 0x57798 */
 extern char           anim_base[];           /* 0x7552c */
 extern char           anim_img_path[];      /* 0x750ac */
 extern char           anim_ind_path[];      /* 0x74fe4 */
 extern short          max_mem_image_ptr;             /* 0x600d4 */
-extern char           object_anims[];
-extern char           rc_drive_anims[];
-extern char           bull_drive_anims[];
-extern char           muis_drive_anims[];
-extern char           rc_crash_anims[];
-extern char           bull_crash_anims[];
-extern char           muis_crash_anims[];
+extern int            object_anims[];
+extern int            rc_drive_anims[];
+extern int            bull_drive_anims[];
+extern int            muis_drive_anims[];
+extern int            rc_crash_anims[];
+extern int            bull_crash_anims[];
+extern int            muis_crash_anims[];
 short init_animations(void *list);   /* 0x25a9d, WINLIB rcobj.c (src/lib/rcobj.c); was fn_25a9d */
-short init_mem_images(int path, int n);
-short use_mem_images(int img, int ind, void *buf);
-void disable_mem_images(void *buf);
+short init_mem_images(char *path, int n);
+short use_mem_images(char *img, char *ind, void *buf);
+short disable_mem_images(void *buf);
 void RESET_ANIM_BASE(void);
 #pragma aux RESET_ANIM_BASE modify [eax ebx ecx edx];
-void ADD_ARRAY_TO_ANIM_BASE(void *set, void *list);
-void ADD_DEMI_ARRAY_TO_ANIM_BASE(void *set, void *list);
-#pragma aux ADD_ARRAY_TO_ANIM_BASE parm routine [] modify [eax ecx edx];
-#pragma aux ADD_DEMI_ARRAY_TO_ANIM_BASE parm routine [] modify [eax ecx edx];
+void __pascal ADD_ARRAY_TO_ANIM_BASE(struct animset *anims, int *list);
+void __pascal ADD_DEMI_ARRAY_TO_ANIM_BASE(struct animset *anims, int *list);
 int load_object_anims(void);
 int free_object_anims(void);
 int load_object_anims_half(void);
@@ -384,6 +423,7 @@ int free_muis_crash_anims_half(void);
 /* rrr.c, still unsplit */
 void hud_count(int what);
 void draw_hud_counts(void);
+void free_object(int n);
 int free_object_tick(short n);
 int range_sign(int v, int lo, int hi);
 int first_track(void);
@@ -468,6 +508,13 @@ int __cdecl fg_button(int n);
 int __cdecl fg_getxjoy(int n);
 int __cdecl fg_getyjoy(int n);
 void joystick_to_keys(void);
+/* The C library's start-up sets the 387 to 53 bits (0x33769: 0x127f), so the original calculates in double whatever
+   the types say. A modern compiler has to be told, or a racer now and then picks the next heading. */
+#ifdef PORT
+#define AS_DOUBLE(x) ((double)(x))
+#else
+#define AS_DOUBLE(x) x
+#endif
 /* 16.16 fixed point, inline as the game's code has them (hud_update) */
 long fixmul(long a, long b);
 #pragma aux fixmul = "imul ebx" "shrd eax,edx,16" parm [eax] [ebx] value [eax] modify [edx];

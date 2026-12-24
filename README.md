@@ -99,7 +99,10 @@ port/play.sh <game data dir> --no-intro      # straight to the menu
 port/play.sh <game data dir> --race          # straight into a race
 ```
 
-It builds the port the first time. The game directory is only read: the
+This starts the engine written by hand. The same game built from the decompiled source, all four programs, is `motor`
+(`port/build/motor <game data dir>`, [`port/README.md`](port/README.md)), and that is also what the browser runs.
+
+`play.sh` builds the port the first time. The game directory is only read: the
 record (`RRRIO.INF`), the pupils' results and the high scores go to
 `~/.local/share/Davilex/RedCat`, or to the directory given with `--save`.
 The other options are in [`port/README.md`](port/README.md).

@@ -129,11 +129,50 @@ if(SDL2_FOUND)
   target_include_directories(intro PRIVATE orig ${SDL2_INCLUDE_DIRS})
   target_link_libraries(intro PRIVATE ${SDL2_LIBRARIES} m)
 
+  # RRR.EXE, the race, the same way
+  set(RRR_ORIGINAL
+    ${RC_SRC}/main.c ${RC_SRC}/ai.c ${RC_SRC}/bull.c ${RC_SRC}/crashbull.c ${RC_SRC}/crashmuis.c
+    ${RC_SRC}/drive.c ${RC_SRC}/guard.c ${RC_SRC}/heap.c ${RC_SRC}/hiscore.c ${RC_SRC}/hud.c
+    ${RC_SRC}/init.c ${RC_SRC}/map.c ${RC_SRC}/muis.c ${RC_SRC}/new2io.c ${RC_SRC}/objects.c
+    ${RC_SRC}/order.c ${RC_SRC}/raceanim.c ${RC_SRC}/racer.c ${RC_SRC}/rrr.c ${RC_SRC}/rrrio.c
+    ${RC_SRC}/shade.c ${RC_SRC}/shadeobj.c ${RC_SRC}/shadeobj2.c ${RC_SRC}/tick.c
+    ${RC_SRC}/lib/beep.c ${RC_SRC}/lib/dma6.c ${RC_SRC}/lib/easy.c ${RC_SRC}/lib/fileio.c
+    ${RC_SRC}/lib/filepath.c ${RC_SRC}/lib/int9v2.c ${RC_SRC}/lib/mouse.c ${RC_SRC}/lib/pal.c
+    ${RC_SRC}/lib/rcascii.c ${RC_SRC}/lib/rcbutton.c ${RC_SRC}/lib/rcimgret.c
+    ${RC_SRC}/lib/rcobj.c ${RC_SRC}/lib/rcpcx.c ${RC_SRC}/lib/rctools.c
+    ${RC_SRC}/lib/sfileio.c ${RC_SRC}/lib/smacker.c ${RC_SRC}/lib/sndbuf.c ${RC_SRC}/lib/stdlib.c
+  )
+  add_library(rrr_original OBJECT ${RRR_ORIGINAL} orig/asm.c orig/rrr_data.c)
+  target_include_directories(rrr_original PRIVATE orig/include orig ${RC_SRC})
+  # here smacker.c's palette has its own name
+  target_compile_definitions(rrr_original PRIVATE main=rrr_main xvga_lib_pal=palette)
+  target_compile_options(rrr_original PRIVATE ${RC_ORIGINAL_OPTIONS})
+  add_executable(rrr orig/main.c orig/dospc.c orig/dosfile.c orig/smack.c src/smacker.c
+    $<TARGET_OBJECTS:rrr_original>)
+  target_compile_definitions(rrr PRIVATE ORIGINAL_NAME="RRR" ORIGINAL_MAIN=rrr_main ORIGINAL_RETURNS=int
+    ORIGINAL_FPS=30)
+  target_include_directories(rrr PRIVATE orig ${SDL2_INCLUDE_DIRS})
+  target_link_libraries(rrr PRIVATE ${SDL2_LIBRARIES} m)
+
+  # The race with a log of all it does, for tools/check_race.py
+  add_library(race_trace_log OBJECT EXCLUDE_FROM_ALL orig/race_trace.c)
+  target_include_directories(race_trace_log PRIVATE orig/include orig ${RC_SRC})
+  target_compile_options(race_trace_log PRIVATE ${RC_ORIGINAL_OPTIONS})
+  add_executable(race_trace EXCLUDE_FROM_ALL orig/main.c orig/dospc.c orig/dosfile.c orig/smack.c src/smacker.c
+    $<TARGET_OBJECTS:race_trace_log> $<TARGET_OBJECTS:rrr_original>)
+  target_compile_definitions(race_trace PRIVATE ORIGINAL_NAME="RRR" ORIGINAL_MAIN=rrr_main ORIGINAL_RETURNS=int)
+  target_include_directories(race_trace PRIVATE orig ${SDL2_INCLUDE_DIRS})
+  foreach(f malloc fg_vbpaste fg_setdacs main_sound_init play_sound_fx dos_track_busyp stop_track_fx
+      buffer_play_smack_sound_xy dos_exit)
+    target_link_options(race_trace PRIVATE -Wl,--wrap=${f})
+  endforeach()
+  target_link_libraries(race_trace PRIVATE ${SDL2_LIBRARIES} m)
+
   # MOTOR.EXE: runs the programs one after the other
   add_executable(motor orig/motor.c)
   target_include_directories(motor PRIVATE ${SDL2_INCLUDE_DIRS})
   target_link_libraries(motor PRIVATE ${SDL2_LIBRARIES})
-  add_dependencies(motor redcat intro reken rrrmenu)
+  add_dependencies(motor intro reken rrr rrrmenu)
 
   # Its sum generators alone, for tools/check_reken.py; the rest of what they name is never called
   add_library(reken_gen_modules OBJECT

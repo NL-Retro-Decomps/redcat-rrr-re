@@ -504,6 +504,20 @@ int fg_vbdefine(unsigned char *bits, int w, int h)
 int fg_vbopen(int handle) { return 0; }
 int fg_vbclose(void) { return 0; }
 
+/* One picture of the race is one step of it, at whatever speed the PC has: here every one waits its turn. */
+static void race_frame(void)
+{
+    static double due;
+    double now = now_ms();
+
+    if (now - due > 200 || now < due - 1000)
+        due = now;                      /* the first one, or after a pause */
+    due += 1000.0 / opt.fps;
+    do
+        idle((int)due > (int)now_ms() ? (int)due - (int)now_ms() : 0);
+    while ((int)now_ms() < (int)due);
+}
+
 /* x, y is the bottom left corner on the screen */
 void fg_vbpaste(int minx, int maxx, int miny, int maxy, int x, int y)
 {
@@ -522,6 +536,10 @@ void fg_vbpaste(int minx, int maxx, int miny, int maxy, int x, int y)
     for (row = miny; row <= maxy; row++)
         memcpy(screen + (y + row - miny) * screen_w + x, vb_bits + row * vb_w + minx, (size_t)(maxx - minx + 1));
     dirty = 1;
+    if (opt.fps > 0 && maxx - minx >= 480 && maxx - minx < W - 1) {      /* new2io.c's view, and only that */
+        race_frame();
+        return;
+    }
     area += (maxx - minx + 1) * (maxy - miny + 1) * SCREEN_MS;
     if (area >= W * H) {
         int ms = area / (W * H);
