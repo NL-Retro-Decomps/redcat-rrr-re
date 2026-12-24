@@ -4,6 +4,7 @@
        reken: G3..G8 (groep), M1..M4 (module)      rrrmenu: /1 (the first time: asks the name), /NOMUSIC
        --save DIR     where RRRIO.INF and the pupils' .SMD files are kept (default: nothing is kept)
        --scale N      window size
+       --fullscreen   (F11 switches)
        --seed N       the sums' random seed
        --test SCRIPT  see dospc.c */
 #include <stdio.h>
@@ -16,8 +17,8 @@ ORIGINAL_RETURNS ORIGINAL_MAIN(int argc, char **argv);
 
 int main(int argc, char **argv)
 {
-    struct dospc_options o = { "RedCat's Razende Rekenrace", 1, NULL, -1 };
-#ifdef __EMSCRIPTEN__           /* the page's folders (web/save.js); the page passes only options */
+    struct dospc_options o = { "RedCat's Razende Rekenrace", 1, NULL, -1, 0 };
+#ifdef __EMSCRIPTEN__           /* the page's folders (web/programs.js); the page passes only options */
     const char *data = "/data", *save = "/save";
 #else
     const char *data = NULL, *save = "";
@@ -32,6 +33,8 @@ int main(int argc, char **argv)
             o.scale = atoi(argv[++i]);
         else if (i + 1 < argc && strcmp(argv[i], "--seed") == 0)
             o.seed = atoi(argv[++i]);
+        else if (strcmp(argv[i], "--fullscreen") == 0)
+            o.fullscreen = 1;
         else if (i + 1 < argc && strcmp(argv[i], "--test") == 0)
             o.test = argv[++i];
         else if (!data)

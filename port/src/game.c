@@ -7,6 +7,7 @@
 
    usage: redcat <data dir> [map 0..22] [--race] [--groep 3..8]
                  [--module 1..4] [--fps N] [--save DIR] [--no-intro]
+                 [--scale N] [--fullscreen] [--intro | --stage [--finish]]
 
    The round starts as MOTOR's does: the intro film (INTRO.EXE; Enter,
    Space or Esc ends it), unless --no-intro (MOTOR's /NI), --race or
@@ -25,6 +26,12 @@
    or T is TERUG, O is OPNIEUW.  S or Stop quits.
    --module starts with that module (in the first world that has it);
    --race only races, the map given or track1a, without the exercises.
+
+   --intro and --stage play one part for orig/motor.c, which runs the
+   original programs around them: the film, or the race RRRIO.INF is at.
+   They end with the code MOTOR.EXE goes on with: 43 the exercises, 42 the
+   menu (0: the window was closed).  --finish (for tests): the race is over
+   as soon as it starts.
 
    Race keys: those of RRRIO.INF, set in the menu's Bediening (defaults:
    arrows steer and accelerate, Enter boost, right Shift rocket); T the
@@ -108,6 +115,10 @@ static struct {
     int light;                  /* lamp shown, 5 once the race runs */
     Uint32 light_until, next_frame, frame_ms;
     int running;
+    int part;                   /* --intro, --stage: one part, then exit */
+    int code;                   /* and with this */
+    int scale, fullscreen;
+    int finish;
 
     SDL_AudioDeviceID audio;
     rc_archive sndrcs, rrrmsnd, rekensnd;
@@ -518,7 +529,7 @@ static int exercise_key(SDL_Keycode k)
 
 static void to_menu(void);
 
-/* The browser's /save lives in IndexedDB: write it back (save.js). */
+/* The browser's /save lives in IndexedDB: write it back (web/programs.js). */
 static void save_sync(void)
 {
 #ifdef __EMSCRIPTEN__
@@ -614,6 +625,11 @@ static void to_reken(int module)
 {
     int x, y;
 
+    if (g.part) {
+        g.code = 43;
+        g.running = 0;
+        return;
+    }
     if (module < 0)
         module = rc_pick_module(&g.session);
     if (module < 0) {
@@ -636,6 +652,11 @@ static void to_menu(void)
 {
     int x, y;
 
+    if (g.part) {
+        g.code = 42;
+        g.running = 0;
+        return;
+    }
     if (g.have_menu) {
         rc_menu_start(&g.mainmenu, &g.session, (uint32_t)time(NULL));
         if (mouse_now(&x, &y))
@@ -1126,6 +1147,15 @@ static void closing_frame(void)
     }
 }
 
+#ifdef __EMSCRIPTEN__
+static void stop_page(void)
+{
+    emscripten_cancel_main_loop();
+    SDL_Quit();
+    emscripten_force_exit(g.code);      /* the page goes on from here (web/programs.js) */
+}
+#endif
+
 static void frame(void)
 {
     SDL_Event e;
@@ -1140,7 +1170,7 @@ static void frame(void)
             closing_frame();
 #ifdef __EMSCRIPTEN__
         if (!g.running)
-            emscripten_cancel_main_loop();
+            stop_page();
 #else
         SDL_Delay(5);
 #endif
@@ -1154,7 +1184,7 @@ static void frame(void)
             exercise_frame();
 #ifdef __EMSCRIPTEN__
         if (!g.running)
-            emscripten_cancel_main_loop();
+            stop_page();
 #else
         SDL_Delay(5);
 #endif
@@ -1183,7 +1213,7 @@ static void frame(void)
         }
         switch (e.key.keysym.sym) {
         case SDLK_ESCAPE:       /* RRR: to the menu, nothing saved */
-            if (g.flow && g.have_menu && !g.race_end)
+            if (g.flow && (g.have_menu || g.part) && !g.race_end)
                 to_menu();
             else
                 g.running = 0;
@@ -1239,8 +1269,11 @@ static void frame(void)
            winner's film (0x15a14). */
         /* the finish (0x112cb): the music stops; with music on, rcend.wav
            plays on track 0 and the objects run on until it ends */
-        if (g.flow && rc_race_over(&g.race)) {
+        if (g.flow && (g.finish || rc_race_over(&g.race))) {
             if (g.race_rcend == 0) {
+                if (g.finish)
+                    for (steps = 0; steps < RC_RACERS; steps++)
+                        g.race.order[steps] = 2 * steps;
                 snd_stop(0);
                 g.race_rcend = g.race_music &&
                                snd_play(0, RC_SND_RCEND) == 0 ? 1 : 2;
@@ -1272,7 +1305,7 @@ static void frame(void)
 out:
 #ifdef __EMSCRIPTEN__
     if (!g.running)
-        emscripten_cancel_main_loop();
+        stop_page();
 #else
     SDL_Delay(1);
 #endif
@@ -1312,11 +1345,23 @@ int main(int argc, char **argv)
             race_only = 1;
         else if (strcmp(argv[i], "--no-intro") == 0)
             no_intro = 1;
+        else if (strcmp(argv[i], "--intro") == 0)
+            g.part = 1;
+        else if (strcmp(argv[i], "--stage") == 0)
+            g.part = 2;
+        else if (strcmp(argv[i], "--finish") == 0)
+            g.finish = 1;
+        else if (strcmp(argv[i], "--scale") == 0 && i + 1 < argc)
+            g.scale = atoi(argv[++i]);
+        else if (strcmp(argv[i], "--fullscreen") == 0)
+            g.fullscreen = 1;
         else
             map = atoi(argv[i]);
     }
     if (fps < 1)
         fps = 30;
+    if (g.scale < 1)
+        g.scale = 2;
     g.frame_ms = 1000 / fps;
     if (rc_archive_open(&g.rcs, g.dir, "RCS") != 0 || load_sprites() != 0) {
         fprintf(stderr, "RCS and RC archives not found in %s\n", g.dir);
@@ -1331,7 +1376,7 @@ int main(int argc, char **argv)
         g.hud.h != SCREEN_H)
         rc_pcx_free(&g.hud);
 #ifdef __EMSCRIPTEN__
-    save = "/save";             /* mounted by save.js */
+    save = "/save";             /* mounted by programs.js */
 #else
     if (!save) {
         char *pref = SDL_GetPrefPath("Davilex", "RedCat");
@@ -1367,7 +1412,7 @@ int main(int argc, char **argv)
             }
     rc_session_store(&g.session);
     g.map_override = map;
-    if (!race_only && (rc_archive_open(&g.reken, g.dir, "REKEN") != 0 ||
+    if (!race_only && !g.part && (rc_archive_open(&g.reken, g.dir, "REKEN") != 0 ||
                        rc_archive_open(&g.menu, g.dir, "MENU") != 0 ||
                        rc_exercise_load(&g.ex, &g.reken, &g.menu) != 0)) {
         fprintf(stderr, "REKEN and MENU archives not found in %s; "
@@ -1375,7 +1420,9 @@ int main(int argc, char **argv)
         race_only = 1;
     }
     g.flow = !race_only;
-    if (g.flow && rc_menu_load(&g.mainmenu, g.dir) != 0)
+    if (g.part)
+        ;
+    else if (g.flow && rc_menu_load(&g.mainmenu, g.dir) != 0)
         fprintf(stderr, "RRRMENU files not found in %s; no menu\n", g.dir);
     else if (g.flow)
         g.have_menu = 1;
@@ -1405,12 +1452,14 @@ int main(int argc, char **argv)
         if (start_race(map < 0 ? 0 : map) != 0)
             return 1;
         race_sound_start();
-    } else if (module >= 1 && module <= 4)
+    } else if (g.part == 2)
+        play_race();
+    else if (module >= 1 && module <= 4)
         to_reken(module == 4 && g.session.groep == 3 ? 3 : module);
     else if (no_intro || start_intro() != 0)
         to_menu();
     if (!g.running)
-        return 1;
+        return g.code ? g.code : 1;
 
     if (SDL_Init(SDL_INIT_VIDEO) != 0) {
         fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
@@ -1432,7 +1481,9 @@ int main(int argc, char **argv)
         fprintf(stderr, "no sound: %s\n", SDL_GetError());
     g.win = SDL_CreateWindow("RedCat's Razende Rekenrace",
                              SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                             SCREEN_W * 2, SCREEN_H * 2, SDL_WINDOW_RESIZABLE);
+                             SCREEN_W * g.scale, SCREEN_H * g.scale,
+                             SDL_WINDOW_RESIZABLE | (g.fullscreen ?
+                             SDL_WINDOW_FULLSCREEN_DESKTOP : 0));
     g.ren = SDL_CreateRenderer(g.win, -1, SDL_RENDERER_PRESENTVSYNC);
     SDL_RenderSetLogicalSize(g.ren, SCREEN_W, SCREEN_H);
     SDL_ShowCursor(SDL_DISABLE);        /* the screens draw their own */
@@ -1446,5 +1497,5 @@ int main(int argc, char **argv)
         frame();
 #endif
     SDL_Quit();
-    return 0;
+    return g.code;
 }

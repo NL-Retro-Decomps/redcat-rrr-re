@@ -1,5 +1,5 @@
 #!/bin/sh
-# Serve port/web/out at http://localhost:8080/redcat.html
+# Serve port/web/out at http://localhost:8080/game.html
 #   serve.sh [port] [network]    e.g. serve.sh 8080 192.168.1.0/24
 # Without a network only this computer can open it; with one, that network can too, and nobody else.
 cd "$(dirname "$0")/out" && exec python3 -c '
@@ -15,7 +15,7 @@ class Server(http.server.ThreadingHTTPServer):
 
 
 host = "0.0.0.0" if len(allowed) > 1 else "127.0.0.1"
-print("http://localhost:%d/redcat.html, open to %s" % (port, ", ".join(map(str, allowed))), flush=True)
+print("http://localhost:%d/game.html, open to %s" % (port, ", ".join(map(str, allowed))), flush=True)
 try:
     Server((host, port), http.server.SimpleHTTPRequestHandler).serve_forever()
 except KeyboardInterrupt:

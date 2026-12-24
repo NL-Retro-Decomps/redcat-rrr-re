@@ -18,6 +18,7 @@
 #define H 480
 #define PUMP_MS     8           /* between two looks at the events */
 #define KEY_MS      80          /* how long a test script holds a key */
+#define TAP_MS      60          /* the shortest a key is down */
 #define SCREEN_MS   10          /* what copying a whole screen to the video card takes: an animation
                                    then runs a frame a clock tick, as REKEN.EXE does in DOSBox-X
                                    (research/discoveries.md; from 55 on it would be every two) */
@@ -90,19 +91,25 @@ static void queue_key(int scan, int down)
         key_queue[keys_queued++].code = (unsigned char)(down ? scan : scan | 0x80);
 }
 
-/* A key that goes down and up between two looks would never be seen: its release waits a look. */
+/* A key that goes down and up at once (a touch keyboard, a test) would not be seen by a game that is busy with an
+   animation: its release waits until it has been down for TAP_MS. */
 static void send_keys(void)
 {
-    char pressed[128] = { 0 };
+    static unsigned since[128];
+    static char is_down[128];
     int i, left;
 
     for (i = 0; i < keys_queued; i++) {
         int code = key_queue[i].code;
 
-        if (code & 0x80 && pressed[code & 0x7f])
-            break;
-        if (!(code & 0x80))
-            pressed[code] = 1;
+        if (code & 0x80) {
+            if (is_down[code & 0x7f] && now_ms() - since[code & 0x7f] < TAP_MS)
+                break;
+            is_down[code & 0x7f] = 0;
+        } else if (!is_down[code]) {
+            is_down[code] = 1;
+            since[code] = now_ms();
+        }
         scan_code = code;
         if (vectors[9])
             vectors[9]();
@@ -846,7 +853,8 @@ int dospc_init(const struct dospc_options *o)
         return -1;
     }
     win = SDL_CreateWindow(opt.title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                           W * opt.scale, H * opt.scale, SDL_WINDOW_RESIZABLE);
+                           W * opt.scale, H * opt.scale,
+                           SDL_WINDOW_RESIZABLE | (opt.fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0));
     ren = win ? SDL_CreateRenderer(win, -1, 0) : NULL;
     tex = ren ? SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, W, H) : NULL;
     if (!tex) {

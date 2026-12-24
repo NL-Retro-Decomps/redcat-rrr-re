@@ -86,15 +86,19 @@ runs. The race and the films have no pointer.
 ### From the original source
 
 The port is being rebuilt on the original's own source (`src/`), program by program. Done so far: REKEN.EXE, the exercises,
-and RRRMENU.EXE, the menu. They are programs of their own next to `redcat`, which still uses the hand-written versions, and do not start
-each other yet:
+and RRRMENU.EXE, the menu. They are programs of their own next to `redcat`, which still uses the hand-written versions. `motor` plays the whole
+game with them:
 
 ```sh
+<build dir>/motor [--save <dir>] [--scale n] [--fullscreen] <game data dir> [/NI] [/NOMUSIC]
 <build dir>/reken --save <dir for saves> <game data dir> [G3..G8] [M1..M4]
 <build dir>/rrrmenu --save <dir for saves> <game data dir> [/1] [/NOMUSIC]
 ```
 
-`/1` is what the game's launcher passes the first time: the menu then asks who is playing.
+`motor` (`orig/motor.c`) does what MOTOR.EXE did: the intro (not with `/NI`), then the menu, and after that whatever the exit code of the
+last program names: 40 the race, 43 the exercises, 42 the menu, anything else ends the game. Each program is a process of its own, because
+the originals count on starting with clean variables; the window closes and opens in between. `/1` is what MOTOR passes the menu the
+first time: it then asks who is playing. The intro and the race are still the hand-written ones, `redcat --intro` and `redcat --stage`.
 
 `src/reken/`, `src/rrrmenu/` and `src/lib/` are compiled as they are, on a stand-in for what they expect:
 
@@ -111,7 +115,8 @@ The original keyboard handler and sound mixer run unchanged. Where `src/` leans 
 build does not see it, and the `check.sh` scripts keep it so.
 `reverse-engineering/tools/duel.py` plays an original in DOSBox-X and its port with the same keys and compares every screen.
 
-In the browser they are `reken.html` and `rrrmenu.html`, next to `redcat.html` (`web/build.sh` builds all three). The original waits in loops, which would freeze a
+In the browser `game.html` plays the whole game and `reken.html` and `rrrmenu.html` one program, next to `redcat.html` (`web/build.sh`
+builds them all). `web/programs.js` loads the programs one after the other into the same page, each with clean memory. The original waits in loops, which would freeze a
 page; Asyncify pauses the program where `dospc.c` waits. The page passes options on: `reken.html?arg=G6&arg=M2`. WebAssembly
 stops at a call of a function that two files declare differently, so `build.sh` treats that as an error.
 
@@ -147,7 +152,7 @@ port/web/serve.sh 8080 192.168.1.0/24    # the same, also for other devices on t
 
 The build holds no game data. The page asks once for the player's game
 folder (the CD or the installed RCREKEN) and copies the archives the port
-reads into the browser's IndexedDB (`shell.html`, `save.js`), next to the
+reads into the browser's IndexedDB (`shell.html`, `programs.js`), next to the
 saves. The browser starts the sound after the first click or key.
 
 The page wears the look of retrodecomps.nl and the Grachten Racer site: the

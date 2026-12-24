@@ -99,7 +99,10 @@
 <div id="stage">
   <canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
 </div>
+<script src="programs.js"></script>
 <script>
+  // which program this page is for (build.sh); game.html runs them all, one after the other
+  const PROGRAM = '@PROGRAM@';
   const $ = (id) => document.getElementById(id);
   const DATA = '/data';
   // what the port reads (the archives as .IND + .IMG); the rest of the CD
@@ -112,9 +115,6 @@
   const log = (t) => { const l = $('log'); l.textContent += t + '\n'; l.scrollTop = l.scrollHeight; };
   const playing = () => document.body.classList.contains('playing');
 
-  function sync(populate) {
-    return new Promise((ok, fail) => Module.FS.syncfs(populate, (e) => (e ? fail(e) : ok())));
-  }
   function haveData() {
     try {
       return Module.FS.readdir(DATA).some((n) => n.toUpperCase() === 'RCS.IND');
@@ -151,7 +151,7 @@
       $('progress').value = (++done / list.length) * 100;
     }
     status('Saving the game files in this browser…');
-    await sync(false);
+    await Module.save();
     $('progress').classList.add('hidden');
     log(list.length + ' files copied');
     showReady();
@@ -162,36 +162,63 @@
     $('ready').classList.remove('hidden');
   }
 
-  function start(full) {
-    document.body.classList.add('playing');
-    const c = $('canvas');
-    c.focus();
-    if (full && c.requestFullscreen) c.requestFullscreen().catch(() => {});
-    // ?arg=...&arg=... gives the program options, for testing
-    Module.callMain(new URLSearchParams(location.search).getAll('arg'));
+  // ?arg=...&arg=... gives the program options, for testing
+  const given = new URLSearchParams(location.search).getAll('arg');
+  const chain = PROGRAM === 'game' ? Programs.motor(given)
+              : { begin: [PROGRAM, PROGRAM === 'redcat' ? ['/data', ...given] : given], next: () => null };
+  let args;
+
+  function run() {
+    $('canvas').focus();
+    console.log('start ' + chain.now + ' ' + args.join(' '));
+    Module.callMain([...args]);                // callMain adds to the list
   }
 
-  var Module = {
-    canvas: $('canvas'),
-    setStatus: (t) => { if (t) status(t); },
-    onAbort: (what) => {
+  const hooks = {
+    status: (t) => { if (t && !playing()) status(t); },
+    abort: (what) => {
       document.body.classList.remove('playing');
       $('pick').classList.add('hidden');
       $('ready').classList.add('hidden');
       status('The game engine stopped (' + what + '). Reload the page to try again.');
     },
-    onRuntimeInitialized: () => {
-      if (haveData()) {
-        showReady();
-      } else {
-        status('This port needs the files of the original game, which it does not include. ' +
-               'Choose your RedCat\'s Razende Rekenrace CD or installed game folder once; ' +
-               'the files are copied into this browser.');
-        $('pick').classList.remove('hidden');
-        $('get').classList.remove('hidden');
+    ended: async (code) => {
+      console.log(chain.now + ' ended with ' + code);
+      const old = Module.FS;
+      await Module.save();       // the results are kept before the next program reads them
+      const next = chain.next(code);
+      if (!next) {                            // the game is over: back to the page
+        if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
+        location.reload();
+        return;
       }
+      [chain.now, args] = next;
+      await Programs.make(chain.now, hooks, Programs.files(old));
+      run();
     },
   };
+
+  function start(full) {
+    document.body.classList.add('playing');
+    // the stage, not the canvas: the next program gets a new canvas
+    if (full && $('stage').requestFullscreen) $('stage').requestFullscreen().catch(() => {});
+    run();
+  }
+
+  async function open() {
+    [chain.now, args] = chain.begin;
+    await Programs.make(chain.now, hooks);
+    if (haveData()) {
+      showReady();
+      return;
+    }
+    status('This port needs the files of the original game, which it does not include. ' +
+           'Choose your RedCat\'s Razende Rekenrace CD or installed game folder once; ' +
+           'the files are copied into this browser.');
+    $('pick').classList.remove('hidden');
+    $('get').classList.remove('hidden');
+  }
+  open().catch((e) => hooks.abort(e.message || e));
 
   $('choose').addEventListener('click', () => $('folder').click());
   $('folder').addEventListener('change', (e) => importFolder(e.target.files));
@@ -202,7 +229,7 @@
     if (!confirm('Remove the game files from this browser? Your saved games stay.')) return;
     for (const n of Module.FS.readdir(DATA))
       if (n !== '.' && n !== '..') Module.FS.unlink(DATA + '/' + n);
-    await sync(false);
+    await Module.save();
     location.reload();
   });
   window.addEventListener('keydown', (e) => {
@@ -220,6 +247,5 @@
     else link.click();
   }, { passive: false });
 </script>
-{{{ SCRIPT }}}
 </body>
 </html>

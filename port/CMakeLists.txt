@@ -110,6 +110,12 @@ if(SDL2_FOUND)
   target_include_directories(rrrmenu PRIVATE orig ${SDL2_INCLUDE_DIRS})
   target_link_libraries(rrrmenu PRIVATE ${SDL2_LIBRARIES} m)
 
+  # MOTOR.EXE: runs the programs one after the other
+  add_executable(motor orig/motor.c)
+  target_include_directories(motor PRIVATE ${SDL2_INCLUDE_DIRS})
+  target_link_libraries(motor PRIVATE ${SDL2_LIBRARIES})
+  add_dependencies(motor redcat reken rrrmenu)
+
   # Its sum generators alone, for tools/check_reken.py; the rest of what they name is never called
   add_library(reken_gen_modules OBJECT
     ${RC_SRC}/reken/module1.c ${RC_SRC}/reken/module2.c ${RC_SRC}/reken/module3.c

@@ -2444,3 +2444,17 @@ joystick, the mouse in the menu, and the sound.
 - `calc_space_length` looks at the bytes after the end of a text (the next constant in memory). CONFIRMED in the code; it changes nothing.
 - Keys pressed while the menu is still loading its sounds are lost (seen some 6 s after the start with several emulators running). LIKELY
   because the interrupt keeps only the state of a key, not a queue.
+
+## The round with the original programs (2026-12-24)
+
+CONFIRMED (MOTOR.EXE, file image 0x2ff..0x41e and 0x47a..0x49b, read as instructions): besides the exit codes, MOTOR adds `/1` to its own
+arguments the first time it starts the menu (flag 0x63a), and an unknown code prints "onbekend argument" and ends the game.
+
+CONFIRMED in DOSBox-X (MOTOR /DAVILEX /NI, RRR's `finished0` and `finish_done[0]` set by hand to end the race): name question, menu, race,
+podium, sums, S, menu without the question, Einde, DOS prompt. The port's `motor` and `game.html` go the same way.
+
+- RRR's data is at +0x1b6000 when MOTOR starts it too. CONFIRMED
+- The report closes with T or its button only, not with Enter. CONFIRMED (0x14 in `rapport_screen`)
+
+[generic] A key that goes down and up at once (a touch keyboard, a test tool) can fall between two looks of a game that polls key states: the
+port keeps every key down for 60 ms. Emscripten: a program's own FS.syncfs is cut off when it exits; let the page write after the exit.
