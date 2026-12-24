@@ -145,3 +145,18 @@ tie-breaks, against every block of a set of compiles: 450 of src/'s 530 blocks a
 (2026-11-27). Where it fails, 10.x differs from the published code or the model is incomplete
 (open question 35).
 
+## An instrumented Open Watcom 2.0 (2026-12-09)
+
+It prints what the register allocator decides: per conflict the candidates with their savings, and the choice. CONFIRMED: it is no stand-in for
+10.5/10.6. Of the 476 functions matched at the time it reproduced 79 (`.work/owtest.sh`), and a function can come out far off (muis_crash_tick
+0x1a42a: 1685 bytes against 1876). Use its output for ideas, and only where 2.0 gives the same bytes as 10.5; the verdict is always the real compiler's.
+
+- Source: open-watcom/open-watcom-v2 with full history in `.work/owgit`, plus `reverse-engineering/tools/ow/owgit-instrument.patch`.
+- Build: `OWTOOLS=GCC ./build.sh`. It always stops at the end on a documentation step that wants DOSBox (`bld/browser/nt386`); all that is needed
+  is built by then.
+- Run: `WATCOM=.work/owgit/fakeinst .work/owgit/bld/cc/386/linuxx64/binbuild/wcc386.exe -bt=dos -3r -s -ox -i=$PWD/.work/owgit/bld/hdr/dos/h FILE.C`
+  (`fakeinst/h` links to `bld/hdr/dos/h`; `<dos.h>` needs the `-i`). The dumps go to stdout.
+- The patch fixes what stops a build with the dump code in it: `dumpsc.c` uses a renamed field (`index_reg`, now `reg_index`), `coffimpl.c`
+  misses `ctype.h`, and `echoapi.c` has prototypes only under `DEVBUILD`, which `-we` turns into an error. For the last, `local.mif` has
+  `extra_c_flags_f_echoapi = -wcd=131`, only for the Watcom step: the number, as `-wcd=W131` is not understood, and GCC does not know the flag.
+- Dead end: the repository's first commit (6b9cb44389, 2002) is close to 10.6 in age, but builds only on Windows NT.

@@ -755,7 +755,7 @@ initializer order 55, ww clamp block first 68. Nothing below 51, so the C stays.
    at 0x1ab7d where the game's is at 0x1ab7e - LIKELY all six rows go with that one pair.
    Round 3, 2026-12-09: two decomp-permuter runs (wcperm.py, in-module compiles), ~12,460 and
    ~10,550 iterations (.work/perm/muis_crash_tick, .2, .3; runs 2-3 kept no candidate at all,
-   rows.txt is `base 6`): nothing below 6. The instrumented OW 2.0 build (STATUS "Next 0") was
+   rows.txt is `base 6`): nothing below 6. The instrumented OW 2.0 build (watcom.md) was
    tried on it too and is NOT a faithful model here: the standalone S.C compiles to 1685 B /
    431 rows under 2.0 (vs 1876/6 under 10.6), though 2.0 does land the game's EAX/EDX for the
    arm naturally, and a minimal four-statement arm under 10.6 lands neither (EBX) - the pair is
