@@ -1,5 +1,5 @@
 /* One of the original programs, from its own source (src/). CMakeLists.txt names it: ORIGINAL_NAME, and
-   ORIGINAL_MAIN for its main().
+   ORIGINAL_MAIN and ORIGINAL_RETURNS for its main() and what that returns.
      <program> [options] <game data dir> [the program's own options]
        reken: G3..G8 (groep), M1..M4 (module)      rrrmenu: /1 (the first time: asks the name), /NOMUSIC
        --save DIR     where RRRIO.INF and the pupils' .SMD files are kept (default: nothing is kept)
@@ -12,7 +12,7 @@
 
 #include "dospc.h"
 
-int ORIGINAL_MAIN(int argc, char **argv);
+ORIGINAL_RETURNS ORIGINAL_MAIN(int argc, char **argv);
 
 int main(int argc, char **argv)
 {

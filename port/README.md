@@ -85,14 +85,18 @@ runs. The race and the films have no pointer.
 
 ### From the original source
 
-The port is being rebuilt on the original's own source (`src/`), program by program. Done so far: REKEN.EXE, the exercises. It is a
-program of its own next to `redcat`, which still uses the hand-written `src/reken.c` and `src/reken_screen.c`:
+The port is being rebuilt on the original's own source (`src/`), program by program. Done so far: REKEN.EXE, the exercises,
+and RRRMENU.EXE, the menu. They are programs of their own next to `redcat`, which still uses the hand-written versions, and do not start
+each other yet:
 
 ```sh
 <build dir>/reken --save <dir for saves> <game data dir> [G3..G8] [M1..M4]
+<build dir>/rrrmenu --save <dir for saves> <game data dir> [/1] [/NOMUSIC]
 ```
 
-`src/reken/` and `src/lib/` are compiled as they are, on a stand-in for what they expect:
+`/1` is what the game's launcher passes the first time: the menu then asks who is playing.
+
+`src/reken/`, `src/rrrmenu/` and `src/lib/` are compiled as they are, on a stand-in for what they expect:
 
 | file | what |
 |---|---|
@@ -100,11 +104,14 @@ program of its own next to `redcat`, which still uses the hand-written `src/reke
 | `orig/dospc.c` | the PC: clock, keyboard and Sound Blaster at their ports and interrupts, the mouse and Fastgraph |
 | `orig/dosfile.c` | files (read from the save and game folders, written to the save folder) and C library functions |
 | `orig/asm.c` | the assembly routines in C |
+| `orig/smack.c` | RAD's Smacker calls, on the port's own decoder (`src/smacker.c`) |
+| `orig/rrrmenu_data.c` | variables of RRRMENU.EXE that no decompiled file defines |
 
 The original keyboard handler and sound mixer run unchanged. Where `src/` leans on Watcom's habits it has an `#ifdef PORT`; the original
-build does not see it, and `src/check.sh` and `src/reken/check.sh` keep it so.
+build does not see it, and the `check.sh` scripts keep it so.
+`reverse-engineering/tools/duel.py` plays an original in DOSBox-X and its port with the same keys and compares every screen.
 
-In the browser it is `reken.html`, next to `redcat.html` (`web/build.sh` builds both). The original waits in loops, which would freeze a
+In the browser they are `reken.html` and `rrrmenu.html`, next to `redcat.html` (`web/build.sh` builds all three). The original waits in loops, which would freeze a
 page; Asyncify pauses the program where `dospc.c` waits. The page passes options on: `reken.html?arg=G6&arg=M2`. WebAssembly
 stops at a call of a function that two files declare differently, so `build.sh` treats that as an error.
 

@@ -80,7 +80,7 @@ if(SDL2_FOUND)
   set_source_files_properties(${RC_SRC}/lib/dma6.c ${RC_SRC}/lib/int9v2.c
     PROPERTIES COMPILE_DEFINITIONS RC_HARDWARE)
   add_executable(reken orig/main.c orig/dospc.c orig/dosfile.c $<TARGET_OBJECTS:reken_original>)
-  target_compile_definitions(reken PRIVATE ORIGINAL_NAME="REKEN" ORIGINAL_MAIN=reken_main)
+  target_compile_definitions(reken PRIVATE ORIGINAL_NAME="REKEN" ORIGINAL_MAIN=reken_main ORIGINAL_RETURNS=void)
   target_include_directories(reken PRIVATE orig ${SDL2_INCLUDE_DIRS})
   target_link_libraries(reken PRIVATE ${SDL2_LIBRARIES})
 
@@ -106,7 +106,7 @@ if(SDL2_FOUND)
     "calc_word_length=fm_word_length;calc_space_length=fm_space_length")
   add_executable(rrrmenu orig/main.c orig/dospc.c orig/dosfile.c orig/smack.c src/smacker.c
     $<TARGET_OBJECTS:rrrmenu_original>)
-  target_compile_definitions(rrrmenu PRIVATE ORIGINAL_NAME="RRRMENU" ORIGINAL_MAIN=rrrmenu_main)
+  target_compile_definitions(rrrmenu PRIVATE ORIGINAL_NAME="RRRMENU" ORIGINAL_MAIN=rrrmenu_main ORIGINAL_RETURNS=int)
   target_include_directories(rrrmenu PRIVATE orig ${SDL2_INCLUDE_DIRS})
   target_link_libraries(rrrmenu PRIVATE ${SDL2_LIBRARIES} m)
 
