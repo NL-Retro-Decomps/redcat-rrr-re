@@ -39,25 +39,38 @@ emcc -O2 -std=gnu99 -Isrc $CORE $(sources executable redcat) \
     --shell-file "$HERE/shell.html" \
     -o "$OUT/redcat.html"
 
-# reken.html: REKEN.EXE from the original source (port/orig/), with the options of CMakeLists.txt's
-# reken_original. A function two files declare differently is an error: calling it would stop the
-# program. The original waits in loops; Asyncify lets the browser have its turn in the middle.
-OBJ=$(mktemp -d)
-ORIGINAL="-O2 -Iorig/include -Iorig -I../src/reken -DREKEN -Dmain=reken_main -include orig/watcom.h
-    -std=gnu89 -funsigned-char -fno-strict-aliasing -fwrapv -fno-builtin -w
-    -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-return-mismatch"
-sed -n '/set(REKEN_ORIGINAL/,/^  )/p' CMakeLists.txt | tr ' ' '\n' | sed -n 's,^${RC_SRC}/,../src/,p' |
-    { cat; echo orig/asm.c; } |
-    xargs -P 6 -I{} sh -c 'f={}; case $f in */dma6.c|*/int9v2.c) h=-DRC_HARDWARE;; *) h=;; esac
-        emcc '"$(echo $ORIGINAL)"' $h -c $f -o '"$OBJ"'/$(basename $f .c).o'
-emcc -O2 -std=gnu99 -Iorig orig/main_reken.c orig/dospc.c orig/dosfile.c "$OBJ"/*.o \
-    -sUSE_SDL=2 -sALLOW_MEMORY_GROWTH=1 -sASYNCIFY -sASYNCIFY_STACK_SIZE=65536 \
-    -Wl,--fatal-warnings \
-    -sFORCE_FILESYSTEM=1 -lidbfs.js --pre-js "$HERE/save.js" \
-    -sINVOKE_RUN=0 -sEXPORTED_RUNTIME_METHODS=callMain,FS \
-    --shell-file "$HERE/shell.html" \
-    -o "$OUT/reken.html"
-echo "built $OUT/reken.html"
+# The programs from the original source (port/orig/), with the options and sources of CMakeLists.txt. A function
+# two files declare differently is an error: calling it would stop the program. The original waits in loops;
+# Asyncify lets the browser have its turn in the middle.
+#   original <program> <list of sources> <options> <what main returns> [more of the port's files]
+original() {
+    obj=$(mktemp -d)
+    flags="-O2 -Iorig/include -Iorig $3 -Dmain=$1_main -include orig/watcom.h
+        -std=gnu89 -funsigned-char -fno-strict-aliasing -fwrapv -fno-builtin -w
+        -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-return-mismatch"
+    sed -n "/set($2/,/^  )/p" CMakeLists.txt | tr ' ' '\n' | sed -n 's,^${RC_SRC}/,../src/,p' |
+        { cat; echo orig/asm.c; } |
+        xargs -P 4 -I{} sh -c 'f={}; case $f in
+                */dma6.c|*/int9v2.c) h=-DRC_HARDWARE;;
+                */smacker.c) h=-Dpalette=xvga_lib_pal;;
+                */form/fm2.c) h="-Dcalc_word_length=fm_word_length -Dcalc_space_length=fm_space_length";;
+                *) h=;; esac
+            emcc '"$(echo $flags)"' $h -c $f -o '"$obj"'/$(basename $f .c).o'
+    name=$(echo "$1" | tr a-z A-Z)
+    [ "$1" != rrrmenu ] || emcc $flags -c orig/rrrmenu_data.c -o "$obj/rrrmenu_data.o"
+    emcc -O2 -std=gnu99 -Iorig "-DORIGINAL_NAME=\"$name\"" "-DORIGINAL_MAIN=$1_main" -DORIGINAL_RETURNS=$4 \
+        orig/main.c orig/dospc.c orig/dosfile.c $5 "$obj"/*.o \
+        -sUSE_SDL=2 -sALLOW_MEMORY_GROWTH=1 -sASYNCIFY -sASYNCIFY_STACK_SIZE=65536 \
+        -Wl,--fatal-warnings \
+        -sFORCE_FILESYSTEM=1 -lidbfs.js --pre-js "$HERE/save.js" \
+        -sINVOKE_RUN=0 -sEXPORTED_RUNTIME_METHODS=callMain,FS \
+        --shell-file "$HERE/shell.html" \
+        -o "$OUT/$1.html"
+    echo "built $OUT/$1.html"
+}
+original reken REKEN_ORIGINAL "-I../src/reken -DREKEN" void & reken=$!
+original rrrmenu RRRMENU_ORIGINAL "-I../src/rrrmenu -I../src/lib/form -DREKEN -DRRRMENU" int "orig/smack.c src/smacker.c"
+wait $reken
 
 # the page's stylesheet, fonts, favicons and box cover (shell.html links them)
 cp -R "$HERE/site/." "$OUT/"

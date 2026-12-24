@@ -120,9 +120,9 @@ struct dos_file *dos_fopen(const char *name, const char *mode)
     }
     if (mode[0] == 'a' && found)
         load(f, path);
-    if (mode[0] != 'r') {
+    if (mode[0] != 'r' || strchr(mode, '+')) {
         f->writing = 1;
-        f->pos = f->size;
+        f->pos = mode[0] == 'a' ? f->size : 0;
         if (*save_dir && !find_in(save_dir, base_name(name), f->path, sizeof f->path))
             snprintf(f->path, sizeof f->path, "%s/%s", save_dir, base_name(name));
     }
@@ -230,6 +230,14 @@ int dos_fprintf(struct dos_file *f, const char *fmt, ...)
 int dos_filelength(int handle)
 {
     return handle >= 0 && handle < MAX_FILES ? lengths[handle] : -1;
+}
+
+/* what is left of an open file, by its handle */
+int dos_read(int handle, void *p, int n)
+{
+    if (handle < 0 || handle >= MAX_FILES || files[handle]._handle == -1 || n < 0)
+        return -1;
+    return (int)dos_fread(p, 1, (size_t)n, &files[handle]);
 }
 
 int dos_access(const char *name, int mode)

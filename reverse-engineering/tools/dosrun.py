@@ -36,7 +36,9 @@ from dos_re_harness.remote_capture import QmpClient, RspClient  # noqa: E402
 BINARY = Path(os.environ.get(
     'DOS_RE_DOSBOX_BINARY',
     SUITE / '.work' / 'dosbox-x-remotedebug' / 'src' / 'dosbox-x'))
-DOS = ROOT / '.work' / 'dos'
+DOS = Path(os.environ.get('RC_DOS', ROOT / '.work' / 'dos'))
+QMP_PORT = int(os.environ.get('RC_QMP_PORT', 4444))     # as redcat.conf in RC_DOS says
+GDB_PORT = int(os.environ.get('RC_GDB_PORT', 2159))
 CONF = DOS / 'redcat.conf'
 STATES = DOS / 'states'
 XDISPLAY = os.environ.get('RC_XDISPLAY', ':57')
@@ -60,7 +62,7 @@ def _port_open(port):
 
 
 def running():
-    return _port_open(4444)
+    return _port_open(QMP_PORT)
 
 
 def start(wait=10.0):
@@ -71,7 +73,7 @@ def start(wait=10.0):
     env = dict(os.environ)
     if shutil.which('Xvfb') and not os.environ.get('RC_SHOW'):
         if not Path('/tmp/.X11-unix/X' + XDISPLAY[1:]).exists():
-            subprocess.Popen(['Xvfb', XDISPLAY, '-screen', '0', '1024x768x24'],
+            subprocess.Popen(['Xvfb', XDISPLAY, '-noreset', '-screen', '0', '1024x768x24'],
                              stdout=subprocess.DEVNULL,
                              stderr=subprocess.DEVNULL, start_new_session=True)
             time.sleep(1)
@@ -83,10 +85,10 @@ def start(wait=10.0):
                      stderr=subprocess.STDOUT, start_new_session=True)
     t = time.time() + wait
     while time.time() < t:
-        if running() and _port_open(2159):
+        if running() and _port_open(GDB_PORT):
             # the GDB stub holds the machine at boot until a client says
             # continue; release it and detach
-            r = RspClient('127.0.0.1', 2159, 5.0)
+            r = RspClient('127.0.0.1', GDB_PORT, 5.0)
             r.continue_nowait()
             time.sleep(0.3)
             r.close()
@@ -101,13 +103,13 @@ def stop(wait=5.0):
     # inherits (and keeps open) the QMP and GDB ports
     subprocess.run(['pkill', '-9', '-f', str(CONF)], check=False)
     t = time.time() + wait
-    while time.time() < t and (running() or _port_open(2159)):
+    while time.time() < t and (running() or _port_open(GDB_PORT)):
         time.sleep(0.2)
 
 
 class Dos:
     def __init__(self):
-        self.q = QmpClient('127.0.0.1', 4444, 10.0)
+        self.q = QmpClient('127.0.0.1', QMP_PORT, 10.0)
 
     def __enter__(self):
         return self
@@ -210,7 +212,7 @@ def locate(d, prog):
 
 
 def regs():
-    r = RspClient('127.0.0.1', 2159, 10.0)
+    r = RspClient('127.0.0.1', GDB_PORT, 10.0)
     try:
         r.halt(5.0)
         regs = r.registers()
@@ -221,7 +223,7 @@ def regs():
 
 
 def poke(addr, data):
-    r = RspClient('127.0.0.1', 2159, 10.0)
+    r = RspClient('127.0.0.1', GDB_PORT, 10.0)
     try:
         r.halt(5.0)
         r.write_memory(addr, data)

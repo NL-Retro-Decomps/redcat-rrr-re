@@ -7,6 +7,13 @@
 #include <string.h>
 #include "form.h"
 
+/* The field number for the log. There is no active list in a form: DOS then lets it read address 0x10 */
+#ifdef PORT
+#define ACTIVE_CUR (active_cl ? active_cl->cur : 0)
+#else
+#define ACTIVE_CUR active_cl->cur
+#endif
+
 int   prompt_color = 193;                       /* 0x45cf4 */
 int   prompt_active_color = 45;
 int   prompt_text_color = 41;
@@ -396,7 +403,7 @@ void __pascal SET_FIELD(field_s *f)
     case 7:
     case 9:
         SET_FIELD_PROMPT(f);
-        debugmsg(" %s(%d) : set field %d\n", "fm2.c", 570, active_cl->cur);
+        debugmsg(" %s(%d) : set field %d\n", "fm2.c", 570, ACTIVE_CUR);
         SET_FIELD_VAR(f, 0);
         break;
     case 1:
@@ -417,7 +424,7 @@ void __pascal SET_FIELD_CL(field_s *f)
     case 7:
     case 9:
         SET_FIELD_PROMPT(f);
-        debugmsg(" %s(%d) : set field CL\n", "fm2.c", 591, active_cl->cur);
+        debugmsg(" %s(%d) : set field CL\n", "fm2.c", 591, ACTIVE_CUR);
         SET_FIELD_VAR(f, 0);
         break;
     case 1:
@@ -438,7 +445,7 @@ void __pascal SET_ACTIVE_FIELD(field_s *f)
     case 7:
     case 9:
         SET_FIELD_PROMPT(f);
-        debugmsg(" %s(%d) : set active field\n", "fm2.c", 613, active_cl->cur);
+        debugmsg(" %s(%d) : set active field\n", "fm2.c", 613, ACTIVE_CUR);
         SET_FIELD_VAR(f, 1);
         break;
     case 1:
@@ -459,7 +466,7 @@ void __pascal SET_ACTIVE_FIELD_CL(field_s *f)
     case 7:
     case 9:
         SET_FIELD_PROMPT(f);
-        debugmsg(" %s(%d) : set active field CL\n", "fm2.c", 634, active_cl->cur);
+        debugmsg(" %s(%d) : set active field CL\n", "fm2.c", 634, ACTIVE_CUR);
         SET_FIELD_VAR(f, 1);
         break;
     case 1:

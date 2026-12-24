@@ -28,6 +28,7 @@ int  dos_fprintf(struct dos_file *f, const char *fmt, ...);
 int  dos_filelength(int handle);
 int  dos_access(const char *name, int mode);
 int  dos_mkdir(const char *name);
+int  dos_read(int handle, void *p, int n);
 #undef ferror
 #undef rewind
 #define FILE        struct dos_file
@@ -41,6 +42,7 @@ int  dos_mkdir(const char *name);
 #define filelength  dos_filelength
 #define access      dos_access
 #define mkdir       dos_mkdir
+#define read(h, p, n) dos_read(h, p, n)
 #define ferror(f)   ((f)->err)
 #define rewind(f)   ((void)dos_fseek(f, 0, SEEK_SET))
 
@@ -54,6 +56,16 @@ int  dos_mkdir(const char *name);
 #define sys_errlist dos_errlist
 extern const char *dos_errlist[];
 int  stricmp(const char *a, const char *b);
+/* the games copy strings onto themselves and onto a part of themselves, front to back */
+static inline char *dos_strcpy(char *d, const char *s)
+{
+    char *p = d;
+
+    while ((*p++ = *s++) != 0)
+        ;
+    return d;
+}
+#define strcpy(d, s) dos_strcpy(d, s)
 char *itoa(int v, char *s, int base);
 void _splitpath(const char *path, char *drive, char *dir, char *fname, char *ext);
 void _makepath(char *path, const char *drive, const char *dir, const char *fname, const char *ext);
@@ -80,6 +92,10 @@ unsigned outp(int port, int value);
 typedef void (*dos_vect)();
 dos_vect _dos_getvect(int n);
 void _dos_setvect(int n, dos_vect v);
+int  dos_kbhit(void);
+int  _bios_keybrd(int service);
+#define _KEYBRD_READ    0
+#define kbhit           dos_kbhit
 #define _chain_intr(v)  ((void)0)       /* only taken for an interrupt that is not the card's */
 #define putch(c)        ((void)(c))
 
@@ -99,6 +115,7 @@ void _dos_setvect(int n, dos_vect v);
 #define __cdecl
 #define __interrupt
 #define __far
+#define far
 #pragma pack(1)
 #define long int                        /* 32 bits, also where a long has 64 */
 

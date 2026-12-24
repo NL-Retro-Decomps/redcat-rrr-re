@@ -2427,3 +2427,20 @@ a turning prize caught a frame apart.
 [generic] Comparing a port with the original in an emulator: find the original's random seed by trying the port's (here 60) against the first
 screen; take the times of the keys from the emulated clock, not from the wall (a screenshot costs time); let a test clock's waits add up from
 where they were due, or slow drawing hides itself. Xvfb needs `-noreset`, or the first program after another has left cannot connect.
+
+## The original source's port of the menu against RRRMENU.EXE in DOSBox-X (2026-12-24)
+
+CONFIRMED with `tools/duel.py` (same keys, screens compared at 6 bits a colour): the name question (typed, and chosen from the list of
+four), race and groep choice, the sound button's three states, the control keys, the report with its graphs, the high scores and the end
+film's last picture are the same in all 307,200 pixels, and RRRIO.INF, the .SMD and RRRHIGH.DAT are the same files. Differences seen: an
+animation a frame apart, the text cursor's blinking, and the end film starting some 0.2 s later in the original. Not compared: the
+joystick, the mouse in the menu, and the sound.
+
+- Fastgraph's `fg_draw` (0x1f485; 640x480 in 256 colours: 0x2057c) swaps the end points so that a line always runs downward, and steps
+  both ways on a tie. With another order the report's graphs differ in some fifty pixels. CONFIRMED
+- `SET_ACTIVE_FIELD_CL` and three more of fm2.c log `active_cl->cur`; in a form `active_cl` is NULL, so DOS reads address 0x10. CONFIRMED in
+  the code; harmless there, a crash on a modern system. The port logs 0.
+- `name_list` (0x133b9) writes the names over its own string constants. CONFIRMED in the code; the port gives them an array.
+- `calc_space_length` looks at the bytes after the end of a text (the next constant in memory). CONFIRMED in the code; it changes nothing.
+- Keys pressed while the menu is still loading its sounds are lost (seen some 6 s after the start with several emulators running). LIKELY
+  because the interrupt keeps only the state of a key, not a queue.

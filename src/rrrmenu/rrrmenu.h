@@ -161,9 +161,9 @@ struct cl {
     void *wn;                           /* +0xc: wn_t */
     short choice;                       /* +0x10 */
 };
-void *alloc_fm(char *title, struct fm_field *f, int n);
+void *alloc_fm(char *title, struct fm_field *f, struct button *buttons);
 short handle_fm(void *fm);
-struct cl *alloc_cl(char *title, struct fm_field *f, int n);
+struct cl *alloc_cl(char *title, struct fm_field *f, struct button *buttons);
 short handle_cl(struct cl *cl);
 void __pascal SET_FM_COLORS(int prompt, int prompt_active, int prompt_text, int field, int field_active, int field_text, int form_text);
 
@@ -194,12 +194,12 @@ void buffer_blt_char(unsigned char *dst, unsigned char *img, int x, int y, int w
 short init_animations(struct anim *anims);
 short init_mem_images(char *name, short load);
 short use_mem_images(char *img, char *ind, int *list);
-void disable_mem_images(int *list);
+short disable_mem_images(int *list);
 int  stop_track_fx(int track);
 int  __pascal KEYISPRESSED(int key);
 short handle_mouse(void);
 void __pascal WAITMILLISEC(int ms);
-void pixel_printf(short x, short y, char *fmt, ...);
+int  pixel_printf(short x, short y, char *fmt, ...);
 int  buffer_printf(unsigned char *buf, int w, int h, int x, int y, char *fmt, ...);
 void xvga_do_screen_update(void);
 void __pascal ACTIVATE_BUTTONS(struct button *b);
@@ -216,10 +216,10 @@ int  mixer_midi_volume(unsigned char vol);
 int  mixer_cd_volume(unsigned char vol);
 int  fast_snd_init(int nbuffs, int n, int *ids, char **names, int sample);
 void __pascal SET_MOUSE_ANIM(int n);
-int  locate_cd_rom(int drive, char *name);
+void locate_cd_rom(char *dir, char *name);
 char *file_path(char *buf, char *name);
-void init_fileio(char *ind, char *img);
-void init_snd_fileio(char *ind, char *img);
+int  init_fileio(char *ind, char *img);
+int  init_snd_fileio(char *ind, char *img);
 void set_fg_driver(int n);
 void set_fg_mouse(int on);
 void set_fg_video_mode(int mode);

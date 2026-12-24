@@ -7,8 +7,8 @@
 
 int            first_run = 0;                           /* 0x44700 */
 int            music_on = 1;                            /* 0x44704 */
-char           set1[1309] = "rrrfont.img";              /* 0x44708: ascii sets, the name first */
-char           set2[1309] = "rrrfont.img";              /* 0x44c25 */
+char           set1[sizeof(struct ascii_set)] = "rrrfont.img";              /* 0x44708: ascii sets, the name first */
+char           set2[sizeof(struct ascii_set)] = "rrrfont.img";              /* 0x44c25 */
 int            new_overdracht = 0;                      /* 0x45142 */
 static char    CD_DIRECTORY[30] = "d:\\MOVIE";          /* 0x45146; static: filepath.c has cd_directory, and WLINK ignores case */
 char          *snd_filenames[11] = {                    /* 0x45164 */

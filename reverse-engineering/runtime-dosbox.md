@@ -59,6 +59,18 @@ $D stop
   waypoints found per racer, a 33x33 table of 32 directions, and the sound
   set-up.
 
+## Comparing with the port
+
+`tools/duel.py` starts a program in its own DOSBox-X (own copy of drive C, ports and display, so several can run side by side), presses
+keys, takes screenshots, gives the port (`port/orig/`) the same keys at the same emulated times and compares the pictures and the saved files:
+
+```sh
+.work/venv/bin/python reverse-engineering/tools/duel.py --n 1 --boot 11 --seed 1 <build dir>/rrrmenu <new dir> \
+    'RRRMENU /DAVILEX' ::start r:1.5:race2 p:3:rapport ret:2:terug
+```
+
+A key pressed before the original is ready is lost: give `--boot` a few seconds more when several run at once.
+
 ## Mouse
 
 QMP `input-send-event` `rel` events do not move the game's pointer, with
@@ -104,5 +116,5 @@ Learnt on Dave (real mode) with the same dos-re-suite emulator; all [generic]. F
 - **The BIOS clock does not advance while you step between breakpoints, and the stub cannot watch
   memory writes:** measure speed running freely; find writers by polling or reading the code. LIKELY
 - **dos-re-suite's MCP server takes `DOS_RE_GDB_PORT` / `DOS_RE_QMP_PORT`** and checks only its own
-  ports, so two projects can each run an emulator; this repo's dosrun.py still hard-codes 4444/2159.
-  CONFIRMED (dosrun.py read 2026-11-26)
+  ports, so two projects can each run an emulator; this repo's dosrun.py takes `RC_GDB_PORT` / `RC_QMP_PORT`, `RC_DOS`
+  and `RC_XDISPLAY` for the same (2026-12-24).
