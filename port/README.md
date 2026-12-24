@@ -102,6 +102,12 @@ folder (the CD or the installed RCREKEN) and copies the archives the port
 reads into the browser's IndexedDB (`shell.html`, `programs.js`), next to the
 saves. The browser starts the sound after the first click or key.
 
+On a touch screen the page puts buttons beside the picture, or below it when the screen is upright (`touch.js`, `site/touch.css`):
+steering, gas, brake, Boost and Raket in the race, Esc and OK elsewhere, and Type, which opens the device's keyboard for the
+name question. They send the scan codes of keys (`dospc_key` in `orig/dospc.c`); the race's are read from RRRIO.INF, so keys changed
+in Bediening keep working. The menus and the sums take taps on the picture. A key on a real keyboard hides the buttons, a touch brings
+them back. Tested in emulated phones (Chromium, WebKit), not on a real one.
+
 The page wears the look of retrodecomps.nl and the Grachten Racer site: the
 same colours, Bungee and Barlow type and bevelled buttons, in light and dark.
 Its stylesheet, fonts (SIL Open Font License), favicons and box cover are in

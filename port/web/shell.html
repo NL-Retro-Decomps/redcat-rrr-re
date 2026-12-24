@@ -10,6 +10,7 @@
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="port.css">
+<link rel="stylesheet" href="touch.css">
 <style>
   /* the 640x480 picture, 4:3, as large as fits, with sharp pixels */
   #canvas { image-rendering: pixelated; width: min(100vw, 133.33vh); aspect-ratio: 4 / 3; }
@@ -85,7 +86,7 @@
 
     <section class="about" aria-labelledby="h-about">
       <h2 id="h-about">About this port</h2>
-      <p>Race RedCat against Brutus and Snitch, with sums to solve between the races. This is the original program: its source in C, rebuilt until it compiled to the same bytes as the files on the CD, now running on Linux and in your browser. You need a keyboard to race.</p>
+      <p>Race RedCat against Brutus and Snitch, with sums to solve between the races. This is the original program: its source in C, rebuilt until it compiled to the same bytes as the files on the CD, now running on Linux and in your browser. You race with the keyboard, or with buttons beside the picture on a touch screen.</p>
       <p class="muted">This page holds no game files. It reads them from your CD or installed game once and keeps them in this browser. Your saved games are kept here too.</p>
     </section>
   </div>
@@ -97,9 +98,21 @@
 </footer>
 
 <div id="stage">
+  <div class="pad pad-left">
+    <div class="keys top"><button type="button" tabindex="-1" data-key="esc">Esc</button><button id="type" type="button" tabindex="-1">Type</button></div>
+    <div class="keys list menu"><button type="button" tabindex="-1" data-key="up" aria-label="Up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18L12 4z"/></svg></button><button type="button" tabindex="-1" data-key="down" aria-label="Down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18l-9 13z"/></svg></button></div>
+    <div class="keys drive"><button type="button" tabindex="-1" data-key="left" aria-label="Steer left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3v18L4 12z"/></svg></button><button type="button" tabindex="-1" data-key="right" aria-label="Steer right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18l13-9z"/></svg></button></div>
+  </div>
   <canvas id="canvas" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+  <div class="pad pad-right">
+    <div class="keys drive"><button type="button" tabindex="-1" data-key="boost">Boost</button><button type="button" tabindex="-1" data-key="rocket">Raket</button></div>
+    <div class="keys drive"><button type="button" tabindex="-1" data-key="back" aria-label="Brake"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18l-9 13z"/></svg></button><button type="button" tabindex="-1" data-key="forward" aria-label="Drive"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18L12 4z"/></svg></button></div>
+    <div class="keys menu"><span></span><button type="button" tabindex="-1" data-key="enter">OK</button></div>
+  </div>
+  <input id="typed" type="text" tabindex="-1" aria-label="Your name" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done">
 </div>
 <script src="programs.js"></script>
+<script src="touch.js"></script>
 <script>
   // which program this page is for (build.sh); game.html runs them all, one after the other
   const PROGRAM = '@PROGRAM@';
@@ -169,6 +182,7 @@
   let args;
 
   function run() {
+    Touch.program(chain.now);
     $('canvas').focus();
     console.log('start ' + chain.now + ' ' + args.join(' '));
     Module.callMain([...args]);                // callMain adds to the list
@@ -201,7 +215,10 @@
   function start(full) {
     document.body.classList.add('playing');
     // the stage, not the canvas: the next program gets a new canvas
-    if (full && $('stage').requestFullscreen) $('stage').requestFullscreen().catch(() => {});
+    if (full && $('stage').requestFullscreen)
+      $('stage').requestFullscreen()
+        .then(() => document.body.classList.contains('touch') && screen.orientation.lock('landscape'))
+        .catch(() => {});
     run();
   }
 
