@@ -6,12 +6,14 @@ A study of the 1996 DOS game **RedCat's Razende Rekenrace** (Davilex), a
 racing game for primary-school arithmetic: its source in C, rebuilt to the same
 bytes, and a port of that source to Linux and the browser.
 
-https://github.com/user-attachments/assets/6091e985-7128-40d6-9f09-71411d5b0582
-
 The research half is notes on how the original works, worked out from its
 executables (Watcom C, DOS/4GW) and its data, and from experiments with it
 running under DOSBox-X. Each finding records the code addresses it rests on
 and how sure it is.
+
+<br clear="right">
+
+https://github.com/user-attachments/assets/6091e985-7128-40d6-9f09-71411d5b0582
 
 The port compiles that source for today's computers, with a small layer in
 place of DOS and the 1996 hardware (SDL2), and reads the original game data
