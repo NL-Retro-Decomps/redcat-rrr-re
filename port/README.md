@@ -88,6 +88,8 @@ cmake --build <build dir> --target race_trace reken_gen        # only for tools/
 
 ### In the browser
 
+The public copy is <https://redcat-rrr.beroports.nl/>. The server builds it with `web/build.sh` and serves `game.html` as `index.html`.
+
 ```sh
 port/web/build.sh                    # needs Emscripten (emcc, or .work/emsdk)
 port/web/serve.sh                    # then open http://localhost:8080/game.html
