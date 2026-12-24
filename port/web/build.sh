@@ -7,7 +7,7 @@
 #   port/web/serve.sh      then open http://localhost:8080/game.html
 #
 # No game data goes into out/: the page asks for the player's own game folder
-# once and keeps the files it needs in the browser (shell.html, programs.js).
+# once and keeps the files it needs in the browser (shell.html, programs.js); touch.js has the buttons for a touch screen.
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 PORT=$(cd "$HERE/.." && pwd)
@@ -68,5 +68,5 @@ wait $reken
 page game       # all of them, as MOTOR.EXE runs them
 
 # the page's stylesheet, fonts, favicons and box cover (shell.html links them)
-cp -R "$HERE/site/." "$HERE/programs.js" "$OUT/"
+cp -R "$HERE/site/." "$HERE/programs.js" "$HERE/touch.js" "$OUT/"
 echo "built $OUT/game.html"

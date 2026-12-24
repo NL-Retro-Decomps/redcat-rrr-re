@@ -12,6 +12,10 @@
 #include <string.h>
 #include <time.h>
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+
 #include "dospc.h"
 
 #define W 640
@@ -91,6 +95,15 @@ static void queue_key(int scan, int down)
     if (scan && keys_queued < 64)
         key_queue[keys_queued++].code = (unsigned char)(down ? scan : scan | 0x80);
 }
+
+#ifdef __EMSCRIPTEN__
+/* the page's buttons for a touch screen (web/touch.js) */
+EMSCRIPTEN_KEEPALIVE void dospc_key(int scan, int down)
+{
+    if (scan > 0 && scan < 0x80)
+        queue_key(scan, down);
+}
+#endif
 
 /* A key that goes down and up at once (a touch keyboard, a test) would not be seen by a game that is busy with an
    animation: its release waits until it has been down for TAP_MS. */

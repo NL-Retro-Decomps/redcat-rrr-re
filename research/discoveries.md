@@ -2456,6 +2456,12 @@ podium, sums, S, menu without the question, Einde, DOS prompt. The port's `motor
 - RRR's data is at +0x1b6000 when MOTOR starts it too. CONFIRMED
 - The report closes with T or its button only, not with Enter. CONFIRMED (0x14 in `rapport_screen`)
 
+CONFIRMED (main.c, 0x111e8's loop tests scan codes 1 and 0x1f; seen in the port): S ends a race as Esc does, also when Bediening has S as a
+driving key. Bediening accepts S without a warning.
+
+[generic] SDL2 on the web cancels keydown and keypress on the whole window, so a text field of the page gets the keys but no letters. Stop
+keydown, keypress and keyup at the field.
+
 [generic] A key that goes down and up at once (a touch keyboard, a test tool) can fall between two looks of a game that polls key states: the
 port keeps every key down for 60 ms. Emscripten: a program's own FS.syncfs is cut off when it exits; let the page write after the exit.
 

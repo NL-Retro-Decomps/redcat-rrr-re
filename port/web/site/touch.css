@@ -1,0 +1,54 @@
+/* The buttons for a touch screen beside the game (touch.js), in the bevelled look of port.css. */
+
+.pad { display: none; }
+#typed {
+  position: absolute; left: 0; top: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0;
+  font-size: 16px;            /* smaller, and an iPhone zooms in on it */
+  pointer-events: none;
+}
+body.playing.touch { overflow: hidden; overscroll-behavior: none; }
+body.playing.touch #stage {
+  --pad: clamp(8.5rem, 20vw, 13rem);
+  position: relative;
+  display: grid; grid-template-columns: var(--pad) minmax(0, 1fr) var(--pad); align-items: center; justify-items: center;
+  height: 100vh; height: 100dvh; min-height: 0;
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+body.playing.touch #canvas {
+  width: min(100vw - 2 * var(--pad), 133.33vh); width: min(100vw - 2 * var(--pad), 133.33dvh);
+  touch-action: none;
+}
+body.playing.touch .pad {
+  display: flex; flex-direction: column; justify-content: space-between; gap: .5rem;
+  width: 100%; height: 100%; padding: .5rem;
+}
+.pad-right { justify-content: flex-end !important; }      /* boost and rocket within the thumb's reach */
+.pad .keys { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.pad button {
+  justify-content: center; min-width: 0; min-height: 3.5rem; padding: .2rem;
+  font: 600 .95rem/1.1 var(--text); touch-action: none;
+}
+.pad button:hover { background: var(--button); text-decoration: none; }
+.pad button.held {
+  background: var(--accent); color: var(--on-accent);
+  border-color: var(--button-lo) var(--button-hi) var(--button-hi) var(--button-lo);
+}
+.pad svg { width: 1.9rem; height: 1.9rem; fill: currentColor; }
+.pad .top button { min-height: 2.9rem; }
+.pad .drive button { min-height: clamp(3.5rem, 21vh, 6rem); }
+/* what each program has a use for */
+#stage[data-program="rrr"] .pad .menu,
+#stage:not([data-program="rrr"]) .pad .drive,
+#stage:not([data-program="rrrmenu"]) #type,
+#stage:not([data-program="rrrmenu"]) .pad .list { display: none; }
+
+/* upright: the picture on top, the buttons at the thumbs below it */
+@media (orientation: portrait) {
+  body.playing.touch #stage {
+    grid-template-columns: 1fr 1fr; grid-template-rows: auto minmax(0, 1fr); align-items: stretch;
+  }
+  body.playing.touch #canvas { grid-column: 1 / 3; grid-row: 1; width: min(100vw, 80vh); }
+  body.playing.touch .pad { grid-row: 2; padding: .75rem .75rem 1.5rem; max-width: 18rem; }
+  .pad-left { justify-self: start; }
+  .pad-right { justify-self: end; }
+}
