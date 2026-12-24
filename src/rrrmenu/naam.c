@@ -81,6 +81,14 @@ int name_list(void)
     pixel_printf(0, 30, "");
     set_text_colour(1);
     pixel_printf(0, 0, "");
+#ifdef PORT             /* the names are written over these constants */
+    {
+        static char text[5][31];
+
+        for (i = 0; i < 5; i++)
+            f[i].text = strcpy(text[i], f[i].text);
+    }
+#endif
     for (i = 0; i < 4; i++) {
         strcpy(name, overdracht.names[i]);
         if (strlen(name) > 30)

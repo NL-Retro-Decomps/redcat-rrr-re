@@ -57,6 +57,10 @@ static int init_anims_ok = 0;                  /* 0x4580c */
 
 /* ---- _BSS ------------------------------------------------------------------------------------ */
 
+#ifdef PORT     /* main.c has two of the same name, and a header here says so: Watcom lets the static ones win */
+#define buffer2 anim_buffer2
+#define buffer1 anim_buffer1
+#endif
 static char buffer2[200];               /* 0x524ac */
 static char buffer1[200];               /* 0x52574 */
 

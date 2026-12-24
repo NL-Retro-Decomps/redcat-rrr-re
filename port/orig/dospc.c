@@ -5,7 +5,7 @@
 
    A test script (--test) replaces window, sound and clock: time then only passes while the game
    waits, so a run gives the same pictures every time. Commands, separated by spaces:
-     wait:MS   key:SCANCODE   click:X:Y   move:X:Y   shot:FILE.ppm   quit */
+     wait:MS   key:SCANCODE   down:SCANCODE   up:SCANCODE   click:X:Y   move:X:Y   shot:FILE.ppm   quit */
 #include <SDL.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -22,6 +22,8 @@
                                    then runs a frame a clock tick, as REKEN.EXE does in DOSBox-X
                                    (research/discoveries.md; from 55 on it would be every two) */
 
+#define KBHIT_CALLS 4           /* how often the name's field looks for a key each ms */
+
 typedef void (*vect)();
 
 static struct dospc_options opt;
@@ -36,7 +38,8 @@ static int dirty;
 static unsigned test_ms;                /* the test script's clock */
 static unsigned last_pump;
 
-static vect vectors[256];
+static void bios_int9(void);
+static vect vectors[256] = { [9] = bios_int9 };
 
 /* ---- time ------------------------------------------------------------------------------------ */
 
@@ -52,6 +55,16 @@ static void idle(int ms)
     else
         SDL_Delay((Uint32)ms);
     dospc_poll();
+}
+
+unsigned dospc_ms(void)
+{
+    return now_ms();
+}
+
+void dospc_wait(int ms)
+{
+    idle(ms);
 }
 
 /* Watcom's clock(): hundredths of a second from DOS, whose time moves with the BIOS tick,
@@ -97,6 +110,59 @@ static void send_keys(void)
     left = keys_queued - i;
     memmove(key_queue, key_queue + i, (size_t)left * sizeof key_queue[0]);
     keys_queued = left;
+}
+
+/* The BIOS's own interrupt 9: keys of a US keyboard into a buffer, for the program that lets
+   its handler call this one (int9v2.c's USE_KEYBUFFER) */
+static int bios_key[16], bios_keys;
+
+static void bios_int9(void)
+{
+    static const char plain[] = "\0\33" "1234567890-=\b\tqwertyuiop[]\r\0asdfghjkl;'`\0\\zxcvbnm,./\0*\0 ";
+    static const char shifted[] = "\0\33" "!@#$%^&*()_+\b\tQWERTYUIOP{}\r\0ASDFGHJKL:\"~\0|ZXCVBNM<>?\0*\0 ";
+    static int shift, caps, control, alt;
+    int code = scan_code & 0x7f, down = !(scan_code & 0x80), c = 0;
+
+    switch (code) {
+    case 42: shift = down ? shift | 1 : shift & ~1; return;
+    case 54: shift = down ? shift | 2 : shift & ~2; return;
+    case 29: control = down; return;
+    case 56: alt = down; return;
+    case 58: caps ^= down; return;
+    }
+    if (!down || bios_keys == 16)
+        return;
+    if (code < (int)sizeof plain - 1 && !alt) {
+        c = shift ? shifted[code] : plain[code];
+        if (caps && ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')))
+            c ^= 32;
+        if (code == 15 && shift)
+            c = 0;
+        if (control)
+            c &= 31;
+    } else if (code == 74 || code == 78)
+        c = code == 74 ? '-' : '+';
+    bios_key[bios_keys++] = code << 8 | c;
+}
+
+int dos_kbhit(void)
+{
+    static int calls;
+
+    if (++calls % KBHIT_CALLS == 0)
+        idle(1);
+    return bios_keys > 0;
+}
+
+int _bios_keybrd(int service)
+{
+    int k;
+
+    while (!bios_keys)
+        idle(1);
+    k = bios_key[0];
+    memmove(bios_key, bios_key + 1, (size_t)--bios_keys * sizeof bios_key[0]);
+    return k;
 }
 
 /* PC scan codes of the SDL keys */
@@ -453,6 +519,103 @@ void fg_vbpaste(int minx, int maxx, int miny, int maxy, int x, int y)
     }
 }
 
+/* Lines, in the buffer. As Fastgraph's DRAW.ASM (RRRMENU.EXE 0x1f485) does it: always downward, and a tie
+   steps in both directions; another order puts pixels elsewhere. */
+static int line_x, line_y, line_colour;
+
+void fg_setcolor(int c) { line_colour = c; }
+
+void fg_move(int x, int y)
+{
+    line_x = x;
+    line_y = y;
+}
+
+static void line_dot(int x, int y)
+{
+    if (x >= 0 && x < vb_w && y >= 0 && y < vb_h)
+        vb_bits[y * vb_w + x] = (unsigned char)line_colour;
+}
+
+void fg_draw(int x2, int y2)
+{
+    int x = line_x, y = line_y, ex = x2, ey = y2, dx, dy, sx, e, n;
+
+    line_x = x2;
+    line_y = y2;
+    if (ey < y) {
+        ex = x, ey = y;
+        x = x2, y = y2;
+    }
+    dx = abs(ex - x);
+    dy = ey - y;
+    sx = ex < x ? -1 : 1;
+    line_dot(x, y);
+    if (dx >= dy) {
+        e = 2 * dy - dx;
+        for (n = dx; n > 0; n--) {
+            if (e >= 0) {
+                y++;
+                e -= 2 * dx;
+            }
+            e += 2 * dy;
+            x += sx;
+            line_dot(x, y);
+        }
+    } else {
+        e = 2 * dx - dy;
+        for (n = dy; n > 0; n--) {
+            if (e >= 0) {
+                x += sx;
+                e -= 2 * dy;
+            }
+            e += 2 * dx;
+            y++;
+            line_dot(x, y);
+        }
+    }
+}
+
+int fg_getmode(void) { return 25; }
+
+/* ---- the joystick (Fastgraph) ---------------------------------------------------------------- */
+
+static SDL_Joystick *stick[2];
+
+/* 0 if there is one; only what SDL knows to be a game controller or a stick, since some systems
+   have a mouse or keyboard among their joysticks */
+int fg_initjoy(int n)
+{
+    int i, found = 0;
+
+    if (opt.test || n < 1 || n > 2 || SDL_InitSubSystem(SDL_INIT_JOYSTICK) != 0)
+        return -1;
+    for (i = 0; i < SDL_NumJoysticks(); i++)
+        if ((SDL_IsGameController(i) || SDL_JoystickGetDeviceType(i) != SDL_JOYSTICK_TYPE_UNKNOWN) && ++found == n)
+            return (stick[n - 1] = SDL_JoystickOpen(i)) ? 0 : -1;
+    return -1;
+}
+
+static int stick_axis(int n, int axis)
+{
+    idle(1);
+    if (n < 1 || n > 2 || !stick[n - 1])
+        return -1;
+    return 10 + (SDL_JoystickGetAxis(stick[n - 1], axis) + 32768) / 256;
+}
+
+int fg_getxjoy(int n) { return stick_axis(n, 0); }
+int fg_getyjoy(int n) { return stick_axis(n, 1); }
+
+/* 1: the first button, 2: the second */
+int fg_button(int n)
+{
+    dospc_poll();
+    if (n < 1 || n > 2 || !stick[n - 1])
+        return 0;
+    return SDL_JoystickGetButton(stick[n - 1], 0) | SDL_JoystickGetButton(stick[n - 1], 1) << 1;
+}
+
 /* rgb: 6 bits a colour, as the VGA's DAC takes them */
 void fg_setdacs(int colour, int n, unsigned char *rgb)
 {
@@ -602,7 +765,11 @@ static void run_script(void)
             queue_key(held = a, 1);
             release_at = test_ms + KEY_MS;
             released = 0;
-        } else if (sscanf(opt.test, "click:%d:%d%n", &a, &b, &n) == 2 && n) {
+        } else if (sscanf(opt.test, "down:%i%n", &a, &n) == 1 && n)
+            queue_key(a, 1);
+        else if (sscanf(opt.test, "up:%i%n", &a, &n) == 1 && n)
+            queue_key(a, 0);
+        else if (sscanf(opt.test, "click:%d:%d%n", &a, &b, &n) == 2 && n) {
             mouse_to(a, b);
             mouse_press(1, 1);
             mouse_press(1, 0);
@@ -646,8 +813,7 @@ void dospc_poll(void)
                 }
                 /* fall through */
             case SDL_KEYUP:
-                if (!e.key.repeat)
-                    queue_key(pc_scan(e.key.keysym.scancode), e.type == SDL_KEYDOWN);
+                queue_key(pc_scan(e.key.keysym.scancode), e.type == SDL_KEYDOWN);
                 break;
             case SDL_MOUSEMOTION:
                 mouse_to(e.motion.x, e.motion.y);

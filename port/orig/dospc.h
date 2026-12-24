@@ -13,5 +13,7 @@ int  dospc_init(const struct dospc_options *o);
 void dosfile_init(const char *data_dir, const char *save_dir);
 void dospc_poll(void);          /* events, picture, sound; also waits, so loops stay cool */
 void dospc_quit(void);
+unsigned dospc_ms(void);         /* the clock; simulated in a test */
+void dospc_wait(int ms);
 
 #endif

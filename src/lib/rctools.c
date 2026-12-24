@@ -898,6 +898,13 @@ int buffer_printf(char *buf, int w, int h, int x, int y, char *fmt, ...)
     return 0;
 }
 
+/* After the last word calc_space_length looks at whatever follows the text in memory; the loops end either way */
+#ifdef PORT
+#define LOOK_IN_TEXT if (i >= len) break;
+#else
+#define LOOK_IN_TEXT
+#endif
+
 /* 0x2031e. Length of the word at s, the separator after it counted. */
 short calc_word_length(char *s)
 {
@@ -954,6 +961,7 @@ short calc_line_length(short indent, short width, char *text)
         i += w;
         l += w;
         words++;
+        LOOK_IN_TEXT
         i += calc_space_length(text + i) - 1;
     } while (i < len);
     return l;
@@ -977,6 +985,7 @@ short calc_nr_of_lines(short indent, short width, char *text)
             n++;
             l = 0;
         }
+        LOOK_IN_TEXT
         i += calc_space_length(text + i) - 1;
     } while (i < len);
     return n;
@@ -1003,6 +1012,7 @@ short print_centered_wrapped(short left, short y, short right, char *text)
             off = (right - left - calc_line_length(left, right, text + i)) / 2;
             y++;
         }
+        LOOK_IN_TEXT
         i += calc_space_length(text + i) - 1;
     } while (i < len);
     if (mouse_on)
@@ -1031,6 +1041,7 @@ short print_wrapped(short left, short y, short right, char *text)
             l = 0;
             y++;
         }
+        LOOK_IN_TEXT
         i += calc_space_length(text + i) - 1;
     } while (i < len);
     if (mouse_on)

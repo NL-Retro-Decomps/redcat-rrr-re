@@ -161,9 +161,9 @@ struct cl {
     void *wn;                           /* +0xc: wn_t */
     short choice;                       /* +0x10 */
 };
-void *alloc_fm(char *title, struct fm_field *f, int n);
+void *alloc_fm(char *title, struct fm_field *f, struct button *buttons);
 short handle_fm(void *fm);
-struct cl *alloc_cl(char *title, struct fm_field *f, int n);
+struct cl *alloc_cl(char *title, struct fm_field *f, struct button *buttons);
 short handle_cl(struct cl *cl);
 void __pascal SET_FM_COLORS(int prompt, int prompt_active, int prompt_text, int field, int field_active, int field_text, int form_text);
 

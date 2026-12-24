@@ -1,5 +1,7 @@
-/* reken: REKEN.EXE, the exercises, from the original source (src/reken/ and src/lib/).
-     reken [options] <game data dir> [the game's own options: G3..G8 (groep), M1..M4 (module)]
+/* One of the original programs, from its own source (src/). CMakeLists.txt names it: ORIGINAL_NAME, and
+   ORIGINAL_MAIN for its main().
+     <program> [options] <game data dir> [the program's own options]
+       reken: G3..G8 (groep), M1..M4 (module)      rrrmenu: /1 (the first time: asks the name), /NOMUSIC
        --save DIR     where RRRIO.INF and the pupils' .SMD files are kept (default: nothing is kept)
        --scale N      window size
        --seed N       the sums' random seed
@@ -10,7 +12,7 @@
 
 #include "dospc.h"
 
-void reken_main(int argc, char **argv);         /* src/reken/main.c's main */
+int ORIGINAL_MAIN(int argc, char **argv);
 
 int main(int argc, char **argv)
 {
@@ -20,7 +22,7 @@ int main(int argc, char **argv)
 #else
     const char *data = NULL, *save = "";
 #endif
-    char *args[32] = { "REKEN", "/DAVILEX" };
+    char *args[32] = { ORIGINAL_NAME, "/DAVILEX" };
     int i, n = 2;
 
     for (i = 1; i < argc; i++) {
@@ -38,12 +40,13 @@ int main(int argc, char **argv)
             args[n++] = argv[i];
     }
     if (!data || o.scale < 1) {
-        fprintf(stderr, "usage: reken [--save dir] [--scale n] [--seed n] <game data dir> [G3..G8] [M1..M4]\n");
+        fprintf(stderr, "usage: %s [--save dir] [--scale n] [--seed n] <game data dir> [its own options]\n",
+                argv[0]);
         return 2;
     }
     dosfile_init(data, save);
     if (dospc_init(&o) != 0)
         return 1;
-    reken_main(n, args);
+    ORIGINAL_MAIN(n, args);
     return 0;
 }

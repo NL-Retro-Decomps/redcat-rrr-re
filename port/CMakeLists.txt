@@ -71,7 +71,7 @@ if(SDL2_FOUND)
   # char is unsigned in Watcom C, and the matched code leans on 1996's rules throughout
   set(RC_ORIGINAL_OPTIONS
     "SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/orig/watcom.h" -std=gnu89 -funsigned-char
-    -fno-strict-aliasing -fwrapv -fno-builtin -w -Wno-int-conversion
+    -fno-strict-aliasing -fwrapv -fno-builtin -U_FORTIFY_SOURCE -w -Wno-int-conversion
     -Wno-incompatible-pointer-types)
   add_library(reken_original OBJECT ${REKEN_ORIGINAL} orig/asm.c)
   target_include_directories(reken_original PRIVATE orig/include orig ${RC_SRC}/reken)
@@ -79,9 +79,36 @@ if(SDL2_FOUND)
   target_compile_options(reken_original PRIVATE ${RC_ORIGINAL_OPTIONS})
   set_source_files_properties(${RC_SRC}/lib/dma6.c ${RC_SRC}/lib/int9v2.c
     PROPERTIES COMPILE_DEFINITIONS RC_HARDWARE)
-  add_executable(reken orig/main_reken.c orig/dospc.c orig/dosfile.c $<TARGET_OBJECTS:reken_original>)
+  add_executable(reken orig/main.c orig/dospc.c orig/dosfile.c $<TARGET_OBJECTS:reken_original>)
+  target_compile_definitions(reken PRIVATE ORIGINAL_NAME="REKEN" ORIGINAL_MAIN=reken_main)
   target_include_directories(reken PRIVATE orig ${SDL2_INCLUDE_DIRS})
   target_link_libraries(reken PRIVATE ${SDL2_LIBRARIES})
+
+  # RRRMENU.EXE, the menu, the same way. smacker.c's palette is rcpcx.c's under another name.
+  set(RRRMENU_ORIGINAL
+    ${RC_SRC}/rrrmenu/main.c ${RC_SRC}/rrrmenu/menu.c ${RC_SRC}/rrrmenu/menuanim.c
+    ${RC_SRC}/rrrmenu/infio.c ${RC_SRC}/rrrmenu/rapport.c ${RC_SRC}/rrrmenu/somdata.c
+    ${RC_SRC}/rrrmenu/naam.c ${RC_SRC}/rrrmenu/hiscore.c
+    ${RC_SRC}/lib/form/cl2.c ${RC_SRC}/lib/form/fm2.c ${RC_SRC}/lib/form/stredit.c
+    ${RC_SRC}/lib/beep.c ${RC_SRC}/lib/dma6.c ${RC_SRC}/lib/easy.c ${RC_SRC}/lib/fileio.c
+    ${RC_SRC}/lib/filepath.c ${RC_SRC}/lib/int9v2.c ${RC_SRC}/lib/mouse.c ${RC_SRC}/lib/pal.c
+    ${RC_SRC}/lib/rcascii.c ${RC_SRC}/lib/rcbutton.c ${RC_SRC}/lib/rcimgret.c
+    ${RC_SRC}/lib/rcobj.c ${RC_SRC}/lib/rcpcx.c ${RC_SRC}/lib/rctools.c
+    ${RC_SRC}/lib/sfileio.c ${RC_SRC}/lib/smacker.c ${RC_SRC}/lib/sndbuf.c ${RC_SRC}/lib/stdlib.c
+  )
+  add_library(rrrmenu_original OBJECT ${RRRMENU_ORIGINAL} orig/asm.c orig/rrrmenu_data.c)
+  target_include_directories(rrrmenu_original PRIVATE orig/include orig ${RC_SRC}/rrrmenu ${RC_SRC}/lib/form)
+  target_compile_definitions(rrrmenu_original PRIVATE REKEN RRRMENU main=rrrmenu_main)
+  target_compile_options(rrrmenu_original PRIVATE ${RC_ORIGINAL_OPTIONS})
+  set_source_files_properties(${RC_SRC}/lib/smacker.c PROPERTIES COMPILE_DEFINITIONS palette=xvga_lib_pal)
+  # rctools.c has these two as well
+  set_source_files_properties(${RC_SRC}/lib/form/fm2.c PROPERTIES COMPILE_DEFINITIONS
+    "calc_word_length=fm_word_length;calc_space_length=fm_space_length")
+  add_executable(rrrmenu orig/main.c orig/dospc.c orig/dosfile.c orig/smack.c src/smacker.c
+    $<TARGET_OBJECTS:rrrmenu_original>)
+  target_compile_definitions(rrrmenu PRIVATE ORIGINAL_NAME="RRRMENU" ORIGINAL_MAIN=rrrmenu_main)
+  target_include_directories(rrrmenu PRIVATE orig ${SDL2_INCLUDE_DIRS})
+  target_link_libraries(rrrmenu PRIVATE ${SDL2_LIBRARIES} m)
 
   # Its sum generators alone, for tools/check_reken.py; the rest of what they name is never called
   add_library(reken_gen_modules OBJECT

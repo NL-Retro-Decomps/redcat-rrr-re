@@ -50,7 +50,7 @@ sed -n '/set(REKEN_ORIGINAL/,/^  )/p' CMakeLists.txt | tr ' ' '\n' | sed -n 's,^
     { cat; echo orig/asm.c; } |
     xargs -P 6 -I{} sh -c 'f={}; case $f in */dma6.c|*/int9v2.c) h=-DRC_HARDWARE;; *) h=;; esac
         emcc '"$(echo $ORIGINAL)"' $h -c $f -o '"$OBJ"'/$(basename $f .c).o'
-emcc -O2 -std=gnu99 -Iorig orig/main_reken.c orig/dospc.c orig/dosfile.c "$OBJ"/*.o \
+emcc -O2 -std=gnu99 -Iorig -DORIGINAL_NAME='"REKEN"' -DORIGINAL_MAIN=reken_main orig/main.c orig/dospc.c orig/dosfile.c "$OBJ"/*.o \
     -sUSE_SDL=2 -sALLOW_MEMORY_GROWTH=1 -sASYNCIFY -sASYNCIFY_STACK_SIZE=65536 \
     -Wl,--fatal-warnings \
     -sFORCE_FILESYSTEM=1 -lidbfs.js --pre-js "$HERE/save.js" \
