@@ -63,7 +63,7 @@ original() {
                 *) h=;; esac
             emcc '"$(echo $flags)"' $h -c $f -o '"$obj"'/$(basename $f .c).o'
     name=$(echo "$1" | tr a-z A-Z)
-    [ "$1" != rrrmenu ] || emcc $flags -c orig/rrrmenu_data.c -o "$obj/rrrmenu_data.o"
+    [ ! -f orig/$1_data.c ] || emcc $flags -c orig/$1_data.c -o "$obj/$1_data.o"
     emcc -O2 -std=gnu99 -Iorig "-DORIGINAL_NAME=\"$name\"" "-DORIGINAL_MAIN=$1_main" -DORIGINAL_RETURNS=$4 \
         orig/main.c orig/dospc.c orig/dosfile.c $5 "$obj"/*.o \
         $LINK -sASYNCIFY -sASYNCIFY_STACK_SIZE=65536 -Wl,--fatal-warnings \
@@ -72,6 +72,7 @@ original() {
 }
 original reken REKEN_ORIGINAL "-I../src/reken -DREKEN" void & reken=$!
 original rrrmenu RRRMENU_ORIGINAL "-I../src/rrrmenu -I../src/lib/form -DREKEN -DRRRMENU" int "orig/smack.c src/smacker.c"
+original intro INTRO_ORIGINAL "-I../src/intro -DREKEN -DINTRO" int "orig/smack.c src/smacker.c"
 wait $reken
 page game       # all of them, as MOTOR.EXE runs them
 

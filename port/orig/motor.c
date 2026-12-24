@@ -4,8 +4,8 @@
 
      motor [--save dir] [--scale n] [--fullscreen] <game data dir> [/NI] [the programs' own options]
 
-   /NI: no intro. The other options go to every program, as MOTOR passes its own on. The intro and the race are
-   still the hand-written ones (redcat --intro, --stage). */
+   /NI: no intro. The other options go to every program, as MOTOR passes its own on. The race is still the
+   hand-written one (redcat --stage). */
 #include <SDL.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -88,40 +88,38 @@ int main(int argc, char **argv)
             save = "";
     }
     for (;;) {
-        int race = code == 40;
+        int race = !intro && code == 40;
 
         n = 0;
-        if (intro || race) {
+        if (race) {
             args[n++] = "redcat";
             args[n++] = data;
-            args[n++] = intro ? "--intro" : "--stage";
+            args[n++] = "--stage";
         } else
-            args[n++] = code == 43 ? "reken" : "rrrmenu";
+            args[n++] = intro ? "intro" : code == 43 ? "reken" : "rrrmenu";
         args[n++] = "--save";
         args[n++] = save;
         args[n++] = "--scale";
         args[n++] = scale;
         if (full)
             args[n++] = "--fullscreen";
-        if (!intro && !race) {
+        if (!race) {
             args[n++] = data;
             for (i = 0; i < nown; i++)
                 args[n++] = own[i];
-            if (code == 42 && first) {
+            if (!intro && code == 42 && first) {
                 args[n++] = "/1";
                 first = 0;
             }
         }
         args[n] = NULL;
         i = run(args);
-        if (intro) {            /* MOTOR goes on whatever the intro returned; here a closed window ends the game */
+        if (intro && i != 255) {        /* MOTOR goes on whatever the intro returned */
             intro = 0;
-            if (i == 42)
-                continue;
-            return i < 0;
+            continue;
         }
         if (i != 40 && i != 42 && i != 43)
-            return i < 0;       /* 255: Einde; 0: the window was closed */
+            return i < 0;       /* 255: Einde, or the window was closed (redcat: 0) */
         code = i;
     }
 }

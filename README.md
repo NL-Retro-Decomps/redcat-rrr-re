@@ -108,7 +108,7 @@ The other options are in [`port/README.md`](port/README.md).
 
 ```sh
 port/web/build.sh    # needs Emscripten (emcc)
-port/web/serve.sh    # then open http://localhost:8080/redcat.html
+port/web/serve.sh    # then open http://localhost:8080/game.html
 ```
 
 The page asks for your game folder (the CD or the installed game) once and

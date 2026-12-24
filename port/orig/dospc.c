@@ -34,6 +34,7 @@ static SDL_Texture *tex;
 static SDL_AudioDeviceID audio;
 
 static unsigned char screen[W * H];     /* the video card's memory */
+static int video_mode = 25, screen_w = W, screen_h = H;
 static Uint32 dac[256];
 static int dirty;
 static unsigned test_ms;                /* the test script's clock */
@@ -229,7 +230,8 @@ static unsigned char dsp_out[4];
 static int dsp_nout;
 static int card_rate = 22050, card_stereo, card_vector, card_half;
 static int card_plays;
-static unsigned test_due;
+static unsigned card_began;             /* without a sound device: since when, and how many bytes went out */
+static double card_played;
 
 static void dsp_answer(int v)
 {
@@ -244,7 +246,8 @@ static void card_start(int stereo)
     card_stereo = stereo;
     card_half = 0;
     card_plays = 1;
-    test_due = now_ms();
+    card_began = now_ms();
+    card_played = 0;
     if (opt.test)
         return;
     if (audio)
@@ -319,11 +322,9 @@ static void run_card(void)
         while (SDL_GetQueuedAudioSize(audio) < (Uint32)half * 2)
             card_half_done();
     } else {                    /* a test, or no sound device: at the card's pace all the same */
-        unsigned ms = (unsigned)(half * 1000 / (card_rate * (card_stereo ? 2 : 1)));
-
-        while ((int)(now_ms() - test_due) >= 0) {
+        while ((now_ms() - card_began) * (double)(card_rate * (card_stereo ? 2 : 1)) >= card_played * 1000.0) {
             card_half_done();
-            test_due += ms ? ms : 1;
+            card_played += half;
         }
     }
     busy = 0;
@@ -475,8 +476,12 @@ int fg_initpm(void) { return 0; }
 int fg_svgainit(int method) { return 1; }
 int fg_vbinit(void) { return 0; }
 
+/* 0x13: 320x200, the intro's; every other mode the games set is 640x480 */
 int fg_setmode(int mode)
 {
+    video_mode = mode;
+    screen_w = mode == 0x13 ? 320 : W;
+    screen_h = mode == 0x13 ? 200 : H;
     memset(screen, 0, sizeof screen);
     dirty = 1;
     return 0;
@@ -510,12 +515,12 @@ void fg_vbpaste(int minx, int maxx, int miny, int maxy, int x, int y)
     if (miny < 0) { y -= miny; miny = 0; }
     if (maxx >= vb_w) maxx = vb_w - 1;
     if (maxy >= vb_h) maxy = vb_h - 1;
-    if (x + maxx - minx >= W) maxx = minx + W - 1 - x;
-    if (y + maxy - miny >= H) maxy = miny + H - 1 - y;
+    if (x + maxx - minx >= screen_w) maxx = minx + screen_w - 1 - x;
+    if (y + maxy - miny >= screen_h) maxy = miny + screen_h - 1 - y;
     if (maxx < minx || maxy < miny || x < 0 || y < 0)
         return;
     for (row = miny; row <= maxy; row++)
-        memcpy(screen + (y + row - miny) * W + x, vb_bits + row * vb_w + minx, (size_t)(maxx - minx + 1));
+        memcpy(screen + (y + row - miny) * screen_w + x, vb_bits + row * vb_w + minx, (size_t)(maxx - minx + 1));
     dirty = 1;
     area += (maxx - minx + 1) * (maxy - miny + 1) * SCREEN_MS;
     if (area >= W * H) {
@@ -583,7 +588,7 @@ void fg_draw(int x2, int y2)
     }
 }
 
-int fg_getmode(void) { return 25; }
+int fg_getmode(void) { return video_mode; }
 
 /* ---- the joystick (Fastgraph) ---------------------------------------------------------------- */
 
@@ -701,7 +706,8 @@ int dos_rand(void)
 short mod_stereo;
 void mod_poll_song(int n) { }
 
-/* gives a FILE a larger buffer: ours are in memory already */
+/* gives a FILE a larger buffer (INTRO's /VBUF allows it): ours are in memory already */
+void allow_vbuffer(int allowed) { }
 int setvbuffersize(void *f, int size)
 {
     return 0;
@@ -711,6 +717,7 @@ int setvbuffersize(void *f, int size)
 
 static void present(void)
 {
+    SDL_Rect used = { 0, 0, screen_w, screen_h };        /* it fills the window, as every mode did a monitor */
     Uint32 *p;
     void *pixels;
     int pitch, x, y;
@@ -718,14 +725,14 @@ static void present(void)
     dirty = 0;
     if (!tex || SDL_LockTexture(tex, NULL, &pixels, &pitch) != 0)
         return;
-    for (y = 0; y < H; y++) {
+    for (y = 0; y < screen_h; y++) {
         p = (Uint32 *)((char *)pixels + y * pitch);
-        for (x = 0; x < W; x++)
-            p[x] = dac[screen[y * W + x]] | 0xff000000u;
+        for (x = 0; x < screen_w; x++)
+            p[x] = dac[screen[y * screen_w + x]] | 0xff000000u;
     }
     SDL_UnlockTexture(tex);
     SDL_RenderClear(ren);
-    SDL_RenderCopy(ren, tex, NULL, NULL);
+    SDL_RenderCopy(ren, tex, &used, NULL);
     SDL_RenderPresent(ren);
 }
 
@@ -738,8 +745,8 @@ static void write_ppm(const char *name)
         perror(name);
         exit(2);
     }
-    fprintf(f, "P6\n%d %d\n255\n", W, H);
-    for (i = 0; i < W * H; i++) {
+    fprintf(f, "P6\n%d %d\n255\n", screen_w, screen_h);
+    for (i = 0; i < screen_w * screen_h; i++) {
         Uint32 c = dac[screen[i]];
 
         fputc((int)(c >> 16 & 255), f);
@@ -809,9 +816,9 @@ void dospc_poll(void)
         last_pump = now_ms();
         while (!opt.test && SDL_PollEvent(&e))
             switch (e.type) {
-            case SDL_QUIT:
+            case SDL_QUIT:              /* as the menu's Einde: motor.c then stops */
                 dospc_quit();
-                exit(0);
+                exit(255);
             case SDL_KEYDOWN:
                 if (e.key.keysym.scancode == SDL_SCANCODE_F11 && !e.key.repeat) {
                     SDL_SetWindowFullscreen(win, SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN_DESKTOP

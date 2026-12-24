@@ -110,11 +110,30 @@ if(SDL2_FOUND)
   target_include_directories(rrrmenu PRIVATE orig ${SDL2_INCLUDE_DIRS})
   target_link_libraries(rrrmenu PRIVATE ${SDL2_LIBRARIES} m)
 
+  # INTRO.EXE, the film before the menu, the same way
+  set(INTRO_ORIGINAL
+    ${RC_SRC}/intro/main.c
+    ${RC_SRC}/lib/beep.c ${RC_SRC}/lib/dma6.c ${RC_SRC}/lib/easy.c ${RC_SRC}/lib/fileio.c
+    ${RC_SRC}/lib/filepath.c ${RC_SRC}/lib/int9v2.c ${RC_SRC}/lib/mouse.c ${RC_SRC}/lib/pal.c
+    ${RC_SRC}/lib/rcascii.c ${RC_SRC}/lib/rcbutton.c ${RC_SRC}/lib/rcimgret.c
+    ${RC_SRC}/lib/rcobj.c ${RC_SRC}/lib/rcpcx.c ${RC_SRC}/lib/rctools.c
+    ${RC_SRC}/lib/sfileio.c ${RC_SRC}/lib/smacker.c ${RC_SRC}/lib/sndbuf.c ${RC_SRC}/lib/stdlib.c
+  )
+  add_library(intro_original OBJECT ${INTRO_ORIGINAL} orig/asm.c orig/intro_data.c)
+  target_include_directories(intro_original PRIVATE orig/include orig ${RC_SRC}/intro)
+  target_compile_definitions(intro_original PRIVATE REKEN INTRO main=intro_main)
+  target_compile_options(intro_original PRIVATE ${RC_ORIGINAL_OPTIONS})
+  add_executable(intro orig/main.c orig/dospc.c orig/dosfile.c orig/smack.c src/smacker.c
+    $<TARGET_OBJECTS:intro_original>)
+  target_compile_definitions(intro PRIVATE ORIGINAL_NAME="INTRO" ORIGINAL_MAIN=intro_main ORIGINAL_RETURNS=int)
+  target_include_directories(intro PRIVATE orig ${SDL2_INCLUDE_DIRS})
+  target_link_libraries(intro PRIVATE ${SDL2_LIBRARIES} m)
+
   # MOTOR.EXE: runs the programs one after the other
   add_executable(motor orig/motor.c)
   target_include_directories(motor PRIVATE ${SDL2_INCLUDE_DIRS})
   target_link_libraries(motor PRIVATE ${SDL2_LIBRARIES})
-  add_dependencies(motor redcat reken rrrmenu)
+  add_dependencies(motor redcat intro reken rrrmenu)
 
   # Its sum generators alone, for tools/check_reken.py; the rest of what they name is never called
   add_library(reken_gen_modules OBJECT

@@ -7,7 +7,7 @@
 
    usage: redcat <data dir> [map 0..22] [--race] [--groep 3..8]
                  [--module 1..4] [--fps N] [--save DIR] [--no-intro]
-                 [--scale N] [--fullscreen] [--intro | --stage [--finish]]
+                 [--scale N] [--fullscreen] [--stage [--finish]]
 
    The round starts as MOTOR's does: the intro film (INTRO.EXE; Enter,
    Space or Esc ends it), unless --no-intro (MOTOR's /NI), --race or
@@ -27,10 +27,10 @@
    --module starts with that module (in the first world that has it);
    --race only races, the map given or track1a, without the exercises.
 
-   --intro and --stage play one part for orig/motor.c, which runs the
-   original programs around them: the film, or the race RRRIO.INF is at.
-   They end with the code MOTOR.EXE goes on with: 43 the exercises, 42 the
-   menu (0: the window was closed).  --finish (for tests): the race is over
+   --stage plays one part for orig/motor.c, which runs the original
+   programs around it: the race RRRIO.INF is at.  It ends with the code
+   MOTOR.EXE goes on with: 43 the exercises, 42 the menu (0: the window
+   was closed).  --finish (for tests): the race is over
    as soon as it starts.
 
    Race keys: those of RRRIO.INF, set in the menu's Bediening (defaults:
@@ -115,7 +115,7 @@ static struct {
     int light;                  /* lamp shown, 5 once the race runs */
     Uint32 light_until, next_frame, frame_ms;
     int running;
-    int part;                   /* --intro, --stage: one part, then exit */
+    int part;                   /* --stage: one part, then exit */
     int code;                   /* and with this */
     int scale, fullscreen;
     int finish;
@@ -1345,10 +1345,8 @@ int main(int argc, char **argv)
             race_only = 1;
         else if (strcmp(argv[i], "--no-intro") == 0)
             no_intro = 1;
-        else if (strcmp(argv[i], "--intro") == 0)
-            g.part = 1;
         else if (strcmp(argv[i], "--stage") == 0)
-            g.part = 2;
+            g.part = 1;
         else if (strcmp(argv[i], "--finish") == 0)
             g.finish = 1;
         else if (strcmp(argv[i], "--scale") == 0 && i + 1 < argc)
@@ -1452,7 +1450,7 @@ int main(int argc, char **argv)
         if (start_race(map < 0 ? 0 : map) != 0)
             return 1;
         race_sound_start();
-    } else if (g.part == 2)
+    } else if (g.part)
         play_race();
     else if (module >= 1 && module <= 4)
         to_reken(module == 4 && g.session.groep == 3 ? 3 : module);

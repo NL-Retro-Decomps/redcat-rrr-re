@@ -63,13 +63,15 @@ const Programs = (() => {
     return module;
   }
 
-  // MOTOR.EXE's dispatcher (file image 0x2ff): the code a program ends with names the next one. The intro and
-  // the race are still the hand-written ones.
+  // MOTOR.EXE's dispatcher (file image 0x2ff): the code a program ends with names the next one. It goes on
+  // whatever the intro returned. The race is still the hand-written one.
   function motor(options) {
     const own = options.filter((o) => o.toUpperCase() !== '/NI' && !o.startsWith('--'));
     const race = options.filter((o) => o.startsWith('--'));        // redcat's own, for tests: --finish
-    let first = true;
+    const intro = !options.some((o) => o.toUpperCase() === '/NI');
+    let first = true, begun = !intro;
     const next = (code) => {
+      if (!begun) { begun = true; code = 42; }
       if (code === 40) return ['redcat', ['/data', '--stage', ...race]];
       if (code === 43) return ['reken', own];
       if (code !== 42) return null;
@@ -77,7 +79,7 @@ const Programs = (() => {
       first = false;
       return ['rrrmenu', args];
     };
-    return { begin: options.some((o) => o.toUpperCase() === '/NI') ? next(42) : ['redcat', ['/data', '--intro']], next };
+    return { begin: intro ? ['intro', own] : next(42), next };
   }
 
   return { make, motor, sync, files };
