@@ -1,5 +1,8 @@
 # Open questions
 
+All four programs rebuild byte for byte since 2026-12-23, so every question here about a function's last rows is closed. Such an item starts
+with its answer; the reading that stood until then follows it, as history.
+
 ## Launch / process flow
 
 1. **RESOLVED (session 5)**: by exit codes (discoveries "The round").
@@ -97,7 +100,7 @@
     10.6's CLIB3R modules (118 byte-identical, including `sprintf` 0x1b916, which is the one byte off
     in 10.5's), 10.5's in only 108; see discoveries "Executables". The version does *not* explain the
     near misses: 10.5 and 10.6 agree byte for byte on every module of `src/` (tools/wc/segcmp.py), so
-    the one-register-choice questions (25, 26, 28, 29, 31) are still C questions. Still open: what
+    the one-register-choice questions (25, 26, 28, 29, 31) were C questions. Still open: what
     else REKEN's debug block holds (locals, types, line numbers).
 
 25. **RESOLVED 2026-12-20 (dropped2_tick MATCH; src/nearmiss.txt): the last register choice was the
@@ -140,8 +143,8 @@
     and 87 rows), so WCC386 materialises register-passed call arguments at each call site whatever
     it knows about the callee - which also removes that candidate explanation from open questions
     25, 28, 29 and 31.
-27. **Open: where the original modules start and end inside
-    0x10010-0x1B915.** 2026-12-23: every src/ file is now one contiguous run and
+27. **Closed as far as the bytes go: where the original modules start and end inside
+    0x10010-0x1B915.** Davilex's own seams stay unknown where two neighbours share nothing. 2026-12-23: every src/ file is now one contiguous run and
     the whole program links byte-identical, so our split is a possible one;
     that does not prove it is Davilex's (any seam between two functions that
     share nothing links the same). rrr.c lost 0x1467c-0x148da to objects.c. New lever (2026-11-23): Watcom shares an epilogue
@@ -198,7 +201,9 @@
     the game, and ours share none either once main is byte-identical), and the
     string-block test alone does not earn a file split - keep a split only when
     a row count or a jmp target changes.
-28. **Partly RESOLVED 2026-12-10: follower_tick 0x167aa is 7 rows, one register tie.** (a) below is
+28. **RESOLVED 2026-12-13: follower_tick 0x167aa MATCH.** With the dead store `t = n << 4;` in front, the plain spelling is enough: the
+    `damage <= 0 || fuel <= 0` test and objects[n].x as one expression, without holders (src/nearmiss.txt). They had been tried only
+    before that store was found. Until then (7 rows, one register tie): (a) below is
     solved and was not a register choice. The game's IR computes n << 4 before the call, so the
     extended n can sit in EAX and die at `dec eax`. CONFIRMED source for it: a dead store
     `t = n << 4;` before `t = check_object_nr(...)`, whose `shl` CSE keeps for objects[n]
@@ -277,7 +282,10 @@
     find_waypoints goes to MATCH if that is right, and a pad byte of the wrong
     candidate shows up immediately in src/check.sh.
 
-31. **Open: init_objects 0x148db's last 2 rows.** Update 2026-11-26: computing the player's fuel
+31. **RESOLVED 2026-12-09: init_objects 0x148db MATCH.** Two causes: a basic-block boundary (`do { } while (0);` after objects[4].period)
+    puts the MUIS heading store in its slot, and the player's damage store comes last with a store to the same table after it, so the
+    damage test reads memory again (question 35; MATCHING.md "Scoreboard stomp"). The boundary is a stand-in: what Davilex wrote
+    there is unknown. Until then: update 2026-11-26: computing the player's fuel
     into the dead `i` before the drops store puts the fuel<<16 product in EBX as in the game
     (7 -> 2 rows, commit 877ee94). Left: the MUIS heading store's slot - a result holder floats
     it but flips BULL's block (8 rows); result and index holders fix both but swap two
@@ -293,7 +301,9 @@
     Same family as open questions 25, 26, 28 and 29; here the tie sits at the END of a
     long straight-line block, so a new mechanism for it may be the one that cracks those.
 
-32. **Open: dropped2_tick 0x178f6's last 2 rows are one register tie.** The last x store:
+32. **RESOLVED 2026-12-20: dropped2_tick 0x178f6 MATCH.** It was not this function's choice alone: dropped0_tick and dropped4_tick jump
+    into its tail, so their x lines had to change with it (MATCHING.md "A tail that other functions jump into"). The spelling with a
+    `tmp1` is a stand-in. Until then (2 rows, one register tie): the last x store:
     the game does `sub edi,0x10` and stores DI, ours `lea esi,[edi-0x10]` and stores SI, for
     the same `(bodies[n].x >> 16) - frames[k].f8 - 16`. Both are 3 bytes and EDI is dead after
     it in both builds; 619 = 619 bytes with every address aligned. Tried: parens, operand
@@ -325,7 +335,10 @@
     (25, 26, 28, 29, 31, 32): a register tie can be decided by how many C variables carry the values,
     even when each one is dead between uses.
 
-34. **Open: where WCC puts the crash-return block in the three normal ticks.**
+34. **RESOLVED 2026-12-22: all three normal ticks MATCH, with a plain `return 0;`.** The `xor eax,ebx` at the end of bull_tick is Watcom's
+    own way to make the 0, not a returned value, so the long search below for another return was a dead end. The damage and fuel tests
+    are two separate `if`s. The last byte was the brake test nested inside the throttle test (src/nearmiss.txt, bull_tick, muis_tick,
+    player_tick). Until then:
     In bull_tick 0x12826 (and with its own constants in player_tick 0x11eb5 and
     muis_tick 0x130f8) the game tests `objects[n].period == -1` at 0x12887 and
     jumps to 0x128af - which is the `xor eax,eax` in the *tail of the crash-return
@@ -555,8 +568,9 @@
       labels and do-while do not. Which store the original wrote after damage is unknown (f24 = 0
       is a stand-in, SPECULATIVE).
 
-36. **Open: which register WCC 10.x picks for a shared `[base + index]` address is decided by the
-   statement that FOLLOWS it (spawn_dropped_object 0x18759, 7 of its 8 rows).** 2026-11-29,
+36. **RESOLVED per function, no general rule: which register WCC 10.x picks for a shared `[base + index]` address
+   (spawn_dropped_object 0x18759 and others).** Every function named below matches now, each through its own number of uses or order of
+   creation; `givereg.py` and `regswap.py` show the choice, not the source that makes it (MATCHING.md sections 5 and 9). Until then: 2026-11-29,
    vbatch probes in .work/pi/spawn/ (v.py, v2.py, v3.py, v4.py; side-by-side dumps with
    .work/pi/spawn/one.py).
    - CONFIRMED: with `switch (kind) {case 2: / case 0: / default:}` the period store compiles to the
@@ -684,7 +698,7 @@
     text no `git log --all -S` can find is misreading its own context; it should discard that text
     and go on from HEAD.
 
-38. **Open (2026-12-11): are camera_ease_to's and bull_crash_tick's last rows picked by WCC's second
+38. **RESOLVED: no (2026-12-11); both functions MATCH since 2026-12-13. The question was: are camera_ease_to's and bull_crash_tick's last rows picked by WCC's second
    register chooser, not by the register sort?** Both are 3 rows that no exchange or single move
    in ConfBefore's sorts reaches (camera_ease_to: 1082 exchanges + 2117 moves; bull_crash_tick: 5663
    tied-pair exchanges), so regorder.py cannot force them. The "Layered Blind Rewriting" paper

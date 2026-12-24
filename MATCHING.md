@@ -32,7 +32,7 @@ the libraries' (`rrr_funcs.tsv`). STRONGLY SUPPORTED. Its `sprintf` module is by
 **10.6**'s CLIB3R and one byte off 10.5's (`89 d3` mov ebx,edx where 10.5 has `88 d3` mov bl,dl) -
 the fingerprint that names the compiler version (open question 24, discoveries "Executables").
 
-REKEN, RRRMENU and INTRO have the same structure and come later (REKEN's appended debug info names
+REKEN, RRRMENU and INTRO have the same structure (`src/reken/`, `src/rrrmenu/`, `src/intro/`; REKEN's appended debug info names
 its modules, `research/discoveries.md`).
 
 ## 1. The toolchain
@@ -789,12 +789,14 @@ works with Watcom (a stand-in, a mistake of the original that crashes, an open o
 
 ## 8. What is left
 
-- The game's own C, function by function (`PROGRESS.md`).
-- The module boundaries inside 0x10010-0x1B915, then one source file per original module.
-- Davilex's libraries (`src/lib/`, QUEUE Q7), then REKEN, RRRMENU and INTRO.
-- The whole-program link: since 2026-12-23 every `src/` module and 143 library modules link into a
-  byte-identical `RRR.EXE` (section 4, "The link"). 45,064 code bytes still come from the game itself:
-  Smacker, emu387 and a few clib pieces.
+Every function and all data of the four programs match, and each links to the original file (STATUS.md, "Checks"). What the bytes leave open:
+
+- Code that comes from the game itself in the links, because we have no source or library for it: RAD's Smacker, emu387 and cstrt386, and in RRR.EXE a few
+  small pieces.
+- Stand-ins: places where the C gives the right bytes but is unlikely to be what Davilex wrote (`do { } while (0);`, copies through a
+  helper variable). `src/nearmiss.txt` and the comments in the source name them.
+- Davilex's own file boundaries, where two neighbouring functions share nothing (open question 27).
+- Names: RRR's own are ours or borrowed from the sibling titles; section 7 has the rules.
 
 ## 9. Other Watcom matching projects (read 2026-12-11)
 

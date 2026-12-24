@@ -40,5 +40,3 @@ match), Q7 (the libraries), Q8 (`logic.c`).
 
 1. Test the port where it has not been: a joystick, phones, Windows and macOS, and the race's sound by ear.
 2. The pace of the race next to DOSBox-X. It has no clock of its own; the port shows 30 pictures a second.
-3. Bring the older notes up to date: `research/open-questions.md` 27, 28, 31, 32, 34 and 36 and part of `research/hypotheses.md` are
-   about near misses that match now, and MATCHING.md section 8 lists work that is done.

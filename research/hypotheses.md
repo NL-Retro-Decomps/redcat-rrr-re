@@ -5,13 +5,12 @@ Confidence levels per AGENTS.md.
 
 ## Launch flow
 
-- STRONGLY SUPPORTED: `MOTOR.EXE` is the shell, like A2 Racer II's
+- CONFIRMED since (discoveries "The round": exit codes pick the program, RRRIO.INF carries the state): `MOTOR.EXE` is the shell, like A2 Racer II's
   `a2_II.exe`: it runs `intro.exe` once, then alternates `rrrmenu.exe` with
   `rrr.exe` / `reken.exe`, passing state through a file. Evidence: it is what
   RCREKEN.BAT starts, it holds exactly those program names plus `dos4gw.exe`,
-  and the 32-bit programs never name each other. Not yet traced: how it picks
-  the next program and which file carries the state (open question 1).
-- LIKELY: `rrrio.inf` is the state file between the menu and the race. RRR
+  and the 32-bit programs never name each other.
+- CONFIRMED since (discoveries "The session"): `rrrio.inf` is the state file between the menu and the race. RRR
   names it in "Illegal ammount of maps in rrrio.inf: %d" (main.c line 270).
 
 ## Game structure
@@ -22,7 +21,7 @@ Confidence levels per AGENTS.md.
 - SUPERSEDED (session 4): "row of 0x57b8c = groep". The row is the world
   (+0x2c) and the groep is +0x28; discoveries "The session".
 
-- LIKELY: the three racers are RedCat, Brutus and Snitch. RRR logs "RC", "BULL"
+- CONFIRMED since (src/ and the running game): the three racers are RedCat, Brutus and Snitch. RRR logs "RC", "BULL"
   and "MUIS" drive anims; the podium screens are named for the six finishing
   orders (`rbs.pcx`, `rsb.pcx`, `brs.pcx`, `bsr.pcx`, `sbr.pcx`, `srb.pcx`).
 
@@ -31,8 +30,8 @@ Confidence levels per AGENTS.md.
 - DISPROVEN (session 2): "the race uses an unchained 320x200 mode". A
   screenshot shows the race at 640x480; "xvga" is the library's name. See
   discoveries "Running the original".
-- LIKELY: `compile_sprite` (0x1fa1b) converts tiles for the banked VESA
-  640x480 screen; not read yet.
+- SETTLED: `compile_sprite` (0x1fa1b, `src/lib/rctools.c`) turns a tile into machine code that writes it into the
+  picture in memory (discoveries, the race's port). It was thought to be for the banked VESA screen.
 
 ## Map cells
 
@@ -48,6 +47,8 @@ Confidence levels per AGENTS.md.
   played.
 
 ## Matching
+
+All SETTLED: every function named here matches since 2026-12-23. Kept as history.
 
 - LIKELY: bull_crash_tick 0x19c8c can go below its recorded 128 rows. Switching on the `f24` field
   itself reached 98 rows on 700 sampled one-per-line declaration orders (the existing text alone 107
