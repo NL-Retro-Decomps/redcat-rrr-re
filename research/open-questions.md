@@ -660,8 +660,8 @@
     left_of's permuter floor re-confirmed the same day: its one 7-row find is a dangling label plus
     a float round-trip WCC folds back to integer ops (nearmiss.txt), still the mirror.
   - 2026-12-09 (evening), the instrumented-build attempt, so far: Open Watcom v2 master builds on
-    this host and compiles `-bt=dos -3r -s -ox` (how: STATUS.md "the instrumented Open Watcom
-    build"), but its codegen is NOT a 10.6 proxy - of the 476 matched functions it reproduces 79
+    this host and compiles `-bt=dos -3r -s -ox` (how: reverse-engineering/watcom.md, "An
+    instrumented Open Watcom 2.0"), but its codegen is NOT a 10.6 proxy - of the 476 matched functions it reproduces 79
     (0 WRONG; `.work/owtest.sh`). It does reproduce `left_of` byte-identically and follower_tick's
     head tie, and it confirms the tie is not a 10.6 quirk: 2.0 also cannot reach the game's `cwde`
     shape from our spelling. follower_tick overall drifts 68 rows on 2.0's newer patterns
@@ -694,7 +694,7 @@
    a later pass merges away. SPECULATIVE that 10.5 has the same and that it decides these rows:
    camera_ease_to's is a `setg al; movzx` merge temp (game EBX, ours EAX) and bull_crash_tick's is
    whether a field is loaded into EDX before `test` or folded into `cmp [mem],0`.
-   Plan (STATUS Next 0): find the routine in the 10.5 image, hook it in wccemu.py, log its picks
+   Plan: find the routine in the 10.5 image, hook it in wccemu.py, log its picks
    for both functions, then force the game's pick; Rest 0 under the force = the C is complete.
    **Answer 2026-12-11: NO for our build (CONFIRMED).** The paper's "LatePick" is Open Watcom's
    load/store RISCifier, LdStAlloc / FindRegister in bld/cg/intel/c/x86ldstr.c (rover pointers
