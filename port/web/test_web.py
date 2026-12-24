@@ -8,6 +8,7 @@ Usage: test_web.py <out dir> [step ...]
           wait:<s>  shot:<name>  key:<Key> (Playwright key name)
           hold:<Key>:<s>  click (focus the canvas)
           clickat:<x>:<y> (a click at 640x480 game coordinates)
+          eval:<JavaScript> (print its value)
           reload (the page)  ls:<dir> (print a folder of the program's files)
 Needs: pip install playwright (any cached Chromium; set RC_CHROME to pick one)
 """
@@ -65,6 +66,8 @@ with sync_playwright() as p:
         elif kind == 'reload':
             page.reload()
             page.locator('#play').wait_for(state='visible', timeout=60000)
+        elif kind == 'eval':
+            print('%s:' % arg, page.evaluate(arg))
         elif kind == 'ls':
             print('%s:' % arg, page.evaluate(
                 "d => Module.FS.readdir(d).filter(n => n[0] != '.').map("

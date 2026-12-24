@@ -1,4 +1,4 @@
-/* The port's side of the PC (dospc.c) and its files (dosfile.c): what main_reken.c sets up. */
+/* The port's side of the PC (dospc.c) and its files (dosfile.c): what main.c sets up. */
 #ifndef RC_DOSPC_H
 #define RC_DOSPC_H
 
@@ -7,6 +7,7 @@ struct dospc_options {
     int scale;                  /* window size, 1 = 640x480 */
     const char *test;           /* a script (see dospc.c): no window or sound, simulated time */
     int seed;                   /* -1: the game's own */
+    int fullscreen;
 };
 
 int  dospc_init(const struct dospc_options *o);

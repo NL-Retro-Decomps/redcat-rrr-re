@@ -1,14 +1,15 @@
 #!/bin/sh
-# Build the WebAssembly game (port/web/out/redcat.*). The C sources are the
+# Build the WebAssembly game (port/web/out/): game.html is the whole game with the original programs, redcat.html
+# the hand-written one. The C sources are the
 # desktop port's own; the web-only part is the __EMSCRIPTEN__ main loop in
 # game.c.
 #
 #   port/web/build.sh      (needs Emscripten: source emsdk_env.sh first, or
 #                           have it in .work/emsdk)
-#   port/web/serve.sh      then open http://localhost:8080/redcat.html
+#   port/web/serve.sh      then open http://localhost:8080/game.html
 #
 # No game data goes into out/: the page asks for the player's own game folder
-# once and keeps the files it needs in the browser (shell.html, save.js).
+# once and keeps the files it needs in the browser (shell.html, programs.js).
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 PORT=$(cd "$HERE/.." && pwd)
@@ -31,13 +32,18 @@ sources() {
 OUT="$HERE/out"
 mkdir -p "$OUT"
 cd "$PORT"
-CORE=$(sources library rccore)
-emcc -O2 -std=gnu99 -Isrc $CORE $(sources executable redcat) \
-    -sUSE_SDL=2 -sALLOW_MEMORY_GROWTH=1 \
-    -sFORCE_FILESYSTEM=1 -lidbfs.js --pre-js "$HERE/save.js" \
-    -sINVOKE_RUN=0 -sEXPORTED_RUNTIME_METHODS=callMain,FS \
-    --shell-file "$HERE/shell.html" \
-    -o "$OUT/redcat.html"
+
+# How every program is linked: as a module the page starts (programs.js), with exit() telling the page its code
+LINK="-sUSE_SDL=2 -sALLOW_MEMORY_GROWTH=1 -sMODULARIZE -sEXIT_RUNTIME=1
+    -sFORCE_FILESYSTEM=1 -lidbfs.js -sINVOKE_RUN=0 -sEXPORTED_RUNTIME_METHODS=callMain,FS,IDBFS"
+page() {        # a page from the shell
+    sed "s/@PROGRAM@/$1/" "$HERE/shell.html" > "$OUT/$1.html"
+    echo "built $OUT/$1.html"
+}
+
+emcc -O2 -std=gnu99 -Isrc $(sources library rccore) $(sources executable redcat) \
+    $LINK -sEXPORT_NAME=program_redcat -o "$OUT/redcat.js"
+page redcat
 
 # The programs from the original source (port/orig/), with the options and sources of CMakeLists.txt. A function
 # two files declare differently is an error: calling it would stop the program. The original waits in loops;
@@ -60,18 +66,15 @@ original() {
     [ "$1" != rrrmenu ] || emcc $flags -c orig/rrrmenu_data.c -o "$obj/rrrmenu_data.o"
     emcc -O2 -std=gnu99 -Iorig "-DORIGINAL_NAME=\"$name\"" "-DORIGINAL_MAIN=$1_main" -DORIGINAL_RETURNS=$4 \
         orig/main.c orig/dospc.c orig/dosfile.c $5 "$obj"/*.o \
-        -sUSE_SDL=2 -sALLOW_MEMORY_GROWTH=1 -sASYNCIFY -sASYNCIFY_STACK_SIZE=65536 \
-        -Wl,--fatal-warnings \
-        -sFORCE_FILESYSTEM=1 -lidbfs.js --pre-js "$HERE/save.js" \
-        -sINVOKE_RUN=0 -sEXPORTED_RUNTIME_METHODS=callMain,FS \
-        --shell-file "$HERE/shell.html" \
-        -o "$OUT/$1.html"
-    echo "built $OUT/$1.html"
+        $LINK -sASYNCIFY -sASYNCIFY_STACK_SIZE=65536 -Wl,--fatal-warnings \
+        -sEXPORT_NAME=program_$1 -o "$OUT/$1.js"
+    page "$1"
 }
 original reken REKEN_ORIGINAL "-I../src/reken -DREKEN" void & reken=$!
 original rrrmenu RRRMENU_ORIGINAL "-I../src/rrrmenu -I../src/lib/form -DREKEN -DRRRMENU" int "orig/smack.c src/smacker.c"
 wait $reken
+page game       # all of them, as MOTOR.EXE runs them
 
 # the page's stylesheet, fonts, favicons and box cover (shell.html links them)
-cp -R "$HERE/site/." "$OUT/"
+cp -R "$HERE/site/." "$HERE/programs.js" "$OUT/"
 echo "built $OUT/redcat.html"
