@@ -14,8 +14,8 @@ Short: where the project stands, and what is next. History is in git; no diary.
   "Executables"): `.work/watcom/dos/C106/WATCOM` (`WC=... src/check.sh`); `.work/watcom/dos/C/WATCOM`
   holds 10.5 and generates identical segments for `src/` (`tools/wc/segcmp.py`). Wine
   (reverse-engineering/watcom.md).
-- The port (`port/`): `motor` and `game.html` play the whole game from the original source in `src/`; `redcat` is the earlier,
-  hand-written engine.
+- The port (`port/`): `motor` and `game.html` play the whole game from the original source in `src/`. The
+  hand-written engine before it was removed on 2026-12-24 (last in a668102).
 
 ## Next
 

@@ -1,8 +1,6 @@
 #!/bin/sh
-# Build the WebAssembly game (port/web/out/): game.html is the whole game with the original programs, redcat.html
-# the hand-written one. The C sources are the
-# desktop port's own; the web-only part is the __EMSCRIPTEN__ main loop in
-# game.c.
+# Build the WebAssembly game (port/web/out/): game.html is the whole game, and every program has a page of its own.
+# The C sources are the desktop port's own.
 #
 #   port/web/build.sh      (needs Emscripten: source emsdk_env.sh first, or
 #                           have it in .work/emsdk)
@@ -24,11 +22,6 @@ if ! command -v emcc >/dev/null 2>&1; then
     fi
 fi
 
-# the source list of a CMake target in CMakeLists.txt
-sources() {
-    sed -n "/add_$1($2/,/)/p" "$PORT/CMakeLists.txt" | tr -d ' ' | grep '\.c$'
-}
-
 OUT="$HERE/out"
 mkdir -p "$OUT"
 cd "$PORT"
@@ -41,9 +34,6 @@ page() {        # a page from the shell
     echo "built $OUT/$1.html"
 }
 
-emcc -O2 -std=gnu99 -Isrc $(sources library rccore) $(sources executable redcat) \
-    $LINK -sEXPORT_NAME=program_redcat -o "$OUT/redcat.js"
-page redcat
 
 # The programs from the original source (port/orig/), with the options and sources of CMakeLists.txt. A function
 # two files declare differently is an error: calling it would stop the program. The original waits in loops;
@@ -54,7 +44,7 @@ original() {
     flags="-O2 -Iorig/include -Iorig $3 -Dmain=$1_main -include orig/watcom.h
         -std=gnu89 -funsigned-char -fno-strict-aliasing -fwrapv -fno-builtin -w
         -Wno-int-conversion -Wno-incompatible-pointer-types -Wno-return-mismatch"
-    sed -n "/set($2/,/^  )/p" CMakeLists.txt | tr ' ' '\n' | sed -n 's,^${RC_SRC}/,../src/,p' |
+    sed -n "/set($2/,/^)/p" CMakeLists.txt | tr ' ' '\n' | sed -n 's,^${RC_SRC}/,../src/,p' |
         { cat; echo orig/asm.c; } |
         xargs -P 4 -I{} sh -c 'f={}; case $f in
                 */dma6.c|*/int9v2.c) h=-DRC_HARDWARE;;
@@ -79,4 +69,4 @@ page game       # all of them, as MOTOR.EXE runs them
 
 # the page's stylesheet, fonts, favicons and box cover (shell.html links them)
 cp -R "$HERE/site/." "$HERE/programs.js" "$OUT/"
-echo "built $OUT/redcat.html"
+echo "built $OUT/game.html"

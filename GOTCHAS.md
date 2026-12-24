@@ -105,7 +105,7 @@ the game go in `research/discoveries.md`); delete an entry when it stops being t
 - **Watcom's assembler does not run here:** WASM from the main install fails under Wine and the 10.5
   CD's copy hung, so a MASM target or an `.asm` source (blit_sprite 0x11bb4, blit_sprite_trans
   0x17d94) cannot be assembled locally; scratch.py checks a GNU twin instead. (chat 2026-11-26)
-- **The port's build can go stale against a header:** reken_sim printed empty sums after reken.h
+- **The port's build can go stale against a header:** reken_sim (removed since) printed empty sums after reken.h
   changed until a clean rebuild. Rebuild clean before trusting a check that suddenly prints
   nothing. (chat 2026-10-29)
 - **A Unicorn check must restart its emulator after the original crashes on a seed:** check_reken.py

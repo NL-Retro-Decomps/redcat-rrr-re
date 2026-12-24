@@ -3,26 +3,26 @@
 <img src="docs/media/cover.jpg" align="right" width="200" alt="The original Dutch box cover: RedCat, Brutus and Snitch above the title, and a sum, 2 x 3 = 6, in the desert">
 
 A study of the 1996 DOS game **RedCat's Razende Rekenrace** (Davilex), a
-racing game for primary-school arithmetic, and a reimplementation in C that
-plays it on Linux and in the browser.
+racing game for primary-school arithmetic: its source in C, rebuilt to the same
+bytes, and a port of that source to Linux and the browser.
 
-![The port: the start lights go out, Brutus and Snitch pull away, and RedCat drives down the canyon past the cacti and a ramp](docs/media/redcat-race.gif)
+![The port: the start lights go out, Brutus and Snitch pull away, and RedCat drives down the canyon past the cacti and a ramp](docs/media/rrr-race.gif)
 
 The research half is notes on how the original works, worked out from its
 executables (Watcom C, DOS/4GW) and its data, and from experiments with it
 running under DOSBox-X. Each finding records the code addresses it rests on
 and how sure it is.
 
-The port is a new engine in C (SDL2) that reads the original game data
-unchanged. It plays the game's round as the original does: the intro film,
-the menu, the races, the four kinds of arithmetic exercises in between, the
-podium and the high scores. The same sources build for the web with
-Emscripten.
+The port compiles that source for today's computers, with a small layer in
+place of DOS and the 1996 hardware (SDL2), and reads the original game data
+unchanged. So it is the original game: the intro film, the menu, the races,
+the four kinds of arithmetic exercises in between, the podium and the high
+scores. The same sources build for the web with Emscripten.
 
 <p>
   <img src="docs/media/menu.jpg" width="32%" alt="The menu: Start!, Rapport, Bediening and Geluid, the groep buttons 3 to 8, and the first race, De Welkomstrace">
   <img src="docs/media/start.jpg" width="32%" alt="The start lights over RedCat, Brutus and Snitch in the desert">
-  <img src="docs/media/exercise.jpg" width="32%" alt="Handig rekenen: the sum 40 : 4 = 10 typed on the exercise screen, a SAM Boost as the prize">
+  <img src="docs/media/exercise.jpg" width="32%" alt="Handig rekenen: the sum 700 - 80 = 620 typed on the exercise screen, petrol as the prize">
 </p>
 
 All of these are the port, captured in the first world, De Welkomstrace.
@@ -95,14 +95,11 @@ the CD root, or the installed `C:\DAVILEX\RCREKEN` (the directory with
 
 ```sh
 port/play.sh <game data dir>                 # the whole game, intro first
-port/play.sh <game data dir> --no-intro      # straight to the menu
-port/play.sh <game data dir> --race          # straight into a race
+port/play.sh <game data dir> /NI             # straight to the menu
+port/play.sh <game data dir> --race 1        # only that race, 1 to 23
 ```
 
-This starts the engine written by hand. The same game built from the decompiled source, all four programs, is `motor`
-(`port/build/motor <game data dir>`, [`port/README.md`](port/README.md)), and that is also what the browser runs.
-
-`play.sh` builds the port the first time. The game directory is only read: the
+It builds the port the first time. The game directory is only read: the
 record (`RRRIO.INF`), the pupils' results and the high scores go to
 `~/.local/share/Davilex/RedCat`, or to the directory given with `--save`.
 The other options are in [`port/README.md`](port/README.md).
@@ -127,8 +124,8 @@ keeps the files it needs in the browser's storage.
 | `reverse-engineering/` | Reference docs: executables, file formats, architecture, running the original under DOSBox-X |
 | `reverse-engineering/tools/` | LE loader, disassembler, function finder, xrefs, Unicorn emulation and the DOSBox-X driver; `wc/`: the Watcom compile-and-compare tools |
 | `reverse-engineering/analysis/` | Function lists, names, CD inventory |
-| `src/` | The matching decompilation: `rrr.h`, one `.c` per known module (`new2io.c`, `order.c`), `rrr.c` for the rest, `check.sh`, the baseline and the near-miss list ([`MATCHING.md`](MATCHING.md)) |
-| `port/` | The C port; [`port/README.md`](port/README.md) is its detailed manual |
+| `src/` | The matching decompilation, which the port is built from: `rrr.h`, one `.c` per known module (`new2io.c`, `order.c`), `rrr.c` for the rest, `check.sh`, the baseline and the near-miss list ([`MATCHING.md`](MATCHING.md)) |
+| `port/` | The layer that replaces DOS, and the builds; [`port/README.md`](port/README.md) is its detailed manual |
 | `port/web/` | The WebAssembly build |
 | `port/rctools/` | Python tools for the game's archives, images and maps |
 
@@ -137,9 +134,7 @@ keeps the files it needs in the browser's storage.
 Each finding carries a label: CONFIRMED, STRONGLY SUPPORTED, LIKELY or
 SPECULATIVE. The notes never present an inference as fact. Evidence from the
 binaries and from runtime experiments comes before outside documentation.
-Where the port's behaviour comes from the original, its source comments name
-the address it was taken from, for example `0x1103e` for the start lights.
-Where the port deliberately differs, `port/README.md` says so. The working
+Where the port deliberately differs from the original, `port/README.md` says so. The working
 rules, and how to set up `.work/`, are in [`AGENTS.md`](AGENTS.md).
 
 The 32-bit programs are LE executables, which most tools do not open.
@@ -152,9 +147,8 @@ The tools need Python 3 with `capstone`, and some `unicorn`.
 
 ## Status
 
-The game's round is playable from the intro to the closing film. Not ported
-yet: the menu's joystick set-up and the error sound of the Grote
-getallenspel. The unanswered questions are in `research/open-questions.md`.
+The whole game is playable from the intro to the closing film. Not tested: a
+joystick, and the port on Windows and macOS. The unanswered questions are in `research/open-questions.md`.
 
 ## License
 
