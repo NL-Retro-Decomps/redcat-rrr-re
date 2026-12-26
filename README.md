@@ -3,7 +3,7 @@
 <!-- status -->
 | Matching | Port | Progress |
 |---|---|---|
-| 100%: all four programs rebuild to the original files | [Play in the browser](https://redcat-rrr.beroports.nl/) | [All functions](https://nl-retro-decomps.github.io/redcat-rrr-re/progress/RRRPROGRESS.HTML) |
+| 100%: all four programs rebuild to the original files | [Play in the browser](https://redcat-rrr.beroports.nl/) | [All functions](https://nl-retro-decomps.github.io/redcat-rrr/progress/RRRPROGRESS.HTML) |
 <!-- /status -->
 
 **The game is not included.** You need your own copy of the CD. Nothing here changes or redistributes the original files.
@@ -68,11 +68,11 @@ keeps the files it needs in the browser's storage.
 
 ## Matching decompilation
 
-<a href="https://nl-retro-decomps.github.io/redcat-rrr-re/progress/RRRPROGRESS.HTML"><img src="docs/progress/RRRPROGRESS.SVG" width="32%" alt="RRR.EXE: the share of the race program's own C functions that compile to the original's bytes"></a>
-<a href="https://nl-retro-decomps.github.io/redcat-rrr-re/progress/REKENPROGRESS.HTML"><img src="docs/progress/REKENPROGRESS.SVG" width="32%" alt="REKEN.EXE: the share of the arithmetic part's own C functions that compile to the original's bytes"></a>
-<a href="https://nl-retro-decomps.github.io/redcat-rrr-re/progress/RRRMENUPROGRESS.HTML"><img src="docs/progress/RRRMENUPROGRESS.SVG" width="32%" alt="RRRMENU.EXE: the share of the menu's functions that compile to the original's bytes"></a>
-<a href="https://nl-retro-decomps.github.io/redcat-rrr-re/progress/INTROPROGRESS.HTML"><img src="docs/progress/INTROPROGRESS.SVG" width="32%" alt="INTRO.EXE: the share of the intro film player's functions that compile to the original's bytes"></a>
-<a href="https://nl-retro-decomps.github.io/redcat-rrr-re/progress/RRRLIBPROGRESS.HTML"><img src="docs/progress/RRRLIBPROGRESS.SVG" width="32%" alt="Davilex libraries: the share of RRR.EXE's SOUNDLIB and WINLIB functions that compile to the original's bytes"></a>
+<a href="https://nl-retro-decomps.github.io/redcat-rrr/progress/RRRPROGRESS.HTML"><img src="docs/progress/RRRPROGRESS.SVG" width="32%" alt="RRR.EXE: the share of the race program's own C functions that compile to the original's bytes"></a>
+<a href="https://nl-retro-decomps.github.io/redcat-rrr/progress/REKENPROGRESS.HTML"><img src="docs/progress/REKENPROGRESS.SVG" width="32%" alt="REKEN.EXE: the share of the arithmetic part's own C functions that compile to the original's bytes"></a>
+<a href="https://nl-retro-decomps.github.io/redcat-rrr/progress/RRRMENUPROGRESS.HTML"><img src="docs/progress/RRRMENUPROGRESS.SVG" width="32%" alt="RRRMENU.EXE: the share of the menu's functions that compile to the original's bytes"></a>
+<a href="https://nl-retro-decomps.github.io/redcat-rrr/progress/INTROPROGRESS.HTML"><img src="docs/progress/INTROPROGRESS.SVG" width="32%" alt="INTRO.EXE: the share of the intro film player's functions that compile to the original's bytes"></a>
+<a href="https://nl-retro-decomps.github.io/redcat-rrr/progress/RRRLIBPROGRESS.HTML"><img src="docs/progress/RRRLIBPROGRESS.SVG" width="32%" alt="Davilex libraries: the share of RRR.EXE's SOUNDLIB and WINLIB functions that compile to the original's bytes"></a>
 
 <!-- progress -->
 **147 of the 147 functions known in the game's own code** (C and two assembly blits) build to the original's exact bytes (100.0%),
@@ -100,9 +100,9 @@ Third-party parts without source or a matching library (the Smacker video player
 module) are copied from the original file, so you need your own copy of the game to build them.
 
 The original's C was rebuilt function by function, until it compiled to the same bytes with the game's own compiler: Watcom C/C++ 10.5,
-`wcc386 -3r -s -ox`, under Wine. The progress pages list every function, for [`RRR.EXE`](https://nl-retro-decomps.github.io/redcat-rrr-re/progress/RRRPROGRESS.HTML),
-[`REKEN.EXE`](https://nl-retro-decomps.github.io/redcat-rrr-re/progress/REKENPROGRESS.HTML), [`RRRMENU.EXE`](https://nl-retro-decomps.github.io/redcat-rrr-re/progress/RRRMENUPROGRESS.HTML), [`INTRO.EXE`](https://nl-retro-decomps.github.io/redcat-rrr-re/progress/INTROPROGRESS.HTML) and the
-[Davilex libraries](https://nl-retro-decomps.github.io/redcat-rrr-re/progress/RRRLIBPROGRESS.HTML); [`PROGRESS.md`](docs/progress/PROGRESS.md) has the numbers as tables.
+`wcc386 -3r -s -ox`, under Wine. The progress pages list every function, for [`RRR.EXE`](https://nl-retro-decomps.github.io/redcat-rrr/progress/RRRPROGRESS.HTML),
+[`REKEN.EXE`](https://nl-retro-decomps.github.io/redcat-rrr/progress/REKENPROGRESS.HTML), [`RRRMENU.EXE`](https://nl-retro-decomps.github.io/redcat-rrr/progress/RRRMENUPROGRESS.HTML), [`INTRO.EXE`](https://nl-retro-decomps.github.io/redcat-rrr/progress/INTROPROGRESS.HTML) and the
+[Davilex libraries](https://nl-retro-decomps.github.io/redcat-rrr/progress/RRRLIBPROGRESS.HTML); [`PROGRESS.md`](docs/progress/PROGRESS.md) has the numbers as tables.
 
 [`docs/MATCHING.md`](docs/MATCHING.md) describes the workflow and [`docs/COMPILER.md`](docs/COMPILER.md) the compiler.
 
