@@ -7,6 +7,7 @@ ends from another game with Watcom 9.5b are in [watcom-levers.md](reference/watc
 One or two lines per trap. Facts about the game go in [discoveries.md](research/discoveries.md). Delete an entry when it stops being
 true. `[generic]` marks one that is not about this game. Comments in the source refer to the headings and first words, so keep those.
 Paths under `.work/` are of the maintainer's own experiments and are not in this repository.
+Notes and comments that say QUEUE mean the old work list: `git show e5b0e37:QUEUE.md`.
 
 ## The ones that waste whole sessions
 

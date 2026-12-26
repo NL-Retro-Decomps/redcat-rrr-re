@@ -8,7 +8,7 @@ __pycache__/
 *.pyc
 .pi/
 
-# overnight loop state
+# old local run logs of the overnight loop (removed 2026-12-26)
 overnight/runs/
 overnight/STOP
 overnight/.lock
