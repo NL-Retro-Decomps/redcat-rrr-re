@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Compare the sum generators and prize choice of src/reken, as the port compiles them, with REKEN.EXE's own
-code, run under Unicorn (reverse-engineering/tools/emu.py), seed by seed.
+code, run under Unicorn (tools/emu.py), seed by seed.
 
 usage: check_reken.py <reken_gen binary> [seeds per case]
-Needs .work/le/reken.* (see AGENTS.md "Setup") and unicorn.
+Needs .work/le/reken.* (README.md, Setup) and unicorn.
 """
 import multiprocessing
 import os
@@ -11,7 +11,7 @@ import subprocess
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-sys.path.insert(0, os.path.join(ROOT, 'reverse-engineering', 'tools'))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from emu import Emu  # noqa: E402
 from unicorn import UcError  # noqa: E402
 from unicorn.x86_const import UC_X86_REG_EIP  # noqa: E402

@@ -387,7 +387,7 @@ with its answer; the reading that stood until then follows it, as history.
     jmp`, the period test's `je` into it): no diff rows left there (z_2_y_f.c). Neither change does it
     alone: the head change with `return 0;` is 63 rows, the tail with the merged test leaves ours
     jumping back to the period block's copy. CONFIRMED for the layout. The other rows go up: 114 at
-    first, and the declaration-order floor is 100 (reverse-engineering/tools/wc/psweep.py: every
+    first, and the declaration-order floor is 100 (tools/wc/psweep.py: every
     order of 7 declarations with h as y and the copy in f, want or go, 5,040 each, floor 114; 2,000
     sampled orders of 8 with a new y and the copy in want, m, go or a new r, floor 100). What is left
     is allocation: the game keeps objects[n]'s offset in EDI across the whole tail (0x13061 `shl
@@ -426,7 +426,7 @@ with its answer; the reading that stood until then follows it, as history.
     but that text is tuned to the wrong tail, so it was not taken.
 
 35. **RESOLVED (2026-12-09): why WCC 10.x keeps init_objects' MUIS heading store early (the function's last 2 rows) - and the player block's damage-test reload.**
-    2026-11-27, reverse-engineering/tools/wc/simsched.py and schedfit.py, probes in
+    2026-11-27, tools/wc/simsched.py and schedfit.py, probes in
     .work/scratch/sched.
     - CONFIRMED: `-oeilmr -s` compiles init_objects to exactly `-ox`'s bytes, and `-oeilm -s` (no
       `r`, no scheduling) gives the order before the scheduler: MUIS copies the result
@@ -533,7 +533,7 @@ with its answer; the reading that stood until then follows it, as history.
         through 8 casts, store as `stats[..].heading`, `*&`, `->`, `*(int *)&`, `*(unsigned *)&`):
         all 2.
     - **2026-11-28, ANSWERED (the 2 rows' cause): a block split.** Read in the real compiler (10.6
-      under winedbg, research/discoveries.md "debugged under Wine"): the scheduler, InsStallable and
+      under winedbg, docs/research/discoveries.md "debugged under Wine"): the scheduler, InsStallable and
       the tie-breaks are Open Watcom's, but init.c's long straight-line run is TWO basic blocks.
       BlkTooBig (0xa11ee5) ends the block at the next statement start once 75 instruction ids were
       generated since it began; ours began at id 133 (after the crash0 `if`) and passes 75 during
@@ -674,7 +674,7 @@ with its answer; the reading that stood until then follows it, as history.
     left_of's permuter floor re-confirmed the same day: its one 7-row find is a dangling label plus
     a float round-trip WCC folds back to integer ops (nearmiss.txt), still the mirror.
   - 2026-12-09 (evening), the instrumented-build attempt, so far: Open Watcom v2 master builds on
-    this host and compiles `-bt=dos -3r -s -ox` (how: reverse-engineering/watcom.md, "An
+    this host and compiles `-bt=dos -3r -s -ox` (how: docs/COMPILER.md, "An
     instrumented Open Watcom 2.0"), but its codegen is NOT a 10.6 proxy - of the 476 matched functions it reproduces 79
     (0 WRONG; `.work/owtest.sh`). It does reproduce `left_of` byte-identically and follower_tick's
     head tie, and it confirms the tie is not a 10.6 quirk: 2.0 also cannot reach the game's `cwde`

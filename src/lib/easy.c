@@ -3,7 +3,7 @@
    fast_snd_exit 0x20cdf-0x20cf0, the module's only `soundlib` row in rrr_libmap.tsv. REKEN's debug
    info writes `fast_snd_exit_`; the trailing `_` is WCC's register-call decoration, so the C name has
    none. fast_snd_init 0x20b80-0x20cdf (351 B) differs from REKEN's but equals Kleurboek's RKLEUR.EXE
-   and Stedentocht's topo.exe fast_snd_init_ byte for byte (2026-12-05, research/discoveries.md
+   and Stedentocht's topo.exe fast_snd_init_ byte for byte (2026-12-05, docs/research/discoveries.md
    "Sibling Davilex titles"); it is written below.
    exit_snd (0x1e3aa, SOUNDLIB dma6.c: outp 0xd0 to the DSP, MASK_IRQ7, exit_irq7) is unwritten and
    stays extern; its call fixup agrees with the game's by name. */

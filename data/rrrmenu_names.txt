@@ -1,6 +1,6 @@
 # RRRMENU.EXE function names (linear addresses as loaded by tools/leparse.py).
 # Read by tools/disasm.py and tools/wc/objmatch.py. No debug info: REKEN.EXE's and RRR.EXE's names for the same code, ours
-# otherwise. Evidence in research/discoveries.md "The round".
+# otherwise. Evidence in docs/research/discoveries.md "The round".
 0x10010 make_filename
 0x10029 cd_fopen [was open_file until 2026-12-23]
 0x1002e cd_dir_exists

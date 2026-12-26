@@ -86,7 +86,7 @@
 0x75178 rrrio                # CONFIRMED: RRRIO.INF block, 0x228 bytes (file-formats.md)
 0x57a5c free_objects         # STRONGLY SUPPORTED: alloc_object takes one (when non-zero), free_object gives one back
 0x261a9 hide_object          # SPECULATIVE: rcobj.c library; free_object calls it with the slot number before freeing it [renamed from fn_261a9 2026-12-05: CONFIRMED by RKLEUR debug info C:\PROTMOD\WINLIB\mgl2\fg2\rcobj.c, 374 bytes byte-identical (tools/modmatch.py)]
-# Watcom C/math library 10.5 (reverse-engineering/tools/wc/libnames.py; aliases share an address)
+# Watcom C/math library 10.5 (tools/wc/libnames.py; aliases share an address)
 0x1b959 __open_flags         # CONFIRMED: CLIB3R.LIB module fopen (642 bytes) found byte for byte here
 0x1baee _fsopen              # CONFIRMED: CLIB3R.LIB module fopen (642 bytes) found byte for byte here
 0x1bb99 freopen              # CONFIRMED: CLIB3R.LIB module fopen (642 bytes) found byte for byte here
@@ -858,7 +858,7 @@
 0x808c0 keys                   # CONFIRMED: REKEN's int9v2.c `_keys` (2:0x27930, 256 ints): newint9_'s make/break state per scan code
 0x80cc0 oldvect                # CONFIRMED: REKEN's int9v2.c `_oldvect` (2:0x27d30): the INT 9 vector INSTALLINT9 replaces (far pointer, offset + selector 0x80cc4)
 0x26ee8 _GETDS                # CONFIRMED: cstrt386 ___GETDSStart_ (rrr_libmap row, REKEN debug info): `mov ds,cs:[0x26ef1]; ret`, which WCC calls at the head of an __interrupt function (int9v2.c newint9_ 0x269d3), external __GETDS
-0x1f604 xvga_do_screen_update  # CONFIRMED: REKEN's rctools.c `xvga_do_screen_update_` 0x1f604 is called in the same slot of rcascii.c's set_screen_ 0x24254 and WN_UNSET 0x25950 (reverse-engineering/tools/slotmap.py)
+0x1f604 xvga_do_screen_update  # CONFIRMED: REKEN's rctools.c `xvga_do_screen_update_` 0x1f604 is called in the same slot of rcascii.c's set_screen_ 0x24254 and WN_UNSET 0x25950 (tools/slotmap.py)
 0x1f3dc xvga_store_screen      # CONFIRMED: REKEN's rctools.c `xvga_store_screen_` in the same slot of WN_SET 0x259d1
 0x1f367 xvga_restore_screen    # CONFIRMED: REKEN's rctools.c `xvga_restore_screen_` in the same slot of WN_UNSET 0x2594b
 0x2425d blt_char               # CONFIRMED: REKEN's rcascii.c `blt_char_` is called in the same slot of every rcascii.c text and window function (tools/slotmap.py); src/ calls it blt_char | was draw_frame: CONFIRMED: (dst, img, x, y, w, h), w and h on the stack; start_lights' lamps; -> 0x32c78 (discoveries.md HUD). The axis roles from its own head, 0x24271-0x2427e: `movsx eax,[0x7f95e]; imul eax,ecx; lea ecx,[ebx+eax]` - ECX scales by the screen width so it is the row, EBX is the column; 0x24294-0x242c8 then clamps EBX against the 0x80484/0x8048c pair and ECX against 0x80488/0x80490.
@@ -959,7 +959,7 @@
 0x7f8ae spec_seg               # CONFIRMED: REKEN's dma6.c `_spec_seg` (wdbg.py module 22; _DATA at +0x1903c, _BSS at +0x18d18)
 0x7f8b0 spec_off               # CONFIRMED: REKEN's dma6.c `_spec_off` (wdbg.py module 22; _DATA at +0x1903c, _BSS at +0x18d18)
 
-# 2026-12-05: names from Kleurboek RKLEUR.EXE / Stedentocht topo.exe debug info (research/discoveries.md
+# 2026-12-05: names from Kleurboek RKLEUR.EXE / Stedentocht topo.exe debug info (docs/research/discoveries.md
 # "Sibling Davilex titles"), pieces of 24 bytes or more with one placement in RRR.
 0x1ba2a __doopen                 # CONFIRMED: RKLEUR debug info fopen, 196 bytes byte-identical (tools/modmatch.py)
 0x1bb31 close_file               # CONFIRMED: RKLEUR debug info fopen, 104 bytes byte-identical (tools/modmatch.py)

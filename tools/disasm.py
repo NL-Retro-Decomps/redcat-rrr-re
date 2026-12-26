@@ -19,7 +19,7 @@ from lelib import Image, ROOT  # noqa: E402
 
 
 def load_names(prog):
-    p = os.path.join(ROOT, 'reverse-engineering', 'analysis',
+    p = os.path.join(ROOT, 'data',
                      prog + '_names.txt')
     names = {}
     if os.path.exists(p):

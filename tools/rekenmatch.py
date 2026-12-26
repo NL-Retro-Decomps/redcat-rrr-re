@@ -31,7 +31,7 @@ import wdbg                 # noqa: E402
 import io                   # noqa: E402
 import contextlib           # noqa: E402
 
-ROOT = os.path.dirname(os.path.dirname(HERE))
+ROOT = os.path.dirname(HERE)
 EXE = os.path.join(ROOT, '.work', 'iso', 'REKEN.EXE')
 
 

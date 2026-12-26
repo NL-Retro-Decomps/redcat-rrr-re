@@ -2,7 +2,7 @@
 # Link REKEN.EXE from src/reken/, the src/lib/ modules it shares with RRR.EXE and the libraries, and
 # compare the whole file with the game's: starter, program and debug info.
 #
-#   src/reken/check.sh && reverse-engineering/tools/link/linkreken.sh [OUTDIR]   (default: a new .work/link/reken.XXXXXX)
+#   src/reken/check.sh && tools/link/linkreken.sh [OUTDIR]   (default: a new .work/link/reken.XXXXXX)
 #
 # modcarve.py cuts the game into its 200 modules by its own debug info and puts a real object in the
 # place of every module we have. OWN must all fit, or it stops with the reason; the rest is left to the
@@ -10,9 +10,9 @@
 # compiled here with -dREKEN. src/lib/ objects come from src/check.sh, so
 # do not run that beside this. Linker and libraries: Watcom 10.6; starter: 10.5's WSTUB.EXE.
 set -eu
-cd "$(dirname "$0")/../../.."
+cd "$(dirname "$0")/../.."
 OWN='main infio gfx module1 module2 module3 module4 menuanim logic somdata invoer'
-t=reverse-engineering/tools/link; w=.work/watcom/dos; l=$w/C106/WATCOM/LIB386
+t=tools/link; w=.work/watcom/dos; l=$w/C106/WATCOM/LIB386
 mkdir -p .work/link
 out=${1:-$(mktemp -d .work/link/reken.XXXXXX)}; mkdir -p "$out"
 o=$(cat .work/reken/latest)
@@ -25,7 +25,7 @@ while read -r f m; do
     c=src/lib/$(echo "$f" | tr A-Z a-z).c
     if [ -f "$c" ] && grep -q '^#if.*def REKEN' "$c"; then      # another version here: compile it as such
         mkdir -p "$out/lib"; cp "$c" "$out/lib/$f.C"; cp src/rrr.h "$out/lib/RRR.H"
-        reverse-engineering/tools/wc/wcc.sh "$out/lib" "$f.C" -bt=dos -3r -s -ox -dREKEN "-fo=$f.OBJ" > "$out/lib/$f.log" 2>&1 || true
+        tools/wc/wcc.sh "$out/lib" "$f.C" -bt=dos -3r -s -ox -dREKEN "-fo=$f.OBJ" > "$out/lib/$f.log" 2>&1 || true
         o=$out/lib/$f.OBJ
         [ -f "$o" ] || { cat "$out/lib/$f.log"; echo "linkreken.sh: $c does not compile with -dREKEN"; exit 1; }
     fi

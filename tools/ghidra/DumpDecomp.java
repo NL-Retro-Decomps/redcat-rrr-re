@@ -3,7 +3,7 @@
 // missed, then write every function's decompilation to the output file.
 //
 //   args: <names.txt> <funcs.tsv> <out.c>
-// Run through reverse-engineering/tools/ghidra/decomp.sh.
+// Run through tools/ghidra/decomp.sh.
 import ghidra.app.decompiler.*;
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.*;

@@ -1,15 +1,15 @@
 """Write port/orig/rrr_data.c: what RRR.EXE's modules share but none of its decompiled source files defines. In
-the original build the linker places these by address (reverse-engineering/tools/link/); here they get their
+the original build the linker places these by address (tools/link/); here they get their
 starting values from the program's data.
 
-Needs .work/le/rrr (see AGENTS.md setup).
+Needs .work/le/rrr (README.md, Setup).
 """
 import os
 import struct
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..', '..', 'reverse-engineering', 'tools'))
+sys.path.insert(0, os.path.join(HERE, '..', '..', 'tools'))
 from lelib import Image  # noqa: E402
 
 VARS = [  # type, name, address, sizes; a table runs up to the next thing the program has there

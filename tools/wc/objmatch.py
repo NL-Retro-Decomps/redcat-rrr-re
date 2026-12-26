@@ -76,7 +76,7 @@ def names(prog, module=None):
     Without MODULE (the other tools' call) the last entry wins and every value is an int."""
     seen = {}
     try:
-        for line in open(os.path.join(L.ROOT, 'reverse-engineering', 'analysis', prog + '_names.txt')):
+        for line in open(os.path.join(L.ROOT, 'data', prog + '_names.txt')):
             code, _, note = line.partition('#')
             f = code.split()
             if len(f) >= 2 and f[0].startswith('0x'):

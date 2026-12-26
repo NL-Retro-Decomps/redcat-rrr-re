@@ -25,7 +25,7 @@
 #define TAP_MS      60          /* the shortest a key is down */
 #define SCREEN_MS   10          /* what copying a whole screen to the video card takes: an animation
                                    then runs a frame a clock tick, as REKEN.EXE does in DOSBox-X
-                                   (research/discoveries.md; from 55 on it would be every two) */
+                                   (docs/research/discoveries.md; from 55 on it would be every two) */
 
 #define KBHIT_CALLS 4           /* how often the name's field looks for a key each ms */
 
@@ -74,7 +74,7 @@ void dospc_wait(int ms)
 }
 
 /* Watcom's clock(): hundredths of a second from DOS, whose time moves with the BIOS tick,
-   18.2 a second (research/discoveries.md) */
+   18.2 a second (docs/research/discoveries.md) */
 int dos_clock(void)
 {
     double ticks;

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """cos_sin_init_frames.py: the sweep that matched cos_sin_init 0x13c34 (2 rows -> MATCH, 2026-11-27).
 
-usage: .work/venv/bin/python reverse-engineering/tools/wc/sweeps/cos_sin_init_frames.py
+usage: .work/venv/bin/python tools/wc/sweeps/cos_sin_init_frames.py
 
 Every spelling of one shape: the loop's two int results held in a local array element plus a scalar,
 over array size x which element takes the cos value x every declaration order of i, a, y and the
@@ -17,7 +17,7 @@ so every spelling with the right shape passes it. Each frame hit is therefore sc
 instruction against the game with `variants.py` (0x13c34-0x13cba, the function's own end - one byte
 past it and the neighbour's head reads as 2 phantom rows). Of the 216 spellings, 24 give the game's
 frame map and 2 score 0: `int i; int y; float a; int d[3];` (what src/rrr.c has, read as v[2]) and
-`int d[3]; int i; float a; int y;`. The whole table is in reverse-engineering/analysis/
+`int d[3]; int i; float a; int y;`. The whole table is in data/
 cos_sin_init_frames.txt.
 
 What made the search work: no `double t` local (the angle expression is written twice and WCC CSEs
@@ -33,8 +33,8 @@ import libmatch as L
 ROOT = L.ROOT
 W = os.path.join(ROOT, '.work/probe/framesweep')
 PY = os.path.join(ROOT, '.work/venv/bin/python')
-STACKMAP = os.path.join(ROOT, 'reverse-engineering/tools/wc/stackmap.py')
-VARIANTS = os.path.join(ROOT, 'reverse-engineering/tools/wc/variants.py')
+STACKMAP = os.path.join(ROOT, 'tools/wc/stackmap.py')
+VARIANTS = os.path.join(ROOT, 'tools/wc/variants.py')
 E = '(a + 8.0) * -0.19634954087500001'
 WANT = 'frame=0x20 pushes=0  slots: 1c 18 14 8 '
 CTX = ('#include <math.h>\n'
@@ -44,7 +44,7 @@ CTX = ('#include <math.h>\n'
 def slots(src):
     open(W + '/SW.C', 'w').write(CTX + src + '\n')
     subprocess.run(['rm', '-f', W + '/SW.OBJ'])
-    subprocess.run([os.path.join(ROOT, 'reverse-engineering/tools/wc/wcc.sh'), W, 'SW.C',
+    subprocess.run([os.path.join(ROOT, 'tools/wc/wcc.sh'), W, 'SW.C',
                     '-bt=dos', '-3r', '-s', '-ox', '-fo=SW.OBJ'], capture_output=True)
     if not os.path.exists(W + '/SW.OBJ'):
         return 'no obj'

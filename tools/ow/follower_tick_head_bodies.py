@@ -4,7 +4,7 @@ reassigned. 405 of the 1350 give the game's head under random OW orders:
 The function text is taken from src/shadeobj.c, without any `t = n << 4;` line already in it."""
 import os
 import re
-R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..'))
+R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'))
 src = open(os.path.join(R, 'src/shadeobj.c')).read()
 cur = src[src.index('int follower_tick(short n)'):]
 cur = re.sub(r'    t = n (<< 4|\* 16);\n', '', cur)

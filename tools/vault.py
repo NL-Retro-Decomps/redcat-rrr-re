@@ -24,18 +24,18 @@ INDEX = None
 SKIP_FILES = set()
 # (repo file or glob, vault folder, unit, confidence rule, origin)
 SOURCES = [
-    ('research/discoveries.md', 'Discoveries', 'sections', 'CONFIRMED', PROJECT),
-    ('research/hypotheses.md', 'Hypotheses', 'sections', 'weakest', PROJECT),
-    ('research/open-questions.md', 'Open questions', 'sections', 'questions', PROJECT),
-    ('reverse-engineering/architecture.md', 'Architecture', 'sections', 'stated', PROJECT),
-    ('reverse-engineering/executables.md', 'Architecture', 'sections', 'stated', PROJECT),
-    ('reverse-engineering/file-formats.md', 'Formats', 'sections', 'stated', PROJECT),
-    ('reverse-engineering/runtime-dosbox.md', 'Tooling', 'sections', 'stated', PROJECT),
-    ('reverse-engineering/watcom.md', 'Tooling', 'sections', 'stated', PROJECT),
-    ('MATCHING.md', 'Tooling', 'sections', 'stated', PROJECT),
+    ('docs/research/discoveries.md', 'Discoveries', 'sections', 'CONFIRMED', PROJECT),
+    ('docs/research/hypotheses.md', 'Hypotheses', 'sections', 'weakest', PROJECT),
+    ('docs/research/open-questions.md', 'Open questions', 'sections', 'questions', PROJECT),
+    ('docs/reference/architecture.md', 'Architecture', 'sections', 'stated', PROJECT),
+    ('docs/reference/executables.md', 'Architecture', 'sections', 'stated', PROJECT),
+    ('docs/reference/file-formats.md', 'Formats', 'sections', 'stated', PROJECT),
+    ('docs/reference/runtime-dosbox.md', 'Tooling', 'sections', 'stated', PROJECT),
+    ('docs/COMPILER.md', 'Tooling', 'sections', 'stated', PROJECT),
+    ('docs/MATCHING.md', 'Tooling', 'sections', 'stated', PROJECT),
     ('AGENTS.md', 'Tooling', 'sections', 'stated', PROJECT),
-    ('GOTCHAS.md', 'Lessons', 'lessons', 'evidence', PROJECT),
-    ('reverse-engineering/watcom-levers.md', 'Lessons', 'lessons', 'wacky-re', 'wacky-re'),
+    ('docs/GOTCHAS.md', 'Lessons', 'lessons', 'evidence', PROJECT),
+    ('docs/reference/watcom-levers.md', 'Lessons', 'lessons', 'wacky-re', 'wacky-re'),
 ]
 
 
@@ -288,9 +288,9 @@ def home(notes):
     readme = read('README.md').split('\n## ')[0]
     readme = re.sub(r'<p>.*?</p>|<img[^>]*>|!\[[^\]]*\]\([^)]*\)', '', readme, flags=re.S)
     readme = re.sub(r'^# .*\n', '', readme)
-    progress = re.search(r'^\*\*.*\*\*$', read('PROGRESS.md'), re.M) if os.path.exists(
-        os.path.join(ROOT, 'PROGRESS.md')) else None
-    state = dict(split_sections(read('STATUS.md'))).get('State', '')
+    progress = re.search(r'^\*\*.*\*\*$', read('docs/progress/PROGRESS.md'), re.M) if os.path.exists(
+        os.path.join(ROOT, 'docs/progress/PROGRESS.md')) else None
+    state = dict(split_sections(read('docs/PLAN.md'))).get('State', '')
     h = [MARK, '', '# ' + TITLE, '', re.sub(r'\n{3,}', '\n\n', readme).strip(), '',
          'Repo state: `%s`. %s' % (commit, progress.group(0) if progress else ''), '',
          '## Where it stands', '', state.strip(), '']

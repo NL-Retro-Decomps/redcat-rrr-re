@@ -1,6 +1,6 @@
 /* main.c: 0x10010-0x11526, the game's first object. The original main.c #included sndman.c (the
    sound functions 0x10010-0x107f6 carry "sndman.c" in their messages, init_game onwards "main.c",
-   and the CONST and _DATA run on unaligned across the seam: research/discoveries.md); here both are
+   and the CONST and _DATA run on unaligned across the seam: docs/research/discoveries.md); here both are
    one file. */
 
 #include "rrr.h"

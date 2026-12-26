@@ -3,7 +3,7 @@
 [target]
 format = "le"
 image = ".work/le/rrr"
-names = "reverse-engineering/analysis/rrr_names.txt"
+names = "data/rrr_names.txt"
 
 [compiler]
 id = "watcom-10.5"

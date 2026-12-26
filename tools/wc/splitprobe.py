@@ -10,7 +10,7 @@ the loaded image; Open Watcom bld/cg makeblk.c). Ids are counted when the front 
 instruction, so copies, folded address arithmetic and dead stores count even though the optimiser
 deletes them later. The scheduler cannot move an instruction across that boundary, and register
 allocation sees the two halves apart, so where the split falls can decide a near miss that no
-listing shows. CONFIRMED on init_objects 0x148db (research/open-questions.md 35, 2026-11-28).
+listing shows. CONFIRMED on init_objects 0x148db (docs/research/open-questions.md 35, 2026-11-28).
 
 For every statement start in NAME's body (not declarations, not continuation lines) and every
 count in --n, the variant puts `v = 0; v = 1; ...` (n dead stores) in front of that statement and
@@ -31,7 +31,7 @@ import shutil
 import subprocess
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DECL = re.compile(r'^\s*(register\s+|static\s+|const\s+|volatile\s+)*'
                   r'(unsigned|signed|int|short|long|char|struct\s+\w+|void|float|double)\b[^=(]*'
                   r'(\[[^\]]*\])?\s*(=[^;]*)?;')
@@ -78,12 +78,12 @@ def score(w, text, name, addr):
     obj = os.path.join(w, 'IP.OBJ')
     if os.path.exists(obj):
         os.remove(obj)
-    subprocess.run([os.path.join(ROOT, 'reverse-engineering', 'tools', 'wc', 'wcc.sh'), w, 'IP.C',
+    subprocess.run([os.path.join(ROOT, 'tools', 'wc', 'wcc.sh'), w, 'IP.C',
                     '-bt=dos', '-3r', '-s', '-ox', '-fo=IP.OBJ'], capture_output=True, text=True)
     if not os.path.exists(obj):
         return None, 'compile error: ' + open(os.path.join(w, 'WCC.OUT')).read()[-200:].replace('\n', ' ')
     r = subprocess.run([os.path.join(ROOT, '.work', 'venv', 'bin', 'python'),
-                        os.path.join(ROOT, 'reverse-engineering', 'tools', 'wc', 'fndiff.py'),
+                        os.path.join(ROOT, 'tools', 'wc', 'fndiff.py'),
                         'rrr', obj, name, addr], capture_output=True, text=True).stdout.strip().split('\n')[-1]
     m = re.search(r'(\d+) instruction diffs', r)
     return (int(m.group(1)) if m else None), r

@@ -4,11 +4,11 @@
 For every RRR function (rrr_names.txt starts) and every function of the game modules (\\PROG\\ paths
 and .asm, not C:\\PROTMOD) of REKEN.EXE, RKLEUR.EXE and topo.exe (wdbg.py), scores mnemonic-sequence
 similarity (difflib), string-literal overlap and callee-name overlap, and prints the best candidate.
-usage: simnames.py > out.txt   (needs .work/le/{rrr,reken,rkleur,topo}; research/discoveries.md
+usage: simnames.py > out.txt   (needs .work/le/{rrr,reken,rkleur,topo}; docs/research/discoveries.md
 "Sibling Davilex titles")
 """
 import sys, re, difflib, collections, subprocess, json
-sys.path.insert(0, 'reverse-engineering/tools')
+sys.path.insert(0, 'tools')
 from lelib import Image
 import capstone
 md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
@@ -17,13 +17,13 @@ plain = lambda n: (n[:-1] if n.endswith('_') else n[1:] if n.startswith('_') els
 low = lambda n: plain(n).strip('_').lower()
 def rrr_names():
     d = {}
-    for l in open('reverse-engineering/analysis/rrr_names.txt'):
+    for l in open('data/rrr_names.txt'):
         m = re.match(r'(0x[0-9a-f]+)\s+(\S+)', l)
         if m: d.setdefault(int(m.group(1), 16), m.group(2))
     return d
 def sib(tag):
     m = json.load(open('.work/le/%s.json' % tag)); bases = [o['base'] for o in m['objects']]
-    out = subprocess.run(['.work/venv/bin/python', 'reverse-engineering/tools/wdbg.py', SIB[tag], 'all'], capture_output=True, text=True).stdout
+    out = subprocess.run(['.work/venv/bin/python', 'tools/wdbg.py', SIB[tag], 'all'], capture_output=True, text=True).stdout
     names, game = {}, []
     for l in out.splitlines():
         f = l.split('\t')

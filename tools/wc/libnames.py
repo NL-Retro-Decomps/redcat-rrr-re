@@ -7,7 +7,7 @@ A module counts when its code segment occurs exactly once in PROG's code object 
 masked) and at least N of its bytes (default 32) are compared: short modules match anywhere
 (GOTCHAS, "libmatch's short hits"). Each public code symbol of the module is printed at the module's
 address + the symbol's offset, as `0xADDR name  # CONFIRMED: <lib> module <mod>, N bytes`, with
-Watcom's `_` decoration removed. Paste what is new into reverse-engineering/analysis/PROG_names.txt.
+Watcom's `_` decoration removed. Paste what is new into data/PROG_names.txt.
 """
 import json
 import os

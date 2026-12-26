@@ -1,5 +1,5 @@
 /* Davilex SOUNDLIB module `C:\PROTMOD\SOUNDLIB\wc32\mod\sndbuf.c` (REKEN's debug info names all
-   12 functions and the range; reverse-engineering/analysis/rrr_libmap.tsv rows 0x1e3c5-0x1efb4,
+   12 functions and the range; data/rrr_libmap.tsv rows 0x1e3c5-0x1efb4,
    3,055 bytes). In RRR so far: init_buffer_snd_system 0x1e3c5, check_snd_buff 0x1e4db,
    get_free_snd_buff 0x1e51b, flush_snd_buffs 0x1e551, get_infreq_snd_buff 0x1e5ab,
    get_unclaimed_file 0x1e61f, claim_snd_file 0x1e65c, check_sound_fx 0x1e715,

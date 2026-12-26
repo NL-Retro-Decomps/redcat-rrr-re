@@ -4,7 +4,7 @@
    get_ascii_fg_color_ 0x23efe ... WN_SET 0x25966 (rrr_names.txt).
 
    CONFIRMED: the function names from RKLEUR's rcascii.c (same order, and the bytes of most rows equal
-   apart from fixups); the globals from REKEN's copies (reverse-engineering/tools/slotmap.py) and
+   apart from fixups); the globals from REKEN's copies (tools/slotmap.py) and
    RKLEUR's. RRR's _DATA run (0x60078, 0x4c bytes) has RKLEUR's order and sizes, not REKEN's (8 bytes
    fewer before _wn_sorts there). The data is defined here; the places of the declarations and one extra header give
    _BSS the game's order in both games.

@@ -33,7 +33,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'wc'))
 
 def names_of(root):
     named = {}
-    for line in open(os.path.join(root, 'reverse-engineering', 'analysis', 'rrr_names.txt')):
+    for line in open(os.path.join(root, 'data', 'rrr_names.txt')):
         m = re.match(r'^0x([0-9a-f]+) (\S+)', line)
         if m:
             named.setdefault(int(m.group(1), 16), m.group(2))
@@ -81,7 +81,7 @@ def sweep(img, start, stop, limit=4000):
 def main():
     prog = sys.argv[1]
     img = Image(prog)
-    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     d = analyse(img)
 
     # the game's callbacks are reached from tables in the data objects, which the
@@ -145,13 +145,13 @@ def main():
                 ptr.add(v)
 
     # functions src/ defines
-    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     src = ''
     for f in sorted(os.listdir(os.path.join(root, 'src'))):
         if f.endswith('.c'):
             src += open(os.path.join(root, 'src', f)).read()
     named = names_of(root)
-    for line in open(os.path.join(root, 'reverse-engineering', 'analysis', 'rrr_names.txt')):
+    for line in open(os.path.join(root, 'data', 'rrr_names.txt')):
         m = re.match(r'^0x([0-9a-f]+) (\S+)', line)
         if m:
             named.setdefault(int(m.group(1), 16), m.group(2))

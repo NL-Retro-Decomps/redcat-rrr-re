@@ -4,11 +4,11 @@
  * Compiled by src/check.sh with Watcom C/C++ 10.5, `wcc386 -bt=dos -3r -s -ox` (MATCHING.md), and compared
  * with RRR.EXE function by function. Functions are in address order. The original was several
  * modules (sndman.c, main.c, new2io.c, order.c, shade.c, init.c, raceanim.c, heap.c, map.c, ...;
- * research/discoveries.md); a module moves to its own file in src/ once its boundary is known
+ * docs/research/discoveries.md); a module moves to its own file in src/ once its boundary is known
  * (main.c, order.c, new2io.c, map.c, racer.c, hud.c, ... so far; racer.c and map.c only partly), the rest
  * stays here, so each function is compared on its own. Types,
  * globals and prototypes are in rrr.h; names and layouts are this project's, with their evidence
- * in reverse-engineering/analysis/rrr_names.txt.
+ * in data/rrr_names.txt.
  */
 #include "rrr.h"
 

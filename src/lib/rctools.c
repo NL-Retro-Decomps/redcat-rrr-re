@@ -1,6 +1,6 @@
 /* src/lib/rctools.c - WINLIB rctools.c (REKEN's debug info names it C:\PROTMOD\WINLIB\mgl2\fg2\
    rctools.c): screen buffer, virtual buffers, compiled tiles, word-wrapped text and the message
-   boxes. The 25 winlib rows of RRR.EXE's 0x1f063-0x20b80 (reverse-engineering/analysis/
+   boxes. The 25 winlib rows of RRR.EXE's 0x1f063-0x20b80 (data/
    rrr_libmap.tsv), in address order: debugmsg_ 0x1f063, ALT_X_PRESSED 0x1f0d5, xvga_clear_screen_
    0x1f329, free_xvga_screen_buffer_ 0x1f46d, check_screen_ 0x1f4f7, init_screen_buffer_ 0x1f515,
    disable_vb_ 0x1f579, enable_vb_ 0x1f5a0, EXIT_XVGA_LIB 0x1f64a, SET_TEXT_MODE 0x1f675,
@@ -10,7 +10,7 @@
    print_centered_wrapped_ 0x20446, print_wrapped_ 0x20548, SET_MSG_COLORS 0x205fa, message_
    0x20651, yn_message_ 0x208b1.
    2026-12-05: Stedentocht's topo.exe D:\doslib\rctools.c and Kleurboek's RKLEUR.EXE have the rest of
-   the module in RRR's order (research/discoveries.md "Sibling Davilex titles"); their debug info
+   the module in RRR's order (docs/research/discoveries.md "Sibling Davilex titles"); their debug info
    names every function, the small ones rrr_libmap.tsv could not compare included (get_xvga_buffer_
    addr_ .. check_init_xvga_lib_ 0x1f1f8-0x1f222, set_load_modus_ 0x1fa02, get_mem_layers_ 0x1fa14,
    TOGGLE_MSG_COLORS 0x20645), and topo's globals sit in RRR's order (_DATA from xvga_wrap_on
@@ -21,7 +21,7 @@
    (compile_sprite_) and draw_bk_image (draw_bk_image_); rrr_names.txt carries both.
 
    CONFIRMED: every global and callee name, from REKEN's copies of these 25 functions (same bytes
-   apart from fixups; reverse-engineering/tools/slotmap.py). The module's data is
+   apart from fixups; tools/slotmap.py). The module's data is
    defined here; the places of the declarations give _BSS the game's order in both games. */
 
 #include <stdio.h>

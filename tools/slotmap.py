@@ -4,7 +4,7 @@ import bisect, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import capstone, wdbg
 from lelib import Image
-_, _, secs = wdbg.decode(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '.work', 'iso', 'REKEN.EXE'))
+_, _, secs = wdbg.decode(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '.work', 'iso', 'REKEN.EXE'))
 syms = []
 for sec_id, mods, gbls, addrs in secs:
     for seg, off, mod, kind, name in gbls:

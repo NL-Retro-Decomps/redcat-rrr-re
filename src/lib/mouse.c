@@ -1,11 +1,11 @@
 /* src/lib/mouse.c - WINLIB mouse.c (REKEN's debug info names it C:\PROTMOD\WINLIB\mgl2\fg2\mouse.c).
-   The seven winlib rows of RRR.EXE's 0x2935f-0x29c82 (reverse-engineering/analysis/rrr_libmap.tsv),
+   The seven winlib rows of RRR.EXE's 0x2935f-0x29c82 (data/rrr_libmap.tsv),
    in address order: rev_blt_char_ 0x2935f, xvga_check_mouse_buttons_ 0x29388, g_bk_mouse_get_
    0x294a6, g_bk_mouse_set_ 0x2952b, SET_MOUSE_ON 0x29854, SET_MOUSE_OFF 0x29881, handle_mouse_
    0x29bb9.
    2026-12-05: the rest of the module is Kleurboek's RKLEUR.EXE mouse.c, function for function in
    the same order and (where rrr_libmap.tsv could compare them, 24 bytes and up) byte for byte
-   (research/discoveries.md "Sibling Davilex titles"). RKLEUR's debug info names the gaps too:
+   (docs/research/discoveries.md "Sibling Davilex titles"). RKLEUR's debug info names the gaps too:
    set_mouse_anim_status_/get_mouse_anim_status_/set_mouse_hotspot_ (the 24 bytes at 0x2948e),
    TMP_SET_MOUSE_OFF/TMP_SET_MOUSE_ON (0x29824, 0x2983c), SET_MOUSE_ANIM_CTRL, SET_MOUSE_PRESS_1_ANIM,
    SET_MOUSE_DELAY, SET_MOUSE_PRESS_2_ANIM (0x299bc-0x29a02), check_mouse_installed_ 0x29a02 and

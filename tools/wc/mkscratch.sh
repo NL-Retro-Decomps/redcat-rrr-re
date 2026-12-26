@@ -5,14 +5,14 @@
 #   target.asm  the game's code in MASM syntax (scratch.py), target.s its GNU twin
 #   build/      the standalone compile of context.h + NAME.c, scored against the game
 #
-#   reverse-engineering/tools/wc/mkscratch.sh NAME 0xADDR [SRC.c]
+#   tools/wc/mkscratch.sh NAME 0xADDR [SRC.c]
 #
 # Prints the standalone score next to the in-module one: decomp.me compiles the function alone,
 # so a function whose bytes depend on its module scores differently there.
 set -eu
 [ $# -ge 2 ] || { sed -n 2,11p "$0"; exit 2; }
-root=$(cd "$(dirname "$0")/../../.." && pwd)
-name=$1; addr=$2; py=$root/.work/venv/bin/python; T=$root/reverse-engineering/tools/wc
+root=$(cd "$(dirname "$0")/../.." && pwd)
+name=$1; addr=$2; py=$root/.work/venv/bin/python; T=$root/tools/wc
 out=$root/.work/scratch/$name; mkdir -p "$out/build"
 cp "$root/src/rrr.h" "$out/context.h"
 if [ $# -ge 3 ]; then cp "$3" "$out/$name.c"; else

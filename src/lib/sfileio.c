@@ -3,7 +3,7 @@
    another name only so the two can sit side by side. RRR.EXE 0x22ec9-0x23227, 0x35e bytes, the size
    of Kleurboek's and Stedentocht's SOUNDLIB fileio.c, whose debug info names the six functions in this
    order: init_snd_fileio_, snd_src_fseek_, snd_src_filelength_, snd_src_fopen_, snd_src_fclose_,
-   exit_snd_fileio_ (research/discoveries.md "Sibling Davilex titles"). snd_src_fclose 0x231bf was
+   exit_snd_fileio_ (docs/research/discoveries.md "Sibling Davilex titles"). snd_src_fclose 0x231bf was
    first written as WINLIB's xvga_src_fclose because its 24 bytes equal REKEN's copy of that one; it
    is this module's (REKEN's own snd_src_fclose sits in dma6.c's call slot, rrr_names.txt).
    The same code as WINLIB's with three differences the bytes show: no "no copy" message and an `int`

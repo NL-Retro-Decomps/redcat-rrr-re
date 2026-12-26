@@ -1,5 +1,5 @@
 /* What RRRMENU.EXE's modules share but none of its decompiled source files defines: in the original build the
-   linker places these by address (reverse-engineering/tools/link/). */
+   linker places these by address (tools/link/). */
 #include "rrrmenu.h"
 
 int view_tiles_w, view_tiles_h;

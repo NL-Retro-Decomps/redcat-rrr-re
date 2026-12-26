@@ -23,9 +23,9 @@ import shutil
 import subprocess
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PY = os.path.join(ROOT, '.work', 'venv', 'bin', 'python')
-WC = os.path.join(ROOT, 'reverse-engineering', 'tools', 'wc')
+WC = os.path.join(ROOT, 'tools', 'wc')
 
 
 def module_of(name):

@@ -15,7 +15,7 @@ fail=0
 bad() { echo "FAIL: $*"; fail=1; }
 
 # 1. the original game files are untouched (the ISO and its extracted programs)
-(cd "$ROOT" && sha256sum --quiet -c overnight/original.sha256) \
+(cd "$ROOT" && sha256sum --quiet -c data/original.sha256) \
   || bad "an original game file was modified (re-extract it from the ISO: AGENTS.md Setup; never edit them)"
 
 # 2. every tool compiles

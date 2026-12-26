@@ -1,14 +1,14 @@
 #!/bin/sh
-# Compile C with Watcom C/C++ 10.5 under Wine (the game's compiler, reverse-engineering/watcom.md).
+# Compile C with Watcom C/C++ 10.5 under Wine (the game's compiler, docs/COMPILER.md).
 #
-#   reverse-engineering/tools/wc/wcc.sh SRCDIR FILE.C [wcc386 options]
+#   tools/wc/wcc.sh SRCDIR FILE.C [wcc386 options]
 #
 # SRCDIR holds FILE.C and receives FILE.OBJ and WCC.OUT (the compiler's messages). Exit 0 when the
 # object is newer than the start of this run. WC=<dir> picks another install (default
 # .work/watcom/dos/C/WATCOM); WCC=WPP386 picks another compiler.
 set -eu
 [ $# -ge 2 ] || { sed -n 2,9p "$0"; exit 2; }
-root=$(cd "$(dirname "$0")/../../.." && pwd)
+root=$(cd "$(dirname "$0")/../.." && pwd)
 wc=$(cd "${WC:-$root/.work/watcom/dos/C/WATCOM}" && pwd); src=$(cd "$1" && pwd); file=$2; shift 2
 base=${file%.*}
 W=$(winepath -w "$wc" 2>/dev/null)

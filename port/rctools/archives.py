@@ -1,4 +1,4 @@
-"""IND/IMG archive readers (reverse-engineering/file-formats.md).
+"""IND/IMG archive readers (docs/reference/file-formats.md).
 
 Two index formats, the same Davilex pair A2 Racer II uses:
 

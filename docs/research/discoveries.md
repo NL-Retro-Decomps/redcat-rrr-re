@@ -8,7 +8,7 @@ levels per AGENTS.md.
 - CONFIRMED: Project input is `Redcat Razende Rekenrace.iso` (45,400,064
   bytes, MD5 5da0cf309f93029de17496b815894de7), ISO 9660, volume label
   `RCREKEN`. 145 files; full list with sizes and MD5s in
-  `reverse-engineering/analysis/cd-file-inventory.tsv`.
+  `data/cd-file-inventory.tsv`.
 - CONFIRMED: `LEESMIJ.TXT` says "(c) 1996 Davilex Software BV". Newest file
   dates on the CD are 1997-08-21 (Autorun.exe, Setup.exe, LEESMIJ.doc); the
   game executables are dated 1997-08-18.
@@ -19,7 +19,7 @@ levels per AGENTS.md.
 ## Executables
 
 All 32-bit programs are Watcom C, LE format, bound to DOS/4GW. Details in
-`reverse-engineering/executables.md`.
+`docs/reference/executables.md`.
 
 - CONFIRMED: every LE program carries the strings "WATCOM C/C++32 Run-Time
   system ... 1988-1995" (and the C/C++16 one from the stub), so the compiler is
@@ -38,8 +38,8 @@ All 32-bit programs are Watcom C, LE format, bound to DOS/4GW. Details in
   1448 bytes of different code. So the game's clib is 10.6's, and it is the
   compiler version that matters for library work, not for `src/`: 10.5 and 10.6
   emit identical segments for every module of `src/` (see below).
-  Tool: `reverse-engineering/tools/wc/libmatch.py`; both installs in
-  `reverse-engineering/watcom.md`.
+  Tool: `tools/wc/libmatch.py`; both installs in
+  `docs/COMPILER.md`.
 - CONFIRMED: 10.5 and 10.6 generate the same code for the C we have (2026-11-27):
   `WC=.work/watcom/dos/C106/WATCOM src/check.sh` gives the same 117 MATCH, the
   same 28 near misses, the same first-diff offsets and the same `nearmiss.sh`
@@ -83,7 +83,7 @@ All 32-bit programs are Watcom C, LE format, bound to DOS/4GW. Details in
   RRR, RRRMENU and INTRO have no such trailer. Whether the block also holds
   locals, types and line numbers has not been checked.
 - CONFIRMED (2026-11-25): the block decodes with Open Watcom's format-3 layout
-  (`reverse-engineering/tools/wdbg.py`): the language and segment tables sit at
+  (`tools/wdbg.py`): the language and segment tables sit at
   the block's start (the 14-byte master header is only at the end), then one
   section with 200 modules, 1,550 globals and 350 address ranges (184 in the
   code object). Besides the C modules it names Fastgraph's assembly modules in
@@ -284,7 +284,7 @@ All 32-bit programs are Watcom C, LE format, bound to DOS/4GW. Details in
   - LIKELY: clib nomem is not in RRR. Its 18-byte _TEXT is identical to noefgfmt's (both "found"
     at 0x33abf), and noefgfmt's 36-byte CONST is what sits at 0x54e0c, where nomem's CONST would
     have to be.
-- Ownership of every byte of 0x1B916-0x4142F: `reverse-engineering/analysis/
+- Ownership of every byte of 0x1B916-0x4142F: `data/
   rrr_libmap.tsv` (`tools/libmap.py`, evidence column per range); the totals are
   in `PROGRESS.md`. 8,413 bytes are still unknown.
 
@@ -336,7 +336,7 @@ Three more Davilex Redcat discs, extracted with `7z x -o.work/extra/<dir>` from 
   init.c, map.c and others, the same module names as RRR's game code.
 - CONFIRMED (`tools/modmatch.py SRC RRR.EXE --funcs`, byte matches with fixup sites at the same
   offsets, pieces of 24 bytes or more with one placement; tables in
-  `reverse-engineering/analysis/topo_in_rrr.tsv` and `rkleur_in_rrr.tsv`). Bytes of RRR's library
+  `data/topo_in_rrr.tsv` and `rkleur_in_rrr.tsv`). Bytes of RRR's library
   region (0x1B916-0x4142F) matched by topo or RKLEUR and not by REKEN, by `rrr_libmap.tsv` owner:
   davilex-diff 11,724 of 14,975; unknown 6,710 of 8,035; smacker 28,713 of 28,761 (named:
   `D:\DEVEL\PROJECTS\SMACK\sndnone.c` DEFSMACKTIMER*, the RAD player modules); math 3,386 of 3,711;
@@ -368,7 +368,7 @@ Three more Davilex Redcat discs, extracted with `7z x -o.work/extra/<dir>` from 
 - The rest of topo's engine modules (new2io.c, map.c, init.c, main.c's INIT_GAME/main) do not match
   byte for byte: rebuilt for another game. They are name candidates for RRR's functions by
   similarity, not by identity. `tools/simnames.py` (2026-12-05; output
-  `reverse-engineering/analysis/rrr_simnames.txt`) scores every RRR game function against every
+  `data/rrr_simnames.txt`) scores every RRR game function against every
   game-module function of REKEN, RKLEUR and topo: mnemonic-sequence similarity, shared string
   literals, shared callee names. REKEN's own game modules count too: its infio.c and main.c share
   RRR's code without being byte-identical. 27 renames applied, with the confidence in each
@@ -396,7 +396,7 @@ one entry each. No line numbers or local names for any C function, game or libra
 ## Archives (IND/IMG)
 
 - CONFIRMED: the same Davilex IND/IMG pair as A2 Racer II (1998) uses, in both
-  variants (`reverse-engineering/file-formats.md`):
+  variants (`docs/reference/file-formats.md`):
   - named: `u16 count; {char name[20]; u32 offset}[count]`, IND length exactly
     `2 + 24*count` (INSTALL, INTRO, INTROSND, RCS, REKEN, REKENSND, RRRMENU,
     RRRMSND, SNDINST, SNDRCS);
@@ -855,7 +855,7 @@ one entry each. No line numbers or local names for any C function, game or libra
   bytes cannot say which the game had: the spelling in `src/rrr.c` is the shortest that matches.
 - CONFIRMED: a local int array of 2 (8 bytes) lands at [esp+8] too, but it or a `double` local grows
   the frame (0x20 -> 0x24); arrays of 1 behave as scalars.
-- CONFIRMED (the sweep, in git as `reverse-engineering/tools/wc/sweeps/cos_sin_init_frames.py`): the
+- CONFIRMED (the sweep, in git as `tools/wc/sweeps/cos_sin_init_frames.py`): the
   shape search that found it - one function per compile, the loop's two int results in a local array
   element plus a scalar, over array size 2/3/4 x which element holds the cos value x every declaration
   order of i, a, y, the array (216 compiles). 24 spellings give the game's frame map (frame 0x20,
@@ -863,7 +863,7 @@ one entry each. No line numbers or local names for any C function, game or libra
   map alone does not identify the C, since within one shape WCC's slot set does not depend on
   declaration order - so every frame hit is scored against the game with `variants.py`; 2 of the 24
   score 0, `int i; int y; float a; int v[3];` (what `src/rrr.c` has, read as v[2]) and
-  `int v[3]; int i; float a; int y;`. The table is `reverse-engineering/analysis/cos_sin_init_frames.txt`.
+  `int v[3]; int i; float a; int y;`. The table is `data/cos_sin_init_frames.txt`.
   The two tools it runs are in git too: `tools/wc/stackmap.py` (frame size,
   the slots a compiled function touches, its holes) and `tools/wc/variants.py` (row score).
 
@@ -2342,7 +2342,7 @@ CONFIRMED by `src/intro/check.sh` (12 of 12 functions, data 790 of 790):
 
 ## INTRO.EXE rebuilds byte for byte (2026-12-23)
 
-CONFIRMED by `reverse-engineering/tools/link/linkintro.sh`: 273829 of 273829 file bytes, 6356 of 6356 fixups. 28 of our modules
+CONFIRMED by `tools/link/linkintro.sh`: 273829 of 273829 file bytes, 6356 of 6356 fixups. 28 of our modules
 and 123 library modules are linked as real objects (102704 code bytes). The other 42752 come from the game: Smacker
 (about 29000), the 387 emulator (12840), Watcom's start-up module cstrt386 and padding.
 
@@ -2356,7 +2356,7 @@ and 123 library modules are linked as real objects (102704 code bytes). The othe
 
 ## RRRMENU.EXE rebuilds byte for byte (2026-12-23)
 
-CONFIRMED by `reverse-engineering/tools/link/linkrrrmenu.sh`: 332723 of 332723 file bytes, 7700 of 7700 fixups. 39 of our modules
+CONFIRMED by `tools/link/linkrrrmenu.sh`: 332723 of 332723 file bytes, 7700 of 7700 fixups. 39 of our modules
 and 153 library modules are linked as real objects (141362 code bytes). The other 42750 come from the game: Smacker, the
 387 emulator, Watcom's start-up module cstrt386 and padding. With it all four programs of the game rebuild.
 

@@ -1,6 +1,6 @@
 /* src/lib/int9v2.c - WINLIB int9v2.c (REKEN's debug info names it C:\PROTMOD\WINLIB\mgl2\fg2\
    int9v2.c): the keyboard interrupt. All six of its rows in RRR.EXE, 0x2698a-0x26af5
-   (reverse-engineering/analysis/rrr_libmap.tsv), in address order: EMPTY_KEY_BUFFER 0x2698a,
+   (data/rrr_libmap.tsv), in address order: EMPTY_KEY_BUFFER 0x2698a,
    USE_KEYBUFFER 0x269b1, newint9_ 0x269c9, INSTALLINT9 0x26a38, UNINSTALLINT9 0x26a73,
    KEYISPRESSED 0x26a9e. Nothing else in the range.
 

@@ -18,7 +18,7 @@ import tempfile
 
 from grind import behave, perm, project
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 
 
 def obj_mode(obj, func, src):

@@ -1,7 +1,7 @@
 # Architecture
 
 What is known about how the game is put together. Unsettled parts are marked
-and tracked in `research/`.
+and tracked in `docs/research/`.
 
 ## Installation
 

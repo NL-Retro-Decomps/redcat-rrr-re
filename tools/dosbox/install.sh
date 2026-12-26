@@ -3,7 +3,7 @@
 # COPY lines from the extracted CD into .work/dos/C/DAVILEX/RCREKEN, then
 # write .work/dos/redcat.conf (C: = .work/dos/C, D: = the CD as a CD-ROM).
 #
-#   reverse-engineering/dosbox/install.sh [extracted CD dir]   (default .work/iso)
+#   tools/dosbox/install.sh [extracted CD dir]   (default .work/iso)
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)

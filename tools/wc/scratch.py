@@ -32,7 +32,7 @@ import libmatch as L  # noqa: E402
 
 def names_by_addr(prog):
     out = {}
-    for line in open(os.path.join(ROOT, 'reverse-engineering', 'analysis', prog + '_names.txt')):
+    for line in open(os.path.join(ROOT, 'data', prog + '_names.txt')):
         f = line.split('#')[0].split()
         if len(f) >= 2:
             out.setdefault(f[1], int(f[0], 16))

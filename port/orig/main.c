@@ -8,7 +8,7 @@
        --seed N       the sums' random seed
        --test SCRIPT  see dospc.c
        --fps N        rrr: pictures of the race a second (default 30); the original has no limit, and the race
-                      goes faster with it (research/discoveries.md "The race: speed") */
+                      goes faster with it (docs/research/discoveries.md "The race: speed") */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

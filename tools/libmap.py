@@ -7,8 +7,8 @@ Sources, each a byte-for-byte match with fixups masked:
   1. tools/modmatch.py REKEN.EXE RRR.EXE --funcs: REKEN's Watcom debug block names its modules
      (C:\\PROTMOD\\WINLIB\\..., C:\\PROTMOD\\SOUNDLIB\\..., Fastgraph's *.ASM, clib) and their
      functions; each piece found in RRR takes REKEN's module name.
-  1b. The same with Kleurboek's RKLEUR.EXE, then Stedentocht's topo.exe (research/discoveries.md
-     "Sibling Davilex titles"; .work/extra/, AGENTS.md Setup), for what REKEN does not find: their
+  1b. The same with Kleurboek's RKLEUR.EXE, then Stedentocht's topo.exe (docs/research/discoveries.md
+     "Sibling Davilex titles"; .work/extra/, docs/MATCHING.md 10), for what REKEN does not find: their
      debug blocks name Davilex modules REKEN's copy compiled differently, the Davilex smacker.c
      wrapper, and RAD's Smacker sources (D:\\DEVEL\\PROJECTS\\SMACK\\*.c). Stedentocht's WINLIB
      is D:\\doslib\\*.c (the same modules as C:\\PROTMOD\\WINLIB). Skipped when not extracted.
@@ -35,13 +35,13 @@ import re
 import subprocess
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-TOOLS = os.path.join(ROOT, 'reverse-engineering', 'tools')
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TOOLS = os.path.join(ROOT, 'tools')
 PY = os.path.join(ROOT, '.work', 'venv', 'bin', 'python')
 WLIB = os.path.join(ROOT, '.work', 'watcom', 'dos', 'C106', 'WATCOM', 'LIB386')
 LIBS = [('clib', os.path.join(WLIB, 'DOS', 'CLIB3R.LIB')), ('math', os.path.join(WLIB, 'MATH387R.LIB')),
         ('emu', os.path.join(WLIB, 'DOS', 'EMU387.LIB')), ('math', os.path.join(WLIB, 'MATH3R.LIB'))]
-# Fastgraph's 32-bit libraries, when present (not in git; research/discoveries.md "Executables" says
+# Fastgraph's 32-bit libraries, when present (not in git; docs/research/discoveries.md "Executables" says
 # how they were made): 4.03 = 4.00 from FGL400-2.ZIP + Fastgraph's own updat401/402/403 RTPatches,
 # which match every Fastgraph module in RRR; else 4.00, which matches the 13 that 4.01-4.03 left alone.
 FG403 = os.path.join(ROOT, '.work', 'dl', 'fgchain', 'W')
@@ -144,7 +144,7 @@ def main():
             owner.setdefault(a, (c, n, src))
     # unmatched bytes in a function whose strings name a Davilex source file
     funcs = []
-    for line in open(os.path.join(ROOT, 'reverse-engineering', 'analysis', 'rrr_funcs.tsv')):
+    for line in open(os.path.join(ROOT, 'data', 'rrr_funcs.tsv')):
         f = line.rstrip('\n').split('\t')
         funcs.append((int(f[0], 16), f[2]))
     funcs.sort()

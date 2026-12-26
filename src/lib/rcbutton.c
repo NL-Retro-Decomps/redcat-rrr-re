@@ -1,6 +1,5 @@
 /* src/lib/rcbutton.c - WINLIB rcbutton.c (REKEN's debug info names it C:\PROTMOD\WINLIB\mgl2\fg2\
-   rcbutton.c). Nine of RRR.EXE's winlib rows in 0x2dcec-0x2e66b (reverse-engineering/
-   analysis/rrr_libmap.tsv), in address order: init_mem_button_ 0x2dcec, INIT_BUTTON_INDEX 0x2ddf0,
+   rcbutton.c). Nine of RRR.EXE's winlib rows in 0x2dcec-0x2e66b (data/rrr_libmap.tsv), in address order: init_mem_button_ 0x2dcec, INIT_BUTTON_INDEX 0x2ddf0,
    load_index_button_ 0x2e006, free_active_buttons_ 0x2e232, SET_BUTTON 0x2e2af,
    activate_xvga_buttons_ 0x2e369, ACTIVATE_BUTTONS 0x2e4af, show_active_buttons_ 0x2e555,
    handle_buttons_ 0x2e614.

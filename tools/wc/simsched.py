@@ -32,9 +32,9 @@ import capstone
 from capstone import x86
 
 DEBUG = os.environ.get('SIMDEBUG')
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-sys.path.insert(0, ROOT + '/reverse-engineering/tools')
-sys.path.insert(0, ROOT + '/reverse-engineering/tools/wc')
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, ROOT + '/tools')
+sys.path.insert(0, ROOT + '/tools/wc')
 import libmatch as L   # noqa: E402
 import objmatch as M   # noqa: E402
 

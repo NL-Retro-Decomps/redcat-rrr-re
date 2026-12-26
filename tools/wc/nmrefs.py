@@ -34,8 +34,8 @@ import re
 import struct
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-sys.path.insert(0, os.path.join(ROOT, 'reverse-engineering', 'tools', 'wc'))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'wc'))
 import capstone                      # noqa: E402
 import libmatch as L                 # noqa: E402
 import objmatch as M                 # noqa: E402

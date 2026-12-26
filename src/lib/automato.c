@@ -4,7 +4,7 @@
    init_automaton 0x3555d-0x355d2 and advance_pattern 0x355d2-0x35614; all bytes equal REKEN's copy
    (evidence reken). All five are in this file, so the module is complete. REKEN's debug info also
    lists next_tick_ (1:0x20276) straight after advance_pattern_; RRR's 257 bytes at 0x35614 differ from
-   REKEN's copy but equal Kleurboek's RKLEUR.EXE next_tick_ byte for byte (2026-12-05, research/
+   REKEN's copy but equal Kleurboek's RKLEUR.EXE next_tick_ byte for byte (2026-12-05, docs/research/
    discoveries.md "Sibling Davilex titles"), so it is the sixth function here.
    REKEN's debug info writes every name with a trailing `_`: these are Watcom register calls, arguments
    in EAX, EDX, EBX, ECX (MATCHING.md section 2), result in EAX.

@@ -16,7 +16,7 @@ import shutil
 import subprocess
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def main():
@@ -41,13 +41,13 @@ def main():
         obj = os.path.join(w, 'IP.OBJ')
         if os.path.exists(obj):
             os.remove(obj)
-        subprocess.run([os.path.join(ROOT, 'reverse-engineering', 'tools', 'wc', 'wcc.sh'), w, 'IP.C',
+        subprocess.run([os.path.join(ROOT, 'tools', 'wc', 'wcc.sh'), w, 'IP.C',
                         '-bt=dos', '-3r', '-s', '-ox', '-fo=IP.OBJ'], capture_output=True, text=True)
         if not os.path.exists(obj):
             print('%-30s compile error: %s' % (f, open(os.path.join(w, 'WCC.OUT')).read()[-300:]))
             continue
         r = subprocess.run([os.path.join(ROOT, '.work', 'venv', 'bin', 'python'),
-                            os.path.join(ROOT, 'reverse-engineering', 'tools', 'wc', 'fndiff.py'),
+                            os.path.join(ROOT, 'tools', 'wc', 'fndiff.py'),
                             'rrr', obj, name, addr], capture_output=True, text=True).stdout.strip().split('\n')[-1]
         print('%-30s %s' % (os.path.basename(f), r))
 

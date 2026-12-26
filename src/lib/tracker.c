@@ -15,7 +15,7 @@
    re-read for mod_play_song at 0x3a3af/0x3a4bb) and 0x6c378 is set to 1 next to it
    (0x3a33a/0x3a446). `_mod_stereo` (audio.c, 2:0x7312, 2 bytes) is 0x60442 here: the data run maps
    through audio.c's own _opened at 2:0x7310 -> RRR 0x60440 (write that address search in
-   research/discoveries.md if it is ever needed), and the module reads it as a word
+   docs/research/discoveries.md if it is ever needed), and the module reads it as a word
    (`cmp word [0x60442],0`) and as a byte (`movzx ecx,byte [0x60442]` for register_mod's 4th argument).
    rwm_sb_init_ok 0x5ff70 is easy.c's (src/lib/easy.c). The two 12-byte `unknown` rows 0x1d2a0-0x1d2ac
    and 0x2a23b-0x2a247 are get/set pairs (`mov eax,[g]; ret` + `mov [g],eax; ret`); 0x2a23b reads

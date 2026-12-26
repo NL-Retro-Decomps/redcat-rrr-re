@@ -18,7 +18,7 @@ All programs are Watcom C. The 32-bit ones are LE images bound to DOS/4GW
 
 ## LE layout
 
-`reverse-engineering/tools/leparse.py` loads each LE image. All five have two
+`tools/leparse.py` loads each LE image. All five have two
 objects: code (flags 0x2045) at 0x10000 and data (flags 0x2043) after it, and
 only 32-bit offset fixups (type 0x07), all internal.
 
@@ -43,7 +43,7 @@ at 0x1c0d1 in RRR.
 
 ## Function lists
 
-`reverse-engineering/analysis/<prog>_funcs.tsv` (from `tools/funcs.py`):
+`data/<prog>_funcs.tsv` (from `tools/funcs.py`):
 address, number of direct calls in, source file (when the function references
 a `xxx.c` string) and the first strings it references. Recursive descent from
 the entry plus call-target seeding decodes about 60% of each code object;

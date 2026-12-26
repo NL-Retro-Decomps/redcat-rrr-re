@@ -1,7 +1,7 @@
 # File formats
 
 All integers little-endian. Confidence and evidence for each claim are in
-`research/discoveries.md`; this is the reference layout.
+`docs/research/discoveries.md`; this is the reference layout.
 
 ## IND/IMG archives
 

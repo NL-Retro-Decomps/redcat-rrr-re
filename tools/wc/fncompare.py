@@ -89,7 +89,7 @@ def main():
         print('\n'.join(mine))
         return 0
     game = subprocess.run([os.path.join(ROOT, '.work', 'venv', 'bin', 'python'),
-                           os.path.join(ROOT, 'reverse-engineering', 'tools', 'disasm.py'), prog, hex(start),
+                           os.path.join(ROOT, 'tools', 'disasm.py'), prog, hex(start),
                            str(end - start)], capture_output=True, text=True).stdout.splitlines()
     game, mine = norm(game, end), norm(mine, end)
     sm = difflib.SequenceMatcher(None, [b for _, b, _ in game], [b for _, b, _ in mine])

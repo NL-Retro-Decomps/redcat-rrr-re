@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the original under the dos-re-suite DOSBox-X and poke at it.
 
-Needs reverse-engineering/dosbox/install.sh to have run (.work/dos/) and the
+Needs tools/dosbox/install.sh to have run (.work/dos/) and the
 patched DOSBox-X from ../dos-re-suite ($DOS_RE_SUITE, $DOS_RE_DOSBOX_BINARY).
 DOSBox-X runs on its own Xvfb display, so nothing pops up; screenshots come
 from QMP.
@@ -28,7 +28,7 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 SUITE = Path(os.environ.get('DOS_RE_SUITE', ROOT.parent / 'dos-re-suite'))
 sys.path.insert(0, str(SUITE / 'lib'))
 from dos_re_harness.remote_capture import QmpClient, RspClient  # noqa: E402
@@ -69,7 +69,7 @@ def start(wait=10.0):
     if running():
         return 'already running'
     if not CONF.exists():
-        raise SystemExit('run reverse-engineering/dosbox/install.sh first')
+        raise SystemExit('run tools/dosbox/install.sh first')
     env = dict(os.environ)
     if shutil.which('Xvfb') and not os.environ.get('RC_SHOW'):
         if not Path('/tmp/.X11-unix/X' + XDISPLAY[1:]).exists():

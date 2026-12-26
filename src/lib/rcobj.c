@@ -7,7 +7,7 @@
    0x25c55-0x2631f, the row rrr_libmap.tsv calls `davilex-diff` (evidence: strings) - REKEN names four
    more rcobj.c functions (DO_OBJECT_ANIM_CYCLE_, INIT_OBJECTS_, set_object_anim_, hide_object_),
    whose RRR copies are not byte-for-byte REKEN's. 2026-12-05: Kleurboek's RKLEUR.EXE has all four
-   byte for byte (research/discoveries.md "Sibling Davilex titles"); DO_OBJECT_ANIM_CYCLE 0x25c55,
+   byte for byte (docs/research/discoveries.md "Sibling Davilex titles"); DO_OBJECT_ANIM_CYCLE 0x25c55,
    INIT_OBJECTS 0x2602b, set_object_anim 0x260b7 and hide_object 0x261a9 are below, so the module
    is complete. */
 

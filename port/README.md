@@ -53,7 +53,7 @@ as possible).
 
 The original keyboard handler and sound mixer run unchanged. Where `src/` leans on Watcom's habits it has an `#ifdef PORT`; the original
 build does not see it, and the `check.sh` scripts keep it so.
-`reverse-engineering/tools/duel.py` plays an original in DOSBox-X and its port with the same keys and compares every screen.
+`tools/duel.py` plays an original in DOSBox-X and its port with the same keys and compares every screen.
 
 The race has too much chance and speed for that. `tools/check_race.py` runs RRR.EXE's own machine code in an emulator (Unicorn) and the
 port with the same seed and the same keys, and compares every picture, sound, film, saved file and the state of all objects:

@@ -4,7 +4,7 @@
  * The library's names are the originals (debug info of Davilex's other titles); main.c's sound half uses
  * the names REKEN.EXE has for the same functions and tables. The other names, the types and the struct
  * layouts are this project's. Evidence:
- * reverse-engineering/analysis/rrr_names.txt; older names: renames.txt there.
+ * data/rrr_names.txt; older names: renames.txt there.
  */
 #ifndef RRR_H
 #define RRR_H
@@ -20,7 +20,7 @@
 /* ---- types ---------------------------------------------------------------------------------- */
 
 /* RRRIO.INF: RRR's globals 0x75178..0x753a0, dumped to and read from disk as one block
-   (reverse-engineering/file-formats.md "RRRIO.INF") */
+   (docs/reference/file-formats.md "RRRIO.INF") */
 struct rrrio {
     int  version;               /* 0x00: 3; anything else and load_overdracht writes the defaults */
     int  damage;                /* 0x04: 100 */
@@ -45,7 +45,7 @@ struct rrrio {
     int  joy_rocket, joy_boost; /* 0x220: joystick buttons (bit masks) */
 };
 
-/* an object slot, 16 bytes, 306 of them at [objects] (research/discoveries.md, DO_OBJECT_ANIM_CYCLE) */
+/* an object slot, 16 bytes, 306 of them at [objects] (docs/research/discoveries.md, DO_OBJECT_ANIM_CYCLE) */
 struct object {
     short period;               /* +0: tick period, -1 = free */
     short sprite;               /* +2: sprite slot */

@@ -8,7 +8,7 @@ import json
 import os
 import struct
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 LEDIR = os.path.join(ROOT, '.work', 'le')
 
 

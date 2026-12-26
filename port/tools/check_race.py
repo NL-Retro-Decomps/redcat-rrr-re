@@ -16,7 +16,7 @@ and film the game asks for, and at each picture the racers, objects, sprites and
 program runs in the Unicorn emulator from its main() on, with the same RRRIO.INF, seed and keys, and has to give the
 same log. Only what needs DOS or the PC is replaced there: files, memory, clock, Fastgraph, the sound card, films.
 
-Needs .work/le/rrr and .work/iso (AGENTS.md setup), and unicorn.
+Needs .work/le/rrr and .work/iso (README.md, Setup), and unicorn.
 """
 import argparse
 import os
@@ -29,7 +29,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / 'reverse-engineering/tools'))
+sys.path.insert(0, str(ROOT / 'tools'))
 ISO = ROOT / '.work/iso'
 STAGES = [(1, 2, 0, 3, 0), (4, 0, 5, 6, 0), (7, 8, 9, 10, 0), (11, 12, 0, 13, 14), (15, 0, 16, 17, 18),
           (19, 20, 21, 22, 23)]         # stage_table 0x57b8c

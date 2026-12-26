@@ -9,7 +9,7 @@ DECLS.txt holds one declaration per line. Every permutation is tried (`all`), or
 order shuffled by SEED. Each output line is `ROWS decl | decl | ...`; `sort -n out.txt | head`."""
 import itertools, multiprocessing as mp, os, random, re, shutil, subprocess, sys, glob
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))  # repo root
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))  # repo root
 name, addr, tpl, n, seed = sys.argv[1:6]
 decls = [l.rstrip('\n') for l in sys.stdin if l.strip()]
 body = open(tpl).read()
@@ -34,12 +34,12 @@ def score(order):
     obj = os.path.join(w, 'IP.OBJ')
     if os.path.exists(obj):
         os.remove(obj)
-    subprocess.run([os.path.join(ROOT, 'reverse-engineering/tools/wc/wcc.sh'), w, 'IP.C', '-bt=dos', '-3r',
+    subprocess.run([os.path.join(ROOT, 'tools/wc/wcc.sh'), w, 'IP.C', '-bt=dos', '-3r',
                     '-s', '-ox', '-fo=IP.OBJ'], capture_output=True)
     if not os.path.exists(obj):
         return (99999, order)
     r = subprocess.run([os.path.join(ROOT, '.work/venv/bin/python'),
-                        os.path.join(ROOT, 'reverse-engineering/tools/wc/fndiff.py'), 'rrr', obj, name, addr],
+                        os.path.join(ROOT, 'tools/wc/fndiff.py'), 'rrr', obj, name, addr],
                        capture_output=True, text=True).stdout.strip().split('\n')[-1]
     return (int(r.split(',')[1].split()[0]), order)
 

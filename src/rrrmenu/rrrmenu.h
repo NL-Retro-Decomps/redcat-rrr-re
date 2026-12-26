@@ -7,7 +7,7 @@
 #include <dos.h>
 #include <direct.h>
 
-/* RRRIO.INF, shared with RRR.EXE and REKEN.EXE (reverse-engineering/file-formats.md) */
+/* RRRIO.INF, shared with RRR.EXE and REKEN.EXE (docs/reference/file-formats.md) */
 struct overdracht {
     int  version;               /* 0x00: 3 */
     int  damage;                /* 0x04 */

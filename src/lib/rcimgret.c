@@ -11,7 +11,7 @@
    davilex-diff region); free_mem_images, mc_compare and scan_ahead have no caller in RRR.EXE - they
    are linked in with the object.
    2026-12-05: the rest of the module, use_mem_images 0x2643f, disable_mem_images 0x2670e and
-   init_mem_images 0x26782, equals Kleurboek's RKLEUR.EXE rcimgret.c byte for byte (research/
+   init_mem_images 0x26782, equals Kleurboek's RKLEUR.EXE rcimgret.c byte for byte (docs/research/
    discoveries.md "Sibling Davilex titles") and is written at the end of this file. */
 #include <stdio.h>
 #include <stdlib.h>

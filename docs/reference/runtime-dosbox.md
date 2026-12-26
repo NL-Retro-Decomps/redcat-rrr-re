@@ -4,8 +4,8 @@ The original runs in the patched DOSBox-X of `../dos-re-suite` (GDB stub on
 port 2159, QMP on 4444; one client each).
 
 ```sh
-reverse-engineering/dosbox/install.sh          # .work/dos/C/DAVILEX/RCREKEN
-D=".work/venv/bin/python reverse-engineering/tools/dosrun.py"
+tools/dosbox/install.sh          # .work/dos/C/DAVILEX/RCREKEN
+D=".work/venv/bin/python tools/dosrun.py"
 $D start                                       # hidden Xvfb display :57
 $D type 'RRR /DAVILEX /DEBUG'                  # straight into a race
 $D key ret                                     # leave the wait screen
@@ -65,7 +65,7 @@ $D stop
 keys, takes screenshots, gives the port (`port/orig/`) the same keys at the same emulated times and compares the pictures and the saved files:
 
 ```sh
-.work/venv/bin/python reverse-engineering/tools/duel.py --n 1 --boot 11 --seed 1 <build dir>/rrrmenu <new dir> \
+.work/venv/bin/python tools/duel.py --n 1 --boot 11 --seed 1 <build dir>/rrrmenu <new dir> \
     'RRRMENU /DAVILEX' ::start r:1.5:race2 p:3:rapport ret:2:terug
 ```
 

@@ -1,5 +1,5 @@
 /* Davilex SOUNDLIB module `C:\PROTMOD\SOUNDLIB\wc32\mod\commands.c` (REKEN's debug info names all
-   24 functions and the range; reverse-engineering/analysis/rrr_libmap.tsv rows 0x34ef3-0x353f0,
+   24 functions and the range; data/rrr_libmap.tsv rows 0x34ef3-0x353f0,
    1,277 bytes). In RRR: do_slide 0x34ef3, set_upslide 0x34f04, set_downslide 0x34f1e, do_vibrato
    0x34f3b, set_vibrato 0x34f73, do_arpeggio 0x34f9e, set_arpeggio 0x34fbb, do_slidevol 0x350b2,
    set_slidevol 0x350c3, do_retrig 0x350e4, do_latestart 0x35107, do_cut 0x3512b (its REKEN range runs

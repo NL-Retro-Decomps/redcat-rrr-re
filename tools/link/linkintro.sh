@@ -2,7 +2,7 @@
 # Link INTRO.EXE from src/intro/, the src/lib/ modules in its version and the libraries, and compare
 # the whole file with the game's.
 #
-#   src/check.sh && src/intro/check.sh && reverse-engineering/tools/link/linkintro.sh [OUTDIR]
+#   src/check.sh && src/intro/check.sh && tools/link/linkintro.sh [OUTDIR]
 #                                                               (default: a new .work/link/intro.XXXXXX)
 #
 # INTRO.EXE has no debug info, so this goes by address, as linkall.sh does for RRR.EXE: srcplace.py finds
@@ -11,10 +11,10 @@
 # other objects come from src/check.sh, so do not run that beside this. MODS must all fit. Linker and
 # libraries: Watcom 10.6; starter: 10.5's WSTUB.EXE.
 set -eu
-cd "$(dirname "$0")/../../.."
+cd "$(dirname "$0")/../.."
 MODS='STDLIB DMA6 SNDBUF RCTOOLS EASY FILEPATH FILEIO SFILEIO SMACKER INT9V2 SUPPORT AUDIO DOSCALLS PLAYER RCPCX
       RCBUTTON MOUSE RCASCII COMMANDS NOTES AUTOMATO PAL RCOBJ RCIMGRET CPY TRACKER READ'
-t=reverse-engineering/tools/link; w=.work/watcom/dos; py=.work/venv/bin/python
+t=tools/link; w=.work/watcom/dos; py=.work/venv/bin/python
 export LINKPROG=INTRO
 mkdir -p .work/link
 out=${1:-$(mktemp -d .work/link/intro.XXXXXX)}; mkdir -p "$out/lib" "$out/src"
@@ -26,7 +26,7 @@ for m in $MODS; do
     c=src/lib/$(echo "$m" | tr A-Z a-z).c; o=.work/src/$m.OBJ
     if [ -f "$c" ] && grep -q '^#if.*\(REKEN\|INTRO\)' "$c"; then
         o=$out/src/$m.OBJ; cp "$c" "$out/src/$m.C"
-        reverse-engineering/tools/wc/wcc.sh "$out/src" "$m.C" -bt=dos -3r -s -ox -dREKEN -dINTRO "-fo=$m.OBJ" > "$out/src/$m.log" 2>&1 || true
+        tools/wc/wcc.sh "$out/src" "$m.C" -bt=dos -3r -s -ox -dREKEN -dINTRO "-fo=$m.OBJ" > "$out/src/$m.log" 2>&1 || true
         [ -f "$o" ] || { cat "$out/src/$m.log"; echo "linkintro.sh: $c does not compile with -dINTRO"; exit 1; }
     fi
     [ -f "$o" ] || { echo "linkintro.sh: no $o: run src/check.sh first"; exit 1; }

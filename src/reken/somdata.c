@@ -1,5 +1,5 @@
 /* somdata.c: C:\WORK\REKENM\PROG\somdata.c, 0x19cb6-0x1a1da: the pupil files NNNNNNNN.SMD, one per
-   pupil with a record per exercise done (reverse-engineering/file-formats.md "Pupil files"). */
+   pupil with a record per exercise done (docs/reference/file-formats.md "Pupil files"). */
 
 #include "reken.h"
 #include <malloc.h>

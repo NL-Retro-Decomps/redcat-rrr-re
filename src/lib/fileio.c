@@ -3,7 +3,7 @@
    fileio.c - this one, 0x22ab5-0x22ec9, and SOUNDLIB's (src/lib/sfileio.c), 0x22ec9-0x23227. This one
    is 0x414 bytes, the size of Stedentocht's topo.exe D:\doslib\fileio.c, whose debug info names its six
    functions in this order: init_fileio_, xvga_src_fseek_, xvga_src_filelength_, xvga_src_fopen_,
-   xvga_src_fclose_, exit_fileio_ (research/discoveries.md "Sibling Davilex titles"; rrr_libmap.tsv
+   xvga_src_fclose_, exit_fileio_ (docs/research/discoveries.md "Sibling Davilex titles"; rrr_libmap.tsv
    gives xvga_src_fseek and xvga_src_filelength as RKLEUR byte matches, xvga_src_fopen and
    xvga_src_fclose as topo's). Register calls (-3r), the arguments in EAX, EDX, EBX, ECX.
    The resource file `res_fp` holds a word count and then 24-byte entries (a 20-byte name and the

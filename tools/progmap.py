@@ -26,7 +26,7 @@ import modmatch
 import wdbg
 
 ROOT = libmap.ROOT
-AN = os.path.join(ROOT, 'reverse-engineering', 'analysis')
+AN = os.path.join(ROOT, 'data')
 MD = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
 exe = lambda p: os.path.join(ROOT, '.work/iso/%s.EXE' % p.upper())
 RANK = ['rrr', 'reken', 'davilex', 'startup', 'clib', 'math', 'emu', 'fastgraph', 'smacker', 'sibling']

@@ -29,7 +29,7 @@ import time
 import unicorn as U
 from unicorn import x86_const as X
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..'))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 DEFAULT_EXE = os.path.join(ROOT, '.work/watcom/dos/C/WATCOM/BINW/WCC386.EXE')
 H_DIR = os.path.join(ROOT, '.work/watcom/dos/C/WATCOM/H')
 

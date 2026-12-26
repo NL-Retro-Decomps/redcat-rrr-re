@@ -1,4 +1,4 @@
-# RRR.EXE's own C (0x10010-0x1B958) grouped by subsystem, for PROGRESS.md and docs/RRRPROGRESS.HTML.
+# RRR.EXE's own C (0x10010-0x1B958) grouped by subsystem, for PROGRESS.md and docs/progress/RRRPROGRESS.HTML.
 # The grouping is ours (by what the functions do); the original's modules (sndman.c, main.c, ...) are
 # not known function by function. Functions not listed here are "unsorted". Names as in rrr_names.txt.
 

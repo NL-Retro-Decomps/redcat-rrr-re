@@ -24,7 +24,7 @@ import runpy
 import subprocess
 from multiprocessing import Pool
 
-R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..'))
+R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'))
 OW = os.path.join(R, '.work/owgit')
 CC = os.path.join(OW, 'bld/cc/386/linuxx64/binbuild/wcc386.exe')
 DIS = os.path.join(OW, 'bld/ndisasm/linux386/wdis.exe')

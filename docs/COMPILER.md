@@ -1,7 +1,7 @@
 # Watcom C/C++ 10.6 (and 10.5)
 
 The game was built with Watcom C/C++ **10.6** - the library fingerprint, evidence in
-`research/discoveries.md`, "Executables". For byte-matching work either one runs under Wine:
+`docs/research/discoveries.md`, "Executables". For byte-matching work either one runs under Wine:
 10.5 and 10.6 emit identical segments for every module of `src/` (`tools/wc/segcmp.py`), so
 `src/check.sh` counts the same with both installs.
 
@@ -58,15 +58,15 @@ RRRMENU.EXE is the exception (2026-12-23): it links 10.5's clib (110 modules vs 
 ## Use
 
 ```sh
-reverse-engineering/tools/watcom.sh wcc386 -3r -s -ox foo.c     # any 10.5 tool, run in the current dir
-reverse-engineering/tools/wc/wcc.sh DIR FOO.C -3r -s -ox        # compile DIR/FOO.C, messages in DIR/WCC.OUT
+tools/watcom.sh wcc386 -3r -s -ox foo.c     # any 10.5 tool, run in the current dir
+tools/wc/wcc.sh DIR FOO.C -3r -s -ox        # compile DIR/FOO.C, messages in DIR/WCC.OUT
 ```
 
 Both print `WATCOM C32 Optimizing Compiler Version 10.5` (or `10.6` with `WC=` pointing at
-`.work/watcom/dos/C106/WATCOM`). Give `-fo=` a relative name (Wine wants DOS paths). `WDISASM` hangs under Wine; `reverse-engineering/tools/wc/fndiff.py` and `objdiff.py`
+`.work/watcom/dos/C106/WATCOM`). Give `-fo=` a relative name (Wine wants DOS paths). `WDISASM` hangs under Wine; `tools/wc/fndiff.py` and `objdiff.py`
 disassemble objects with capstone instead.
 
-The compare tools are in `reverse-engineering/tools/wc/` (from wacky-re): `libmatch.py` finds an
+The compare tools are in `tools/wc/` (from wacky-re): `libmatch.py` finds an
 OMF library's modules in a program's code, `objmatch.py` compares an object's functions with the
 game at their named addresses. The workflow is `MATCHING.md`.
 
@@ -108,14 +108,14 @@ More from the DKj58 session (chat 2026-11-26):
   from the declarations and could replace declaration-order sweeps (not tried). Its
   `docs/natural_c.md` was not read.
 
-`reverse-engineering/tools/wc/scratch.py PROG NAME 0xADDR OURS.OBJ OUTDIR` writes a function's
+`tools/wc/scratch.py PROG NAME 0xADDR OURS.OBJ OUTDIR` writes a function's
 target assembly in that form, with its addresses from the executable's fixup records as
 symbol+offset of our object's externals, and checks a GNU twin against the game's bytes.
 It also names callback stores by their function, writes the module's own strings (a debug message)
 into a `CONST` segment of the target, names a strength-reduced loop's base below an array as
 `_bodies-28h`, and spells out the game's long jumps that an assembler would shorten
 (`db 0fh, 85h` / `dd L - $ - 4`). The last two are not yet tried on decomp.me (2026-11-27).
-`reverse-engineering/tools/wc/mkscratch.sh NAME 0xADDR [SRC.c]` makes a whole scratch folder,
+`tools/wc/mkscratch.sh NAME 0xADDR [SRC.c]` makes a whole scratch folder,
 `.work/scratch/NAME/`: context.h, NAME.c, target.asm and target.s. It prints the standalone score
 next to the in-module one, because decomp.me compiles the function on its own.
 
@@ -131,7 +131,7 @@ token to the user, do not commit it). First scratch: D860N, bull_crash_tick from
 ### Watcom 10.0a
 
 `.work/watcom/iso10a/WATCOM` (the 10.0a CD's tree) runs as it is: `WC=.work/watcom/iso10a/WATCOM
-reverse-engineering/tools/wc/wcc.sh DIR FILE.C ...` prints "Version 10.0a". Tried on tracker.c 2026-12-13: the
+tools/wc/wcc.sh DIR FILE.C ...` prints "Version 10.0a". Tried on tracker.c 2026-12-13: the
 same rows as 10.5 for play_mod/play_mod_v2/stop_mod.
 
 ## The instruction scheduler (-or)
@@ -151,7 +151,7 @@ It prints what the register allocator decides: per conflict the candidates with 
 10.5/10.6. Of the 476 functions matched at the time it reproduced 79 (`.work/owtest.sh`), and a function can come out far off (muis_crash_tick
 0x1a42a: 1685 bytes against 1876). Use its output for ideas, and only where 2.0 gives the same bytes as 10.5; the verdict is always the real compiler's.
 
-- Source: open-watcom/open-watcom-v2 with full history in `.work/owgit`, plus `reverse-engineering/tools/ow/owgit-instrument.patch`.
+- Source: open-watcom/open-watcom-v2 with full history in `.work/owgit`, plus `tools/ow/owgit-instrument.patch`.
 - Build: `OWTOOLS=GCC ./build.sh`. It always stops at the end on a documentation step that wants DOSBox (`bld/browser/nt386`); all that is needed
   is built by then.
 - Run: `WATCOM=.work/owgit/fakeinst .work/owgit/bld/cc/386/linuxx64/binbuild/wcc386.exe -bt=dos -3r -s -ox -i=$PWD/.work/owgit/bld/hdr/dos/h FILE.C`

@@ -32,7 +32,7 @@ import subprocess
 import sys
 from multiprocessing import Pool
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OW = os.path.join(ROOT, '.work', 'owgit')
 CC = os.path.join(OW, 'bld/cc/386/linuxx64/binbuild/wcc386.exe')
 DIS = os.path.join(OW, 'bld/ndisasm/linux386/wdis.exe')

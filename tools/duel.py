@@ -24,7 +24,7 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 SAVED = ('.INF', '.SMD', '.DAT')
 SCAN = {**{str(i): i + 1 for i in range(1, 10)}, '0': 11, 'esc': 1, 'minus': 12, 'equal': 13, 'backspace': 14,
         'tab': 15, 'ret': 28, 'spc': 57, 'kp_multiply': 55, 'kp_subtract': 74, 'kp_add': 78, 'kp_divide': 53,
@@ -79,7 +79,7 @@ def main():
                 shutil.copy(f, game / f.name.upper())
                 shutil.copy(f, save / f.name.upper())
     qmp, gdb = 4500 + a.n, 2200 + a.n
-    conf = (ROOT / 'reverse-engineering/dosbox/redcat.conf.in').read_text()
+    conf = (ROOT / 'tools/dosbox/redcat.conf.in').read_text()
     conf = conf.replace('@CD@', str(ROOT / '.work/iso')).replace('@C@', str(dos / 'C'))
     conf = conf.replace('=4444', '=%d' % qmp).replace('=2159', '=%d' % gdb)
     (dos / 'redcat.conf').write_text('[joystick]\njoysticktype=none\n\n' + conf)
