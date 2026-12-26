@@ -78,7 +78,7 @@ keeps the files it needs in the browser's storage.
 **147 of the 147 functions known in the game's own code** (C and two assembly blits) build to the original's exact bytes (100.0%),
 and 397 of the 397 Davilex library functions known (100.0%, 0 near misses in `src/lib/`). 134,469 of the 201,760 bytes of
 RRR.EXE's code after `BEGTEXT` (66.6%) are rebuilt or identified as Watcom library code. Measured
-at commit `acb083c` by `tools/progress.py`.
+at commit `26fe3e1` by `tools/progress.py`.
 
 Of `REKEN.EXE`, the arithmetic part, **139 of the 139 functions** in its own modules are done (100.0%; 41,415 of 41,415 bytes).
 Of `INTRO.EXE`, the intro film's player, **12 of the 12 functions** compared are done (100.0%; 1,830 of 1,830 bytes).
