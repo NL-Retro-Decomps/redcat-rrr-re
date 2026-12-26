@@ -1,0 +1,51 @@
+name: CI
+
+# Builds the port for Linux and the web, and lints. It publishes nothing and
+# needs no game files, so it runs on GitHub's own machines. Whether the source
+# still matches needs the game and its compiler: a maintainer runs
+# tools/check.sh before merging a change in src/.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: tools/lint.sh
+
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y libsdl2-dev
+      - run: tools/setup.sh --port
+      - run: cmake -S port -B build/port
+      - run: cmake --build build/port -j 4 --target all race_trace reken_gen
+
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # Emscripten 7.0.5, as on the server
+    container: emscripten/emsdk@sha256:b65cf3fb6a6737d45401458342164e1e5a1f20b5917bc4dc6c445bae6a0f10c1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: port/web/build.sh

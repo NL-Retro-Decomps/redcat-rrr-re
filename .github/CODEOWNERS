@@ -1,0 +1,4 @@
+# These can run code in CI or change what counts as a match, so the maintainer always reviews them.
+/.github/   @berobloom
+/tools/     @berobloom
+/data/      @berobloom

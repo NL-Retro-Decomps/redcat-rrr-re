@@ -16,15 +16,15 @@ This file is the workflow. The numbers live in `src/matched.baseline`, `src/near
 
 ## 0. The target (CONFIRMED)
 
-`RRR.EXE` from the CD (419,179 bytes, MD5 69da5879..., `reverse-engineering/executables.md`): an MZ
+`RRR.EXE` from the CD (419,179 bytes, MD5 69da5879..., `docs/reference/executables.md`): an MZ
 stub with DOS/4GW bound in front of an LE program. Addresses are the LE image's own (code object at
-0x10000), as `reverse-engineering/tools/leparse.py` loads them into `.work/le/rrr.*`.
+0x10000), as `tools/leparse.py` loads them into `.work/le/rrr.*`.
 
 | Range | What | Rebuilt from |
 |---|---|---|
 | 0x10000-0x1000F | `BEGTEXT` (`int3`, `jmp $-1`, padding) | the Watcom start-up |
 | 0x10010-0x1B915 | **the game's own C**: sndman.c, main.c, new2io.c, order.c, shade.c, init.c, raceanim.c, heap.c, map.c, ... | `src/*.c` with `src/rrr.h` (this file's subject) |
-| 0x1B916-0x4142F | library modules in the order WLINK pulled them in: Watcom's clib and math library mixed with Davilex's own libraries (`C:\PROTMOD\WINLIB\mgl2\fg2`, `C:\PROTMOD\SOUNDLIB\wc32\mod`), Fastgraph V4.03 and the Smacker player; owner of every range in `reverse-engineering/analysis/rrr_libmap.tsv` (`tools/libmap.py`) | Watcom's libraries as they are; Davilex's C to rebuild; Fastgraph and Smacker from their LIBs (not in hand) |
+| 0x1B916-0x4142F | library modules in the order WLINK pulled them in: Watcom's clib and math library mixed with Davilex's own libraries (`C:\PROTMOD\WINLIB\mgl2\fg2`, `C:\PROTMOD\SOUNDLIB\wc32\mod`), Fastgraph V4.03 and the Smacker player; owner of every range in `data/rrr_libmap.tsv` (`tools/libmap.py`) | Watcom's libraries as they are; Davilex's C to rebuild; Fastgraph and Smacker from their LIBs (not in hand) |
 
 The game's own C ends where the first library module starts (clib `sprintf` at 0x1B916, then
 `fopen` at 0x1B959): the functions before it carry RRR's own source files' names, the ones after it
@@ -33,19 +33,19 @@ the libraries' (`rrr_funcs.tsv`). STRONGLY SUPPORTED. Its `sprintf` module is by
 the fingerprint that names the compiler version (open question 24, discoveries "Executables").
 
 REKEN, RRRMENU and INTRO have the same structure (`src/reken/`, `src/rrrmenu/`, `src/intro/`; REKEN's appended debug info names
-its modules, `research/discoveries.md`).
+its modules, `docs/research/discoveries.md`).
 
 ## 1. The toolchain
 
 - **Compiler: Watcom C/C++ 10.6** (was recorded as 10.5). CONFIRMED by the library fingerprint: 10.6's
   CLIB3R.LIB matches RRR in 118 modules byte for byte, 10.5's in 108, 10.0a's in 42 (`libmatch.py`,
   discoveries "Executables"). It makes no difference to `src/`: 10.5 and 10.6 emit identical segments
-  for every module, so `src/check.sh` counts the same either way. `reverse-engineering/watcom.md`
+  for every module, so `src/check.sh` counts the same either way. `docs/COMPILER.md`
   installs both; `WC=.work/watcom/dos/C106/WATCOM src/check.sh` picks 10.6.
 - **Options: `-3r -s -ox`**, plus `-bt=dos` under Wine (GOTCHAS). CONFIRMED on four functions; `-4r`, `-5r`, `-oneatx`, `-os`, `-ot`
   each change at least two of them.
-- **Install and Wine:** `reverse-engineering/watcom.md`.
-- **Driver:** `reverse-engineering/tools/wc/wcc.sh SRCDIR FILE.C [options]` runs WCC386 under Wine.
+- **Install and Wine:** `docs/COMPILER.md`.
+- **Driver:** `tools/wc/wcc.sh SRCDIR FILE.C [options]` runs WCC386 under Wine.
   It writes the object and the compiler's messages (`WCC.OUT`) into SRCDIR and exits 0 only when
   the object is newer than the start of the run. Give `-fo=` a relative name: Wine wants DOS paths.
 - There is no per-function optimisation control in WCC386: every function is compiled with the
@@ -53,7 +53,7 @@ its modules, `research/discoveries.md`).
 
 ## 2. Libraries first
 
-`reverse-engineering/tools/wc/libmatch.py [-l] rrr LIB...` rebuilds each module of an OMF library
+`tools/wc/libmatch.py [-l] rrr LIB...` rebuilds each module of an OMF library
 with the fixup bytes masked and searches for it in the code object. The clib and math modules match
 as they are, so they need no source. Fastgraph V4.03 and Smacker are commercial libraries: match
 them against their own LIB files when we have them, do not rewrite them. Davilex's own libraries
@@ -109,19 +109,19 @@ game's own C. vbatch.py, psweep.py, inplace.py, splitprobe.py and mkscratch.sh f
 
 ## 3. The list of work
 
-- `reverse-engineering/analysis/rrr_names.txt`: every function and global by address,
+- `data/rrr_names.txt`: every function and global by address,
   `0xADDR name  # LEVEL: why`. `src/check.sh` takes each function's address from here by name, so a
   function without an entry is not compared; a global used by `src/rrr.c` needs an entry too, or its
   fixups are listed as `unnamed`.
 - `src/nearmiss.txt`: every function that compiles but differs, ranked by instruction rows
-  (`reverse-engineering/tools/wc/nearmiss.sh` regenerates the numbers; the status column is kept by
+  (`tools/wc/nearmiss.sh` regenerates the numbers; the status column is kept by
   hand). Status: empty = open, `MATCH`, `SKIP: <causes, what was tried>`, `LAYOUT: <why it is not
   fixable in C>`, `ASM: <why the game's function is hand-written assembly, so check.sh never compares
   it and nearmiss.sh never lists it>` (that line is written by hand).
-- `reverse-engineering/analysis/rrr_subsystems.txt`: our grouping of the functions, for the report.
-- `PROGRESS.md`, `docs/RRRPROGRESS.HTML`, `docs/RRRPROGRESS.SVG`, `docs/RRRLIBPROGRESS.HTML` and
-  `docs/RRRLIBPROGRESS.SVG`: written by
-  `reverse-engineering/tools/progress.py` from a fresh build, never by hand.
+- `data/rrr_subsystems.txt`: our grouping of the functions, for the report.
+- `PROGRESS.md`, `docs/progress/RRRPROGRESS.HTML`, `docs/progress/RRRPROGRESS.SVG`, `docs/progress/RRRLIBPROGRESS.HTML` and
+  `docs/progress/RRRLIBPROGRESS.SVG`: written by
+  `tools/progress.py` from a fresh build, never by hand.
 
 **REKEN.EXE** has its own directory, `src/reken/` (`reken.h`, one `.c` per module of its debug info), check
 (`src/reken/check.sh`, baselines beside it) and names file (`reken_names.txt`, the original's names). It builds in a new folder
@@ -147,7 +147,7 @@ src/check.sh 2>&1 | grep -c ' MATCH at'    # the number that counts
 ```
 
 It deletes the old object first (a compile error must not score the previous one), compiles with
-the options above and runs `reverse-engineering/tools/wc/objmatch.py rrr`: each public's bytes,
+the options above and runs `tools/wc/objmatch.py rrr`: each public's bytes,
 fixup bytes masked, against the game at its address from the names file. Then it checks that the
 fixup targets agree with the names ("fixups: N named targets agree"; a `WRONG` line is a wrong name
 or a wrong global in the C). Its `_TEXT DISAGREES` line is expected while functions between the
@@ -158,19 +158,19 @@ matched ones are missing: the bases agree only once the module is complete in ad
 **grind for REKEN.EXE.** `src/reken/grind.toml` is its configuration: `.work/venv/bin/grind --project src/reken submit
 src/lib/rcpcx.c:load_pcc_file`. A src/lib/ file compiles there with -dREKEN. Runs are in `.work/perm-reken/`.
 
-**The link of REKEN.EXE.** `src/reken/check.sh && reverse-engineering/tools/link/linkreken.sh` (about 5 s) does the same for
+**The link of REKEN.EXE.** `src/reken/check.sh && tools/link/linkreken.sh` (about 5 s) does the same for
 REKEN.EXE, by another way: modcarve.py cuts the game into its own 200 modules, which its debug info names. It compares
 sizes, bytes, fixup sites and the symbols with their order, and says per module why an object does not fit.
 
 **RRRMENU.EXE.** Its own code is in `src/rrrmenu/`, and Davilex's form library (fm2.c, cl2.c, stredit.c; of the four programs only RRRMENU has it) in `src/lib/form/`. `src/rrrmenu/check.sh` compiles both, and `src/lib/smacker.c` and `mouse.c` in RRRMENU's version (`-dRRRMENU`): 66 + 56 + 24 + 26 functions, data 10781.
-`src/check.sh && src/rrrmenu/check.sh && reverse-engineering/tools/link/linkrrrmenu.sh` (about 5 s) links the whole file, by address as
+`src/check.sh && src/rrrmenu/check.sh && tools/link/linkrrrmenu.sh` (about 5 s) links the whole file, by address as
 INTRO.EXE's. Its library modules (rrrmenulibs.args) are Watcom **10.5's**, where the other three programs have 10.6's.
 
-**The link of INTRO.EXE.** `src/intro/check.sh && reverse-engineering/tools/link/linkintro.sh` (about 5 s), by address as RRR.EXE's.
+**The link of INTRO.EXE.** `src/intro/check.sh && tools/link/linkintro.sh` (about 5 s), by address as RRR.EXE's.
 `#ifdef INTRO` in src/lib/ goes on top of REKEN's version (-dREKEN -dINTRO). The placement tools (dataobj, dataplace, srcplace,
 libplace) look in the program named by `LINKPROG` (default RRR); introlibs.args and rrrmenulibs.args were made with them.
 
-**The link.** `src/check.sh && reverse-engineering/tools/link/linkall.sh` (5 s) links all of `src/` and
+**The link.** `src/check.sh && tools/link/linkall.sh` (5 s) links all of `src/` and
 the library modules of `tools/link/libs.args` with WLINK and compares the file with RRR.EXE; the score is
 its `LINK:` line. Run it after any change to `src/`: it sees what a per-function MATCH cannot. [generic]
 The first full link (2026-12-23) found, in modules where every function was a MATCH:
@@ -203,18 +203,18 @@ the bytes ask for it. [generic]
 ## 5. Matching one function
 
 1. **Write the C** in its module's file (or `src/rrr.c`) at its address order (address order, types and externs first).
-   Disassemble the game's function with `reverse-engineering/tools/disasm.py rrr 0xADDR --func`;
+   Disassemble the game's function with `tools/disasm.py rrr 0xADDR --func`;
    Ghidra's output (`.work/ghidra/rrr.c`) helps with the shape, but it has no Watcom register
    convention.
 2. **Run `src/check.sh`.** MATCH: raise the baseline, commit.
 3. **Otherwise read the diff before changing anything:**
-   `reverse-engineering/tools/wc/fndiff.py rrr .work/src/<MODULE>.OBJ NAME 0xADDR`. OURS is the LEFT
+   `tools/wc/fndiff.py rrr .work/src/<MODULE>.OBJ NAME 0xADDR`. OURS is the LEFT
    column, the game the RIGHT. `fncompare.py` (instruction counts per side, same text but different
    encoding) and `objdiff.py` (both full listings) answer what fndiff cannot.
-4. **Probe spellings in bulk.** `reverse-engineering/tools/wc/variants.py` scores many copies of the
+4. **Probe spellings in bulk.** `tools/wc/variants.py` scores many copies of the
    function in one compile; compile the winner in place before believing it. If the only rows are
    stack displacements (two `[esp+...]` numbers differ), stop permuting spellings and compare frames:
-   `reverse-engineering/tools/wc/stackmap.py .work/src/<MODULE>.OBJ rrr NAME` prints the slots a
+   `tools/wc/stackmap.py .work/src/<MODULE>.OBJ rrr NAME` prints the slots a
    compiled function touches and the holes it leaves (see the frame-layout lever below).
    **Then let decomp-permuter search** (2026-12-06) with `grind` (../grind-machine; `grind.toml`
    here; install it with `.work/venv/bin/python -m pip install -e ../grind-machine/app`):
@@ -328,7 +328,7 @@ Levers seen so far (add to this list when one produces a MATCH):
   (always [esp+10]) and matched as `int v[3]` with the value in `v[2]` (the game's 12-byte object at
   [esp+0..0xB]), with the angle expression written twice so WCC CSEs it and no `double t` is needed.
   Check the shape with `tools/wc/stackmap.py`; found by sweeping 216 array-element x declaration-order
-  spellings (`tools/wc/sweeps/cos_sin_init_frames.py`, table in `reverse-engineering/analysis/
+  spellings (`tools/wc/sweeps/cos_sin_init_frames.py`, table in `data/
 cos_sin_init_frames.txt`, 2026-11-27).
 
 - **Scoreboard stomp: a same-base store defeats store-to-load forwarding.** WCC 10.x scoreboards
@@ -539,7 +539,7 @@ cos_sin_init_frames.txt`, 2026-11-27).
   when the C around it changes: `muis_crash_tick` 0x1a42a's negated want chain scored 72 under the
   old declarations and 46 under `short k; int go, d, m, h; unsigned want, f;`, 16 of 576 order x
   spelling combinations (2026-11-26). `.work/probe/declsweep.py FILE.c FUNC OUTDIR [MAX]` writes
-  the orders for inplace.py; `reverse-engineering/tools/wc/psweep.py` scores them itself, 8 at a
+  the orders for inplace.py; `tools/wc/psweep.py` scores them itself, 8 at a
   time (about 0.11 s an order, so all 5,040 orders of 7 declarations in ~9 min). In a file with several near misses, score the whole object: drive.c's
   three ticks share tails, so muis_tick's best order costs player_tick 7 rows.
 
@@ -564,7 +564,7 @@ cos_sin_init_frames.txt`, 2026-11-27).
   0x1401d (2026-12-10): floor 6 over 816 orders, caused by an in-place `imul` that the game does
   as copy + `imul`.
   Faster, where Open Watcom 2.0 compiles the function like 10.5 (check first; true for left_of,
-  false for most): `reverse-engineering/tools/ow/owsweep.py BODIES.py` forces every order of a
+  false for most): `tools/ow/owsweep.py BODIES.py` forces every order of a
   shape's first 8 conflicts in the instrumented OW build (~5 ms a compile, 40,320 orders in ~25 s)
   and reports orders that give the game's bytes exactly. With OWDUMPBLK=1 the same compiler prints
   the IR, so each tN is its instruction. Patch and rebuild steps: tools/ow/owgit-instrument.patch.
@@ -736,11 +736,11 @@ cos_sin_init_frames.txt`, 2026-11-27).
 
 A matching function proves the C means what the game's code does. A near miss does not: fndiff
 prints every absolute address as `@`, so a wrong global or a wrong call can hide in a low row
-count. `reverse-engineering/tools/wc/nmrefs.py rrr .work/src/RRR.OBJ [-v] [NAME=0xADDR ...]` reduces
+count. `tools/wc/nmrefs.py rrr .work/src/RRR.OBJ [-v] [NAME=0xADDR ...]` reduces
 both sides to the addresses they use (globals, strings, calls, jump targets). After a change, a new
 address on one side is a behaviour difference: fix it or do not keep the change.
 
-**Behaviour: `behave.py`.** nmrefs compares which addresses are used; `reverse-engineering/tools/wc/behave.py`
+**Behaviour: `behave.py`.** nmrefs compares which addresses are used; `tools/wc/behave.py`
 compares what the code does with them. It runs the game's function and ours under Unicorn from the same
 inputs, with every callee stubbed, and compares the calls (callee, arguments per prototype, every byte
 written outside the stack so far) and the return. Inputs are found coverage-guided (the callees' results
@@ -765,13 +765,13 @@ candidate in the run's `behave.json` (a divergent one ranks after every faithful
 
 ## 7. Names, after the match, with their evidence
 
-Names go in `reverse-engineering/analysis/rrr_names.txt` with an evidence level (CONFIRMED,
+Names go in `data/rrr_names.txt` with an evidence level (CONFIRMED,
 STRONGLY SUPPORTED, LIKELY, SPECULATIVE) and the reason. A function's name in `src/rrr.c` is the one
 in the names file; `fn_XXXXX` stays until there is evidence for a better one. A match proves the
 code, not the name.
 
 On 2026-12-23 the last address-style and invented names were replaced: by the debug-info name where a
-sibling title has one, else by a name for what the code does. `reverse-engineering/analysis/renames.txt`
+sibling title has one, else by a name for what the code does. `data/renames.txt`
 lists old -> new; logs (QUEUE.md, src/nearmiss.txt, git) keep the old ones. `unusedNN` is a field at
 offset 0xNN that nothing gives a meaning to. Renaming rules:
 
@@ -789,7 +789,7 @@ works with Watcom (a stand-in, a mistake of the original that crashes, an open o
 
 ## 8. What is left
 
-Every function and all data of the four programs match, and each links to the original file (STATUS.md, "Checks"). What the bytes leave open:
+Every function and all data of the four programs match, and each links to the original file ([PLAN.md](PLAN.md), "Checks"). What the bytes leave open:
 
 - Code that comes from the game itself in the links, because we have no source or library for it: RAD's Smacker, emu387 and cstrt386, and in RRR.EXE a few
   small pieces.
@@ -848,7 +848,7 @@ summary of the page's second half, not from the page text, so check them before 
   camera_ease_to: 3 or worse (52 variants, cam/b5.py). NOT tried yet: hooking LatePick in the
   10.5 emulator to see whether camera_ease_to's / bull_crash_tick's last rows are cursor picks.
 
-Built from this (2026-12-11): `reverse-engineering/tools/wc/givereg.py SRC FUNC [--force K=REG]
+Built from this (2026-12-11): `tools/wc/givereg.py SRC FUNC [--force K=REG]
 [--try-all]` logs every GiveBestReg decision of FUNC (conflict, savings, each candidate register
 with its CountRegMoves saves and TooGreedy result, the register given) and can force decision K to
 another candidate, or try every alternative of every decision once. It is the paper's oracle for
@@ -858,11 +858,11 @@ camera_ease_to: none of its 199 single forces goes below 3 rows - with the 3082 
 this makes its 3 rows IR (the `?:` merge temp's coalescing), not allocation.
 follower_tick: decision 40=edx + 41=esi gives 0 rows (CONFIRMED the C is complete; the 7 rows are
 two register choices). Use `--force K=REG --try-all` to search a second force on top of a first.
-`reverse-engineering/tools/wc/savdiag.py SRC FUNC [--pairs]` (the toolkit's savdiag, rewritten for
+`tools/wc/savdiag.py SRC FUNC [--pairs]` (the toolkit's savdiag, rewritten for
 10.5): changes one conflict's savings by +-1/+-2 before the register sort and measures rows; with
 --pairs it combines improving singles. A 0 names the conflicts whose use count differs from the
 original. follower_tick: no single, but pure raises in pairs (t74 +1 and t57 +1) give 0.
-`reverse-engineering/tools/wc/tempmap.py SRC FUNC [98 | t184 | name ...] [--all]` (2026-12-18) says what C is
+`tools/wc/tempmap.py SRC FUNC [98 | t184 | name ...] [--all]` (2026-12-18) says what C is
 behind such a conflict: it reads the code generator's instruction list at the register sort and prints the
 instructions that write and read the conflict as C-like expressions (`t184 = (int)n`, then `t194 = (int)n << 4`),
 with the block they are in (--all prints every block). Its labels and positions are savdiag's and the grind
@@ -870,7 +870,7 @@ oracle's. [generic] A temporary's savings is its own writes and reads in the ins
 conversion or load: 1 write + its readers), so a dose on the C variable (`{ short u_ = n; n = u_; }`) does not
 reach the conversion `(int)n`, and an index scaled by a strength-reduced multiply (x48 = ((x<<2)-x)<<4) reads
 its value a fixed number of times whatever the spelling (muis_crash_tick t184, bull_tick t425; src/nearmiss.txt).
-`reverse-engineering/tools/wc/ordplan.py SRC FUNC WORKDIR [JOBS] [GOOD.txt]` goes one step further: a Python
+`tools/wc/ordplan.py SRC FUNC WORKDIR [JOBS] [GOOD.txt]` goes one step further: a Python
 copy of the unstable Shell sort (checked against the compiler's own order first) turns each list edit - one temp
 fewer, one more conflict at raw place Q with savings S, savings +-d - into an order, and forces that order in the
 real compiler. It names edits the source can make (add or remove a temp) instead of savings changes only.
@@ -885,3 +885,21 @@ crash in a pool worker (SystemExit) hangs multiprocessing's Pool.map forever: ca
 Tried here from these: `volatile` on bull_crash_tick's f24 guard changes no byte (it stays
 `cmp [mem],0`). What worked instead was reading a sibling: see GOTCHAS "copy the sibling's
 spelling of the same idiom".
+
+## 10. Extra setup: the permuter and the sibling titles
+
+The [README](../README.md#setup) has the normal setup. These two are only for new matching work.
+
+```sh
+# decomp-permuter, here or on the grind machine (grind.toml, section 4)
+git clone https://github.com/simonlindholm/decomp-permuter .work/ext-permuter
+git -C .work/ext-permuter checkout 860b6d95b5350c2677c89b0c195c7bf3bb6bad0b
+.work/venv/bin/python -m pip install -e ../grind-machine/app
+
+# other Davilex games with Watcom debug info (research/discoveries.md, "Sibling Davilex titles")
+7z x -o.work/extra/stedentocht "Redcat Spannende Stedentocht.iso"   # topo.exe
+7z x -o.work/extra/kleurboek "Redcat - Het Levende Kleurboek.iso"   # RKLEUR.EXE
+7z x -o.work/extra/rcwoord RCWOORD.ISO                              # rww.exe (no debug info)
+python3 tools/leparse.py .work/extra/kleurboek/RKLEUR.EXE .work/le/rkleur
+python3 tools/leparse.py .work/extra/stedentocht/topo.exe .work/le/topo
+```

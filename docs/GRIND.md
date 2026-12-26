@@ -1,5 +1,8 @@
 # GRIND: helping with the matching decompilation through the grind machine
 
+**Every function of RedCat matches now**, so this repository has nothing left to send. The page stays for its explanation of how to judge
+a permuter's candidates, and for lending cores to other jobs on the grind machine.
+
 The grind machine (`grindmachine.retrodecomps.nl`) runs [decomp-permuter](https://github.com/simonlindholm/decomp-permuter)
 on functions that almost match. For hours, it tries thousands of small rewrites of one function's C and keeps the
 ones that compile closer to the game's bytes. You can help in two ways:
@@ -57,12 +60,12 @@ repeating it. Every candidate it sends is scored again on the grind machine when
 
 1. **A token that may submit for `redcat-rrr-re`.** Save it in `~/.config/grind/token` as above.
 2. **This repo and your own copy of the game.** Grind reads the function's address from
-   `reverse-engineering/analysis/rrr_names.txt` and the game's bytes from `.work/le/rrr`, which you make from
+   `data/rrr_names.txt` and the game's bytes from `.work/le/rrr`, which you make from
    the CD:
    ```sh
    7z x -o.work/iso "Redcat Razende Rekenrace.iso"
    python3 -m venv .work/venv && .work/venv/bin/pip install capstone unicorn pillow
-   python3 reverse-engineering/tools/leparse.py .work/iso/RRR.EXE .work/le/rrr
+   python3 tools/leparse.py .work/iso/RRR.EXE .work/le/rrr
    ```
 3. **grind in `.work/venv`,** from the grind machine:
    ```sh
@@ -77,7 +80,7 @@ You do not need the Watcom compiler to send jobs: the grind machine compiles. Yo
 
 ### Pick a function
 
-- The work list is [`src/nearmiss.txt`](src/nearmiss.txt): take an open (or `OPEN`) line and read its notes first.
+- The work list is [`src/nearmiss.txt`](../src/nearmiss.txt): take an open (or `OPEN`) line and read its notes first.
   A `SKIP:` line records what was already tried, permuter runs included.
 - Check the dashboard: if the function is already running or queued, don't send it again.
 
@@ -149,6 +152,6 @@ rows, and why its candidates were not used. That saves the next person a run.
 | `failed: decomp-permuter stopped with exit code ...` | The worker waits longer after each failed shard. The message names the error; fix it, then restart the worker |
 | `grind: no token` | Save your token in `~/.config/grind/token` (or set `$GRIND_TOKEN`) |
 | `403 this token may not ...` | Your token may not submit, or not for redcat. Ask the maintainer |
-| `grind: X has no address` | The function is not in `reverse-engineering/analysis/rrr_names.txt` |
+| `grind: X has no address` | The function is not in `data/rrr_names.txt` |
 | A job says `failed` | The dashboard shows why; `grind pull` and read `runner.log` |
 | `permuter.log` shows many "permuter failures" | Tell the maintainer the names in its tracebacks (`KeyError: 'x'`): grind's base for the permuter is missing a type |

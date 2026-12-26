@@ -1,12 +1,12 @@
-# GOTCHAS: read every session
+# Gotchas
 
-The traps that cost the most time, in one screen. The long list of Watcom matching levers and dead
-ends is `reverse-engineering/watcom-levers.md` (from wacky-re, Watcom 9.5b): grep it when a near
-miss will not move. Harness traps of the DOSBox-X driver are in `reverse-engineering/runtime-dosbox.md`.
+The traps that cost the most time, and the spellings that made Watcom produce the game's code. It is long: search it. The levers and dead
+ends from another game with Watcom 9.5b are in [watcom-levers.md](reference/watcom-levers.md); traps of the DOSBox-X driver in
+[runtime-dosbox.md](reference/runtime-dosbox.md).
 
-Rules for this file: one line or two per trap; harness, tool and process traps only (facts about
-the game go in `research/discoveries.md`); delete an entry when it stops being true. Mark an entry
-`[generic]` when it is not about this game.
+One or two lines per trap. Facts about the game go in [discoveries.md](research/discoveries.md). Delete an entry when it stops being
+true. `[generic]` marks one that is not about this game. Comments in the source refer to the headings and first words, so keep those.
+Paths under `.work/` are of the maintainer's own experiments and are not in this repository.
 
 ## The ones that waste whole sessions
 
@@ -22,10 +22,9 @@ the game go in `research/discoveries.md`); delete an entry when it stops being t
    read its `WRONG sym@addr` lines too: a wrong global compiles to the same bytes. [generic]
 5. **One agent per worktree and per harness.** Commit each finished function with explicit paths;
    never end with a dirty tree. [generic]
-6. **The same call failed twice with the same message: stop repeating it.** Change the approach,
-   or mark the QUEUE item BLOCKED and work offline. [generic]
+6. **The same call failed twice with the same message: stop repeating it.** Change the approach. [generic]
 7. **Ghidra drops Watcom register arguments** (`in_EAX`, `extraout_ECX`): read call sites in
-   `reverse-engineering/tools/disasm.py`. [generic]
+   `tools/disasm.py`. [generic]
 8. **A "1-row" candidate that shrinks the function and breaks its neighbours is often the answer,
    applied to too few functions.** Before rejecting it, read where its in-place compile jumps (the
    cross-jumped tail lands in another function's copy of the same code) and which functions jump
@@ -49,6 +48,8 @@ the game go in `research/discoveries.md`); delete an entry when it stops being t
   `-bt=dos` (`src/check.sh` does).
 - **Wine wants DOS paths.** Give `wcc386 -fo=` a relative name and run in the source directory
   (`wcc.sh` does); an absolute Unix path fails without a clear message. [generic]
+- **WLINK can crash depending on where the checkout is:** a page fault at 0x413200 and no .EXE, every time in a worktree under `/tmp`,
+  never with the same commit in the home folder (2026-12-26). The cause is not known; try another folder.
 - **The BINNT tools are stubs for the BINW programs:** a stub copied away from `BINW` fails.
   `WDISASM` hangs under Wine: use `fndiff.py` / `objdiff.py`.
 - **Two .OBJ files of the same C never compare equal** (`md5`, `cmp`): the OMF records and the
@@ -120,7 +121,7 @@ the game go in `research/discoveries.md`); delete an entry when it stops being t
 - **Setup outside the repo:** Emscripten is a symlink `.work/emsdk -> ../../a2/.work/emsdk`; Ghidra is
   expected at `~/Downloads/ghidra_12.1.4_PUBLIC` (`GHIDRA_INSTALL_DIR` overrides). If Ghidra is
   missing, ask, and meanwhile use disasm.py/xref.py.
-- **`reverse-engineering/tools/vault.py` writes the Obsidian vault** (`~/Documents/Knowledge/redcat-rrr-re`)
+- **`tools/vault.py` writes the Obsidian vault** (`~/Documents/Knowledge/redcat-rrr-re`)
   from these files: rerun it after changing them, never edit its notes (they are overwritten).
 
 ### Matching
@@ -229,12 +230,12 @@ the game go in `research/discoveries.md`); delete an entry when it stops being t
   *generated*, so copies, folded address arithmetic and dead stores count although the optimiser
   deletes them. The scheduler and the register allocator never cross that boundary, so a store
   "stuck early" or a pair swapped at the end of a long straight-line run can be a split in the wrong
-  place: no listing shows it. Probe: `reverse-engineering/tools/wc/splitprobe.py NAME 0xADDR` pads
+  place: no listing shows it. Probe: `tools/wc/splitprobe.py NAME 0xADDR` pads
   each statement with n dead stores; a row count below control means a split decides the function.
   The fix is the natural source with more (or fewer) ids, never the dead stores: init_objects 0x148db
   reaches 0 rows when BULL's and MUIS's stats stores are written `stats[bodies[2].stats].fuel` like
   every other line (constant propagation from `bodies[2].stats = 1;` folds them to `stats[1].fuel`,
-  same bytes, more ids). CONFIRMED (2026-11-28, Watcom 10.6 under winedbg, research/open-questions.md
+  same bytes, more ids). CONFIRMED (2026-11-28, Watcom 10.6 under winedbg, docs/research/open-questions.md
   35). Check `src/check.sh | grep WRONG` after such a change: moving the split re-sorts other
   same-shaped stores, and fndiff's masked fixups hide a swapped field.
 
@@ -551,11 +552,11 @@ the game go in `research/discoveries.md`); delete an entry when it stops being t
 
 - **Appended copies of a big function compile differently** (sound_init: 565 bytes as a probe copy,
   804 in place; shared tails between the copies). For anything over ~100 bytes score with
-  `reverse-engineering/tools/wc/inplace.py NAME 0xADDR variant.c ...`, which swaps the definition in
+  `tools/wc/inplace.py NAME 0xADDR variant.c ...`, which swaps the definition in
   a copy of the src/*.c that defines NAME. `probe.sh` is fine for small leaf functions.
 - **A probe object holding several functions misreads under `variants.py`:** it compares each name
   against the same [ADDR,END) window, so a five-function probe of 0x1401d-0x1467c reported
-  racer_contact at 294 rows where `reverse-engineering/tools/wc/fndiff.py rrr PROBE.OBJ
+  racer_contact at 294 rows where `tools/wc/fndiff.py rrr PROBE.OBJ
   racer_contact 0x1404a` says 0. Score such an object per name with fndiff.py at the game's address.
 - **Variants of one function merge with each other in a shared probe object,** so both their length
   and their row count lie (ground_check: 648 spellings in chunks of 54 ranked 25-51 rows, and the
@@ -685,43 +686,10 @@ the game go in `research/discoveries.md`); delete an entry when it stops being t
 
 ## Working with agents
 
-Lessons from the chat history (2026-10-29..11-26) about how the user wants the work done, and what
-went wrong between sessions.
-
-- **Never delete in a command: write each attempt to a new directory.** The user stopped `rm -r` and
-  an `rm -f $L/*.OBJ` on a variable-built path and said to go on "without rm"; probes and link tries
-  go to fresh folders since. CONFIRMED (chat 2026-11-22, 2026-11-25)
-- **Loops in a short Python script, not shell loops with `$(( ))` and command substitution** (the
-  permission check flags those; the user: "Sure with python"). CONFIRMED (chat 2026-11-22)
-- **When the permission check blocks a step, hand the user one `!` command and stop;** do not route
-  around it (so far: `gh repo create`, running a downloaded PATCH.EXE in DOSBox, posting to outside
-  sites). The `!` command's output comes back into the session. CONFIRMED
-- **Uploading game code is the user's call** (a decomp.me scratch, a Discord post, a public repo):
-  prepare the files (`.work/scratch/<fn>/`), the user creates and shares, and pastes scores back
-  (decomp.me gives scripts 403). CONFIRMED (chat 2026-11-26)
-- **Push this repo only when asked.** CONFIRMED (chat 2026-11-26)
-- **Say so when you add a tracked file the user did not ask for.** LIKELY (chat 2026-11-26)
-- **Keep sweep generators as tracked tools with their inputs,** not inline Python in the chat: after
-  the muis_crash_tick work the saved generators read relative paths never copied, and the variants
-  the score tables name were in a temporary scratchpad. CONFIRMED (chat 2026-11-26)
-- **A brief for another model goes stale with the text:** BRIEF.md for muis_crash_tick called four
-  spellings ruled out and "all 288 declaration orders exhausted"; under the later text a `go, m` swap
-  gave 32 -> 24 and the four spellings together 23 -> 6. Date a brief, regenerate it after each
-  change, and check any outside result with check.sh and nmrefs (a model can improve a diff by
-  changing a condition or a constant: LIKELY, not seen yet). CONFIRMED (chat 2026-11-26)
-- **An unexpected diff can be a live session, not an interrupted run:** on 2026-11-25 ~230 lines in
-  blob.py and libmatch.py came from another session working at the same time. Check for a running
-  agent, or ask, before building on uncommitted work (trap 5). CONFIRMED
-- **A READY FOR REVIEW note can sit under the wrong QUEUE item** (Q5 carried Q2's library-map note,
-  so "first open item" pointed wrong): check the note answers that item's Accept line; move a
-  misfiled note, never delete it. CONFIRMED (chat 2026-11-25)
-- **Do not explain a tool output you only remember; rerun the command.** A local model built turns
-  of theory on a "114/114 checks passed" no command printed (`2>/dev/null` had hidden "No such
-  file"). [generic] CONFIRMED (chat 2026-10-31)
-- **Keep "located" apart from "understood":** finding where data lives is not knowing the logic that
-  uses it. [generic] CONFIRMED (user correction, chat 2026-10-31)
-- **Correct the user when there is a better option** ("Always correct me if needed"). CONFIRMED
-- **Search online yourself before asking the user for a file;** if the user stops a fetch, do not
-  retry it unless asked. CONFIRMED (chat 2026-11-22, 2026-11-25)
-- **Offer `[generic]` traps to DREA** (`~/projects/active/DREA`, the user's DOS RE template) for its
-  GOTCHAS/TRAPS. CONFIRMED (user instruction)
+- **Write each attempt to a new directory** instead of deleting the last one. A delete on a path built from a variable goes wrong once.
+- **Keep the generators of a sweep as files, with their inputs.** Inline Python and variants in a temporary folder are gone when a score
+  table refers to them.
+- **A brief for another model goes stale with the source:** date it, and check any result from outside with `src/check.sh` and nmrefs.
+- **An unexpected diff can be a live session, not an interrupted run.** Look for a running agent before building on uncommitted work.
+- **Do not explain a tool's output from memory; run the command again.** `2>/dev/null` once hid the "No such file" behind a pass. [generic]
+- **Keep "located" apart from "understood":** finding where data lives is not knowing the logic that uses it. [generic]
